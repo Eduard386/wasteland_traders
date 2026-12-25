@@ -1,6 +1,6 @@
 import { createRNG } from './random.ts';
 import { generateMarketMode } from './markets.ts';
-import type { CityMarket, CityState, World, WorldEvent } from './types.ts';
+import type { CityMarket, CityState, World, DroughtEvent, WashoutEvent, Road } from './types.ts';
 
 // Prototype: a single local cause can affect multiple goods for several days.
 // Price tiers are the existing barter system; real stocks/recovery come later.
@@ -12,18 +12,18 @@ export function applyDrought(market: CityMarket): CityMarket {
   return { mode: 'EVENT', cheap, exp: [...expensive] };
 }
 
-export function activeDrought(world: World, cityId?: string): WorldEvent | undefined {
-  return world.events?.find(event =>
+export function activeDrought(world: World, cityId?: string): DroughtEvent | undefined {
+  return world.events?.find((event): event is DroughtEvent =>
     event.kind === 'drought' && event.startsAt <= world.tick && world.tick < event.endsAt &&
     (cityId === undefined || event.cityId === cityId)
   );
 }
 
-export function endedDrought(world: World): WorldEvent | undefined {
-  return world.events?.find(event => event.kind === 'drought' && event.endsAt === world.tick);
+export function endedDrought(world: World): DroughtEvent | undefined {
+  return world.events?.find((event): event is DroughtEvent => event.kind === 'drought' && event.endsAt === world.tick);
 }
 
-function createDrought(world: World, excludeCityId?: string): WorldEvent | undefined {
+function createDrought(world: World, excludeCityId?: string): DroughtEvent | undefined {
   const candidates = world.cities.map(city => city.id).filter(id => id !== excludeCityId);
   if (!candidates.length) return undefined;
   const rng = createRNG(world.seed, world.tick, 'event:drought');
@@ -34,6 +34,36 @@ function createDrought(world: World, excludeCityId?: string): WorldEvent | undef
     cityId,
     startsAt: world.tick,
     endsAt: world.tick + rng.int(2, 5)
+  };
+}
+
+// A flood closes an actual road in both directions. The event does not
+// change topology: other roads remain usable and the closed edge reopens.
+export function activeWashout(world: World, road?: Pick<Road, 'from' | 'to'>): WashoutEvent | undefined {
+  return world.events?.find((event): event is WashoutEvent =>
+    event.kind === 'washout' && event.startsAt <= world.tick && world.tick < event.endsAt &&
+    (!road || (road.from === event.from && road.to === event.to) ||
+      (road.from === event.to && road.to === event.from))
+  );
+}
+
+export function endedWashout(world: World): WashoutEvent | undefined {
+  return world.events?.find((event): event is WashoutEvent => event.kind === 'washout' && event.endsAt === world.tick);
+}
+
+export function isRoadClosed(world: World, road: Pick<Road, 'from' | 'to'>): boolean {
+  return !!activeWashout(world, road);
+}
+
+function createWashout(world: World): WashoutEvent | undefined {
+  if (!world.roads.length) return undefined;
+  const rng = createRNG(world.seed, world.tick, 'event:washout');
+  const road = rng.choice(world.roads);
+  return {
+    id: `washout:${world.tick}:${[road.from, road.to].sort().join(':')}`,
+    kind: 'washout',
+    from: road.from, to: road.to,
+    startsAt: world.tick, endsAt: world.tick + rng.int(2, 5),
   };
 }
 
@@ -56,7 +86,11 @@ function applyEvents(world: World): World {
 // Old saves receive their first report when the next day begins.
 export function initializeEvents(world: World, startingCityId?: string): World {
   const drought = createDrought(world, startingCityId);
-  return applyEvents({ ...world, events: drought ? [drought] : [] });
+  const washout = createWashout(world);
+  return applyEvents({
+    ...world, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
+    washoutIntroduced: true,
+  });
 }
 
 export function advanceWorld(world: World): World {
@@ -74,10 +108,15 @@ export function advanceWorld(world: World): World {
   // Keep an ended event for one day so the player sees a closing report.
   const events = (world.events ?? []).filter(event => event.endsAt >= tick);
   const nextWorld = { ...world, tick, cityStates, events };
-  if (events.length === 0 &&
+  if (!events.some(event => event.kind === 'drought') &&
       (world.events === undefined || createRNG(world.seed, tick, 'event:spawn').bool(0.25))) {
     const drought = createDrought(nextWorld);
     if (drought) events.push(drought);
   }
-  return applyEvents(nextWorld);
+  if (!events.some(event => event.kind === 'washout') &&
+      (!world.washoutIntroduced || createRNG(world.seed, tick, 'event:spawn:washout').bool(0.18))) {
+    const washout = createWashout(nextWorld);
+    if (washout) events.push(washout);
+  }
+  return applyEvents({ ...nextWorld, washoutIntroduced: true });
 }

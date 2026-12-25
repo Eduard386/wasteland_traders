@@ -2,30 +2,34 @@ import type { City, Road } from './types.ts';
 
 // Coordinates are normalized to the map viewport. Roads are the single source
 // of truth for adjacency and are deliberately undirected.
+// The rim has a long northern bypass and a southern supply corridor.
+// Two interior junctions connect the rim rather than forming a uniform grid.
 const settlements: Omit<City, 'neighbors'>[] = [
-  { id: 'rust_town', name: 'Rust Town', x: 0.13, y: 0.27 },
-  { id: 'metal_hill', name: 'Metal Hill', x: 0.37, y: 0.23 },
-  { id: 'iron_wells', name: 'Iron Wells', x: 0.63, y: 0.28 },
-  { id: 'ash_depot', name: 'Ash Depot', x: 0.87, y: 0.23 },
-  { id: 'dusty_oasis', name: 'Dusty Oasis', x: 0.13, y: 0.73 },
-  { id: 'bottle_cap_canyon', name: 'Bottle Cap Canyon', x: 0.37, y: 0.69 },
-  { id: 'salt_flats', name: 'Salt Flats', x: 0.63, y: 0.76 },
-  { id: 'cinder_crossing', name: 'Cinder Crossing', x: 0.87, y: 0.71 },
+  { id: 'rust_town', name: 'Rust Town', x: 0.12, y: 0.30 },
+  { id: 'metal_hill', name: 'Metal Hill', x: 0.39, y: 0.45 },
+  { id: 'iron_wells', name: 'Iron Wells', x: 0.59, y: 0.19 },
+  { id: 'ash_depot', name: 'Ash Depot', x: 0.86, y: 0.31 },
+  { id: 'dusty_oasis', name: 'Dusty Oasis', x: 0.16, y: 0.71 },
+  { id: 'bottle_cap_canyon', name: 'Bottle Cap Canyon', x: 0.39, y: 0.80 },
+  { id: 'salt_flats', name: 'Salt Flats', x: 0.66, y: 0.74 },
+  { id: 'cinder_crossing', name: 'Cinder Crossing', x: 0.86, y: 0.65 },
 ];
 
 const routes: Road[] = [
-  { from: 'rust_town', to: 'metal_hill', length: 1, risk: 0.22 },
-  { from: 'metal_hill', to: 'iron_wells', length: 1, risk: 0.30 },
+  // Outer alternatives.
+  { from: 'rust_town', to: 'iron_wells', length: 3, risk: 0.18 },
   { from: 'iron_wells', to: 'ash_depot', length: 2, risk: 0.24 },
-  { from: 'dusty_oasis', to: 'bottle_cap_canyon', length: 1, risk: 0.35 },
-  { from: 'bottle_cap_canyon', to: 'salt_flats', length: 2, risk: 0.30 },
-  { from: 'salt_flats', to: 'cinder_crossing', length: 1, risk: 0.28 },
-  { from: 'rust_town', to: 'dusty_oasis', length: 1, risk: 0.30 },
-  { from: 'metal_hill', to: 'bottle_cap_canyon', length: 1, risk: 0.24 },
-  { from: 'iron_wells', to: 'salt_flats', length: 1, risk: 0.38 },
   { from: 'ash_depot', to: 'cinder_crossing', length: 1, risk: 0.34 },
-  { from: 'rust_town', to: 'bottle_cap_canyon', length: 2, risk: 0.18 },
+  { from: 'cinder_crossing', to: 'salt_flats', length: 1, risk: 0.28 },
+  { from: 'salt_flats', to: 'bottle_cap_canyon', length: 2, risk: 0.30 },
+  { from: 'bottle_cap_canyon', to: 'dusty_oasis', length: 1, risk: 0.35 },
+  { from: 'dusty_oasis', to: 'rust_town', length: 1, risk: 0.30 },
+  // Interior junctions and shortcuts.
+  { from: 'rust_town', to: 'metal_hill', length: 1, risk: 0.22 },
+  { from: 'metal_hill', to: 'bottle_cap_canyon', length: 1, risk: 0.24 },
+  { from: 'metal_hill', to: 'iron_wells', length: 1, risk: 0.30 },
   { from: 'metal_hill', to: 'salt_flats', length: 3, risk: 0.20 },
+  { from: 'rust_town', to: 'bottle_cap_canyon', length: 2, risk: 0.18 },
   { from: 'iron_wells', to: 'cinder_crossing', length: 2, risk: 0.22 },
 ];
 

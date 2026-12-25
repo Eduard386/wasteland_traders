@@ -41,3 +41,23 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.deepEqual(store.getState().player, resolved.player);
   assert.equal(store.getState().currentScreen, 'city');
 });
+
+test('equal-value barter works; invalid offers cannot alter inventory', () => {
+  const store = useGameStore;
+  store.getState().initializeGame(123);
+  const { world, player } = store.getState();
+  store.setState({
+    player: { ...player, inv: { ammo: 4, food: 1 } },
+    world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: { cityId: player.cityId, market: { mode: 'ALL2' }, updatedAtTick: 0 } } }
+  });
+  const before = store.getState().player;
+  for (const [give, take] of [[{ ammo: -1 }, { food: 1 }], [{ ammo: 1 }, { food: 0 }], [{ ammo: 1 }, { ammo: 1 }], [{ ammo: 1 }, { food: 1.5 }], [{ ammo: 1 }, { food: 2 }], [{ ammo: 5 }, { food: 1 }]]) {
+    assert.equal(store.getState().proposeTrade(give, take), false);
+    assert.equal(store.getState().executeTrade(give, take), false);
+    assert.deepEqual(store.getState().player, before);
+  }
+  assert.equal(store.getState().proposeTrade({ ammo: 1 }, { food: 1 }), true);
+  assert.equal(store.getState().executeTrade({ ammo: 1 }, { food: 1 }), true);
+  assert.deepEqual(store.getState().player.inv, { ammo: 3, food: 2 });
+  assert.equal(store.getState().world.tick, 0);
+});

@@ -66,3 +66,9 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+/* The React root must fill the viewport, not shrink to its contents. */
+html, body, #root { width: 100%; min-height: 100%; }
+body { display: block; }
+#root { min-height: 100dvh; }
+.app { width: 100%; }

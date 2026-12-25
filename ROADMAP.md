@@ -8,11 +8,11 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | 1. Random generator fixes | Done: full scope keys and reproducible regression tests |
 | 2. Game time and state transitions | In progress: one daily update; travel/robbery committed atomically before animations; save migration |
 | 3. Economy based on actual supply, demand and stocks | Planned: production, consumption, deliveries, market stock and derived pricing |
-| 4. Random causes with lawful consequences | In progress: drought prototype; next road washout and supply disruptions |
+| 4. Random causes with lawful consequences | In progress: drought and road washout implemented; next real supply disruptions |
 | 5. Asymmetry of creation and destruction | Planned: damage cascades, slow replenishment and resilience; positive events create opportunity rather than free wealth |
 | 6. Travel, robbery and guards | In progress: route length consumes rations and advances time, route risk applies, payment cannot consume reserved rations; guards still eliminate ambush risk in this interim version |
 | 7. Mass game simulation and balance analysis | Planned: automated seeded agents, property-style checks and survival/economic metrics |
-| 8. Remaining defects and technical debt | Ongoing: validate transactions, fix save/link/UI bugs, automated checks and manual playtests |
+| 8. Remaining defects and technical debt | Ongoing: trade validation and overlapping inventory fixed; link sharing, additional defects and manual playtests remain |
 
 ## World topology
 
@@ -22,6 +22,7 @@ per day of distance; route danger is the total ambush probability for that trip.
 Old four-city saves expand in place. The four new settlements temporarily reuse
 existing city scenery and have letter markers pending distinct artwork.
 
-Next: washout as an event that temporarily closes a particular road; rerouting
-and disrupted supply. Continue replacing the provisional random market pricing
-with actual stock flows. See [WORLD_EVENTS.md](WORLD_EVENTS.md).
+Iteration 4: irregular outer loop and interior junctions, full-width map,
+road washout temporarily blocks a route, validated barter and non-overlapping
+city layout. Next: replace provisional random pricing with actual stock flows
+and connect road closures to disrupted deliveries. See [WORLD_EVENTS.md](WORLD_EVENTS.md).

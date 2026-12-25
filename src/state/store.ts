@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { World, Player, CityState, GoodId } from '../lib/types.ts';
+import { GOODS, type World, type Player, type CityState, type GoodId } from '../lib/types.ts';
 import { createWorldGraph } from '../lib/graph.ts';
 import { createRNG } from '../lib/random.ts';
 import { generateMarketMode } from '../lib/markets.ts';
@@ -186,41 +186,26 @@ export const useGameStore = create<GameState>()(
       },
 
       // Предложение сделки
-      proposeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => {
-        const { world, player } = get();
-        const currentCity = world.cityStates[player.cityId];
-        if (!currentCity) return false;
-
-        const prices = getAllPrices(currentCity.market);
-
-        // Проверяем лимит ≤4 единиц одного товара
-        for (const [, count] of Object.entries(take)) {
-          if (count > 4) {
-            return false;
-          }
+      proposeTrade: (give, take) => {
+        const { world, player, currentScreen } = get();
+        const market = world.cityStates[player.cityId]?.market;
+        if (!market || currentScreen !== 'city') return false;
+        const prices = getAllPrices(market);
+        const limits = player.tradeLimits;
+        const validItems = (items: Record<GoodId, number>) =>
+          Object.entries(items).every(([good, count]) =>
+            Object.hasOwn(GOODS, good) && Number.isInteger(count) && count > 0);
+        if (!Object.keys(give).length || !Object.keys(take).length || !validItems(give) || !validItems(take)) return false;
+        let offered = 0, requested = 0;
+        for (const [good, count] of Object.entries(give) as [GoodId, number][]) {
+          if (count > (player.inv[good] ?? 0) || count + (limits?.soldItems[good] ?? 0) > 4 || take[good]) return false;
+          offered += count * prices[good];
         }
-
-        // Считаем ценности
-        let giveValue = 0;
-        let takeValue = 0;
-
-        for (const [good, count] of Object.entries(give)) {
-          giveValue += count * prices[good as GoodId];
+        for (const [good, count] of Object.entries(take) as [GoodId, number][]) {
+          if (count + (limits?.boughtItems[good] ?? 0) > 4) return false;
+          requested += count * prices[good];
         }
-
-        for (const [good, count] of Object.entries(take)) {
-          takeValue += count * prices[good as GoodId];
-        }
-
-        // Проверяем, что отдаем достаточно
-        if (takeValue > giveValue) return false;
-
-        // Проверяем, что у нас есть товары для отдачи
-        for (const [good, count] of Object.entries(give)) {
-          if ((player.inv[good as GoodId] || 0) < count) return false;
-        }
-
-        return true;
+        return offered >= requested;
       },
 
       // Выполнение сделки
@@ -233,8 +218,7 @@ export const useGameStore = create<GameState>()(
         if (!currentCity) return false;
 
         // Backward compatibility for tradeLimits
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const tradeLimits = (player as any).tradeLimits || { boughtItems: {}, soldItems: {}, lastCityId: player.cityId };
+        const tradeLimits = player.tradeLimits || { boughtItems: {}, soldItems: {}, lastCityId: player.cityId };
         const boughtItems = { ...tradeLimits.boughtItems };
         const soldItems = { ...tradeLimits.soldItems };
 

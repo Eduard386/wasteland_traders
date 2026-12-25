@@ -3,13 +3,13 @@ import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import type { GoodId } from '../lib/types';
 import { getAllPrices } from '../lib/values';
-import { activeDrought, endedDrought } from '../lib/worldEvents';
+import { activeDrought, endedDrought, activeWashout, endedWashout } from '../lib/worldEvents';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
 
 const CityScreen = () => {
-  const { world, player, doTick, setScreen, executeTrade } = useGameStore();
+  const { world, player, doTick, setScreen, executeTrade, proposeTrade } = useGameStore();
   const [giveItems, setGiveItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
   const [takeItems, setTakeItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
   const [opacity, setOpacity] = useState(0);
@@ -224,36 +224,22 @@ const CityScreen = () => {
   const giveValue = calculateValue(giveItems);
   const takeValue = calculateValue(takeItems);
 
-  // Проверяем лимиты торговли
-  const canExecuteTrade = () => {
-    // Проверяем лимиты покупки - только для товаров в takeItems
-    for (const [goodId, count] of Object.entries(takeItems)) {
-      const currentBought = tradeLimits.boughtItems?.[goodId as GoodId] || 0;
-      if (currentBought + count > 4) {
-        return false;
-      }
-    }
-
-    // Проверяем лимиты продажи - только для товаров в giveItems
-    for (const [goodId, count] of Object.entries(giveItems)) {
-      const currentSold = tradeLimits.soldItems?.[goodId as GoodId] || 0;
-      if (currentSold + count > 4) {
-        return false;
-      }
-    }
-
-    return true;
-  };
+  const washout = activeWashout(world);
+  const reopened = endedWashout(world);
+  const roadEvent = washout ?? reopened;
+  const roadNames = roadEvent ? [roadEvent.from, roadEvent.to].map(id => world.cities.find(city => city.id === id)?.name ?? id).join(' — ') : '';
+  const isValidTrade = proposeTrade(giveItems, takeItems);
+  const feedback = !Object.keys(giveItems).length || !Object.keys(takeItems).length
+    ? 'Choose goods to give and take.'
+    : giveValue < takeValue ? `Offer ${takeValue - giveValue} more value.`
+      : !isValidTrade ? 'Check trade limits and avoid exchanging the same item.' : '';
 
   const handleTrade = () => {
-    if (canExecuteTrade() && executeTrade(giveItems, takeItems)) {
+    if (executeTrade(giveItems, takeItems)) {
       setGiveItems({} as Record<GoodId, number>);
       setTakeItems({} as Record<GoodId, number>);
     }
   };
-
-  const tradeLimitsOk = canExecuteTrade();
-  const isValidTrade = giveValue >= takeValue && Object.keys(giveItems).length > 0 && tradeLimitsOk;
 
   // Проверяем наличие ресурсов для действий
   const hasWater = (player.inv['water'] || 0) > 0;
@@ -279,12 +265,7 @@ const CityScreen = () => {
             <div className="header-buttons">
               <button
                 className="btn action-btn"
-                onClick={() => {
-                  setOpacity(0);
-                  setTimeout(() => {
-                    setScreen('map');
-                  }, 1000);
-                }}
+                onClick={() => setScreen('map')}
               >
                 Map
               </button>
@@ -292,22 +273,13 @@ const CityScreen = () => {
                 className={`btn action-btn ${!hasResources ? 'disabled' : ''}`}
                 disabled={!hasResources}
                 onClick={() => {
-                  if (hasResources) {
-                    setOpacity(0);
-                    setTimeout(() => {
-                      doTick();
-                      // Очищаем секции Give и Take после тика
-                      setGiveItems({} as Record<GoodId, number>);
-                      setTakeItems({} as Record<GoodId, number>);
-                      setOpacity(1);
-                    }, 1000);
+                  if (doTick()) {
+                    setGiveItems({} as Record<GoodId, number>);
+                    setTakeItems({} as Record<GoodId, number>);
                   }
                 }}
               >
                 Wait (1 water or 1 food)
-              </button>
-              <button className="btn action-btn">
-                Copy Game Link
               </button>
             </div>
           </div>
@@ -318,6 +290,13 @@ const CityScreen = () => {
               {' — '}{ended
                 ? 'The drought has ended. Market conditions are no longer affected by it.'
                 : 'Wells are drying up and crops are failing. Water and food are expensive (value 4). End date unknown.'}
+            </div>
+          )}
+
+          {roadEvent && (
+            <div className={`world-news ${reopened ? 'world-news-ended' : ''}`} role="status">
+              <strong>{reopened ? 'Road reopened' : 'Road washed out'} · {roadNames}</strong>
+              {' — '}{reopened ? 'Travel is possible again.' : 'Flood damage blocks passage in either direction. Repair time unknown.'}
             </div>
           )}
 
@@ -350,6 +329,7 @@ const CityScreen = () => {
             >
               Barter
             </button>
+            {feedback && <span className="trade-feedback" aria-live="polite">{feedback}</span>}
           </div>
 
           {/* Player Goods (Bottom Row) */}

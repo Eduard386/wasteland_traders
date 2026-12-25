@@ -4,7 +4,9 @@ import { createWorldGraph } from '../src/lib/graph.ts';
 import { getAllPrices } from '../src/lib/values.ts';
 import {
   activeDrought, endedDrought, advanceWorld, initializeEvents, applyDrought,
+  activeWashout, endedWashout, isRoadClosed,
 } from '../src/lib/worldEvents.ts';
+import { resolveTrip, quoteGuards } from '../src/lib/travel.ts';
 
 function makeWorld(seed) {
   const { cities, roads } = createWorldGraph();
@@ -84,4 +86,42 @@ test('an expiring cause restores the underlying market, not its affected prices'
   };
   const restored = advanceWorld(expiring);
   assert.deepEqual(restored.cityStates, advanceWorld(baseline).cityStates);
+});
+
+test('washout is deterministic and closes a single edge until it reopens', () => {
+  for (let seed = 0; seed < 300; seed++) {
+    let world = initializeEvents(makeWorld(seed), 'rust_town');
+    const washout = activeWashout(world);
+    assert.ok(washout);
+    assert.ok(washout.endsAt >= 2 && washout.endsAt <= 4);
+    assert.deepEqual(washout, activeWashout(initializeEvents(makeWorld(seed), 'rust_town')));
+    const road = world.roads.find(r => r.from === washout.from && r.to === washout.to);
+    assert.ok(road);
+    while (world.tick < washout.endsAt) {
+      assert.equal(world.roads.filter(r => isRoadClosed(world, r)).length, 1);
+      assert.equal(isRoadClosed(world, { from: road.to, to: road.from }), true);
+      const player = { cityId: road.from, inv: { water: 20, ammo: 20 } };
+      assert.equal(resolveTrip(world, player, road.to), null);
+      assert.equal(resolveTrip(world, player, road.to, true), null);
+      assert.equal(quoteGuards(world, player, road.to), null);
+      assert.equal(resolveTrip(world, { ...player, cityId: road.to }, road.from), null);
+      const alternate = world.roads.find(r => !isRoadClosed(world, r) && (r.from === road.from || r.to === road.from));
+      assert.ok(alternate);
+      const nextCity = alternate.from === road.from ? alternate.to : alternate.from;
+      assert.ok(resolveTrip(world, player, nextCity));
+      world = advanceWorld(world);
+    }
+    assert.equal(isRoadClosed(world, road), false);
+    assert.deepEqual(endedWashout(world), washout);
+    assert.ok(resolveTrip(world, { cityId: road.from, inv: { water: 20, ammo: 20 } }, road.to));
+  }
+});
+
+test('legacy save introduces the first washout without changing existing day until advance', () => {
+  const source = makeWorld(42);
+  const next = advanceWorld(source);
+  assert.ok(activeWashout(next));
+  assert.equal(next.washoutIntroduced, true);
+  assert.equal(source.tick, 0);
+  assert.equal(next.tick, 1);
 });

@@ -23,14 +23,14 @@ export interface CityMarket {
 export interface City {
   id: string;
   name: string;
-  neighbors: string[]; // id соседей (2–3)
+  neighbors: string[]; // adjacent settlement IDs
   x: number; y: number; // для мини-карты
 }
 
 export interface Road {
   from: string; to: string;
   length: 1 | 2 | 3 | 4 | 5;
-  risk: number; // 0.2..0.7
+  risk: number; // ambush probability per trip
 }
 
 // Состояние города (рынок)
@@ -56,13 +56,22 @@ export interface Player {
   };
 }
 
-export interface WorldEvent {
+interface EventTiming {
   id: string;
-  kind: "drought";
-  cityId: string;
   startsAt: number;
   endsAt: number; // exclusive; not shown to the player
 }
+
+export interface DroughtEvent extends EventTiming {
+  kind: "drought";
+  cityId: string;
+}
+export interface WashoutEvent extends EventTiming {
+  kind: "washout";
+  from: string;
+  to: string;
+}
+export type WorldEvent = DroughtEvent | WashoutEvent;
 
 // Мир демо
 export interface World {
@@ -72,4 +81,5 @@ export interface World {
   roads: Road[];          // не обязателен для MVP логики, но нужен для UI
   cityStates: Record<string, CityState>;
   events?: WorldEvent[]; // optional for saves predating world events
+  washoutIntroduced?: boolean; // legacy saves get first road event on next day
 }

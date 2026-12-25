@@ -10,7 +10,7 @@ an opportunity which still requires time, resources, and an actual trade.
 - A new game starts with a drought in one randomly selected city outside the
   starting city. An existing save receives its first event on the next day.
 - After an event ends, each subsequent eligible day has a 25% chance to start
-  another drought in a random city. At most one is active at once.
+  another drought in a random city. At most one drought is active at once. A separate road washout can coexist.
 - Start day, affected city, and duration are generated deterministically from
   the game's seed. Duration is 2–4 days, inclusive; the ending day is exclusive.
 - Dry wells and failed crops raise both water and food to barter value 4
@@ -27,11 +27,26 @@ an opportunity which still requires time, resources, and an actual trade.
   and old random background price changes. There are not yet actual
   local stocks, weather simulation, or supply-chain recovery.
 
+## Implemented: road washout
+
+- Heavy rain temporarily closes a single road in both directions.
+- A new game starts with one closure; existing saves receive the first one on
+  the next day. Later there is an 18% daily chance when no washout is active
+  or just ended. It lasts 2–4 days; no exact expiry is shown.
+- The map marks the blocked road in red with a cross, the city displays a
+  report, and both travel actions reject the route without spending cargo/time.
+- Every single-road closure leaves a connected graph. The player can go
+  around it, trade elsewhere, or wait. Repaired roads reopen automatically.
+- A trip is committed at departure; closures that begin while its days
+  elapse affect future departures, not the already committed trip.
+- No artificial price penalty yet: disrupted deliveries will affect stocks
+  once the supply model exists.
+
 ## Proposed next causes (not implemented)
 
 | Cause | Direct consequences | Secondary consequences | End / recovery |
 | --- | --- | --- | --- |
-| Flood / road washout | One road becomes impassable | Deliveries are interrupted; connected settlements consume their stock | Road repaired or water recedes; restocking is gradual |
+| Flood / road washout (next: economic effects) | One road becomes impassable | Deliveries are interrupted; connected settlements consume their stock | Road repaired or water recedes; restocking is gradual |
 | Drought | Water production falls; crops fail | Food/water stocks decline; neighboring settlements receive more demand | Rain ends the drought; reservoirs and harvests need time |
 | Caravan ambush | A shipment is lost | Destination has shortages, traders choose other routes | Security improves, surviving supply routes replenish stock |
 | Epidemic | Demand for medicine rises | Labor and production decline | Outbreak subsides; normal production returns slowly |

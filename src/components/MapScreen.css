@@ -80,3 +80,35 @@
   .map-city-label { font-size: 12px; }
   .map-actions .btn { padding: 8px 10px; font-size: 12px; }
 }
+
+/* The map canvas (not its content) fills the available browser viewport. */
+.map-screen { width: 100vw; }
+.map-scroll { width: 100%; }
+.world-map {
+  background-size: 100% 100%; background-position: center; background-repeat: no-repeat;
+  min-height: 440px;
+}
+.map-road { background: #6f4f30; opacity: .82; }
+.map-road.nearby { background: #dfc390; }
+.map-road.selected { background: #ffe1a0; }
+.map-road.closed { background: #aa3827; opacity: 1; }
+.road-closed-marker {
+  position: absolute; transform: translate(-50%, -50%); z-index: 1;
+  width: 30px; height: 30px; border: 2px solid #e4a48b; border-radius: 50%;
+  background: #762f26; color: #fff2dc; font: 800 24px/25px system-ui, sans-serif;
+  text-align: center; pointer-events: none;
+  box-shadow: 0 0 9px #000d;
+}
+.map-city.blocked .map-marker { border-color: #bd6250; }
+.map-closure-news { color: #ffc1a3; font-size: 12px; text-align: center; }
+.map-header { flex-wrap: wrap; align-items: center; }
+@media (min-width: 1200px) {
+  .map-marker, .map-city { width: 76px; height: 76px; }
+  .map-goods { bottom: 81px; }
+  .map-city-label { top: 80px; font-size: 15px; }
+  .map-event { top: 104px; }
+  .map-good img { width: 25px; height: 25px; }
+}
+.map-marker.new-settlement { position: relative; }
+.map-marker.new-settlement img { position: absolute; inset: 0; filter: brightness(.57) sepia(.15); }
+.map-initials { z-index: 1; color: #fff4de; text-shadow: 0 2px 5px #000; }

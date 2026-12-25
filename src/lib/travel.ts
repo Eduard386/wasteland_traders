@@ -1,6 +1,6 @@
 import { getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
-import { advanceWorld } from './worldEvents.ts';
+import { advanceWorld, isRoadClosed } from './worldEvents.ts';
 import { getAllPrices, inventoryValue } from './values.ts';
 import { GOODS, type GoodId, type Inventory, type Player, type World } from './types.ts';
 
@@ -29,7 +29,7 @@ export interface GuardQuote { items: Inventory; value: number }
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
-  if (!road || !market) return null;
+  if (!road || !market || isRoadClosed(world, road)) return null;
   const cargo = consumeRations(player.inv, road.length, world.seed, world.tick);
   if (!cargo) return null;
   const cost = Math.floor(inventoryValue(cargo, market) / 4);
@@ -61,7 +61,7 @@ export interface TripResult { world: World; player: Player; stolenItems: Invento
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
-  if (!road || !market || !world.cityStates[target]) return null;
+  if (!road || !market || !world.cityStates[target] || isRoadClosed(world, road)) return null;
   const inv = consumeRations(player.inv, road.length, world.seed, world.tick);
   if (!inv) return null;
   if (guarded) {
