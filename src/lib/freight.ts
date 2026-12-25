@@ -1,5 +1,6 @@
 import { getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
+import { activeBreakdown } from './industry.ts';
 import { roadRisk, freightRisk } from './roadThreat.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { GOODS, type Caravan, type FreightDelivery, type FreightLoss, type GoodId, type Road, type World } from './types.ts';
@@ -127,14 +128,19 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
     const originState = cityStates[origin];
     const sourceStock = stockOf(originState);
     let best: { destination: string; good: GoodId; quantity: number; score: number; route: Route } | undefined;
+    const offlineGood = activeBreakdown(world, origin)?.good;
     for (const good of GOOD_IDS) {
+      if (good === offlineGood) continue; // retain local reserves during the outage
       if (dailyProduction(origin, good) <= dailyDemand(origin, good)) continue;
-      const available = sourceStock[good] - EXPORT_RESERVE_DAYS * dailyDemand(origin, good);
+      const available = sourceStock[good] - EXPORT_RESERVE_DAYS * dailyDemand(origin, good)
+        - (good === 'scrap' ? originState.repairParts ?? 0 : 0);
       if (available <= 0) continue;
       for (const destination of ids) {
         if (destination === origin) continue;
         const demand = dailyDemand(destination, good);
-        const deficit = TARGET_RESERVE_DAYS * demand - stockOf(cityStates[destination])[good] - (incoming.get(key(destination, good)) ?? 0);
+        const repairDemand = good === 'scrap' ? cityStates[destination].repairParts ?? 0 : 0;
+        const deficit = TARGET_RESERVE_DAYS * demand + repairDemand
+          - stockOf(cityStates[destination])[good] - (incoming.get(key(destination, good)) ?? 0);
         if (deficit <= 0) continue;
         const path = route(origin, destination);
         if (!path) continue;

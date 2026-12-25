@@ -6,6 +6,7 @@ import { GOOD_IDS, ECONOMIES, quoteBasket, quoteItem, stockOf, WAREHOUSE_CAPACIT
 import { activeDrought, endedDrought, isRoadClosed } from '../lib/worldEvents';
 import { caravanDelayed, cargoSummary } from '../lib/freight';
 import FieldDesk from './FieldDesk';
+import { activeBreakdown, endedBreakdown } from '../lib/industry';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
@@ -155,6 +156,9 @@ const CityScreen = () => {
   const reportedEvent = drought ?? ended;
   const reportedCity = world.cities.find(city => city.id === reportedEvent?.cityId);
 
+  const failure = activeBreakdown(world, currentCity.id);
+  const recovered = endedBreakdown(world, currentCity.id);
+
   const giveValue = tradeValue(giveItems, 'sell');
   const takeValue = tradeValue(takeItems, 'buy');
 
@@ -227,10 +231,18 @@ const CityScreen = () => {
             </div>
           )}
 
+          {(failure || recovered) && <div className={`world-news workshop-news ${recovered ? 'world-news-ended' : ''}`} role="status">
+            <strong>{failure ? `Workshop silent · ${GOODS[failure.good]} production halted` : `Workshop running · ${GOODS[recovered!.good]}`}</strong>
+            <span>{failure ? failure.remainingParts > 0
+              ? `Mechanics need Scrap ×${failure.remainingParts} more. Traders can sell scrap here; supplies will be installed over the coming days.`
+              : 'Replacement parts have been installed. Mechanics are rebuilding the machinery; exports are suspended until repairs are complete.'
+              : 'The machinery is working again. Production and exports can recover as stocks rebuild.'}</span>
+          </div>}
+
           {/* Market Goods (Top Row) */}
           <div className="market-section">
             <h3>Market Goods</h3>
-            <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
+            <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => good === failure?.good ? `${GOODS[good]} (offline)` : GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
             {(inbound.length > 0 || delivered.length > 0) && (
               <div className="market-freight" aria-live="polite">
                 {delivered.length > 0 && <span>Delivered today: <strong>{cargoSummary(delivered)}</strong></span>}

@@ -8,8 +8,8 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | 1. Random generator fixes | Done: full scope keys and reproducible regression tests |
 | 2. Game time and state transitions | In progress: one daily update; travel/robbery committed atomically before animations; save migration |
 | 3. Economy based on actual supply, demand and stocks | In progress: finite city stocks, specialization, daily production and consumption, marginal barter pricing and NPC freight over the road network; next balance and emergent shortages |
-| 4. Random causes with lawful consequences | In progress: drought reduces stocks and production; road washout blocks travel and delays freight; raiders raise the shared road hazard |
-| 5. Asymmetry of creation and destruction | In progress: sudden drought losses, slow replenishment and delayed supply chains; next resilience and positive production events |
+| 4. Random causes with lawful consequences | In progress: drought reduces stocks and production; road washout blocks travel and delays freight; raiders raise the shared road hazard; workshop failures suppress production, cause repair demand and disrupt exports |
+| 5. Asymmetry of creation and destruction | In progress: sudden drought losses, slow replenishment and delayed supply chains; resource-dependent repairs; next resilience and positive production events |
 | 6. Travel, robbery and guards | In progress: route length consumes rations and advances time, route risk applies, payment cannot consume reserved rations; escorts reduce but never eliminate road risk; fees use base danger, cargo and distance; escort loss reduction uses actual danger |
 | 7. Mass game simulation and balance analysis | In progress: seeded economy and freight checks; automated player strategies and survival metrics remain |
 | 8. Remaining defects and technical debt | Ongoing: trade validation and overlapping inventory fixed; link sharing, additional defects and manual playtests remain |
@@ -18,7 +18,7 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | 11. Travel journal | In progress: persistent day-by-day trades, rest, trips, raids and intercepts; open from city and map |
 | 12. Dynamic environment | Planned: city conditions driven by events and stock levels; distinct visuals for prosperity, shortages and disasters |
 | 13. Sound atmosphere | Planned: original settlement/road ambience, effects and optional spoken radio; sound controls and mute |
-| 14. Causal event catalogue and cascades | Planned: industrial failure, epidemic, fire, good harvest, repair and rebuilding; secondary pressure derives from demand, freight frequency, risk and resource scarcity rather than another arbitrary roll |
+| 14. Causal event catalogue and cascades | In progress: industrial failure and resource-dependent repair implemented; next epidemic, fire, good harvest and rebuilding; secondary pressure derives from demand, freight frequency, risk and resource scarcity rather than another arbitrary roll |
 
 ## World topology
 
@@ -83,8 +83,8 @@ remote information constraints remain a later iteration.
 
 ## Atmosphere and simulation backlog (ordered)
 
-1. **More causes and cascades:** introduce a factory/pump breakdown with
-   reduced production and repair requiring time and goods. Then epidemic
+1. **More causes and cascades:** workshop breakdown with resource-dependent
+   repair is implemented. Next epidemic
    (medicine demand, lost labour), warehouse fire (physical inventory
    destruction) and positive harvest/workshop output (additional capacity).
    Use actual traffic and scarcity as causal inputs to future raid pressure.
@@ -106,3 +106,25 @@ remote information constraints remain a later iteration.
 6. **Player balance:** seeded mass simulations comparing cautious,
    aggressive and uninformed strategies; assess survival, inventory,
    guard fees, road choices and recovery after a cascade. Maintain CI.
+
+## Iteration 9 — industrial breakdown and physical repair demand
+
+A seeded 15% chance on an eligible day starts one failure in a city with
+industrial specialization (fuel, ammo, medicine or scrap). The affected
+production stops entirely and new exports of that good are suspended. The
+city still consumes existing reserves and takes imports. Repair consumes
+4–7 actual scrap units, retaining a two-day local scrap reserve. Unmet
+replacement-part demand enters the freight target and marginal barter price;
+existing outbound cargo and previously dispatched shipments continue normally.
+When all parts are acquired, two to four days of labour are required. No
+preassigned end date or magically restored stocks; deliveries are installed
+on a subsequent day. Player barter can supply the same warehouse.
+
+Local city notices show stopped output and remaining parts, and remote map
+markers rely on dated radio reports; completion generates a new broadcast.
+50 × 60 economy simulation: 303 failures, 290 completed repairs, 118
+waiting-for-parts days with freight versus 296 failures, 281 completed
+repairs, 189 waiting days without freight. Later spawn opportunities depend
+on prior repair completion, so aggregate counts are not matched pairs.
+Controlled tests also verify a blocked shipment delays rebuilding and
+lost downstream supply changes prices without a price roll.

@@ -62,6 +62,29 @@ an opportunity which still requires time, resources, and an actual trade.
 - Caravans detour around closures, but do not yet actively avoid raiders.
   The end of the event restores base risk, not lost goods.
 
+## Implemented: industrial breakdown
+
+- At most one workshop fails at a time; an eligible day has a 15% seeded
+  chance of failure. A manufacturing specialty (fuel, ammo, scrap or
+  medicine) is selected, not an unrelated city or price.
+- Production of the affected good goes to zero, including emergency
+  recovery production. Ordinary consumption and deliveries continue.
+  New exports of the affected good stop; previously dispatched cargo
+  is not teleported or cancelled.
+- The workshop needs 4–7 scrap units as replacement parts. Each morning
+  mechanics take available scrap above two days of ordinary consumption,
+  reducing actual warehouse stock. Unfilled demand raises the freight
+  target and subtracts from stock available for ordinary pricing. No
+  fictitious price modifier or infinite shipment.
+- Once all parts have been installed, work takes another 2–4 days.
+  If roads are blocked or shipments lost, repair may stall indefinitely.
+  Delivered/bartered parts are installed on the next daily update.
+- Repair is complete when resources and labour are supplied, not on a
+  pre-rolled calendar date. Normal production resumes; depleted stocks
+  remain depleted. Ending and onset generate dated radio observations.
+- Residents can observe remaining parts and stopped output in the city;
+  on the map a remote workshop warning only appears after an intercept.
+
 ## Cause catalogue (implemented and proposed)
 
 | Cause | Direct consequences | Secondary consequences | End / recovery |
@@ -69,6 +92,7 @@ an opportunity which still requires time, resources, and an actual trade.
 | Flood / road washout (implemented) | One road becomes impassable | Deliveries are interrupted; connected settlements consume their stock | Road repaired or water recedes; restocking is gradual |
 | Drought | Water production falls; crops fail | Food/water stocks decline; neighboring settlements receive more demand | Rain ends the drought; reservoirs and harvests need time |
 | Raiders / caravan ambush (implemented) | Higher risk on a road; cargo may be lost | Destination receives fewer supplies and scarcity can grow | Raiders leave; surviving supplies and production replenish stock |
+| Industrial breakdown (implemented) | Production and new exports stop; physical parts consumed | Scarcity spreads downstream; scrap imports compete with other demand | Parts delivered and installed; labour restores output |
 | Epidemic | Demand for medicine rises | Labor and production decline | Outbreak subsides; normal production returns slowly |
 | Good harvest | Food production rises | Local surplus and cheaper food, export opportunities | Surplus consumed or shipped; no gift of money |
 | Workshop recovery | Fuel/scrap production resumes | More goods available for trading | Normal production resumes; no immediate wealth |
@@ -94,7 +118,7 @@ last 200 reports, and the journal retains up to 300 personal entries.
   still make the actual hazard greater. Guard payment is based on baseline
   danger so neither reading nor hidden threats alter the price; guards
   reduce actual hazard and conditional losses regardless of player intel.
-- Local drought can be observed directly. Remote drought and raid markers
+- Local drought can be observed directly. Remote drought, breakdown and raid markers
   are based on received reports, with dates where appropriate.
 - Physical road closures, current freight and market stock are still
   public for usability. Later: geographic news propagation, aged reports,

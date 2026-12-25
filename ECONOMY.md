@@ -58,3 +58,17 @@ save/load; legacy worlds acquire freight during the next day.
 The map displays direction-specific manifests and a detailed caravan ledger; the
 selected city and local market display its inbound goods and deliveries.
 Parameters are provisional; mass player-strategy simulations will tune them.
+
+## One-time repair demand
+
+A workshop failure blocks production and new exports of its specialty.
+Mechanics require 4–7 real scrap units and consume them from city stock
+above a two-day ordinary reserve. Unfilled parts are additional one-time
+demand (not additional daily consumption). Freight targets and source
+reserves include the unfilled quantity; scrap prices use stock minus
+outstanding parts. Because both transaction directions traverse identical
+stock boundaries, no same-city round-trip profit is introduced.
+
+All goods actually sold or delivered remain in the warehouse until the
+next daily repair step. A successful repair resumes ordinary production
+and exports after labour; it does not add inventory or erase other causes.

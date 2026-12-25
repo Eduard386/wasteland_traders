@@ -1,4 +1,5 @@
 import { createRNG } from './random.ts';
+import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
@@ -86,9 +87,9 @@ export function initializeEvents(world: World, startingCityId?: string): World {
 
 export function advanceWorld(world: World): World {
   const tick = world.tick + 1;
-  const nextWorld = { ...ensureEconomy(world), tick };
+  let nextWorld = { ...ensureEconomy(world), tick };
   // Keep ended events for one day so the player sees a closing report.
-  const events = (world.events ?? []).filter(event => event.endsAt >= tick);
+  const events = (world.events ?? []).filter(event => event.endsAt === null || event.endsAt >= tick);
   nextWorld.events = events;
   if (!events.some(event => event.kind === 'drought') &&
       (world.events === undefined || createRNG(world.seed, tick, 'event:spawn').bool(0.25))) {
@@ -109,8 +110,9 @@ export function advanceWorld(world: World): World {
     if (raid) events.push(raid);
   }
   nextWorld.washoutIntroduced = true;
+  nextWorld = advanceIndustry(nextWorld);
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
-    nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId));
+    nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good);
   }
   return publishRadio(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)));
 }

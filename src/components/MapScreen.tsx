@@ -7,8 +7,9 @@ import { rationCount } from '../lib/travel';
 import { GOOD_IDS, stockOf } from '../lib/markets';
 import { caravanDelayed, cargoSummary } from '../lib/freight';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
-import { estimatedRoadRisk, lastDroughtReport, lastRaidReport } from '../lib/radio';
+import { estimatedRoadRisk, lastDroughtReport, lastRaidReport, lastBreakdownReport } from '../lib/radio';
 import FieldDesk from './FieldDesk';
+import { activeBreakdown } from '../lib/industry';
 import './MapScreen.css';
 
 type Point = Pick<City, 'x' | 'y'>;
@@ -129,6 +130,14 @@ const MapScreen = () => {
             const stock = state && stockOf(state);
             const droughtReport = lastDroughtReport(player, city.id);
             const drought = city.id === player.cityId ? !!activeDrought(world, city.id) : droughtReport?.kind === 'drought' && droughtReport.change === 'started';
+            const failure = city.id === player.cityId ? activeBreakdown(world, city.id) : undefined;
+            const failureReport = lastBreakdownReport(player, city.id);
+            const knownFailure = city.id === player.cityId ? failure :
+              failureReport?.kind === 'breakdown' && failureReport.change === 'started' ? failureReport : undefined;
+            const eventLabels = [
+              drought ? city.id === player.cityId ? 'Drought' : `Drought · D${droughtReport?.day}` : null,
+              knownFailure ? `${GOODS[knownFailure.good]} halted${city.id !== player.cityId ? ` · D${failureReport?.day}` : ''}` : null,
+            ].filter(Boolean);
             const directRoad = getRoad(player.cityId, city.id, world.roads);
             const blocked = directRoad ? isRoadClosed(world, directRoad) : false;
             const neighboring = !!directRoad && !blocked;
@@ -158,7 +167,7 @@ const MapScreen = () => {
                     </span>
                   ))}
                 </span>
-                {drought && <span className="map-event">{city.id === player.cityId ? 'Drought' : `Drought · D${droughtReport?.day}`}</span>}
+                {eventLabels.length > 0 && <span className="map-event map-event-stack">{eventLabels.map(label => <span key={label}>{label}</span>)}</span>}
               </button>
             );
           })}

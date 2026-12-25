@@ -12,13 +12,15 @@ export function publishRadio(world: World): World {
   for (const event of world.events ?? []) {
     for (const change of ['started', 'ended'] as const) {
       const day = change === 'started' ? event.startsAt : event.endsAt;
-      if (day > world.tick || day < world.tick - RETENTION_DAYS) continue;
+      if (day === null || day > world.tick || day < world.tick - RETENTION_DAYS) continue;
       const id = `${event.id}:${change}`;
       if (reports.has(id)) continue;
       const timing = { id, day, availableAt: day === 0 ? 0 : day + 1 };
       const report: RadioReport = event.kind === 'drought'
         ? { ...timing, kind: event.kind, change, cityId: event.cityId }
-        : { ...timing, kind: event.kind, change, from: event.from, to: event.to };
+        : event.kind === 'breakdown'
+          ? { ...timing, kind: event.kind, change, cityId: event.cityId, good: event.good, partsRequired: event.partsRequired }
+          : { ...timing, kind: event.kind, change, from: event.from, to: event.to };
       reports.set(id, report);
     }
   }
@@ -56,6 +58,11 @@ export function lastDroughtReport(player: Player, cityId: string) {
     .sort((a,b) => b.day - a.day)[0];
 }
 
+export function lastBreakdownReport(player: Player, cityId: string) {
+  return (player.reports ?? []).filter(r => r.kind === 'breakdown' && r.cityId === cityId)
+    .sort((a,b) => b.day - a.day)[0];
+}
+
 export function estimatedRoadRisk(player: Player, road: Road): number {
   const report = lastRaidReport(player, road);
   return report?.kind === 'raiders' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
@@ -66,6 +73,9 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'drought') return r.change === 'started'
     ? { title: `Drought · ${name(r.cityId)}`, detail: 'The wells are running dry. Harvests have failed. Food and water stocks are falling.' }
     : { title: `Rain returns · ${name(r.cityId)}`, detail: 'Production can recover, but empty warehouses will take time to refill.' };
+  if (r.kind === 'breakdown') return r.change === 'started'
+    ? { title: `Workshop failure · ${name(r.cityId)}`, detail: `${GOODS[r.good]} production has stopped. The mechanics need Scrap ×${r.partsRequired} for replacement parts and time to rebuild. Existing stocks are all that remain.` }
+    : { title: `Workshop running again · ${name(r.cityId)}`, detail: `Mechanics have repaired the machinery. ${GOODS[r.good]} production is resuming; inventories still need to rebuild.` };
   const road = `${name(r.from)} — ${name(r.to)}`;
   if (r.kind === 'washout') return r.change === 'started'
     ? { title: `Road washed out · ${road}`, detail: 'Flood damage has blocked the road. Caravans are stranded; use another route.' }

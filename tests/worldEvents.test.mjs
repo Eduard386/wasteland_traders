@@ -47,7 +47,10 @@ test('initial cause is reproducible, local, persists, and ends without magically
       const next = advanceWorld(world);
       assert.equal(next.tick, world.tick + 1);
       assert.deepEqual(next, advanceWorld(JSON.parse(JSON.stringify(world))));
-      assert.deepEqual(next.cityStates[event.cityId], dailyStockUpdate(before, next.tick, next.tick < event.endsAt));
+      // A concurrent industrial breakdown may consume scrap or halt a
+      // different good; isolate the drought's affected goods in this test.
+      const expected = dailyStockUpdate(before, next.tick, next.tick < event.endsAt);
+      for (const good of ['water', 'food']) assert.equal(next.cityStates[event.cityId].stock[good], expected.stock[good]);
       world = next;
     }
     assert.equal(JSON.stringify(initializeEvents(source, source.cities[0].id)), saved);
@@ -72,7 +75,8 @@ test('expiry restores normal production, not lost reserves', () => {
   const event = activeDrought(eventWorld);
   const expiring = { ...eventWorld, tick: event.endsAt - 1 };
   const next = advanceWorld(expiring);
-  assert.deepEqual(next.cityStates[event.cityId], dailyStockUpdate(expiring.cityStates[event.cityId], next.tick, false));
+  const expected = dailyStockUpdate(expiring.cityStates[event.cityId], next.tick, false);
+  for (const good of ['water', 'food']) assert.equal(next.cityStates[event.cityId].stock[good], expected.stock[good]);
   assert.equal(activeDrought(next), undefined);
 });
 

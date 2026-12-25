@@ -43,11 +43,11 @@ test('seeded daily economy stays bounded, reproducible and derives all prices fr
     for (let day = 0; day < 60; day++) {
       for (const state of Object.values(world.cityStates)) {
         assert.equal(state.updatedAtTick, world.tick);
-        assert.deepEqual(state.market, marketFromStock(state.cityId, stockOf(state)));
+        assert.deepEqual(state.market, marketFromStock(state.cityId, stockOf(state), state.repairParts ?? 0));
         for (const good of GOOD_IDS) {
           const quantity = state.stock[good];
           assert.ok(Number.isInteger(quantity) && quantity >= 0 && quantity <= WAREHOUSE_CAPACITY);
-          assert.equal(getAllPrices(state.market)[good], stockPrice(state.cityId, good, quantity));
+          assert.equal(getAllPrices(state.market)[good], stockPrice(state.cityId, good, quantity, state.repairParts ?? 0));
         }
       }
       const next = advanceWorld(world);

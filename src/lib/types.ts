@@ -39,6 +39,7 @@ export interface CityState {
   market: CityMarket;
   updatedAtTick: number;
   stock?: Stock; // absent only in legacy saves
+  repairParts?: number; // outstanding one-off scrap demand, derived from active breakdown
   // Legacy price-overlay field, discarded during migration.
   baseMarket?: CityMarket;
 }
@@ -80,7 +81,19 @@ export interface RaidEvent extends EventTiming {
   from: string;
   to: string;
 }
-export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent;
+// A failure ends when actual replacement parts and labour have been supplied.
+export interface BreakdownEvent {
+  id: string;
+  kind: 'breakdown';
+  cityId: string;
+  good: GoodId;
+  startsAt: number;
+  endsAt: number | null;
+  partsRequired: number;
+  remainingParts: number;
+  workDaysRemaining: number;
+}
+export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | BreakdownEvent;
 
 // Cargo exists independently of city inventories until it is delivered.
 export interface Caravan {
@@ -132,6 +145,7 @@ interface RadioObservation {
   availableAt: number;
 }
 export type RadioReport =
+  | (RadioObservation & { kind: 'breakdown'; change: 'started' | 'ended'; cityId: string; good: GoodId; partsRequired: number })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'washout' | 'raiders'; change: 'started' | 'ended'; from: string; to: string })
   | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; destination: string; good: GoodId; quantity: number });

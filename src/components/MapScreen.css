@@ -146,3 +146,4 @@
 .ledger-losses p { margin: 5px 0; }
 .map-freight-marker { min-width: 80px; font-size: 12px; }
 .freight-cargo img { width: 26px; height: 26px; }
+.map-event-stack { display: flex; flex-direction: column; gap: 1px; }
