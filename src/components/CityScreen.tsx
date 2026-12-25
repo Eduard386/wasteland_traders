@@ -3,6 +3,7 @@ import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import type { GoodId } from '../lib/types';
 import { getAllPrices } from '../lib/values';
+import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
@@ -215,6 +216,11 @@ const CityScreen = () => {
     return <div>Loading...</div>;
   }
 
+  const drought = activeDrought(world);
+  const ended = endedDrought(world);
+  const reportedEvent = drought ?? ended;
+  const reportedCity = world.cities.find(city => city.id === reportedEvent?.cityId);
+
   const giveValue = calculateValue(giveItems);
   const takeValue = calculateValue(takeItems);
 
@@ -305,6 +311,15 @@ const CityScreen = () => {
               </button>
             </div>
           </div>
+
+          {reportedCity && reportedEvent && (
+            <div className={`world-news ${ended ? 'world-news-ended' : ''}`} role="status">
+              <strong>{ended ? 'Relief' : 'Drought'} · {reportedCity.name}</strong>
+              {' — '}{ended
+                ? 'The drought has ended. Market conditions are no longer affected by it.'
+                : 'Wells are drying up and crops are failing. Water and food are expensive (value 4). End date unknown.'}
+            </div>
+          )}
 
           {/* Market Goods (Top Row) */}
           <div className="market-section">

@@ -14,9 +14,9 @@ export const GOODS: Record<GoodId, string> = {
 export type MarketMode = "ALL2" | "ONE_CHEAP" | "TWO_CHEAP" | "ONE_EXP" | "CHEAP_EXP";
 
 export interface CityMarket {
-  mode: MarketMode;
+  mode: MarketMode | "EVENT";
   cheap?: GoodId[]; // значения 1
-  exp?: GoodId[];   // значения 3
+  exp?: GoodId[];   // значения 4
 }
 
 // Город и дорога
@@ -38,6 +38,8 @@ export interface CityState {
   cityId: string;
   market: CityMarket;
   updatedAtTick: number;
+  // Unmodified market while a temporary world event is affecting it.
+  baseMarket?: CityMarket;
 }
 
 // Инвентарь (локальный, без сервера)
@@ -54,6 +56,14 @@ export interface Player {
   };
 }
 
+export interface WorldEvent {
+  id: string;
+  kind: "drought";
+  cityId: string;
+  startsAt: number;
+  endsAt: number; // exclusive; not shown to the player
+}
+
 // Мир демо
 export interface World {
   seed: number;
@@ -61,4 +71,5 @@ export interface World {
   cities: City[];
   roads: Road[];          // не обязателен для MVP логики, но нужен для UI
   cityStates: Record<string, CityState>;
+  events?: WorldEvent[]; // optional for saves predating world events
 }

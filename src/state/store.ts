@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { World, Player, CityState, CityMarket, MarketMode, GoodId } from '../lib/types';
+import type { World, Player, CityState, GoodId } from '../lib/types';
 import { createWorldGraph } from '../lib/graph';
-import { createRNG, type SeededRNG } from '../lib/random';
+import { createRNG } from '../lib/random';
+import { generateMarketMode } from '../lib/markets';
+import { advanceWorld, initializeEvents } from '../lib/worldEvents';
 import { getAllPrices } from '../lib/values';
 
 interface GameState {
@@ -33,61 +35,6 @@ interface GameState {
   startRobbery: (stolenItems: Partial<Record<GoodId, number>>) => void;
   completeRobbery: () => void;
   initializeGame: (seed?: number) => void;
-}
-
-// Веса режимов рынков (равные вероятности)
-const MARKET_WEIGHTS: Record<MarketMode, number> = {
-  ALL2: 0, // Убираем режим без изменений цен
-  ONE_CHEAP: 1,
-  TWO_CHEAP: 1,
-  ONE_EXP: 1,
-  CHEAP_EXP: 1
-};
-
-// Генерация случайного режима рынка
-function generateMarketMode(rng: SeededRNG): CityMarket {
-  const modes: MarketMode[] = Object.keys(MARKET_WEIGHTS) as MarketMode[];
-  const weights = modes.map(mode => MARKET_WEIGHTS[mode]);
-
-  // Простой весовой выбор
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-  let random = rng.next() * totalWeight;
-
-  for (let i = 0; i < modes.length; i++) {
-    random -= weights[i];
-    if (random <= 0) {
-      const mode = modes[i];
-
-      switch (mode) {
-        case 'ALL2':
-          return { mode };
-        case 'ONE_CHEAP':
-          return {
-            mode,
-            cheap: [rng.choice(['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine'] as GoodId[])]
-          };
-        case 'TWO_CHEAP': {
-          const goods: GoodId[] = ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine'];
-          const cheap1 = rng.choice(goods);
-          const cheap2 = rng.choice(goods.filter(g => g !== cheap1));
-          return { mode, cheap: [cheap1, cheap2] };
-        }
-        case 'ONE_EXP':
-          return {
-            mode,
-            exp: [rng.choice(['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine'] as GoodId[])]
-          };
-        case 'CHEAP_EXP': {
-          const goods: GoodId[] = ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine'];
-          const cheap = rng.choice(goods);
-          const exp = rng.choice(goods.filter(g => g !== cheap));
-          return { mode, cheap: [cheap], exp: [exp] };
-        }
-      }
-    }
-  }
-
-  return { mode: 'ALL2' };
 }
 
 export const useGameStore = create<GameState>()(
@@ -146,13 +93,13 @@ export const useGameStore = create<GameState>()(
         }
 
         set({
-          world: {
+          world: initializeEvents({
             seed: gameSeed,
             tick: 0,
             cities,
             roads,
             cityStates
-          },
+          }, cities[0].id),
           player: {
             cityId: cities[0].id, // Начинаем с первого города
             inv: initialInv,
@@ -258,35 +205,8 @@ export const useGameStore = create<GameState>()(
           return false; // Не можем сделать тик без ресурсов
         }
 
-        const rng = createRNG(world.seed, world.tick + 1, 'tick');
-
-        // Выбираем 2 случайных города для обновления
-        const cityIds = world.cities.map(c => c.id);
-        const selectedCities: string[] = [];
-
-        for (let i = 0; i < 2; i++) {
-          const available = cityIds.filter(id => !selectedCities.includes(id));
-          if (available.length > 0) {
-            selectedCities.push(rng.choice(available));
-          }
-        }
-
-        // Обновляем рынки выбранных городов
-        const newCityStates = { ...world.cityStates };
-        selectedCities.forEach(cityId => {
-          newCityStates[cityId] = {
-            cityId,
-            market: generateMarketMode(rng),
-            updatedAtTick: world.tick + 1
-          };
-        });
-
         set({
-          world: {
-            ...world,
-            tick: world.tick + 1,
-            cityStates: newCityStates
-          },
+          world: advanceWorld(world),
           player: {
             ...player,
             inv: newInv,
@@ -418,33 +338,8 @@ export const useGameStore = create<GameState>()(
         }
 
         // Automatic tick on travel
-        const rng = createRNG(world.seed, world.tick + 1, 'tick');
-
-        const cityIds = world.cities.map(c => c.id);
-        const selectedCities: string[] = [];
-
-        for (let i = 0; i < 2; i++) {
-          const available = cityIds.filter(id => !selectedCities.includes(id));
-          if (available.length > 0) {
-            selectedCities.push(rng.choice(available));
-          }
-        }
-
-        const newCityStates = { ...world.cityStates };
-        selectedCities.forEach(cityId => {
-          newCityStates[cityId] = {
-            cityId,
-            market: generateMarketMode(rng),
-            updatedAtTick: world.tick + 1
-          };
-        });
-
         set({
-          world: {
-            ...world,
-            tick: world.tick + 1,
-            cityStates: newCityStates
-          },
+          world: advanceWorld(world),
           player: {
             ...player,
             inv: newInv,
@@ -506,33 +401,8 @@ export const useGameStore = create<GameState>()(
         }
 
         // Automatic tick on travel
-        const rng = createRNG(world.seed, world.tick + 1, 'tick');
-
-        const cityIds = world.cities.map(c => c.id);
-        const selectedCities: string[] = [];
-
-        for (let i = 0; i < 2; i++) {
-          const available = cityIds.filter(id => !selectedCities.includes(id));
-          if (available.length > 0) {
-            selectedCities.push(rng.choice(available));
-          }
-        }
-
-        const newCityStates = { ...world.cityStates };
-        selectedCities.forEach(cityId => {
-          newCityStates[cityId] = {
-            cityId,
-            market: generateMarketMode(rng),
-            updatedAtTick: world.tick + 1
-          };
-        });
-
         set({
-          world: {
-            ...world,
-            tick: world.tick + 1,
-            cityStates: newCityStates
-          },
+          world: advanceWorld(world),
           player: {
             ...player,
             inv: newInv,
@@ -701,6 +571,9 @@ export const useGameStore = create<GameState>()(
       completeRobbery: () => {
         const { robbedItems, player, world, robberyTargetCityId } = get();
 
+        if (!robberyTargetCityId) return;
+        const nextWorld = advanceWorld(world);
+
         // Удаляем украденные товары из инвентаря
         const newInv = { ...player.inv };
         Object.entries(robbedItems).forEach(([goodId, count]) => {
@@ -751,77 +624,10 @@ export const useGameStore = create<GameState>()(
           }
         };
 
-        // Проверяем, есть ли хоть что-то в инвентаре
-        if (Object.keys(newInv).length === 0 || Object.values(newInv).every(count => count <= 0)) {
-          // Банкротство - показываем экран банкротства
-          set({
-            isRobbed: false,
-            robbedItems: {},
-            robberyTargetCityId: null,
-            player: updatedPlayer,
-            currentScreen: 'city'
-          });
-          return;
-        }
-
-        // Отладочная информация для банкротства
-        console.log('completeRobbery - newInv after robbery:', newInv);
-        console.log('completeRobbery - remaining items:', Object.entries(newInv).filter(([, count]) => count > 0));
-
-        // Проверяем, может ли игрок продолжать торговлю в целевом городе
-        const targetCityState = world.cityStates[targetCityId];
-        if (targetCityState) {
-          const prices = getAllPrices(targetCityState.market);
-          const waterPrice = prices['water'];
-          const foodPrice = prices['food'];
-
-          // Если у игрока остался только 1 товар, и он дешевый (стоимость 1)
-          // и при этом цена воды больше 1, и цена еды больше 1
-          const remainingItems = Object.entries(newInv).filter(([, count]) => count > 0);
-
-          if (remainingItems.length === 1) {
-            const [onlyGoodId, onlyCount] = remainingItems[0];
-            const onlyGood = onlyGoodId as GoodId;
-            const onlyGoodPrice = prices[onlyGood];
-
-            if (onlyCount === 1 && onlyGoodPrice === 1 && waterPrice > 1 && foodPrice > 1) {
-              // Банкротство - показываем экран банкротства
-              set({
-                isRobbed: false,
-                robbedItems: {},
-                robberyTargetCityId: null,
-                player: updatedPlayer,
-                currentScreen: 'city'
-              });
-              return;
-            }
-          }
-
-          // Дополнительная проверка: если у игрока остался только 1 товар (любой)
-          // и он не может купить воду или еду (стоимость больше 1)
-          if (remainingItems.length === 1) {
-            const [, onlyCount] = remainingItems[0];
-
-            console.log('completeRobbery - checking bankruptcy: onlyCount =', onlyCount, 'waterPrice =', waterPrice, 'foodPrice =', foodPrice);
-
-            // Если у игрока только 1 товар и он не может купить воду или еду
-            if (onlyCount === 1 && waterPrice > 1 && foodPrice > 1) {
-              console.log('completeRobbery - BANKRUPTCY DETECTED!');
-              // Банкротство - показываем экран банкротства
-              set({
-                isRobbed: false,
-                robbedItems: {},
-                robberyTargetCityId: null,
-                player: updatedPlayer,
-                currentScreen: 'city'
-              });
-              return;
-            }
-          }
-        }
-
-        // Нормальное завершение - переходим в целевой город
+        // Advance time and move the player even if the robbery causes bankruptcy.
+        // App checks bankruptcy from the resulting state, including the new market.
         set({
+          world: nextWorld,
           isRobbed: false,
           robbedItems: {},
           robberyTargetCityId: null,

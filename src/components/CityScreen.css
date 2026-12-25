@@ -681,3 +681,22 @@
     margin-bottom: 15px !important;
   }
 }
+/* A short, readable report without changing the barter screen layout. */
+.world-news {
+  width: fit-content;
+  max-width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 6px 12px;
+  border: 1px solid #c79d51;
+  border-radius: 6px;
+  background: rgba(22, 17, 10, 0.9);
+  color: #ffdb9b;
+  font-size: 0.85rem;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.world-news-ended {
+  border-color: #789b72;
+  color: #bfe0ba;
+}

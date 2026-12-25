@@ -565,3 +565,24 @@
         padding: 10px 0;
     }
 }
+.city-event {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 2px 8px;
+    border: 1px solid #c79d51;
+    border-radius: 5px;
+    background: rgba(22, 17, 10, 0.94);
+    color: #ffdb9b;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* More than two indicators may now appear as linked consequences. */
+.city-goods {
+    gap: 3px;
+    top: -66px;
+}
+.good-indicator {
+    width: 54px;
+    height: 54px;
+}

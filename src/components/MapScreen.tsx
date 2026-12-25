@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type Road, type GoodId } from '../lib/types';
+import { activeDrought } from '../lib/worldEvents';
 import { getCityIcon, getGoodImage, getWorldMap } from '../utils/assets';
 import './MapScreen.css';
 
@@ -118,6 +119,7 @@ const MapScreen = () => {
               const position = getCityPosition(city.id);
               const route = getRouteInfo(city.id);
               const cityGoods = getCityGoods(city.id);
+              const drought = activeDrought(world, city.id);
               const cityClass = `city-icon ${isCurrentCity(city.id) ? 'current' : ''} ${isNeighbor(city.id) ? 'neighbor' : ''} ${isSelected(city.id) ? 'selected' : ''}`;
 
               return (
@@ -165,6 +167,11 @@ const MapScreen = () => {
                     }}
                   />
                   <div className="city-name">{city.name}</div>
+                  {drought && (
+                    <div className="city-event" title="Water and food are expensive. End date unknown.">
+                      Drought
+                    </div>
+                  )}
 
                   {/* Информация о маршруте для выбранного соседнего города */}
                   {isSelected(city.id) && route && (
