@@ -5,6 +5,7 @@ import { activeDrought, activeWashout, isRoadClosed } from '../lib/worldEvents';
 import { getRoad } from '../lib/graph';
 import { rationCount } from '../lib/travel';
 import { stockOf } from '../lib/markets';
+import { caravanDelayed, cargoSummary } from '../lib/freight';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
 import './MapScreen.css';
 
@@ -41,12 +42,16 @@ const MapScreen = () => {
   const rations = rationCount(player.inv);
   const canTravel = !!route && !closed && rations >= route.length;
   const cityName = (id: string) => world.cities.find(c => c.id === id)?.name ?? id;
+  const caravans = world.caravans ?? [];
+  const delayed = caravans.filter(caravan => caravanDelayed(world, caravan, road => isRoadClosed(world, road))).length;
+  const inbound = selected ? caravans.filter(caravan => caravan.destination === selected.id) : [];
 
   return (
     <div className="map-screen">
       <header className="map-header">
         <span><strong>{current?.name}</strong> · Day {world.tick}</span>
         {report && <span className="map-closure-news" role="status">Road washed out: {cityName(report.from)} — {cityName(report.to)}</span>}
+        <span className="map-freight-header">Freight: <strong>{caravans.length}</strong> caravans{delayed > 0 && <span className="map-warning"> · {delayed} delayed</span>}</span>
         <span>Rations: <strong>{rations}</strong></span>
       </header>
       <div className="map-scroll">
@@ -58,6 +63,10 @@ const MapScreen = () => {
             const near = road.from === player.cityId || road.to === player.cityId;
             const washed = isRoadClosed(world, road);
             const points = roadPoints(from, to, road);
+            const traffic = caravans.filter(caravan => caravan.leg &&
+              ((caravan.cityId === road.from && caravan.leg.to === road.to) ||
+                (caravan.cityId === road.to && caravan.leg.to === road.from)));
+            const trafficLabel = traffic.map(c => `${cityName(c.origin)} → ${cityName(c.destination)}: ${GOODS[c.good]} ×${c.quantity}`).join('; ');
             return (
               <div key={`${road.from}:${road.to}`} className="map-road-group">
                 {points.slice(1).map((point, i) => (
@@ -66,6 +75,11 @@ const MapScreen = () => {
                 ))}
                 {washed && <span className="road-closed-marker" style={{ left: `${points[2].x*100}%`, top: `${points[2].y*100}%` }}
                   title={`Closed: ${from.name} — ${to.name}`} aria-label={`Road closed: ${from.name} — ${to.name}`}>×</span>}
+                {traffic.length > 0 && <span className={`map-freight-marker ${washed ? 'delayed' : ''}`}
+                  style={{ left: `${points[2].x*100}%`, top: `calc(${points[2].y*100}% - 24px)` }}
+                  title={`${washed ? 'Delayed' : 'In transit'}: ${trafficLabel}`}>
+                  ◆ {traffic.length}
+                </span>}
               </div>
             );
           })}
@@ -118,6 +132,7 @@ const MapScreen = () => {
                 route ? <span>{route.length} day(s) · {route.length} ration(s) · {Math.round(route.risk*100)}% ambush risk</span> :
                 <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
               {route && !closed && !canTravel && <span className="map-warning">Not enough rations for this road</span>}
+              {inbound.length > 0 && <span className="map-inbound">Incoming freight: {cargoSummary(inbound)}</span>}
             </>
           ) : <span>Select a settlement to inspect its route.</span>}
         </div>

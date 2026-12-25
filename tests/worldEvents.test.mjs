@@ -29,7 +29,7 @@ test('drought destroys both ration stocks without mutating the original', () => 
 
 test('initial cause is reproducible, local, persists, and ends without magically refilling stocks', () => {
   for (let seed = 0; seed < 300; seed++) {
-    const source = ensureEconomy(makeWorld(seed));
+    const source = ensureEconomy({ ...makeWorld(seed), roads: [] });
     let world = initializeEvents(source, source.cities[0].id);
     assert.deepEqual(world, initializeEvents(source, source.cities[0].id));
     const event = activeDrought(world);
@@ -67,7 +67,7 @@ test('old saved world receives a cause only as time advances', () => {
 });
 
 test('expiry restores normal production, not lost reserves', () => {
-  const source = ensureEconomy(makeWorld(7));
+  const source = ensureEconomy({ ...makeWorld(7), roads: [] });
   const eventWorld = initializeEvents(source, source.cities[0].id);
   const event = activeDrought(eventWorld);
   const expiring = { ...eventWorld, tick: event.endsAt - 1 };

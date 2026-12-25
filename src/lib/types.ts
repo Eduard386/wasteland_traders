@@ -75,6 +75,24 @@ export interface WashoutEvent extends EventTiming {
 }
 export type WorldEvent = DroughtEvent | WashoutEvent;
 
+// Cargo exists independently of city inventories until it is delivered.
+export interface Caravan {
+  id: string;
+  origin: string;
+  destination: string;
+  good: GoodId;
+  quantity: number;
+  cityId: string; // last settlement reached, or start of current leg
+  leg?: { to: string; length: number; remaining: number };
+}
+
+export interface FreightDelivery {
+  caravanId: string;
+  cityId: string;
+  good: GoodId;
+  quantity: number;
+}
+
 // Мир демо
 export interface World {
   seed: number;
@@ -83,5 +101,7 @@ export interface World {
   roads: Road[];          // не обязателен для MVP логики, но нужен для UI
   cityStates: Record<string, CityState>;
   events?: WorldEvent[]; // optional for saves predating world events
+  caravans?: Caravan[]; // optional for saves before freight
+  deliveries?: FreightDelivery[]; // accepted at warehouses during current day
   washoutIntroduced?: boolean; // legacy saves get first road event on next day
 }

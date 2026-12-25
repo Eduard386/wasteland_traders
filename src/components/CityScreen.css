@@ -89,3 +89,9 @@
   font-weight: 700; color: #fff3d7; background: #17130de0; border-radius: 3px;
   white-space: nowrap;
 }
+.market-freight {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px;
+  color: #e8d8b4; background: #211c12dc; border: 1px solid #8e7951;
+  border-radius: 5px; padding: 4px 9px; font-size: .78rem; text-align: center;
+}
+.freight-delay { color: #ffb49b; }

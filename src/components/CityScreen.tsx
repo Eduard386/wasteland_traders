@@ -3,7 +3,8 @@ import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import { GOODS, type GoodId } from '../lib/types';
 import { GOOD_IDS, ECONOMIES, quoteBasket, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
-import { activeDrought, endedDrought, activeWashout, endedWashout } from '../lib/worldEvents';
+import { activeDrought, endedDrought, activeWashout, endedWashout, isRoadClosed } from '../lib/worldEvents';
+import { caravanDelayed, cargoSummary } from '../lib/freight';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
@@ -159,6 +160,9 @@ const CityScreen = () => {
   const reopened = endedWashout(world);
   const roadEvent = washout ?? reopened;
   const roadNames = roadEvent ? [roadEvent.from, roadEvent.to].map(id => world.cities.find(city => city.id === id)?.name ?? id).join(' — ') : '';
+  const inbound = (world.caravans ?? []).filter(c => c.destination === currentCity.id);
+  const delivered = (world.deliveries ?? []).filter(d => d.cityId === currentCity.id);
+  const delayed = inbound.filter(c => caravanDelayed(world, c, road => isRoadClosed(world, road))).length;
   const isValidTrade = proposeTrade(giveItems, takeItems);
   const feedback = !Object.keys(giveItems).length || !Object.keys(takeItems).length
     ? 'Choose goods to give and take.'
@@ -227,7 +231,7 @@ const CityScreen = () => {
           {roadEvent && (
             <div className={`world-news ${reopened ? 'world-news-ended' : ''}`} role="status">
               <strong>{reopened ? 'Road reopened' : 'Road washed out'} · {roadNames}</strong>
-              {' — '}{reopened ? 'Travel is possible again.' : 'Flood damage blocks passage in either direction. Repair time unknown.'}
+              {' — '}{reopened ? 'Travel is possible again.' : 'Flood damage blocks passage and may delay freight. Repair time unknown.'}
             </div>
           )}
 
@@ -235,6 +239,12 @@ const CityScreen = () => {
           <div className="market-section">
             <h3>Market Goods</h3>
             <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
+            {(inbound.length > 0 || delivered.length > 0) && (
+              <div className="market-freight" aria-live="polite">
+                {delivered.length > 0 && <span>Delivered today: <strong>{cargoSummary(delivered)}</strong></span>}
+                {inbound.length > 0 && <span>Incoming: <strong>{cargoSummary(inbound)}</strong>{delayed > 0 && <span className="freight-delay"> · {delayed} delayed</span>}</span>}
+              </div>
+            )}
             <div className="items-row">
               {renderMarketItems()}
             </div>

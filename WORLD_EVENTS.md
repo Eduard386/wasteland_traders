@@ -24,7 +24,7 @@ an opportunity which still requires time, resources, and an actual trade.
   advances one day per unit of road length, even if attacked; animation callbacks
   only display the already committed outcome. Loading a save does not advance it.
 - Prices retain the three barter tiers but are now entirely stock-derived.
-  NPC deliveries and broader supply-chain recovery are next.
+  NPC deliveries now replenish depleted cities over actual roads.
 
 ## Implemented: road washout
 
@@ -38,14 +38,16 @@ an opportunity which still requires time, resources, and an actual trade.
   around it, trade elsewhere, or wait. Repaired roads reopen automatically.
 - A trip is committed at departure; closures that begin while its days
   elapse affect future departures, not the already committed trip.
-- No artificial price penalty yet: disrupted deliveries will affect stocks
-  once NPC deliveries are implemented.
+- No artificial price penalty: disrupted freight leaves recipient cities
+  with fewer goods. A caravan on a closed segment stops until it reopens;
+  new departures and subsequent legs use open routes, including detours.
+  Prices respond to actual stock, not the event tag.
 
-## Proposed next causes (not implemented)
+## Cause catalogue (implemented and proposed)
 
 | Cause | Direct consequences | Secondary consequences | End / recovery |
 | --- | --- | --- | --- |
-| Flood / road washout (next: economic effects) | One road becomes impassable | Deliveries are interrupted; connected settlements consume their stock | Road repaired or water recedes; restocking is gradual |
+| Flood / road washout (implemented) | One road becomes impassable | Deliveries are interrupted; connected settlements consume their stock | Road repaired or water recedes; restocking is gradual |
 | Drought | Water production falls; crops fail | Food/water stocks decline; neighboring settlements receive more demand | Rain ends the drought; reservoirs and harvests need time |
 | Caravan ambush | A shipment is lost | Destination has shortages, traders choose other routes | Security improves, surviving supply routes replenish stock |
 | Epidemic | Demand for medicine rises | Labor and production decline | Outbreak subsides; normal production returns slowly |

@@ -7,9 +7,9 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | --- | --- |
 | 1. Random generator fixes | Done: full scope keys and reproducible regression tests |
 | 2. Game time and state transitions | In progress: one daily update; travel/robbery committed atomically before animations; save migration |
-| 3. Economy based on actual supply, demand and stocks | In progress: finite city stocks, specialization, daily production and consumption, marginal barter pricing; next NPC deliveries |
-| 4. Random causes with lawful consequences | In progress: drought reduces stocks and production; road washout blocks travel; next delivery disruptions |
-| 5. Asymmetry of creation and destruction | In progress: sudden drought losses and slow replenishment; next cascades, resilience and positive production events |
+| 3. Economy based on actual supply, demand and stocks | In progress: finite city stocks, specialization, daily production and consumption, marginal barter pricing and NPC freight over the road network; next balance and emergent shortages |
+| 4. Random causes with lawful consequences | In progress: drought reduces stocks and production; road washout blocks travel, delays freight in transit and forces detours |
+| 5. Asymmetry of creation and destruction | In progress: sudden drought losses, slow replenishment and delayed supply chains; next resilience and positive production events |
 | 6. Travel, robbery and guards | In progress: route length consumes rations and advances time, route risk applies, payment cannot consume reserved rations; guards still eliminate ambush risk in this interim version |
 | 7. Mass game simulation and balance analysis | Planned: automated seeded agents, property-style checks and survival/economic metrics |
 | 8. Remaining defects and technical debt | Ongoing: trade validation and overlapping inventory fixed; link sharing, additional defects and manual playtests remain |
@@ -34,3 +34,11 @@ barter quotes. Drought destroys half of existing food/water reserves at onset
 and suppresses their production until it ends. Existing saves preserve price
 tiers when initialized to stock quantities. NPC supply chains and road effects
 on freight are the next iteration, not yet implemented.
+
+
+Iteration 6: NPC freight now moves physical units between warehouses. One
+exporting city can dispatch at most one convoy of up to four units per day,
+selecting recipients from demand and outstanding shipments. Roads determine
+travel time; washed-out roads freeze freight already on the segment and
+cause new routes to detour. Market and map surface incoming and delivered
+supplies. Next: revisit travel, robbery, guard reliability and consequences.

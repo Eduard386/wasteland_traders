@@ -1,4 +1,4 @@
-# Local stock economy — iteration 5
+# Local stock economy and freight — iterations 5–6
 
 Every city has six finite inventories (0–24 units per good). A city's
 specialty produces 3 units/day; ordinary production is 1. Normal demand
@@ -31,7 +31,27 @@ their daily production by half (integer-rounded). Prices are never
 overridden by the event. Afterward production resumes at normal rates,
 but stocks remain depleted and need time or trade to recover.
 
-Next: actual NPC shipments, inventory in transit, detours and delayed
-deliveries. Until then, cities with import deficits depend on player
-trade and may run out of certain goods. The numbers are provisional;
-mass player-strategy simulations will tune them later.
+## NPC freight
+
+At the end of each daily stock update, existing caravans move one day along
+their current leg, unload at their destination (as much as will fit), or
+select their next open leg at a junction. A newly dispatched caravan first
+advances on the following day.
+
+Each exporting city can dispatch one single-good caravan per day, carrying
+up to four units from stock above an eight-day local reserve. It prioritizes
+cities below six days of local demand, counting outstanding shipments and
+favoring shorter routes. This is a simplified supply-contract system, not
+autonomous NPC wallets or profit-maximizing traders. Goods in transit cannot
+be bought in either city. All warehouse-to-caravan transfers conserve units.
+
+Road length determines travel time. A washed-out leg pauses progress until
+repairs. Departures and next legs use the shortest currently open path, so
+detours take real extra time. Cargo which does not fit the destination
+warehouse waits there until space is available. There is no cargo loss from
+ambushes, NPC operating costs, or freight trading by players yet. Freight and
+daily delivery reports survive save/load; old saves start with no freight.
+
+The map displays traffic on each road and information about delays; the
+selected city and local market display its inbound goods and deliveries.
+Parameters are provisional; mass player-strategy simulations will tune them.

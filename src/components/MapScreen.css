@@ -112,3 +112,12 @@
 .map-marker.new-settlement { position: relative; }
 .map-marker.new-settlement img { position: absolute; inset: 0; filter: brightness(.57) sepia(.15); }
 .map-initials { z-index: 1; color: #fff4de; text-shadow: 0 2px 5px #000; }
+.map-freight-header { font-size: 12px; color: #e8d8b6; }
+.map-freight-marker {
+  position: absolute; transform: translate(-50%, -50%); z-index: 1;
+  background: #2b2316f2; color: #f5d58a; border: 1px solid #c3a16a;
+  border-radius: 5px; padding: 2px 6px; font: 700 12px/1.2 system-ui, sans-serif;
+  box-shadow: 0 1px 4px #0009; cursor: help; white-space: nowrap;
+}
+.map-freight-marker.delayed { border-color: #d17e60; color: #ffb49b; background: #42231b; }
+.map-inbound { color: #e7d1a1; font-size: 12px; }
