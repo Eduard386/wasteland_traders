@@ -3,6 +3,7 @@ import { createRNG } from './random.ts';
 
 export const GOOD_IDS = Object.keys(GOODS) as GoodId[];
 export const WAREHOUSE_CAPACITY = 24;
+export const CLINIC_DEMAND = 2;
 
 interface CityEconomy {
   produces: GoodId[];
@@ -31,19 +32,19 @@ export function dailyProduction(cityId: string, good: GoodId): number {
 
 // Price is in the old game's barter units. Relative supply, not a random
 // tier roll, determines price. A quote is evaluated for each unit traded.
-export function stockPrice(cityId: string, good: GoodId, count: number, repairParts = 0): 1 | 2 | 4 {
-  const demand = dailyDemand(cityId, good);
+export function stockPrice(cityId: string, good: GoodId, count: number, repairParts = 0, clinicDemand = 0): 1 | 2 | 4 {
+  const demand = dailyDemand(cityId, good) + (good === 'medicine' ? clinicDemand : 0);
   // Repair parts compete with ordinary demand; they are NOT phantom goods.
   // Price counts stock remaining after the outstanding one-time requirement.
   const available = good === 'scrap' ? Math.max(0, count - repairParts) : count;
   return available <= 3 * demand ? 4 : available >= 10 * demand ? 1 : 2;
 }
 
-export function marketFromStock(cityId: string, stock: Stock, repairParts = 0): CityMarket {
+export function marketFromStock(cityId: string, stock: Stock, repairParts = 0, clinicDemand = 0): CityMarket {
   return {
     mode: 'STOCK',
-    cheap: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts) === 1),
-    exp: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts) === 4),
+    cheap: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts, clinicDemand) === 1),
+    exp: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts, clinicDemand) === 4),
   };
 }
 
@@ -71,9 +72,9 @@ export function stockOf(state: CityState): Stock {
   });
 }
 
-export function withStock(state: CityState, stock: Stock, tick = state.updatedAtTick, repairParts = state.repairParts ?? 0): CityState {
-  return { cityId: state.cityId, stock, market: marketFromStock(state.cityId, stock, repairParts),
-    updatedAtTick: tick, ...(repairParts > 0 ? { repairParts } : {}) };
+export function withStock(state: CityState, stock: Stock, tick = state.updatedAtTick, repairParts = state.repairParts ?? 0, clinicDemand = state.clinicDemand ?? 0): CityState {
+  return { cityId: state.cityId, stock, market: marketFromStock(state.cityId, stock, repairParts, clinicDemand),
+    updatedAtTick: tick, ...(repairParts > 0 ? { repairParts } : {}), ...(clinicDemand > 0 ? { clinicDemand } : {}) };
 }
 
 export function ensureEconomy(world: World): World {
@@ -81,8 +82,9 @@ export function ensureEconomy(world: World): World {
     const state = world.cityStates[city.id];
     const failure = world.events?.find(e => e.kind === 'breakdown' && e.cityId === city.id && e.endsAt === null);
     const repairParts = failure?.kind === 'breakdown' ? failure.remainingParts : 0;
+    const clinicDemand = world.events?.some(e => e.kind === 'epidemic' && e.cityId === city.id && e.endsAt === null) ? CLINIC_DEMAND : 0;
     const existing = state ?? initialCityState(city.id, world.seed, world.tick);
-    return [city.id, withStock(existing, stockOf(existing), existing.updatedAtTick, repairParts)];
+    return [city.id, withStock(existing, stockOf(existing), existing.updatedAtTick, repairParts, clinicDemand)];
   }));
   return { ...world, cityStates };
 }
@@ -95,17 +97,18 @@ export function droughtDamage(state: CityState, tick: number): CityState {
   return withStock(state, stock, tick);
 }
 
-export function dailyStockUpdate(state: CityState, tick: number, drought: boolean, offlineGood?: GoodId): CityState {
+export function dailyStockUpdate(state: CityState, tick: number, drought: boolean, offlineGood?: GoodId, epidemicSeverity = 0): CityState {
   const stock = stockOf(state);
   const next = stockRecord(good => {
     const demand = dailyDemand(state.cityId, good);
     let production = dailyProduction(state.cityId, good);
+    if (epidemicSeverity > 0 && production > demand) production = Math.max(1, production - (epidemicSeverity >= 4 ? 2 : 1));
     const affected = drought && (good === 'water' || good === 'food');
     if (good === offlineGood) production = 0;
     else if (affected) production = Math.floor(production / 2);
     // When local production normally meets demand, extra recovery effort adds
     // at most one unit/day until an ordinary reserve has been rebuilt.
-    else if (production === demand && stock[good] < 6 * demand) production++;
+    else if (epidemicSeverity === 0 && production === demand && stock[good] < 6 * demand) production++;
     return Math.max(0, Math.min(WAREHOUSE_CAPACITY, stock[good] + production - demand));
   });
   return withStock(state, next, tick);
@@ -116,7 +119,7 @@ export function dailyStockUpdate(state: CityState, tick: number, drought: boolea
 export function quoteItem(state: CityState, good: GoodId, count: number, side: 'buy' | 'sell'): number {
   const stock = stockOf(state)[good];
   let value = 0;
-  for (let i = 0; i < count; i++) value += stockPrice(state.cityId, good, side === 'buy' ? stock - i : stock + i + 1, state.repairParts ?? 0);
+  for (let i = 0; i < count; i++) value += stockPrice(state.cityId, good, side === 'buy' ? stock - i : stock + i + 1, state.repairParts ?? 0, state.clinicDemand ?? 0);
   return value;
 }
 

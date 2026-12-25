@@ -6,6 +6,7 @@ import { GOOD_IDS, ECONOMIES, quoteBasket, quoteItem, stockOf, WAREHOUSE_CAPACIT
 import { activeDrought, endedDrought, isRoadClosed } from '../lib/worldEvents';
 import { caravanDelayed, cargoSummary } from '../lib/freight';
 import FieldDesk from './FieldDesk';
+import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
 import { activeBreakdown, endedBreakdown } from '../lib/industry';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
@@ -158,6 +159,8 @@ const CityScreen = () => {
 
   const failure = activeBreakdown(world, currentCity.id);
   const recovered = endedBreakdown(world, currentCity.id);
+  const outbreak = activeEpidemic(world, currentCity.id);
+  const reliefFromSickness = endedEpidemic(world, currentCity.id);
 
   const giveValue = tradeValue(giveItems, 'sell');
   const takeValue = tradeValue(takeItems, 'buy');
@@ -190,7 +193,7 @@ const CityScreen = () => {
     >
       {/* Фон города */}
       <div
-        className="city-background"
+        className={`city-background ${outbreak ? "city-sickness" : ""} ${outbreak && outbreak.severity >= 4 ? "city-sickness-severe" : ""}`}
         style={{
           backgroundImage: `url(${getCityImage(currentCity.id)})`
         }}
@@ -239,10 +242,16 @@ const CityScreen = () => {
               : 'The machinery is working again. Production and exports can recover as stocks rebuild.'}</span>
           </div>}
 
+          {(outbreak || reliefFromSickness) && <div className={`world-news clinic-news ${reliefFromSickness ? 'world-news-ended' : ''}`} role="status">
+            <strong>{outbreak ? `Clinic overwhelmed · ${outbreak.severity >= 4 ? 'Severe outbreak' : 'Outbreak'}` : 'Clinic quiet again'}</strong>
+            <span>{outbreak ? 'Shutters are closed. Workers are absent; local output is reduced.' : 'Workers are returning. Empty shelves will take time to refill.'}</span>
+            {outbreak && <span>Clinic needs Medicine ×2 each day · {outbreak.startsAt === world.tick ? 'New cases reported' : `Last treatment: ${outbreak.treatedToday}/2 supplied`} · Stock: {stock?.medicine ?? 0}. Traders can supply the clinic through barter.</span>}
+          </div>}
+
           {/* Market Goods (Top Row) */}
           <div className="market-section">
             <h3>Market Goods</h3>
-            <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => good === failure?.good ? `${GOODS[good]} (offline)` : GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
+            <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => good === failure?.good ? `${GOODS[good]} (offline)` : outbreak ? `${GOODS[good]} (reduced)` : GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
             {(inbound.length > 0 || delivered.length > 0) && (
               <div className="market-freight" aria-live="polite">
                 {delivered.length > 0 && <span>Delivered today: <strong>{cargoSummary(delivered)}</strong></span>}

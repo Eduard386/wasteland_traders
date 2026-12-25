@@ -84,8 +84,8 @@ remote information constraints remain a later iteration.
 ## Atmosphere and simulation backlog (ordered)
 
 1. **More causes and cascades:** workshop breakdown with resource-dependent
-   repair is implemented. Next epidemic
-   (medicine demand, lost labour), warehouse fire (physical inventory
+   repair and epidemic (medicine demand, lost labour, physical caravan
+   transmission) are implemented. Next warehouse fire (physical inventory
    destruction) and positive harvest/workshop output (additional capacity).
    Use actual traffic and scarcity as causal inputs to future raid pressure.
    Each event defines cause, affected entity, onset, ongoing effects, end,
@@ -128,3 +128,27 @@ repairs, 189 waiting days without freight. Later spawn opportunities depend
 on prior repair completion, so aggregate counts are not matched pairs.
 Controlled tests also verify a blocked shipment delays rebuilding and
 lost downstream supply changes prices without a price roll.
+
+## Iteration 10 — epidemics, clinic demand and transmission
+
+A seeded initial outbreak can appear on an eligible day (8% chance).
+Cities with low water or food reserves are three times as likely to be
+selected. Severity is an abstract 1–6 game index. Actual daily treatment
+consumes two medicine units to reduce severity by one; zero treatment
+increases severity by two, partial treatment holds it steady unless
+water or food reserves are low. Specialty output falls, and ordinary reserve
+recovery stops. Treatment can end the outbreak without a predetermined date.
+
+NPC freight requests extra medicine, while convoy legs leaving a sick
+city record exposure. On actual arrival (including at a junction), a
+seeded 10% + 3% per severity point transmission roll can introduce a new
+outbreak. Blocked or destroyed shipments cannot trigger an arrival.
+Clinic demand, severity and exposure survive reload. Local notices, scene
+tint, market quotes, dated broadcasts and intercepted map markers describe
+the consequences. Distinct artwork, player illness and audio are deferred.
+
+50 × 60 no-player economy simulation: 371 local outbreaks in connected
+worlds (206 due to caravans), 358 recovered, 86 severe city-days; isolated
+worlds had 120 outbreaks, 88 recovered and 1,079 severe city-days.
+Freight both transmits the outbreak and delivers medicine; no-route worlds
+are a deliberately extreme comparison, not paired equivalent outbreaks.

@@ -12,8 +12,8 @@ if (![seeds, days].every(n => Number.isSafeInteger(n) && n > 0)) {
 }
 const { cities, roads } = createWorldGraph();
 const counts = {
-  freight: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0 },
-  isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0 },
+  freight: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0 },
+  isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0 },
 };
 for (let seed = 0; seed < seeds; seed++) {
   for (const mode of ['freight', 'isolated']) {
@@ -32,11 +32,21 @@ for (let seed = 0; seed < seeds; seed++) {
         }
         metrics.installedParts += (previous?.id === failure.id ? previous.remainingParts : failure.partsRequired) - failure.remainingParts;
       }
+      for (const event of world.events.filter(e => e.kind === 'epidemic')) {
+        if (event.startsAt === world.tick) { metrics.outbreaks++; if (event.sourceCityId) metrics.transmitted++; }
+        else metrics.medicineUsed += event.treatedToday;
+        if (event.endsAt === world.tick) metrics.recovered++;
+        else {
+          metrics.outbreakDays++;
+          if (event.severity >= 4) metrics.severeDays++;
+          if (event.startsAt < world.tick && event.treatedToday < 2) metrics.untreatedDays++;
+        }
+      }
       for (const state of Object.values(world.cityStates)) for (const good of GOOD_IDS) {
         const quantity = state.stock[good];
         metrics.slots++;
         if (quantity === 0) metrics.empty++;
-        const price = stockPrice(state.cityId, good, quantity, state.repairParts ?? 0);
+        const price = stockPrice(state.cityId, good, quantity, state.repairParts ?? 0, state.clinicDemand ?? 0);
         if (price === 4) metrics.dear++;
         if (price === 1) metrics.cheap++;
       }
@@ -44,6 +54,7 @@ for (let seed = 0; seed < seeds; seed++) {
       metrics.lostUnits += world.freightLosses.filter(l => l.tick === world.tick).reduce((sum,l) => sum + l.quantity, 0);
       metrics.delayedCaravanDays += world.caravans.filter(c => caravanDelayed(world, c, r => isRoadClosed(world, r))).length;
     }
+    metrics.affectedAtEnd += world.events?.filter(e => e.kind === 'epidemic' && e.endsAt === null).length ?? 0;
     if (world.events?.some(e => e.kind === 'breakdown' && e.endsAt === null)) metrics.unrepairedAtEnd++;
   }
 }

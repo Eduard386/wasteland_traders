@@ -20,7 +20,9 @@ export function publishRadio(world: World): World {
         ? { ...timing, kind: event.kind, change, cityId: event.cityId }
         : event.kind === 'breakdown'
           ? { ...timing, kind: event.kind, change, cityId: event.cityId, good: event.good, partsRequired: event.partsRequired }
-          : { ...timing, kind: event.kind, change, from: event.from, to: event.to };
+          : event.kind === 'epidemic'
+            ? { ...timing, kind: event.kind, change, cityId: event.cityId, ...(event.sourceCityId ? { sourceCityId: event.sourceCityId } : {}) }
+            : { ...timing, kind: event.kind, change, from: event.from, to: event.to };
       reports.set(id, report);
     }
   }
@@ -63,6 +65,11 @@ export function lastBreakdownReport(player: Player, cityId: string) {
     .sort((a,b) => b.day - a.day)[0];
 }
 
+export function lastEpidemicReport(player: Player, cityId: string) {
+  return (player.reports ?? []).filter(r => r.kind === 'epidemic' && r.cityId === cityId)
+    .sort((a,b) => b.day - a.day)[0];
+}
+
 export function estimatedRoadRisk(player: Player, road: Road): number {
   const report = lastRaidReport(player, road);
   return report?.kind === 'raiders' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
@@ -76,6 +83,9 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'breakdown') return r.change === 'started'
     ? { title: `Workshop failure · ${name(r.cityId)}`, detail: `${GOODS[r.good]} production has stopped. The mechanics need Scrap ×${r.partsRequired} for replacement parts and time to rebuild. Existing stocks are all that remain.` }
     : { title: `Workshop running again · ${name(r.cityId)}`, detail: `Mechanics have repaired the machinery. ${GOODS[r.good]} production is resuming; inventories still need to rebuild.` };
+  if (r.kind === 'epidemic') return r.change === 'started'
+    ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic is overflowing. Medicine is urgently needed; workshops are short of hands.${r.sourceCityId ? ` Cases appeared after a convoy arrived from ${name(r.sourceCityId)}.` : ''}` }
+    : { title: `Clinic quiet again · ${name(r.cityId)}`, detail: 'The outbreak has subsided. Workers are returning; depleted warehouses still need to recover.' };
   const road = `${name(r.from)} — ${name(r.to)}`;
   if (r.kind === 'washout') return r.change === 'started'
     ? { title: `Road washed out · ${road}`, detail: 'Flood damage has blocked the road. Caravans are stranded; use another route.' }

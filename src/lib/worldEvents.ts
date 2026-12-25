@@ -1,5 +1,6 @@
 import { createRNG } from './random.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
+import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
 import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
@@ -110,9 +111,9 @@ export function advanceWorld(world: World): World {
     if (raid) events.push(raid);
   }
   nextWorld.washoutIntroduced = true;
-  nextWorld = advanceIndustry(nextWorld);
+  nextWorld = advanceEpidemics(advanceIndustry(nextWorld));
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
-    nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good);
+    nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
   }
   return publishRadio(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)));
 }

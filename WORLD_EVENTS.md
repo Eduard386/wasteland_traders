@@ -93,7 +93,7 @@ an opportunity which still requires time, resources, and an actual trade.
 | Drought | Water production falls; crops fail | Food/water stocks decline; neighboring settlements receive more demand | Rain ends the drought; reservoirs and harvests need time |
 | Raiders / caravan ambush (implemented) | Higher risk on a road; cargo may be lost | Destination receives fewer supplies and scarcity can grow | Raiders leave; surviving supplies and production replenish stock |
 | Industrial breakdown (implemented) | Production and new exports stop; physical parts consumed | Scarcity spreads downstream; scrap imports compete with other demand | Parts delivered and installed; labour restores output |
-| Epidemic | Demand for medicine rises | Labor and production decline | Outbreak subsides; normal production returns slowly |
+| Epidemic (implemented) | Clinic consumes medicine; local specialty output drops | Convoy arrivals can spread illness; medicine shortages prolong it | Sufficient treatment lowers severity to zero; stock must recover |
 | Good harvest | Food production rises | Local surplus and cheaper food, export opportunities | Surplus consumed or shipped; no gift of money |
 | Workshop recovery | Fuel/scrap production resumes | More goods available for trading | Normal production resumes; no immediate wealth |
 
@@ -118,7 +118,7 @@ last 200 reports, and the journal retains up to 300 personal entries.
   still make the actual hazard greater. Guard payment is based on baseline
   danger so neither reading nor hidden threats alter the price; guards
   reduce actual hazard and conditional losses regardless of player intel.
-- Local drought can be observed directly. Remote drought, breakdown and raid markers
+- Local drought can be observed directly. Remote drought, breakdown, epidemic and raid markers
   are based on received reports, with dates where appropriate.
 - Physical road closures, current freight and market stock are still
   public for usability. Later: geographic news propagation, aged reports,
@@ -142,3 +142,30 @@ wealth. Recovery is slower than damage: stocks can be lost in one incident
 but must be restored by production or trade. Prudence reduces exposure
 (reserves, routes, guards); it cannot eliminate all risk. Tune frequencies,
 severity, costs, and recovery using seeded simulations, not arbitrary penalties.
+
+## Epidemic: resource-dependent recovery and physical propagation
+
+The fictional illness is an abstract severity index, not a medical model.
+It starts through a seeded 8% eligible-day roll when no other outbreak
+remains in the event list; low food/water stocks weight selection. An
+initial outbreak has severity 3–4, a convoy-introduced one severity 2.
+On each following day, the clinic consumes up to two actual medicine
+units. Two units reduce severity by one; zero increases it by two. One
+unit stabilizes the outbreak except when food or water stocks are at most
+three, when severity rises by one. Severity is capped at six, and reaching
+zero ends the event. Recovery does not replace missing goods.
+
+Local specialty production is reduced by one unit, or two at severity
+four or greater; ordinary reserve-rebuilding bonuses are suspended.
+Drought and workshop failures remain effective at the same time.
+When a caravan departs an affected city, its leg stores exposure severity.
+Only physical arrival at another settlement can cause transmission, with
+a seeded probability of 10% plus 3% per exposure point. It does not repeat
+during waiting or unloading. An outbreak is not duplicated in an already
+affected city or on the day of recovery. Players are not infected in this
+iteration; the only direct external transmission mechanism is NPC freight.
+
+Clinic notices report treatment and stock in the city. Reports of onset
+and recovery travel via radio, including origin of convoy-linked cases.
+The local background tint responds to severity; remote markers need
+intercepted observations. Original event artwork and audio remain planned.

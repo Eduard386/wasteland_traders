@@ -6,6 +6,7 @@ import {
   activeDrought, endedDrought, advanceWorld, initializeEvents,
   activeWashout, endedWashout, isRoadClosed,
 } from '../src/lib/worldEvents.ts';
+import { activeEpidemic } from '../src/lib/epidemic.ts';
 import { resolveTrip, quoteGuards } from '../src/lib/travel.ts';
 
 function makeWorld(seed) {
@@ -47,9 +48,9 @@ test('initial cause is reproducible, local, persists, and ends without magically
       const next = advanceWorld(world);
       assert.equal(next.tick, world.tick + 1);
       assert.deepEqual(next, advanceWorld(JSON.parse(JSON.stringify(world))));
-      // A concurrent industrial breakdown may consume scrap or halt a
-      // different good; isolate the drought's affected goods in this test.
-      const expected = dailyStockUpdate(before, next.tick, next.tick < event.endsAt);
+      // Concurrent epidemics also reduce local production. Verify the combined
+      // drought and labour effects rather than assuming independent stock rolls.
+      const expected = dailyStockUpdate(before, next.tick, next.tick < event.endsAt, undefined, activeEpidemic(next, event.cityId)?.severity);
       for (const good of ['water', 'food']) assert.equal(next.cityStates[event.cityId].stock[good], expected.stock[good]);
       world = next;
     }
@@ -75,7 +76,7 @@ test('expiry restores normal production, not lost reserves', () => {
   const event = activeDrought(eventWorld);
   const expiring = { ...eventWorld, tick: event.endsAt - 1 };
   const next = advanceWorld(expiring);
-  const expected = dailyStockUpdate(expiring.cityStates[event.cityId], next.tick, false);
+  const expected = dailyStockUpdate(expiring.cityStates[event.cityId], next.tick, false, undefined, activeEpidemic(next, event.cityId)?.severity);
   for (const good of ['water', 'food']) assert.equal(next.cityStates[event.cityId].stock[good], expected.stock[good]);
   assert.equal(activeDrought(next), undefined);
 });

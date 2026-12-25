@@ -40,6 +40,7 @@ export interface CityState {
   updatedAtTick: number;
   stock?: Stock; // absent only in legacy saves
   repairParts?: number; // outstanding one-off scrap demand, derived from active breakdown
+  clinicDemand?: number; // additional medicine units needed per day during an outbreak
   // Legacy price-overlay field, discarded during migration.
   baseMarket?: CityMarket;
 }
@@ -93,7 +94,18 @@ export interface BreakdownEvent {
   remainingParts: number;
   workDaysRemaining: number;
 }
-export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | BreakdownEvent;
+// Fictional outbreak; severity is a game pressure index, not a population count.
+export interface EpidemicEvent {
+  id: string;
+  kind: 'epidemic';
+  cityId: string;
+  startsAt: number;
+  endsAt: number | null;
+  severity: number;
+  treatedToday: number;
+  sourceCityId?: string;
+}
+export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | BreakdownEvent | EpidemicEvent;
 
 // Cargo exists independently of city inventories until it is delivered.
 export interface Caravan {
@@ -103,7 +115,7 @@ export interface Caravan {
   good: GoodId;
   quantity: number;
   cityId: string; // last settlement reached, or start of current leg
-  leg?: { to: string; length: number; remaining: number };
+  leg?: { to: string; length: number; remaining: number; exposure?: number };
 }
 
 export interface FreightDelivery {
@@ -146,6 +158,7 @@ interface RadioObservation {
 }
 export type RadioReport =
   | (RadioObservation & { kind: 'breakdown'; change: 'started' | 'ended'; cityId: string; good: GoodId; partsRequired: number })
+  | (RadioObservation & { kind: 'epidemic'; change: 'started' | 'ended'; cityId: string; sourceCityId?: string })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'washout' | 'raiders'; change: 'started' | 'ended'; from: string; to: string })
   | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; destination: string; good: GoodId; quantity: number });

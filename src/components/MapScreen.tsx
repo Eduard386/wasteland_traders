@@ -7,8 +7,9 @@ import { rationCount } from '../lib/travel';
 import { GOOD_IDS, stockOf } from '../lib/markets';
 import { caravanDelayed, cargoSummary } from '../lib/freight';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
-import { estimatedRoadRisk, lastDroughtReport, lastRaidReport, lastBreakdownReport } from '../lib/radio';
+import { estimatedRoadRisk, lastDroughtReport, lastRaidReport, lastBreakdownReport, lastEpidemicReport } from '../lib/radio';
 import FieldDesk from './FieldDesk';
+import { activeEpidemic } from '../lib/epidemic';
 import { activeBreakdown } from '../lib/industry';
 import './MapScreen.css';
 
@@ -134,7 +135,11 @@ const MapScreen = () => {
             const failureReport = lastBreakdownReport(player, city.id);
             const knownFailure = city.id === player.cityId ? failure :
               failureReport?.kind === 'breakdown' && failureReport.change === 'started' ? failureReport : undefined;
+            const outbreakReport = lastEpidemicReport(player, city.id);
+            const knownOutbreak = city.id === player.cityId ? activeEpidemic(world, city.id) :
+              outbreakReport?.kind === 'epidemic' && outbreakReport.change === 'started' ? outbreakReport : undefined;
             const eventLabels = [
+              knownOutbreak ? `Sickness${city.id !== player.cityId ? ` · D${outbreakReport?.day}` : ''}` : null,
               drought ? city.id === player.cityId ? 'Drought' : `Drought · D${droughtReport?.day}` : null,
               knownFailure ? `${GOODS[knownFailure.good]} halted${city.id !== player.cityId ? ` · D${failureReport?.day}` : ''}` : null,
             ].filter(Boolean);

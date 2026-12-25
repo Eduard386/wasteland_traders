@@ -1,5 +1,6 @@
 import { getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
+import { activeEpidemic, transmitAtArrival } from './epidemic.ts';
 import { activeBreakdown } from './industry.ts';
 import { roadRisk, freightRisk } from './roadThreat.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
@@ -63,7 +64,14 @@ export function cargoSummary(cargo: Pick<Caravan, 'good' | 'quantity'>[]): strin
 // A blocked leg freezes in place; at junctions a fresh open route is chosen.
 // At the destination, cargo which cannot fit remains queued, not destroyed.
 export function advanceFreight(world: World, closed: RoadClosed): World {
-  const cityStates = { ...world.cityStates };
+  let cityStates = { ...world.cityStates };
+  let events = world.events;
+  const epidemicWorld = () => ({ ...world, events, cityStates });
+  const exposureAt = (cityId: string) => activeEpidemic(epidemicWorld(), cityId)?.severity;
+  const legFor = (cityId: string, first: Route['first']) => {
+    const exposure = exposureAt(cityId);
+    return { ...first, remaining: first.length, ...(exposure ? { exposure } : {}) };
+  };
   const caravans: Caravan[] = [];
   const deliveries: FreightDelivery[] = [];
   const freightLosses: FreightLoss[] = (world.freightLosses ?? []).filter(loss => loss.tick >= world.tick - 2);
@@ -96,6 +104,9 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
         caravans.push(caravan);
         continue;
       }
+      const arrived = transmitAtArrival(epidemicWorld(), caravan.id, caravan.cityId, caravan.leg.to, caravan.leg.exposure);
+      events = arrived.events;
+      cityStates = arrived.cityStates;
       caravan.cityId = caravan.leg.to;
       delete caravan.leg;
     }
@@ -111,7 +122,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
       if (caravan.quantity > 0) caravans.push(caravan);
     } else {
       const next = route(caravan.cityId, caravan.destination);
-      if (next) caravan.leg = { ...next.first, remaining: next.first.length };
+      if (next) caravan.leg = legFor(caravan.cityId, next.first);
       caravans.push(caravan);
     }
   }
@@ -133,13 +144,14 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
       if (good === offlineGood) continue; // retain local reserves during the outage
       if (dailyProduction(origin, good) <= dailyDemand(origin, good)) continue;
       const available = sourceStock[good] - EXPORT_RESERVE_DAYS * dailyDemand(origin, good)
-        - (good === 'scrap' ? originState.repairParts ?? 0 : 0);
+        - (good === 'scrap' ? originState.repairParts ?? 0 : good === 'medicine' ? 2 * (originState.clinicDemand ?? 0) : 0);
       if (available <= 0) continue;
       for (const destination of ids) {
         if (destination === origin) continue;
         const demand = dailyDemand(destination, good);
         const repairDemand = good === 'scrap' ? cityStates[destination].repairParts ?? 0 : 0;
-        const deficit = TARGET_RESERVE_DAYS * demand + repairDemand
+        const clinicReserve = good === 'medicine' ? 3 * (cityStates[destination].clinicDemand ?? 0) : 0;
+        const deficit = TARGET_RESERVE_DAYS * demand + repairDemand + clinicReserve
           - stockOf(cityStates[destination])[good] - (incoming.get(key(destination, good)) ?? 0);
         if (deficit <= 0) continue;
         const path = route(origin, destination);
@@ -156,11 +168,11 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
       cityStates[origin] = withStock(originState, { ...sourceStock, [good]: sourceStock[good] - quantity });
       const caravan: Caravan = {
         id: `freight:${world.tick}:${origin}`, origin, destination, good, quantity, cityId: origin,
-        leg: { ...path.first, remaining: path.first.length },
+        leg: legFor(origin, path.first),
       };
       caravans.push(caravan);
       addIncoming(caravan);
     }
   }
-  return { ...world, cityStates, caravans, deliveries, freightLosses };
+  return { ...world, ...(events ? { events } : {}), cityStates, caravans, deliveries, freightLosses };
 }

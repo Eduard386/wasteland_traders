@@ -72,3 +72,14 @@ stock boundaries, no same-city round-trip profit is introduced.
 All goods actually sold or delivered remain in the warehouse until the
 next daily repair step. A successful repair resumes ordinary production
 and exports after labour; it does not add inventory or erase other causes.
+
+## Recurring clinic demand
+
+During an epidemic the clinic consumes up to two additional medicine
+units from the actual warehouse before normal daily production and use.
+Medicine prices compare stock to ordinary demand plus clinic demand.
+Freight targets add three days of clinic demand (six units); an affected
+exporter retains two extra clinic days (four units). Other goods still
+use ordinary stock pricing, except existing workshop repair demand.
+Trade and deliveries enter the same warehouses and can fund treatment on
+a following day. No stock is created by the event or its recovery.
