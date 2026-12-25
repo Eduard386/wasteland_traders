@@ -6,8 +6,6 @@ const BankruptcyScreen = () => {
     const { initializeGame } = useGameStore();
 
     const handleNewGame = () => {
-        // Очищаем localStorage (куки)
-        localStorage.clear();
         // Начинаем новую игру
         initializeGame();
     };

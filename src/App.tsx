@@ -9,7 +9,7 @@ import RobbedScreen from './components/RobbedScreen';
 import './App.css';
 
 function App() {
-  const { world, initializeGame, currentScreen, isBankrupt, selectedCityId, robbedItems } = useGameStore();
+  const { world, initializeGame, currentScreen, isBankrupt, selectedCityId, robbedItems, completeTravel, completeRobbery } = useGameStore();
 
   // Инициализация игры при первом запуске
   useEffect(() => {
@@ -19,7 +19,8 @@ function App() {
   }, [world.cities.length, initializeGame]);
 
   // Проверяем банкротство
-  if (isBankrupt()) {
+  if (!world.cities.length) return <div>Loading...</div>;
+  if (currentScreen !== 'travel' && currentScreen !== 'robbed' && isBankrupt()) {
     return <BankruptcyScreen />;
   }
 
@@ -49,20 +50,14 @@ function App() {
       case 'travel':
         return (
           <TravelScreen
-            onComplete={() => {
-              const { completeTravel } = useGameStore.getState();
-              completeTravel();
-            }}
+            onComplete={completeTravel}
           />
         );
       case 'robbed':
         return (
           <RobbedScreen
             stolenItems={robbedItems}
-            onComplete={() => {
-              const { completeRobbery } = useGameStore.getState();
-              completeRobbery();
-            }}
+            onComplete={completeRobbery}
           />
         );
       default:

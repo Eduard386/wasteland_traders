@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { World, Player, CityState, GoodId } from '../lib/types';
-import { createWorldGraph } from '../lib/graph';
-import { createRNG } from '../lib/random';
-import { generateMarketMode } from '../lib/markets';
-import { advanceWorld, initializeEvents } from '../lib/worldEvents';
-import { getAllPrices } from '../lib/values';
+import type { World, Player, CityState, GoodId } from '../lib/types.ts';
+import { createWorldGraph } from '../lib/graph.ts';
+import { createRNG } from '../lib/random.ts';
+import { generateMarketMode } from '../lib/markets.ts';
+import { advanceWorld, initializeEvents } from '../lib/worldEvents.ts';
+import { getAllPrices } from '../lib/values.ts';
+import { consumeRations, rationCount, resolveTrip } from '../lib/travel.ts';
+import { expandWorld } from '../lib/migration.ts';
 
 interface GameState {
   // Состояние
@@ -13,11 +15,8 @@ interface GameState {
   player: Player;
   currentScreen: 'city' | 'map' | 'guards' | 'travel' | 'robbed';
   selectedCityId: string | null;
-  isTraveling: boolean;
-  travelToCityId: string | null;
   isRobbed: boolean;
   robbedItems: Partial<Record<GoodId, number>>;
-  robberyTargetCityId: string | null;
 
   // Экшены
   canSpendResource: () => boolean;
@@ -26,13 +25,10 @@ interface GameState {
   doTick: () => boolean;
   proposeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
   executeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
-  travel: (toCityId: string) => boolean;
-  travelWithGuards: (toCityId: string, paymentItems: Partial<Record<GoodId, number>>) => boolean;
   setScreen: (screen: 'city' | 'map' | 'guards' | 'travel' | 'robbed') => void;
   setSelectedCity: (cityId: string | null) => void;
-  startTravel: (toCityId: string) => void;
+  startTravel: (toCityId: string, guarded?: boolean) => boolean;
   completeTravel: () => void;
-  startRobbery: (stolenItems: Partial<Record<GoodId, number>>) => void;
   completeRobbery: () => void;
   initializeGame: (seed?: number) => void;
 }
@@ -54,11 +50,8 @@ export const useGameStore = create<GameState>()(
       },
       currentScreen: 'city',
       selectedCityId: null,
-      isTraveling: false,
-      travelToCityId: null,
       isRobbed: false,
       robbedItems: {},
-      robberyTargetCityId: null,
 
       // Инициализация игры
       initializeGame: (seed?: number) => {
@@ -109,19 +102,17 @@ export const useGameStore = create<GameState>()(
               lastCityId: cities[0].id
             }
           },
-          currentScreen: 'city'
+          currentScreen: 'city',
+          selectedCityId: null,
+          isRobbed: false,
+          robbedItems: {}
         });
 
         // console.log('Game initialized with cities:', cities.map(c => ({ id: c.id, name: c.name })));
       },
 
       // Функция для проверки наличия ресурсов
-      canSpendResource: () => {
-        const { player } = get();
-        const waterCount = player.inv['water'] || 0;
-        const foodCount = player.inv['food'] || 0;
-        return waterCount > 0 || foodCount > 0;
-      },
+      canSpendResource: () => rationCount(get().player.inv) > 0,
 
       // Функция для проверки банкротства
       isBankrupt: () => {
@@ -164,35 +155,8 @@ export const useGameStore = create<GameState>()(
 
       // Функция для траты ресурсов (вода или еда)
       spendResource: () => {
-        const { player, world } = get();
-        const newInv = { ...player.inv };
-        const waterCount = newInv['water'] || 0;
-        const foodCount = newInv['food'] || 0;
-
-        if (waterCount > 0 && foodCount > 0) {
-          // Если есть и вода и еда - тратим случайную
-          const rng = createRNG(world.seed, world.tick, 'resource');
-          if (rng.next() < 0.5) {
-            newInv['water'] = waterCount - 1;
-            if (newInv['water'] <= 0) delete newInv['water'];
-          } else {
-            newInv['food'] = foodCount - 1;
-            if (newInv['food'] <= 0) delete newInv['food'];
-          }
-        } else if (waterCount > 0) {
-          // Если есть только вода - тратим воду
-          newInv['water'] = waterCount - 1;
-          if (newInv['water'] <= 0) delete newInv['water'];
-        } else if (foodCount > 0) {
-          // Если есть только еда - тратим еду
-          newInv['food'] = foodCount - 1;
-          if (newInv['food'] <= 0) delete newInv['food'];
-        } else {
-          // Если нет ни воды ни еды - возвращаем false
-          return false;
-        }
-
-        return newInv;
+        const { world, player } = get();
+        return consumeRations(player.inv, 1, world.seed, world.tick) ?? false;
       },
 
       // Тик рынков
@@ -321,327 +285,51 @@ export const useGameStore = create<GameState>()(
         return true;
       },
 
-      // Путешествие
-      travel: (toCityId: string) => {
-        const { world, player } = get();
-        const road = world.roads.find(r =>
-          (r.from === player.cityId && r.to === toCityId) ||
-          (r.from === toCityId && r.to === player.cityId)
-        );
+      setScreen: (screen) => set({ currentScreen: screen }),
+      setSelectedCity: (cityId) => set({ selectedCityId: cityId }),
 
-        if (!road) return false;
-
-        // Проверяем и тратим ресурсы
-        const newInv = get().spendResource();
-        if (newInv === false) {
-          return false; // Не можем путешествовать без ресурсов
-        }
-
-        // Automatic tick on travel
+      // Resolve and persist the entire trip before playing the animation.
+      // Reloading or duplicate animation callbacks cannot reroll the outcome.
+      startTravel: (toCityId, guarded = false) => {
+        const { world, player, currentScreen } = get();
+        if (currentScreen !== (guarded ? 'guards' : 'map')) return false;
+        const result = resolveTrip(world, player, toCityId, guarded);
+        if (!result) return false;
         set({
-          world: advanceWorld(world),
-          player: {
-            ...player,
-            inv: newInv,
-            cityId: toCityId,
-            tradeLimits: {
-              boughtItems: {},
-              soldItems: {},
-              lastCityId: toCityId
-            }
-          },
-          currentScreen: 'city'
-        });
-
-        return true;
-      },
-
-      // Путешествие с охраной
-      travelWithGuards: (toCityId: string, paymentItems: Partial<Record<GoodId, number>>) => {
-        const { world, player } = get();
-        const road = world.roads.find(r =>
-          (r.from === player.cityId && r.to === toCityId) ||
-          (r.from === toCityId && r.to === player.cityId)
-        );
-
-        if (!road) return false;
-
-        // Убираем товары для оплаты из инвентаря
-        // eslint-disable-next-line prefer-const
-        let newInv = { ...player.inv };
-        for (const [goodId, count] of Object.entries(paymentItems)) {
-          newInv[goodId as GoodId] = (newInv[goodId as GoodId] || 0) - count;
-          if ((newInv[goodId as GoodId] || 0) <= 0) {
-            delete newInv[goodId as GoodId];
-          }
-        }
-
-        // Потребление ресурсов за тик (как при обычном путешествии)
-        const hasWater = (newInv['water'] || 0) > 0;
-        const hasFood = (newInv['food'] || 0) > 0;
-
-        if (hasWater && hasFood) {
-          // Если есть и вода и еда, случайно потребляем одну
-          const rng = createRNG(world.seed, world.tick, 'resource');
-          if (rng.bool(0.5)) {
-            newInv['water'] = (newInv['water'] || 0) - 1;
-            if ((newInv['water'] || 0) <= 0) delete newInv['water'];
-          } else {
-            newInv['food'] = (newInv['food'] || 0) - 1;
-            if ((newInv['food'] || 0) <= 0) delete newInv['food'];
-          }
-        } else if (hasWater) {
-          // Если есть только вода, потребляем воду
-          newInv['water'] = (newInv['water'] || 0) - 1;
-          if ((newInv['water'] || 0) <= 0) delete newInv['water'];
-        } else if (hasFood) {
-          // Если есть только еда, потребляем еду
-          newInv['food'] = (newInv['food'] || 0) - 1;
-          if ((newInv['food'] || 0) <= 0) delete newInv['food'];
-        }
-
-        // Automatic tick on travel
-        set({
-          world: advanceWorld(world),
-          player: {
-            ...player,
-            inv: newInv,
-            cityId: toCityId,
-            tradeLimits: {
-              boughtItems: {},
-              soldItems: {},
-              lastCityId: toCityId
-            }
-          },
-          currentScreen: 'city'
-        });
-
-        return true;
-      },
-
-      // Смена экрана
-      setScreen: (screen: 'city' | 'map' | 'guards' | 'travel' | 'robbed') => {
-        set({ currentScreen: screen });
-      },
-
-      // Установка выбранного города
-      setSelectedCity: (cityId: string | null) => {
-        set({ selectedCityId: cityId });
-      },
-
-      // Начать путешествие
-      startTravel: (toCityId: string) => {
-        set({
-          isTraveling: true,
-          travelToCityId: toCityId,
+          world: result.world,
+          player: result.player,
+          selectedCityId: null,
+          isRobbed: result.ambushed,
+          robbedItems: result.stolenItems,
           currentScreen: 'travel'
         });
+        return true;
       },
 
-      // Завершить путешествие
       completeTravel: () => {
-        const { travelToCityId, world, player } = get();
-        if (travelToCityId) {
-          // 50% шанс ограбления
-          const rng = createRNG(world.seed, world.tick, 'robbery');
-          const isRobbed = rng.next() < 0.5;
-
-          if (isRobbed) {
-            // Рассчитываем украденные товары
-            const currentCityState = world.cityStates[player.cityId];
-            if (currentCityState) {
-              const prices = getAllPrices(currentCityState.market);
-
-              // Рассчитываем общую стоимость инвентаря (за вычетом потраченной еды/воды)
-              const invAfterTravel = { ...player.inv };
-              const hasWater = (invAfterTravel['water'] || 0) > 0;
-              const hasFood = (invAfterTravel['food'] || 0) > 0;
-
-              if (hasWater && hasFood) {
-                // Случайно выбираем что потратить
-                if (rng.next() < 0.5) {
-                  invAfterTravel['water'] = (invAfterTravel['water'] || 0) - 1;
-                  if ((invAfterTravel['water'] || 0) <= 0) delete invAfterTravel['water'];
-                } else {
-                  invAfterTravel['food'] = (invAfterTravel['food'] || 0) - 1;
-                  if ((invAfterTravel['food'] || 0) <= 0) delete invAfterTravel['food'];
-                }
-              } else if (hasWater) {
-                invAfterTravel['water'] = (invAfterTravel['water'] || 0) - 1;
-                if ((invAfterTravel['water'] || 0) <= 0) delete invAfterTravel['water'];
-              } else if (hasFood) {
-                invAfterTravel['food'] = (invAfterTravel['food'] || 0) - 1;
-                if ((invAfterTravel['food'] || 0) <= 0) delete invAfterTravel['food'];
-              }
-
-              // Рассчитываем общую стоимость
-              const totalValue = Object.entries(invAfterTravel).reduce((total, [goodId, count]) => {
-                return total + (count * (prices[goodId as GoodId] || 2));
-              }, 0);
-
-              // Игрок теряет 2/3 стоимости
-              const stolenValue = Math.floor(totalValue * 2 / 3);
-
-              // Рассчитываем какие товары украсть
-              const stolenItems: Partial<Record<GoodId, number>> = {};
-              let currentStolenValue = 0;
-
-              // Сортируем товары по цене (от дорогих к дешевым)
-              const sortedItems = Object.entries(invAfterTravel)
-                .map(([goodId, count]) => ({ goodId: goodId as GoodId, count, price: prices[goodId as GoodId] }))
-                .sort((a, b) => b.price - a.price);
-
-              // Если у игрока остается только 1 товар и его стоимость меньше 2, то крадем его полностью
-              if (sortedItems.length === 1 && sortedItems[0].count === 1 && sortedItems[0].price < 2) {
-                stolenItems[sortedItems[0].goodId] = 1;
-              } else {
-                // Обычная логика ограбления
-                for (const item of sortedItems) {
-                  if (currentStolenValue >= stolenValue) break;
-
-                  const remainingValue = stolenValue - currentStolenValue;
-                  let maxItemsNeeded = Math.floor(remainingValue / item.price);
-
-                  // Если у игрока всего 1 товар и нужно украсть что-то, берем этот товар
-                  if (sortedItems.length === 1 && item.count === 1 && maxItemsNeeded === 0) {
-                    maxItemsNeeded = 1;
-                  }
-
-                  const itemsToTake = Math.min(maxItemsNeeded, item.count);
-
-                  if (itemsToTake > 0) {
-                    stolenItems[item.goodId] = itemsToTake;
-                    currentStolenValue += itemsToTake * item.price;
-                  }
-                }
-              }
-
-              // Определяем какой ресурс потратим на путешествие
-              let resourceToSpend: 'water' | 'food' | null = null;
-              if (hasWater && hasFood) {
-                // Случайно выбираем что потратить
-                resourceToSpend = rng.next() < 0.5 ? 'water' : 'food';
-              } else if (hasWater) {
-                resourceToSpend = 'water';
-              } else if (hasFood) {
-                resourceToSpend = 'food';
-              }
-
-              // Обновляем invAfterTravel с учетом потраченного ресурса
-              if (resourceToSpend) {
-                invAfterTravel[resourceToSpend] = (invAfterTravel[resourceToSpend] || 0) - 1;
-                if ((invAfterTravel[resourceToSpend] || 0) <= 0) {
-                  delete invAfterTravel[resourceToSpend];
-                }
-              }
-
-              // Отладочная информация
-              console.log('completeTravel - stolenItems:', stolenItems);
-              console.log('completeTravel - invAfterTravel:', invAfterTravel);
-              console.log('completeTravel - totalValue:', totalValue);
-              console.log('completeTravel - stolenValue:', stolenValue);
-
-              // Начинаем ограбление
-              get().startRobbery(stolenItems);
-            }
-          } else {
-            // Безопасное путешествие
-            get().travel(travelToCityId);
-          }
-
-          set({
-            isTraveling: false,
-            travelToCityId: null
-          });
-        }
+        if (get().currentScreen !== 'travel') return;
+        set({ currentScreen: get().isRobbed ? 'robbed' : 'city' });
       },
 
-      // Начать ограбление
-      startRobbery: (stolenItems: Partial<Record<GoodId, number>>) => {
-        const { travelToCityId } = get();
-        set({
-          isRobbed: true,
-          robbedItems: stolenItems,
-          robberyTargetCityId: travelToCityId,
-          currentScreen: 'robbed'
-        });
-      },
-
-      // Завершить ограбление
       completeRobbery: () => {
-        const { robbedItems, player, world, robberyTargetCityId } = get();
-
-        if (!robberyTargetCityId) return;
-        const nextWorld = advanceWorld(world);
-
-        // Удаляем украденные товары из инвентаря
-        const newInv = { ...player.inv };
-        Object.entries(robbedItems).forEach(([goodId, count]) => {
-          const good = goodId as GoodId;
-          if (newInv[good]) {
-            newInv[good] = (newInv[good] || 0) - count;
-            if ((newInv[good] || 0) <= 0) {
-              delete newInv[good];
-            }
-          }
-        });
-
-        // Определяем целевой город (куда игрок направлялся)
-        const targetCityId = robberyTargetCityId || player.cityId;
-
-        // Выполняем фактическое путешествие (тратим ресурсы и перемещаемся)
-        const hasWater = (newInv['water'] || 0) > 0;
-        const hasFood = (newInv['food'] || 0) > 0;
-
-        // Тратим ресурсы на путешествие
-        if (hasWater && hasFood) {
-          // Случайно выбираем что потратить
-          const rng = createRNG(world.seed, world.tick, 'travel');
-          if (rng.next() < 0.5) {
-            newInv['water'] = (newInv['water'] || 0) - 1;
-            if ((newInv['water'] || 0) <= 0) delete newInv['water'];
-          } else {
-            newInv['food'] = (newInv['food'] || 0) - 1;
-            if ((newInv['food'] || 0) <= 0) delete newInv['food'];
-          }
-        } else if (hasWater) {
-          newInv['water'] = (newInv['water'] || 0) - 1;
-          if ((newInv['water'] || 0) <= 0) delete newInv['water'];
-        } else if (hasFood) {
-          newInv['food'] = (newInv['food'] || 0) - 1;
-          if ((newInv['food'] || 0) <= 0) delete newInv['food'];
-        }
-
-        // Проверяем банкротство после ограбления
-        const updatedPlayer = {
-          ...player,
-          inv: newInv,
-          cityId: targetCityId, // Перемещаем в целевой город
-          tradeLimits: {
-            boughtItems: {},
-            soldItems: {},
-            lastCityId: targetCityId
-          }
-        };
-
-        // Advance time and move the player even if the robbery causes bankruptcy.
-        // App checks bankruptcy from the resulting state, including the new market.
-        set({
-          world: nextWorld,
-          isRobbed: false,
-          robbedItems: {},
-          robberyTargetCityId: null,
-          player: updatedPlayer,
-          currentScreen: 'city'
-        });
+        if (get().currentScreen !== 'robbed') return;
+        set({ isRobbed: false, robbedItems: {}, currentScreen: 'city' });
       }
     }),
     {
       name: 'wasteland-traders-save',
       partialize: (state) => ({
         world: state.world,
-        player: state.player
-      })
+        player: state.player,
+        currentScreen: state.currentScreen === 'travel' || state.currentScreen === 'robbed'
+          ? state.currentScreen : 'city',
+        isRobbed: state.isRobbed,
+        robbedItems: state.robbedItems
+      }),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<GameState> | undefined;
+        return { ...current, ...saved, world: expandWorld(saved?.world ?? current.world) };
+      }
     }
   )
 );

@@ -13,9 +13,6 @@ const RobbedScreen = ({ stolenItems, onComplete }: RobbedScreenProps) => {
   const [opacity, setOpacity] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
 
-  // Отладочная информация
-  console.log('RobbedScreen - stolenItems:', stolenItems);
-  console.log('RobbedScreen - Object.entries(stolenItems):', Object.entries(stolenItems));
 
   useEffect(() => {
     // Начинаем с черного экрана (opacity = 0)
@@ -56,7 +53,7 @@ const RobbedScreen = ({ stolenItems, onComplete }: RobbedScreenProps) => {
     >
       <div className="robbed-content-overlay">
         <h1 className="robbed-title">
-          You were ambushed. You lost some of your goods.
+          {Object.keys(stolenItems).length ? 'You were ambushed. You lost some of your goods.' : 'You were ambushed, but had no cargo left to steal.'}
         </h1>
         
         <div className="robbed-items">

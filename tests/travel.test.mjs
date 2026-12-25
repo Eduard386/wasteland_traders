@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createWorldGraph, getRoad } from '../src/lib/graph.ts';
+import { expandWorld } from '../src/lib/migration.ts';
+import { consumeRations, rationCount, quoteGuards, resolveTrip } from '../src/lib/travel.ts';
+import { advanceWorld } from '../src/lib/worldEvents.ts';
+
+function makeWorld(seed = 7) {
+  const { cities, roads } = createWorldGraph();
+  const cityStates = Object.fromEntries(cities.map(city => [city.id, {
+    cityId: city.id, market: { mode: 'ALL2' }, updatedAtTick: 0,
+  }]));
+  return { seed, tick: 0, cities, roads, cityStates, events: [] };
+}
+
+test('eight settlements, thirteen undirected roads, no bridge isolates a settlement', () => {
+  const { cities, roads } = createWorldGraph();
+  assert.equal(cities.length, 8);
+  assert.equal(roads.length, 13);
+  assert.equal(new Set(roads.map(r => [r.from, r.to].sort().join(':'))).size, 13);
+  for (const city of cities) {
+    assert.ok(city.x > 0 && city.x < 1 && city.y > 0 && city.y < 1);
+    assert.ok(city.neighbors.length >= 2);
+    for (const neighbor of city.neighbors) {
+      assert.ok(getRoad(city.id, neighbor, roads));
+      assert.ok(cities.find(c => c.id === neighbor).neighbors.includes(city.id));
+    }
+  }
+  for (const removed of roads) {
+    const remaining = roads.filter(r => r !== removed);
+    const visited = new Set([cities[0].id]);
+    for (let i = 0; i < cities.length; i++) for (const road of remaining) {
+      if (visited.has(road.from)) visited.add(road.to);
+      if (visited.has(road.to)) visited.add(road.from);
+    }
+    assert.equal(visited.size, 8);
+  }
+});
+
+test('migration preserves existing markets, time and events, creates the missing cities', () => {
+  const world = makeWorld();
+  const oldIds = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon'];
+  const old = {
+    ...world, tick: 12, cities: world.cities.filter(c => oldIds.includes(c.id)),
+    roads: world.roads.filter(r => oldIds.includes(r.from) && oldIds.includes(r.to)),
+    cityStates: Object.fromEntries(oldIds.map(id => [id, world.cityStates[id]])),
+    events: [{ id: 'drought:11:metal_hill', kind: 'drought', cityId: 'metal_hill', startsAt: 11, endsAt: 14 }],
+  };
+  const migrated = expandWorld(old);
+  assert.equal(migrated.cities.length, 8);
+  assert.equal(migrated.tick, 12);
+  assert.deepEqual(migrated.events, old.events);
+  for (const id of oldIds) assert.deepEqual(migrated.cityStates[id], old.cityStates[id]);
+  assert.equal(Object.keys(migrated.cityStates).length, 8);
+  assert.deepEqual(expandWorld(migrated), migrated);
+});
+
+test('ration consumption is deterministic and refuses insufficient stock', () => {
+  const inv = { food: 2, water: 1, ammo: 5 };
+  assert.deepEqual(consumeRations(inv, 3, 7, 10), { ammo: 5 });
+  assert.equal(consumeRations(inv, 4, 7, 10), null);
+  assert.deepEqual(consumeRations(inv, 2, 7, 10), consumeRations(inv, 2, 7, 10));
+  assert.equal(rationCount(inv), 3);
+  assert.equal(inv.food, 2);
+});
+
+test('every route spends its length in rations and elapsed days', () => {
+  const world = makeWorld();
+  const safe = { ...world, roads: world.roads.map(r => ({ ...r, risk: 0 })) };
+  for (const road of safe.roads) {
+    for (const [from, to] of [[road.from, road.to], [road.to, road.from]]) {
+      const player = { cityId: from, inv: { water: 5, food: 5, scrap: 5 } };
+      const result = resolveTrip(safe, player, to);
+      assert.ok(result);
+      assert.equal(result.player.cityId, to);
+      assert.equal(result.world.tick, road.length);
+      assert.equal(rationCount(result.player.inv), 10 - road.length);
+      assert.equal(result.player.inv.scrap, 5);
+      let expected = safe;
+      for (let i = 0; i < road.length; i++) expected = advanceWorld(expected);
+      assert.deepEqual(result.world, expected);
+      assert.equal(resolveTrip(safe, { ...player, inv: { water: road.length - 1 } }, to), null);
+    }
+  }
+  assert.equal(resolveTrip(safe, { cityId: 'rust_town', inv: { water: 10 } }, 'ash_depot'), null);
+});
+
+test('ambush and guard payment never consume reserved rations twice', () => {
+  for (let seed = 0; seed < 1000; seed++) {
+    const world = makeWorld(seed);
+    const dangerous = { ...world, roads: world.roads.map(r => ({ ...r, risk: 1 })) };
+    const player = { cityId: 'metal_hill', inv: { water: 2, food: 1, ammo: 5, scrap: 2 } };
+    const result = resolveTrip(dangerous, player, 'salt_flats');
+    assert.ok(result.ambushed);
+    assert.equal(result.world.tick, 3);
+    assert.equal(rationCount(result.player.inv), 0);
+    assert.ok(Object.keys(result.stolenItems).length);
+    for (const good of ['ammo', 'scrap']) {
+      assert.equal((result.player.inv[good] ?? 0) + (result.stolenItems[good] ?? 0), player.inv[good]);
+    }
+    assert.deepEqual(result, resolveTrip(dangerous, player, 'salt_flats'));
+    const quote = quoteGuards(dangerous, player, 'salt_flats');
+    assert.ok(quote);
+    assert.equal(rationCount(quote.items), 0);
+    const guarded = resolveTrip(dangerous, player, 'salt_flats', true);
+    assert.ok(guarded);
+    assert.equal(guarded.ambushed, false);
+    assert.equal(guarded.world.tick, 3);
+    assert.equal(rationCount(guarded.player.inv), 0);
+    for (const good of ['ammo', 'scrap']) {
+      assert.equal((guarded.player.inv[good] ?? 0) + (quote.items[good] ?? 0), player.inv[good]);
+    }
+  }
+});

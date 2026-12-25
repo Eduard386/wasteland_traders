@@ -20,8 +20,9 @@ an opportunity which still requires time, resources, and an actual trade.
   marks the affected city. The player sees no exact end date.
 - When the event ends, its price overlay is removed. The closing report
   stays visible for one day. No extra price roll is triggered by the report.
-- Waiting, guarded travel, unguarded travel and finishing a robbery advance
-  the same world clock. Loading a save does not advance it.
+- Waiting and both types of travel advance the same world clock. Each trip
+  advances one day per unit of road length, even if attacked; animation callbacks
+  only display the already committed outcome. Loading a save does not advance it.
 - This is a prototype: the current barter system still uses price tiers
   and old random background price changes. There are not yet actual
   local stocks, weather simulation, or supply-chain recovery.
@@ -55,8 +56,8 @@ For the prototype all event reports are public and accurate. Later:
 
 ## Proposed map expansion
 
-Start with 7–9 settlements, about 10–14 bidirectional routes and several
-loops; city specialization, distance, and risk matter more than raw size.
+Implemented in iteration 3: eight settlements, thirteen bidirectional routes
+with several loops; city specialization, distance, and risk matter more than raw size.
 Allow alternative routes of different cost and risk. Avoid designing a map
 where one random road closure necessarily traps the player. Keep topology
 data-driven, not hard-coded in the UI. Revisit the numbers after playtests.

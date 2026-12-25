@@ -14,10 +14,18 @@ export const getGoodImage = (goodId: string): string => {
   return getAssetPath(`goods/${goodId}.png`);
 };
 
+const originalCityArt = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon'];
+export const hasCityArtwork = (cityId: string) => originalCityArt.includes(cityId);
+
 export const getCityImage = (cityId: string): string => {
   // Добавляем версию для принудительного обновления кэша
   const version = 'v2'; // Увеличиваем версию при обновлении изображений
-  return getAssetPath(`cities/${cityId}.png?v=${version}`);
+  // New settlements use existing scenery until their own illustrations are made.
+  const fallback: Record<string, string> = {
+    iron_wells: 'metal_hill', ash_depot: 'rust_town',
+    salt_flats: 'dusty_oasis', cinder_crossing: 'bottle_cap_canyon',
+  };
+  return getAssetPath(`cities/${fallback[cityId] ?? cityId}.png?v=${version}`);
 };
 
 export const getCityIcon = (cityId: string): string => {

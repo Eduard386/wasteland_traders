@@ -1,588 +1,82 @@
 .map-screen {
-    width: 100vw;
-    height: 100vh;
-    position: relative;
-    overflow: hidden;
-    color: #f8f9fa;
-    transition: opacity 1s ease-in-out;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: #251f19;
+  background-size: cover;
+  background-position: center;
+  color: #f4e9d7;
+  overflow: hidden;
 }
 
-.map-background {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    /* background-image будет установлено через JavaScript */
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+.map-header, .map-footer {
+  background: rgba(18, 16, 12, .92);
+  padding: 10px 18px;
+  box-shadow: 0 2px 12px #0007;
+  z-index: 4;
 }
-
-.map-content {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    box-sizing: border-box;
+.map-header { display: flex; justify-content: space-between; gap: 10px; }
+.map-scroll { flex: 1; min-height: 0; overflow: auto; }
+.world-map { position: relative; width: 100%; min-width: 680px; height: 100%; min-height: 320px; }
+.map-road {
+  position: absolute; inset: 0; pointer-events: none;
+  background: #97764c; opacity: .72;
 }
+.map-road.nearby { background: #eec68a; opacity: 1; }
+.map-road.selected { background: #ffdf78; opacity: 1; }
 
-.map-screen.fade-out {
-    background-color: #000000 !important;
-    transition: background-color 1s ease-in-out;
+.map-city {
+  position: absolute; transform: translate(-50%, -50%); width: 64px; height: 64px;
+  padding: 0; background: none; border: 0; cursor: pointer; overflow: visible;
+  color: #f8f9fa; z-index: 2; display: block;
 }
-
-.map-screen.fade-out .map-background {
-    opacity: 0;
-    transition: opacity 1s ease-in-out;
+.map-marker {
+  display: flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid #a78a63;
+  background: #24231e; box-shadow: 0 2px 10px #000a;
+  font-weight: 800; font-size: 21px; overflow: hidden;
 }
-
-.map-screen.fade-out .map-content {
-    opacity: 0;
-    transition: opacity 1s ease-in-out;
+.map-marker img { width: 100%; height: 100%; object-fit: cover; }
+.map-city.current .map-marker { border: 3px solid white; }
+.map-city.neighbor .map-marker { border-color: #48bacb; }
+.map-city.selected .map-marker { border: 3px solid #ffdf78; box-shadow: 0 0 14px #ffdf78a0; }
+.map-city:focus-visible { outline: 3px solid #fff; outline-offset: 5px; border-radius: 50%; }
+.map-city.selected { z-index: 3; }
+.map-city-label, .map-goods, .map-event {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
 }
-
-
-
-/* Карта мира */
-.world-map {
-    flex: 1;
-    position: relative;
-    width: 100%;
-    height: 100%;
+.map-city-label {
+  top: 68px; font-size: 13px; font-weight: 700;
+  padding: 2px 5px; background: #181713e8; border-radius: 3px;
 }
-
-
-
-/* Иконки городов */
-.city-icon {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    cursor: pointer;
-    transition: all 0.3s ease;
-    z-index: 2;
-    text-align: center;
+.map-goods {
+  bottom: 68px; display: flex; gap: 3px; align-items: center;
 }
-
-.city-icon img {
-    width: 80px;
-    height: 80px;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 2px solid #495057;
-    background: rgba(0, 0, 0, 0.5);
-    transition: all 0.3s ease;
+.map-good {
+  display: flex; align-items: center; gap: 1px; border-radius: 4px;
+  background: #151410ed; border: 1px solid; padding: 1px 3px;
+  font: 700 11px/1 system-ui, sans-serif;
 }
-
-.city-name {
-    margin-top: 8px;
-    font-size: 14px;
-    font-weight: bold;
-    color: #f8f9fa;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-    white-space: nowrap;
+.map-good img { width: 21px; height: 21px; object-fit: contain; }
+.map-good.cheap { color: #ff9e92; border-color: #c65b4c; }
+.map-good.expensive { color: #a6e1a2; border-color: #73ad6e; }
+.map-event {
+  top: 88px; font-size: 11px; color: #ffdb9b; background: #241b13f0;
+  border: 1px solid #c79d51; border-radius: 4px; padding: 2px 5px;
 }
-
-/* Товары над городом */
-.city-goods {
-    position: absolute;
-    top: -90px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: row;
-    gap: 4px;
-    z-index: 3;
-}
-
-.good-indicator {
-    width: 80px;
-    height: 80px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-    border: 3px solid;
-    overflow: hidden;
-    padding: 0;
-}
-
-.good-indicator {
-    position: relative;
-}
-
-.good-indicator img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    filter: brightness(1.1) contrast(1.1);
-    border-radius: 0;
-    border: none;
-    outline: none;
-}
-
-.good-name {
-    position: absolute;
-    bottom: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    font-weight: bold;
-    color: white;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-    white-space: nowrap;
-}
-
-.good-indicator.cheap {
-    background: rgba(220, 53, 69, 0.2);
-    border-color: #dc3545;
-    box-shadow: 0 0 10px rgba(220, 53, 69, 0.8), 0 2px 6px rgba(0, 0, 0, 0.6);
-}
-
-.good-indicator.expensive {
-    background: rgba(40, 167, 69, 0.2);
-    border-color: #28a745;
-    box-shadow: 0 0 10px rgba(40, 167, 69, 0.8), 0 2px 6px rgba(0, 0, 0, 0.6);
-}
-
-/* Состояния городов */
-.city-icon.current img {
-    border-color: #ffffff;
-    border-width: 4px;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
-    transform: scale(1.1);
-}
-
-.city-icon.neighbor img {
-    border-color: #17a2b8;
-    border-width: 2px;
-    box-shadow: 0 0 15px rgba(23, 162, 184, 0.6);
-}
-
-.city-icon.selected img {
-    border-color: #ffc107;
-    box-shadow: 0 0 25px rgba(255, 193, 7, 0.9);
-    transform: scale(1.2);
-}
-
-.city-icon:hover img {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
-}
-
-.city-icon.current:hover img {
-    transform: scale(1.15);
-}
-
-.city-icon.selected:hover img {
-    transform: scale(1.25);
-}
-
-/* Информация о маршруте */
-.route-info-popup {
-    position: absolute;
-    top: 50%;
-    left: 100%;
-    transform: translateY(-50%);
-    background: rgba(0, 0, 0, 0.9);
-    border: 2px solid #ffc107;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 12px;
-    white-space: nowrap;
-    z-index: 10;
-    margin-left: 15px;
-    margin-top: -40px;
-    /* Компенсируем высоту товаров, чтобы центр окна совпадал с центром изображения города */
-}
-
-.route-info-popup::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: -12px;
-    transform: translateY(-50%);
-    border: 6px solid transparent;
-    border-right-color: #ffc107;
-}
-
-.route-length {
-    color: #17a2b8;
-    font-weight: bold;
-}
-
-.route-risk {
-    color: #dc3545;
-    font-weight: bold;
-}
-
-/* Кнопки действий */
-.action-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    padding: 20px 0;
-    margin-top: auto;
-}
-
-.btn.return-btn {
-    background: #28a745 !important;
-    color: white !important;
-    border: none !important;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: pointer !important;
-    transition: all 0.3s ease;
-}
-
-.btn.return-btn:hover {
-    background: #218838 !important;
-    transform: translateY(-1px);
-}
-
-.btn.guard-btn {
-    background: rgba(108, 117, 125, 0.6) !important;
-    color: rgba(248, 249, 250, 0.8) !important;
-    border: none !important;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: not-allowed !important;
-    opacity: 1;
-    font-style: normal !important;
-    transition: all 0.3s ease;
-}
-
-.btn.guard-btn:hover {
-    background: rgba(108, 117, 125, 0.6) !important;
-    transform: none !important;
-}
-
-.btn.guard-btn:not(:disabled) {
-    background: #0d6efd !important;
-    color: white !important;
-    cursor: pointer !important;
-    opacity: 1;
-}
-
-.btn.guard-btn:not(:disabled):hover {
-    background: #0b5ed7 !important;
-    transform: translateY(-1px) !important;
-}
-
-.btn.travel-btn {
-    background: #dc3545 !important;
-    color: white !important;
-    border: none !important;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: pointer !important;
-    transition: all 0.3s ease;
-}
-
-.btn.travel-btn:hover:not(:disabled) {
-    background: #dc3545 !important;
-    transform: translateY(-1px);
-}
-
-.btn.travel-btn:disabled {
-    background: rgba(108, 117, 125, 0.6) !important;
-    color: rgba(248, 249, 250, 0.8) !important;
-    cursor: not-allowed !important;
-    opacity: 1;
-}
-
-.btn.travel-btn:disabled:hover {
-    background: rgba(108, 117, 125, 0.6) !important;
-    transform: none !important;
-}
-
-.btn.disabled {
-    background: rgba(108, 117, 125, 0.6) !important;
-    color: rgba(248, 249, 250, 0.8) !important;
-    cursor: not-allowed !important;
-    opacity: 1;
-}
-
-.btn.disabled:hover {
-    background: rgba(108, 117, 125, 0.6) !important;
-    transform: none !important;
-}
-
-
-
-/* Респонсивный дизайн для карты */
-
-/* Мобильные устройства (до 480px) */
-@media (max-width: 480px) {
-    .map-content {
-        padding: 10px;
-    }
-
-    .city-icon img {
-        width: 50px;
-        height: 50px;
-    }
-
-    .city-name {
-        font-size: 10px;
-        margin-top: 4px;
-    }
-
-    .city-goods {
-        top: -60px;
-        gap: 2px;
-    }
-
-    .good-indicator {
-        width: 60px;
-        height: 60px;
-    }
-
-    .good-name {
-        font-size: 8px;
-        bottom: -15px;
-    }
-
-    .action-buttons {
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        padding: 15px 0;
-    }
-
-    .route-info-popup {
-        font-size: 9px;
-        padding: 5px 8px;
-        margin-left: 10px;
-    }
-}
-
-/* Планшеты и большие мобильные (481px - 768px) */
-@media (min-width: 481px) and (max-width: 768px) {
-    .map-content {
-        padding: 15px;
-    }
-
-    .city-icon img {
-        width: 60px;
-        height: 60px;
-    }
-
-    .city-name {
-        font-size: 12px;
-    }
-
-    .city-goods {
-        top: -70px;
-        gap: 2px;
-    }
-
-    .good-indicator {
-        width: 70px;
-        height: 70px;
-    }
-
-    .good-name {
-        font-size: 10px;
-        bottom: -18px;
-    }
-
-    .action-buttons {
-        flex-direction: column;
-        align-items: center;
-        gap: 15px;
-        padding: 20px 0;
-    }
-
-    .route-info-popup {
-        font-size: 10px;
-        padding: 6px 10px;
-    }
-}
-
-/* iPad и планшеты (769px - 1024px) */
-@media (min-width: 769px) and (max-width: 1024px) {
-    .map-content {
-        padding: 20px;
-    }
-
-    .city-icon img {
-        width: 70px;
-        height: 70px;
-    }
-
-    .city-name {
-        font-size: 13px;
-    }
-
-    .city-goods {
-        top: -80px;
-        gap: 3px;
-    }
-
-    .good-indicator {
-        width: 75px;
-        height: 75px;
-    }
-
-    .good-name {
-        font-size: 11px;
-        bottom: -20px;
-    }
-
-    .action-buttons {
-        gap: 25px;
-        padding: 25px 0;
-    }
-
-    .route-info-popup {
-        font-size: 11px;
-        padding: 8px 12px;
-    }
-}
-
-/* Малые десктопы (1025px - 1366px) */
-@media (min-width: 1025px) and (max-width: 1366px) {
-    .map-content {
-        padding: 25px;
-    }
-
-    .city-icon img {
-        width: 80px;
-        height: 80px;
-    }
-
-    .city-name {
-        font-size: 14px;
-    }
-
-    .city-goods {
-        top: -90px;
-        gap: 4px;
-    }
-
-    .good-indicator {
-        width: 80px;
-        height: 80px;
-    }
-
-    .good-name {
-        font-size: 12px;
-        bottom: -20px;
-    }
-
-    .action-buttons {
-        gap: 30px;
-        padding: 30px 0;
-    }
-
-    .route-info-popup {
-        font-size: 12px;
-        padding: 8px 12px;
-    }
-}
-
-/* Большие десктопы (1367px и больше) */
-@media (min-width: 1367px) {
-    .map-content {
-        padding: 30px;
-    }
-
-    .city-icon img {
-        width: 90px;
-        height: 90px;
-    }
-
-    .city-name {
-        font-size: 16px;
-    }
-
-    .city-goods {
-        top: -100px;
-        gap: 5px;
-    }
-
-    .good-indicator {
-        width: 90px;
-        height: 90px;
-    }
-
-    .good-name {
-        font-size: 14px;
-        bottom: -25px;
-    }
-
-    .action-buttons {
-        gap: 35px;
-        padding: 35px 0;
-    }
-
-    .route-info-popup {
-        font-size: 14px;
-        padding: 10px 15px;
-    }
-}
-
-/* Ландшафтная ориентация для мобильных */
-@media (max-width: 768px) and (orientation: landscape) {
-    .map-content {
-        padding: 10px;
-    }
-
-    .city-icon img {
-        width: 45px;
-        height: 45px;
-    }
-
-    .city-name {
-        font-size: 9px;
-        margin-top: 2px;
-    }
-
-    .city-goods {
-        top: -50px;
-        gap: 1px;
-    }
-
-    .good-indicator {
-        width: 50px;
-        height: 50px;
-    }
-
-    .good-name {
-        font-size: 7px;
-        bottom: -12px;
-    }
-
-    .action-buttons {
-        flex-direction: row;
-        gap: 15px;
-        padding: 10px 0;
-    }
-}
-.city-event {
-    display: inline-block;
-    margin-top: 3px;
-    padding: 2px 8px;
-    border: 1px solid #c79d51;
-    border-radius: 5px;
-    background: rgba(22, 17, 10, 0.94);
-    color: #ffdb9b;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-/* More than two indicators may now appear as linked consequences. */
-.city-goods {
-    gap: 3px;
-    top: -66px;
-}
-.good-indicator {
-    width: 54px;
-    height: 54px;
+.map-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: center; }
+.map-route-info { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.map-warning { color: #ffb9a0; }
+.map-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.map-actions .btn { border: 0; color: white; background: #31514b; padding: 9px 14px; font-weight: 700; border-radius: 5px; cursor: pointer; }
+.map-actions .guard-btn { background: #315b80; }
+.map-actions .travel-btn { background: #935539; }
+.map-actions .btn:disabled { background: #555; color: #ddd; cursor: not-allowed; opacity: .7; }
+@media(max-width: 680px) {
+  .map-header, .map-footer { padding: 8px 10px; }
+  .map-city-label { font-size: 12px; }
+  .map-actions .btn { padding: 8px 10px; font-size: 12px; }
 }

@@ -1,220 +1,104 @@
-
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useGameStore } from '../state/store';
-import { GOODS, type Road, type GoodId } from '../lib/types';
+import { GOODS, type City, type GoodId } from '../lib/types';
 import { activeDrought } from '../lib/worldEvents';
-import { getCityIcon, getGoodImage, getWorldMap } from '../utils/assets';
+import { getRoad } from '../lib/graph';
+import { rationCount } from '../lib/travel';
+import { getCityIcon, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
 import './MapScreen.css';
+
+// Draw a narrow CSS polygon between normalized positions. The coordinates
+// remain aligned with markers at every screen size, without hardcoded paths.
+function roadShape(from: City, to: City): string {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  const nx = -dy / length * 0.003, ny = dx / length * 0.003;
+  return `polygon(${(from.x+nx)*100}% ${(from.y+ny)*100}%, ${(to.x+nx)*100}% ${(to.y+ny)*100}%, ${(to.x-nx)*100}% ${(to.y-ny)*100}%, ${(from.x-nx)*100}% ${(from.y-ny)*100}%)`;
+}
 
 const MapScreen = () => {
   const { world, player, setScreen, startTravel, selectedCityId, setSelectedCity } = useGameStore();
-  const [isFadingOut, setIsFadingOut] = useState(false);
-  const [opacity, setOpacity] = useState(0);
 
-  useEffect(() => {
-    // Сбрасываем выбранный город при открытии карты
-    setSelectedCity(null);
+  useEffect(() => { setSelectedCity(null); }, [setSelectedCity]);
 
-    // Fade in за 1 секунду
-    const fadeInTimer = setTimeout(() => {
-      setOpacity(1);
-    }, 0);
-
-    return () => {
-      clearTimeout(fadeInTimer);
-    };
-  }, [setSelectedCity]);
-
-  // Проверяем наличие ресурсов для действий
-  const hasWater = (player.inv['water'] || 0) > 0;
-  const hasFood = (player.inv['food'] || 0) > 0;
-  const hasResources = hasWater || hasFood;
-
-  const handleHireGuards = () => {
-    if (selectedCityId) {
-      setOpacity(0);
-      setTimeout(() => {
-        setScreen('guards');
-      }, 1000);
-    }
-  };
-
-  const currentCity = world.cities.find(c => c.id === player.cityId);
-  const neighbors = currentCity
-    ? world.cities.filter(c => currentCity.neighbors.includes(c.id))
-    : [];
-
-  const getRouteInfo = (toCityId: string): Road | null => {
-    return world.roads.find(r =>
-      (r.from === player.cityId && r.to === toCityId) ||
-      (r.from === toCityId && r.to === player.cityId)
-    ) || null;
-  };
-
-  // Получение информации о товарах города
-  const getCityGoods = (cityId: string) => {
-    const cityState = world.cityStates[cityId];
-    if (!cityState) return { cheap: [], exp: [] };
-
-    return {
-      cheap: cityState.market.cheap || [],
-      exp: cityState.market.exp || []
-    };
-  };
-
-  const handleCityClick = (cityId: string) => {
-    // Проверяем, является ли город соседним
-    const isNeighbor = neighbors.some(c => c.id === cityId);
-    if (isNeighbor) {
-      setSelectedCity(cityId);
-    }
-    // Если не соседний - пока ничего не делаем
-  };
-
-  const handleTravel = () => {
-    if (selectedCityId) {
-      setIsFadingOut(true);
-
-      // Через 1 секунду начинаем путешествие
-      setTimeout(() => {
-        startTravel(selectedCityId);
-        setSelectedCity(null);
-      }, 1000);
-    }
-  };
-
-
-
-  const getCityPosition = (cityId: string) => {
-    const positions: Record<string, { top: string; left: string }> = {
-      'rust_town': { top: '25%', left: '25%' },
-      'metal_hill': { top: '25%', left: '75%' },
-      'dusty_oasis': { top: '75%', left: '25%' },
-      'bottle_cap_canyon': { top: '75%', left: '75%' }
-    };
-    return positions[cityId] || { top: '50%', left: '50%' };
-  };
-
-  const isCurrentCity = (cityId: string) => cityId === player.cityId;
-  const isNeighbor = (cityId: string) => neighbors.some(c => c.id === cityId);
-  const isSelected = (cityId: string) => cityId === selectedCityId;
+  const current = world.cities.find(city => city.id === player.cityId);
+  const selected = world.cities.find(city => city.id === selectedCityId);
+  const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
+  const rations = rationCount(player.inv);
+  const canTravel = !!route && rations >= route.length;
 
   return (
-    <div
-      className={`map-screen ${isFadingOut ? 'fade-out' : ''}`}
-      style={{ opacity }}
-    >
-      <div
-        className="map-background"
-        style={{ backgroundImage: `url(${getWorldMap()})` }}
-      >
-        <div className="map-content">
-
-
-          {/* Карта мира */}
-          <div className="world-map">
-
-            {/* Города */}
-            {world.cities.map(city => {
-              const position = getCityPosition(city.id);
-              const route = getRouteInfo(city.id);
-              const cityGoods = getCityGoods(city.id);
-              const drought = activeDrought(world, city.id);
-              const cityClass = `city-icon ${isCurrentCity(city.id) ? 'current' : ''} ${isNeighbor(city.id) ? 'neighbor' : ''} ${isSelected(city.id) ? 'selected' : ''}`;
-
-              return (
-                <div
-                  key={city.id}
-                  className={cityClass}
-                  style={position}
-                  onClick={() => handleCityClick(city.id)}
-                >
-                  {/* Товары над городом */}
-                  <div className="city-goods">
-                    {/* Дешевые товары (красные) */}
-                    {cityGoods.cheap.map((goodId: GoodId) => (
-                      <div key={`cheap-${goodId}`} className="good-indicator cheap">
-                        <img
-                          src={getGoodImage(goodId)}
-                          alt={GOODS[goodId]}
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                        <span className="good-name">{GOODS[goodId]}</span>
-                      </div>
-                    ))}
-                    {/* Дорогие товары (зеленые) */}
-                    {cityGoods.exp.map((goodId: GoodId) => (
-                      <div key={`exp-${goodId}`} className="good-indicator expensive">
-                        <img
-                          src={getGoodImage(goodId)}
-                          alt={GOODS[goodId]}
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                        <span className="good-name">{GOODS[goodId]}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <img
-                    src={getCityIcon(city.id)}
-                    alt={city.name}
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                  <div className="city-name">{city.name}</div>
-                  {drought && (
-                    <div className="city-event" title="Water and food are expensive. End date unknown.">
-                      Drought
-                    </div>
-                  )}
-
-                  {/* Информация о маршруте для выбранного соседнего города */}
-                  {isSelected(city.id) && route && (
-                    <div className="route-info-popup">
-                      <div className="route-length">Distance: {route.length}</div>
-                      <div className="route-risk">Risk: {Math.round(route.risk * 100)}%</div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Кнопки действий */}
-          <div className="action-buttons">
-            <button
-              className="btn return-btn"
-              onClick={() => {
-                setOpacity(0);
-                setTimeout(() => {
-                  setScreen('city');
-                }, 1000);
-              }}
-            >
-              Return to City
-            </button>
-            <button
-              className={`btn guard-btn ${!hasResources ? 'disabled' : ''}`}
-              disabled={!selectedCityId || !hasResources}
-              onClick={handleHireGuards}
-            >
-              Hire Guards
-            </button>
-            <button
-              className={`btn travel-btn ${!hasResources ? 'disabled' : ''}`}
-              disabled={!selectedCityId || !hasResources}
-              onClick={handleTravel}
-            >
-              Travel (1 water or 1 food)
-            </button>
-          </div>
+    <div className="map-screen" style={{ backgroundImage: `url(${getWorldMap()})` }}>
+      <header className="map-header">
+        <span><strong>{current?.name}</strong> · Day {world.tick}</span>
+        <span>Rations: <strong>{rations}</strong></span>
+      </header>
+      <div className="map-scroll">
+        <div className="world-map">
+          {world.roads.map(road => {
+            const from = world.cities.find(c => c.id === road.from);
+            const to = world.cities.find(c => c.id === road.to);
+            if (!from || !to) return null;
+            const near = road.from === player.cityId || road.to === player.cityId;
+            return <div key={`${road.from}:${road.to}`}
+              className={`map-road ${near ? 'nearby' : ''} ${route === road ? 'selected' : ''}`}
+              style={{ clipPath: roadShape(from, to) }} aria-hidden="true" />;
+          })}
+          {world.cities.map(city => {
+            const market = world.cityStates[city.id]?.market;
+            const drought = activeDrought(world, city.id);
+            const neighboring = !!getRoad(player.cityId, city.id, world.roads);
+            const isCurrent = city.id === player.cityId;
+            const isSelected = city.id === selectedCityId;
+            const prices = [
+              ...(market?.cheap ?? []).map((id: GoodId) => ({ id, price: 1 })),
+              ...(market?.exp ?? []).map((id: GoodId) => ({ id, price: 4 })),
+            ];
+            return (
+              <button type="button" key={city.id}
+                className={`map-city ${isCurrent ? 'current' : ''} ${neighboring ? 'neighbor' : ''} ${isSelected ? 'selected' : ''}`}
+                style={{ left: `${city.x*100}%`, top: `${city.y*100}%` }}
+                onClick={() => setSelectedCity(city.id)}
+                aria-label={city.name + (isCurrent ? ', current city' : neighboring ? ', direct road' : '')}
+                aria-pressed={isSelected}>
+                <span className="map-marker">
+                  {hasCityArtwork(city.id) ? <img src={getCityIcon(city.id)} alt="" /> :
+                    <span>{city.name.split(' ').map(word => word[0]).join('')}</span>}
+                </span>
+                <span className="map-city-label">{city.name}</span>
+                <span className="map-goods">
+                  {prices.map(({ id, price }) => (
+                    <span key={id} className={`map-good ${price === 1 ? 'cheap' : 'expensive'}`}
+                      title={`${GOODS[id]}: value ${price}`}>
+                      <img src={getGoodImage(id)} alt={GOODS[id]} />{price}
+                    </span>
+                  ))}
+                </span>
+                {drought && <span className="map-event">Drought</span>}
+              </button>
+            );
+          })}
         </div>
       </div>
+      <section className="map-footer">
+        <div className="map-route-info" aria-live="polite">
+          {selected ? (
+            <>
+              <strong>{selected.name}</strong>
+              {route ? <span>{route.length} day(s) · {route.length} ration(s) · {Math.round(route.risk*100)}% ambush risk</span> :
+                <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
+              {route && !canTravel && <span className="map-warning">Not enough rations for this road</span>}
+            </>
+          ) : <span>Select a settlement to inspect its route.</span>}
+        </div>
+        <div className="map-actions">
+          <button className="btn return-btn" onClick={() => setScreen('city')}>Return to City</button>
+          <button className="btn guard-btn" disabled={!canTravel} onClick={() => setScreen('guards')}>Hire Guards</button>
+          <button className="btn travel-btn" disabled={!canTravel} onClick={() => selected && startTravel(selected.id)}>
+            Travel{route ? ` (${route.length} ration(s))` : ''}
+          </button>
+        </div>
+      </section>
     </div>
   );
 };
