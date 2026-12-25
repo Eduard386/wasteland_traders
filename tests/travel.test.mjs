@@ -5,6 +5,7 @@ import { expandWorld } from '../src/lib/migration.ts';
 import { stockOf } from '../src/lib/markets.ts';
 import { getAllPrices } from '../src/lib/values.ts';
 import { consumeRations, rationCount, quoteGuards, resolveTrip } from '../src/lib/travel.ts';
+import { roadRisk, guardedRisk } from '../src/lib/roadThreat.ts';
 import { advanceWorld } from '../src/lib/worldEvents.ts';
 
 function makeWorld(seed = 7) {
@@ -91,6 +92,7 @@ test('every route spends its length in rations and elapsed days', () => {
 });
 
 test('ambush and guard payment never consume reserved rations twice', () => {
+  let guardedAmbushes = 0;
   for (let seed = 0; seed < 1000; seed++) {
     const world = makeWorld(seed);
     const dangerous = { ...world, roads: world.roads.map(r => ({ ...r, risk: 1 })) };
@@ -109,11 +111,25 @@ test('ambush and guard payment never consume reserved rations twice', () => {
     assert.equal(rationCount(quote.items), 0);
     const guarded = resolveTrip(dangerous, player, 'salt_flats', true);
     assert.ok(guarded);
-    assert.equal(guarded.ambushed, false);
+    assert.equal(quote.risk, 0.4);
+    if (guarded.ambushed) guardedAmbushes++;
     assert.equal(guarded.world.tick, 3);
     assert.equal(rationCount(guarded.player.inv), 0);
     for (const good of ['ammo', 'scrap']) {
-      assert.equal((guarded.player.inv[good] ?? 0) + (quote.items[good] ?? 0), player.inv[good]);
+      assert.equal((guarded.player.inv[good] ?? 0) + (quote.items[good] ?? 0) + (guarded.stolenItems[good] ?? 0), player.inv[good]);
     }
   }
+  assert.ok(guardedAmbushes > 300 && guardedAmbushes < 500);
+});
+
+test('raider presence raises the same road hazard in either direction and ends on schedule', () => {
+  const world = makeWorld();
+  const road = world.roads[0];
+  const event = { id: 'raid_test', kind: 'raiders', from: road.from, to: road.to, startsAt: 2, endsAt: 5 };
+  const active = { ...world, tick: 3, events: [event] };
+  assert.ok(roadRisk(active, road) > road.risk);
+  assert.equal(roadRisk(active, road), roadRisk(active, {...road, from: road.to, to: road.from}));
+  assert.equal(guardedRisk(roadRisk(active, road)), roadRisk(active, road) * .4);
+  assert.equal(roadRisk({ ...active, tick: 5 }, road), road.risk);
+  assert.equal(roadRisk({ ...active, tick: 1 }, road), road.risk);
 });

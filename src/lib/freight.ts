@@ -1,6 +1,8 @@
 import { getRoad } from './graph.ts';
+import { createRNG } from './random.ts';
+import { roadRisk, freightRisk } from './roadThreat.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
-import { GOODS, type Caravan, type FreightDelivery, type GoodId, type Road, type World } from './types.ts';
+import { GOODS, type Caravan, type FreightDelivery, type FreightLoss, type GoodId, type Road, type World } from './types.ts';
 
 // Provisional parameters; balance can be tuned without changing causality.
 // One dispatch per exporting city per day, at most four units per caravan.
@@ -56,13 +58,14 @@ export function cargoSummary(cargo: Pick<Caravan, 'good' | 'quantity'>[]): strin
 }
 
 // Advance one day's freight after the local production/consumption step.
-// The operation is pure: each unit remains at a warehouse OR in a caravan.
+// The operation is pure: each unit remains at a warehouse, in a caravan, or is recorded as lost.
 // A blocked leg freezes in place; at junctions a fresh open route is chosen.
 // At the destination, cargo which cannot fit remains queued, not destroyed.
 export function advanceFreight(world: World, closed: RoadClosed): World {
   const cityStates = { ...world.cityStates };
   const caravans: Caravan[] = [];
   const deliveries: FreightDelivery[] = [];
+  const freightLosses: FreightLoss[] = (world.freightLosses ?? []).filter(loss => loss.tick >= world.tick - 2);
   const route = routeFinder(world, closed);
 
   for (const original of world.caravans ?? []) {
@@ -71,6 +74,21 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
       if (caravanDelayed(world, caravan, closed)) {
         caravans.push(caravan);
         continue;
+      }
+      // One hazard roll on the first day of each leg, never on a closure
+      // delay or on subsequent days of the same leg.
+      if (caravan.leg.remaining === caravan.leg.length) {
+        const road = getRoad(caravan.cityId, caravan.leg.to, world.roads);
+        if (road) {
+          const rng = createRNG(world.seed, world.tick, `freight:ambush:${caravan.id}:${caravan.cityId}:${caravan.leg.to}`);
+          if (rng.bool(freightRisk(roadRisk(world, road)))) {
+            const quantity = rng.int(Math.ceil(caravan.quantity / 2), caravan.quantity + 1);
+            freightLosses.push({ caravanId: caravan.id, from: caravan.cityId, to: caravan.leg.to,
+              destination: caravan.destination, good: caravan.good, quantity, tick: world.tick });
+            caravan.quantity -= quantity;
+            if (!caravan.quantity) continue;
+          }
+        }
       }
       caravan.leg.remaining--;
       if (caravan.leg.remaining > 0) {
@@ -138,5 +156,5 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
       addIncoming(caravan);
     }
   }
-  return { ...world, cityStates, caravans, deliveries };
+  return { ...world, cityStates, caravans, deliveries, freightLosses };
 }

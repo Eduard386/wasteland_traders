@@ -1,7 +1,7 @@
 import { createRNG } from './random.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
-import type { World, DroughtEvent, WashoutEvent, Road } from './types.ts';
+import type { World, DroughtEvent, WashoutEvent, RaidEvent, Road } from './types.ts';
 
 export function activeDrought(world: World, cityId?: string): DroughtEvent | undefined {
   return world.events?.find((event): event is DroughtEvent =>
@@ -58,16 +58,29 @@ function createWashout(world: World): WashoutEvent | undefined {
   };
 }
 
+function createRaid(world: World): RaidEvent | undefined {
+  const open = world.roads.filter(road => !isRoadClosed(world, road));
+  if (!open.length) return undefined;
+  const rng = createRNG(world.seed, world.tick, 'event:raiders');
+  const road = rng.choice(open);
+  return {
+    id: `raiders:${world.tick}:${[road.from, road.to].sort().join(':')}`,
+    kind: 'raiders', from: road.from, to: road.to,
+    startsAt: world.tick, endsAt: world.tick + rng.int(3, 7)
+  };
+}
+
 // A fresh game starts with reports outside the player's starting city.
 export function initializeEvents(world: World, startingCityId?: string): World {
   const drought = createDrought(world, startingCityId);
   const washout = createWashout(world);
   const initial = ensureEconomy(world);
   if (drought) initial.cityStates[drought.cityId] = droughtDamage(initial.cityStates[drought.cityId], world.tick);
-  return {
+  const started: World = {
     ...initial, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
-    washoutIntroduced: true, caravans: [], deliveries: [],
+    washoutIntroduced: true, caravans: [], deliveries: [], freightLosses: [],
   };
+  return advanceFreight(started, road => isRoadClosed(started, road));
 }
 
 export function advanceWorld(world: World): World {
@@ -88,6 +101,11 @@ export function advanceWorld(world: World): World {
       (!world.washoutIntroduced || createRNG(world.seed, tick, 'event:spawn:washout').bool(0.18))) {
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
+  }
+  if (!events.some(event => event.kind === 'raiders') &&
+      createRNG(world.seed, tick, 'event:spawn:raiders').bool(.16)) {
+    const raid = createRaid(nextWorld);
+    if (raid) events.push(raid);
   }
   nextWorld.washoutIntroduced = true;
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {

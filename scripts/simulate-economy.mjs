@@ -12,8 +12,8 @@ if (![seeds, days].every(n => Number.isSafeInteger(n) && n > 0)) {
 }
 const { cities, roads } = createWorldGraph();
 const counts = {
-  freight: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, delayedCaravanDays: 0 },
-  isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, delayedCaravanDays: 0 },
+  freight: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0 },
+  isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0 },
 };
 for (let seed = 0; seed < seeds; seed++) {
   for (const mode of ['freight', 'isolated']) {
@@ -30,6 +30,7 @@ for (let seed = 0; seed < seeds; seed++) {
         if (price === 1) metrics.cheap++;
       }
       metrics.deliveredUnits += world.deliveries.reduce((sum, d) => sum + d.quantity, 0);
+      metrics.lostUnits += world.freightLosses.filter(l => l.tick === world.tick).reduce((sum,l) => sum + l.quantity, 0);
       metrics.delayedCaravanDays += world.caravans.filter(c => caravanDelayed(world, c, r => isRoadClosed(world, r))).length;
     }
   }

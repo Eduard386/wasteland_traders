@@ -73,7 +73,12 @@ export interface WashoutEvent extends EventTiming {
   from: string;
   to: string;
 }
-export type WorldEvent = DroughtEvent | WashoutEvent;
+export interface RaidEvent extends EventTiming {
+  kind: "raiders";
+  from: string;
+  to: string;
+}
+export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent;
 
 // Cargo exists independently of city inventories until it is delivered.
 export interface Caravan {
@@ -93,6 +98,16 @@ export interface FreightDelivery {
   quantity: number;
 }
 
+export interface FreightLoss {
+  caravanId: string;
+  from: string;
+  to: string;
+  destination: string;
+  good: GoodId;
+  quantity: number;
+  tick: number;
+}
+
 // Мир демо
 export interface World {
   seed: number;
@@ -102,6 +117,7 @@ export interface World {
   cityStates: Record<string, CityState>;
   events?: WorldEvent[]; // optional for saves predating world events
   caravans?: Caravan[]; // optional for saves before freight
+  freightLosses?: FreightLoss[]; // recent reports, not cargo in storage
   deliveries?: FreightDelivery[]; // accepted at warehouses during current day
   washoutIntroduced?: boolean; // legacy saves get first road event on next day
 }

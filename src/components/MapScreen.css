@@ -121,3 +121,26 @@
 }
 .map-freight-marker.delayed { border-color: #d17e60; color: #ffb49b; background: #42231b; }
 .map-inbound { color: #e7d1a1; font-size: 12px; }
+
+/* Direction and manifest remain legible without hovering. */
+.map-screen { position: relative; }
+.map-freight-header { border: 1px solid #b39a68; background: #392d1b; border-radius: 5px; padding: 5px 10px; cursor: pointer; font: 700 13px system-ui,sans-serif; }
+.map-road.raiders { background: #db813e; opacity: 1; }
+.road-raid-marker { position: absolute; transform: translate(-50%,-50%); z-index: 1; border-radius: 50%; color: #ffefd0; background: #713c22; border: 1px solid #f9b373; width: 23px; height: 23px; text-align: center; font-weight: 800; pointer-events: none; }
+.map-freight-marker { z-index: 3; min-width: 64px; background: #252114f5; border: 1px solid #e9c386; color: #fff0c1; box-shadow: 0 2px 6px #000c; padding: 3px 5px; font: 700 11px/1.1 system-ui,sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.map-freight-marker:hover, .map-freight-marker:focus-visible { outline: 2px solid #f8e2a3; z-index: 5; }
+.freight-direction { white-space: nowrap; letter-spacing: .3px; }
+.freight-direction b { color: #ffd479; font-size: 15px; }
+.freight-cargo, .freight-cargo > span { display: flex; align-items: center; gap: 3px; }
+.freight-cargo { flex-wrap: wrap; justify-content: center; max-width: 140px; }
+.freight-cargo img { width: 23px; height: 23px; object-fit: contain; }
+.caravan-ledger { position: absolute; z-index: 6; top: 65px; right: 12px; width: min(370px, calc(100% - 24px)); max-height: 68%; overflow: auto; box-sizing: border-box; color: #f0e3c8; background: #201c15f7; border: 1px solid #b39868; border-radius: 6px; box-shadow: 0 8px 32px #000b; padding: 12px; font: 13px/1.4 system-ui,sans-serif; }
+.ledger-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 16px; }
+.ledger-heading button, .ledger-all { background: #4b3b26; border: 1px solid #9a8156; border-radius: 4px; color: #f9ebc9; padding: 4px 8px; cursor: pointer; }
+.ledger-all { margin-top: 7px; }
+.ledger-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #74664a65; }
+.ledger-row img { width: 36px; height: 36px; object-fit: contain; }
+.ledger-row div { display: flex; flex-direction: column; gap: 2px; }
+.ledger-row small { color: #c5b79b; }
+.ledger-losses { color: #ffba91; padding-top: 10px; }
+.ledger-losses p { margin: 5px 0; }

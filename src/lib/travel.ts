@@ -1,4 +1,5 @@
 import { getRoad } from './graph.ts';
+import { roadRisk, guardedRisk } from './roadThreat.ts';
 import { createRNG } from './random.ts';
 import { advanceWorld, isRoadClosed } from './worldEvents.ts';
 import { getAllPrices, inventoryValue } from './values.ts';
@@ -22,18 +23,20 @@ export function consumeRations(inv: Inventory, days: number, seed: number, tick:
   return result;
 }
 
-export interface GuardQuote { items: Inventory; value: number }
+export interface GuardQuote { items: Inventory; value: number; risk: number; unguardedRisk: number }
 
-// Preserve the current 25% fee model for now, but never charge the rations
-// needed by the selected road. Quoted items are exactly what is deducted.
+// Route length, danger and cargo value determine the fee. Never charge
+// the rations reserved for the trip. The same quote is deducted on consent.
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
   if (!road || !market || isRoadClosed(world, road)) return null;
   const cargo = consumeRations(player.inv, road.length, world.seed, world.tick);
   if (!cargo) return null;
-  const cost = Math.floor(inventoryValue(cargo, market) / 4);
-  if (cost < 1) return null;
+  const risk = roadRisk(world, road);
+  const cargoValue = inventoryValue(cargo, market);
+  const cost = Math.ceil(road.length * .5 + risk * 3 + cargoValue * .08);
+  if (cargoValue < cost) return null;
   const prices = getAllPrices(market);
   const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
   const items: Inventory = {};
@@ -51,13 +54,13 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
     items[good] = (items[good] ?? 0) + 1;
     value += prices[good];
   }
-  return { items, value };
+  return { items, value, risk: guardedRisk(risk), unguardedRisk: risk };
 }
 
 export interface TripResult { world: World; player: Player; stolenItems: Inventory; ambushed: boolean }
 
 // Risk is per journey, not per day; every outcome advances the same number
-// of days. Guards still guarantee safety until the dedicated balance pass.
+// of days. Guards reduce probability and conditional losses, never guarantee safety.
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
@@ -73,11 +76,15 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     }
   }
   const key = [road.from, road.to].sort().join(':');
-  const ambushed = !guarded && createRNG(world.seed, world.tick, `robbery:${key}`).bool(road.risk);
+  const risk = roadRisk(world, road);
+  const roll = createRNG(world.seed, world.tick, `robbery:${key}`);
+  const ambushed = roll.bool(guarded ? guardedRisk(risk) : risk);
   const stolenItems: Inventory = {};
   if (ambushed) {
     const prices = getAllPrices(market);
-    const targetValue = Math.floor(inventoryValue(inv, market) * 2 / 3);
+    // Variable loss size from the same seeded encounter; escorts limit damage.
+    const severity = guarded ? .20 + .20 * roll.next() : .45 + .40 * roll.next();
+    const targetValue = Math.floor(inventoryValue(inv, market) * severity);
     const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
     let stolenValue = 0;
     for (const good of goods) {

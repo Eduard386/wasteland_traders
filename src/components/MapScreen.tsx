@@ -1,12 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type City, type GoodId, type Road } from '../lib/types';
 import { activeDrought, activeWashout, isRoadClosed } from '../lib/worldEvents';
 import { getRoad } from '../lib/graph';
 import { rationCount } from '../lib/travel';
-import { stockOf } from '../lib/markets';
+import { GOOD_IDS, stockOf } from '../lib/markets';
 import { caravanDelayed, cargoSummary } from '../lib/freight';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
+import { activeRaid, roadRisk } from '../lib/roadThreat';
 import './MapScreen.css';
 
 type Point = Pick<City, 'x' | 'y'>;
@@ -34,16 +35,22 @@ function roadShape(from: Point, to: Point): string {
 const MapScreen = () => {
   const { world, player, setScreen, startTravel, selectedCityId, setSelectedCity } = useGameStore();
   useEffect(() => { setSelectedCity(null); }, [setSelectedCity]);
+  const [ledger, setLedger] = useState(false);
+  const [filter, setFilter] = useState<{ from: string; to: string } | null>(null);
   const current = world.cities.find(city => city.id === player.cityId);
   const selected = world.cities.find(city => city.id === selectedCityId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const closed = route ? isRoadClosed(world, route) : false;
   const report = activeWashout(world);
+  const raid = activeRaid(world);
   const rations = rationCount(player.inv);
   const canTravel = !!route && !closed && rations >= route.length;
   const cityName = (id: string) => world.cities.find(c => c.id === id)?.name ?? id;
   const caravans = world.caravans ?? [];
   const delayed = caravans.filter(caravan => caravanDelayed(world, caravan, road => isRoadClosed(world, road))).length;
+  const initials = (id: string) => cityName(id).split(' ').map(word => word[0]).join('');
+  const listed = filter ? caravans.filter(c => c.cityId === filter.from && c.leg?.to === filter.to) : caravans;
+  const recentLosses = (world.freightLosses ?? []).filter(l => !filter || l.from === filter.from && l.to === filter.to);
   const inbound = selected ? caravans.filter(caravan => caravan.destination === selected.id) : [];
 
   return (
@@ -51,7 +58,8 @@ const MapScreen = () => {
       <header className="map-header">
         <span><strong>{current?.name}</strong> · Day {world.tick}</span>
         {report && <span className="map-closure-news" role="status">Road washed out: {cityName(report.from)} — {cityName(report.to)}</span>}
-        <span className="map-freight-header">Freight: <strong>{caravans.length}</strong> caravans{delayed > 0 && <span className="map-warning"> · {delayed} delayed</span>}</span>
+        {raid && <span className="map-closure-news" role="status">Raiders: {cityName(raid.from)} — {cityName(raid.to)}</span>}
+        <button className="map-freight-header" aria-expanded={ledger} onClick={() => { setLedger(!ledger || !!filter); setFilter(null); }}>Caravans: <strong>{caravans.length}</strong>{delayed > 0 && <span className="map-warning"> · {delayed} delayed</span>} ▾</button>
         <span>Rations: <strong>{rations}</strong></span>
       </header>
       <div className="map-scroll">
@@ -66,20 +74,46 @@ const MapScreen = () => {
             const traffic = caravans.filter(caravan => caravan.leg &&
               ((caravan.cityId === road.from && caravan.leg.to === road.to) ||
                 (caravan.cityId === road.to && caravan.leg.to === road.from)));
-            const trafficLabel = traffic.map(c => `${cityName(c.origin)} → ${cityName(c.destination)}: ${GOODS[c.good]} ×${c.quantity}`).join('; ');
+            const threatened = !!activeRaid(world, road);
+            const directions = [[road.from, road.to], [road.to, road.from]]
+              .map(([start, end]) => ({ start, end, cargo: traffic.filter(c => c.cityId === start) }))
+              .filter(group => group.cargo.length);
+            const dx = to.x - from.x, dy = to.y - from.y;
+            const length = Math.hypot(dx, dy);
+            // Separate opposite directions into parallel lanes.
+            const nx = -dy / length, ny = dx / length;
             return (
               <div key={`${road.from}:${road.to}`} className="map-road-group">
                 {points.slice(1).map((point, i) => (
-                  <div key={i} className={`map-road ${near ? 'nearby' : ''} ${route === road ? 'selected' : ''} ${washed ? 'closed' : ''}`}
+                  <div key={i} className={`map-road ${near ? 'nearby' : ''} ${route === road ? 'selected' : ''} ${washed ? 'closed' : threatened ? 'raiders' : ''}`}
                     style={{ clipPath: roadShape(points[i], point) }} aria-hidden="true" />
                 ))}
                 {washed && <span className="road-closed-marker" style={{ left: `${points[2].x*100}%`, top: `${points[2].y*100}%` }}
                   title={`Closed: ${from.name} — ${to.name}`} aria-label={`Road closed: ${from.name} — ${to.name}`}>×</span>}
-                {traffic.length > 0 && <span className={`map-freight-marker ${washed ? 'delayed' : ''}`}
-                  style={{ left: `${points[2].x*100}%`, top: `calc(${points[2].y*100}% - 24px)` }}
-                  title={`${washed ? 'Delayed' : 'In transit'}: ${trafficLabel}`}>
-                  ◆ {traffic.length}
-                </span>}
+                {threatened && !washed && <span className="road-raid-marker" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}} title="Raiders reported">!</span>}
+                {directions.map(({start, end, cargo}, index) => {
+                  // A compact manifest represents traffic in one direction.
+                  // Multi-day legs shift its position as progress advances; keep
+                  // it clear of settlement labels at the ends of each road.
+                  const progress = cargo.reduce((sum, c) => sum + (1 - c.leg!.remaining / c.leg!.length), 0) / cargo.length;
+                  const t = .32 + .36 * (start === road.from ? progress : 1 - progress);
+                  const fraction = cargo.every(c => c.leg!.length === 1) ? .5 : t;
+                  const point = {x: from.x + dx * fraction, y: from.y + dy * fraction};
+                  const offset = directions.length > 1 ? (index === 0 ? -31 : 31) : washed || threatened ? -29 : 0;
+                  const label = `${cityName(start)} → ${cityName(end)}: ${cargoSummary(cargo)}`;
+                  return <button type="button" key={start} className={`map-freight-marker ${washed ? 'delayed' : ''}`}
+                    style={{left: `calc(${point.x*100}% + ${nx*offset}px)`, top: `calc(${point.y*100}% + ${ny*offset}px)`}}
+                    title={label} aria-label={label}
+                    onClick={() => { setFilter({from: start, to: end}); setLedger(true); }}>
+                    <span className="freight-direction">{initials(start)} <b>→</b> {initials(end)}{washed ? ' · HOLD' : ''}</span>
+                    <span className="freight-cargo">
+                      {GOOD_IDS.map(good => {
+                        const count = cargo.filter(c => c.good === good).reduce((sum,c) => sum + c.quantity, 0);
+                        return count ? <span key={good}><img src={getGoodImage(good)} alt={GOODS[good]}/>×{count}</span> : null;
+                      })}
+                    </span>
+                  </button>;
+                })}
               </div>
             );
           })}
@@ -123,13 +157,26 @@ const MapScreen = () => {
           })}
         </div>
       </div>
+      {ledger && <aside className="caravan-ledger" aria-label="Caravan ledger">
+        <div className="ledger-heading"><strong>{filter ? `${cityName(filter.from)} → ${cityName(filter.to)}` : 'Caravan ledger'}</strong><button onClick={() => setLedger(false)} aria-label="Close caravan ledger">×</button></div>
+        {filter && <button className="ledger-all" onClick={() => setFilter(null)}>Show all caravans</button>}
+        {listed.length === 0 && <p>No caravans here. New shipments depart as shortages appear.</p>}
+        {listed.map(c => <div className="ledger-row" key={c.id}>
+          <img src={getGoodImage(c.good)} alt=""/>
+          <div><strong>{GOODS[c.good]} ×{c.quantity}</strong>
+            <span>{cityName(c.origin)} → {cityName(c.destination)}</span>
+            <small>{c.leg ? `${cityName(c.cityId)} → ${cityName(c.leg.to)} · ${caravanDelayed(world, c, r => isRoadClosed(world,r)) ? 'Road closed' : `${c.leg.remaining} day(s) on this leg if clear`}` : c.cityId === c.destination ? 'Waiting for warehouse space' : `Waiting at ${cityName(c.cityId)} for an open route`}</small>
+          </div>
+        </div>)}
+        {recentLosses.length > 0 && <div className="ledger-losses"><strong>Road watch — losses</strong>{recentLosses.slice(-8).reverse().map(l => <p key={`${l.caravanId}:${l.tick}:${l.from}`}>Day {l.tick} · {cityName(l.from)} → {cityName(l.to)} · {GOODS[l.good]} ×{l.quantity} lost, bound for {cityName(l.destination)}</p>)}</div>}
+      </aside>}
       <section className="map-footer">
         <div className="map-route-info" aria-live="polite">
           {selected ? (
             <>
               <strong>{selected.name}</strong>
               {closed ? <span className="map-warning">Road washed out — wait for repairs or take another route.</span> :
-                route ? <span>{route.length} day(s) · {route.length} ration(s) · {Math.round(route.risk*100)}% ambush risk</span> :
+                route ? <span>{route.length} day(s) · {route.length} ration(s) · {Math.round(roadRisk(world, route)*100)}% ambush risk</span> :
                 <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
               {route && !closed && !canTravel && <span className="map-warning">Not enough rations for this road</span>}
               {inbound.length > 0 && <span className="map-inbound">Incoming freight: {cargoSummary(inbound)}</span>}

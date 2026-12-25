@@ -43,13 +43,32 @@ an opportunity which still requires time, resources, and an actual trade.
   new departures and subsequent legs use open routes, including detours.
   Prices respond to actual stock, not the event tag.
 
+## Implemented: raiders
+
+- When none are active or just ended, a 16% daily spawn chance chooses an
+  open road. Raiders stay 3–6 days; the exact end date is not shown.
+- Effective solo traveller hazard equals base risk + 35% of the remaining
+  probability to 100%. The same hazard applies in either direction.
+- NPC basic escorts multiply this risk by 0.55; hired player escorts by 0.4.
+  Each NPC freight leg rolls once at departure; player trips roll at
+  departure, including trips lasting multiple days.
+- Actual lost cargo is removed permanently. A city that misses supplies
+  continues consuming stock and its prices follow actual scarcity.
+- Player escort fee scales with length, hazard and cargo value after ration
+  reservation; escort reduces conditional loss severity too. Small cargo
+  lots are discrete, so the loss may exceed a nominal fraction.
+- Road watch reports and map warnings trace the cause. Loss reports are
+  dated and show the route, good, quantity and intended recipient.
+- Caravans detour around closures, but do not yet actively avoid raiders.
+  The end of the event restores base risk, not lost goods.
+
 ## Cause catalogue (implemented and proposed)
 
 | Cause | Direct consequences | Secondary consequences | End / recovery |
 | --- | --- | --- | --- |
 | Flood / road washout (implemented) | One road becomes impassable | Deliveries are interrupted; connected settlements consume their stock | Road repaired or water recedes; restocking is gradual |
 | Drought | Water production falls; crops fail | Food/water stocks decline; neighboring settlements receive more demand | Rain ends the drought; reservoirs and harvests need time |
-| Caravan ambush | A shipment is lost | Destination has shortages, traders choose other routes | Security improves, surviving supply routes replenish stock |
+| Raiders / caravan ambush (implemented) | Higher risk on a road; cargo may be lost | Destination receives fewer supplies and scarcity can grow | Raiders leave; surviving supplies and production replenish stock |
 | Epidemic | Demand for medicine rises | Labor and production decline | Outbreak subsides; normal production returns slowly |
 | Good harvest | Food production rises | Local surplus and cheaper food, export opportunities | Surplus consumed or shipped; no gift of money |
 | Workshop recovery | Fuel/scrap production resumes | More goods available for trading | Normal production resumes; no immediate wealth |

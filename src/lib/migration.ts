@@ -7,5 +7,5 @@ import type { World } from './types.ts';
 export function expandWorld(world: World): World {
   if (!world.cities.length) return world;
   const { cities, roads } = createWorldGraph();
-  return ensureEconomy({ ...world, cities, roads, caravans: world.caravans ?? [], deliveries: world.deliveries ?? [] });
+  return ensureEconomy({ ...world, cities, roads, caravans: world.caravans ?? [], deliveries: world.deliveries ?? [], freightLosses: world.freightLosses ?? [] });
 }

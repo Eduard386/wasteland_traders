@@ -7,7 +7,7 @@ import { advanceWorld, initializeEvents, isRoadClosed } from '../src/lib/worldEv
 import { expandWorld } from '../src/lib/migration.ts';
 
 const noClosure = () => false;
-const road = (from, to, length) => ({ from, to, length, risk: 0.2 });
+const road = (from, to, length) => ({ from, to, length, risk: 0 });
 const SOURCE = 'ash_depot', TARGET = 'rust_town', VIA = 'metal_hill';
 const make = (roads = [road(SOURCE, TARGET, 2)], targetStock = 4) => {
   const ids = [...new Set(roads.flatMap(r => [r.from, r.to]))];
@@ -132,10 +132,46 @@ test('100 seeded worlds conserve freight at each step, survive migration and nev
         if (c.leg) assert.ok(c.leg.remaining > 0 && c.leg.remaining <= c.leg.length);
       }
       const freightOnly = advanceFreight({ ...world, tick: world.tick + 1 }, r => isRoadClosed(world, r));
-      for (const good of GOOD_IDS) assert.equal(total(freightOnly, good), total(world, good));
+      for (const good of GOOD_IDS) {
+        const lost = freightOnly.freightLosses.filter(l => l.tick === freightOnly.tick && l.good === good).reduce((sum,l) => sum + l.quantity, 0);
+        assert.equal(total(freightOnly, good) + lost, total(world, good));
+      }
       for (const state of Object.values(freightOnly.cityStates)) {
         for (const good of GOOD_IDS) assert.ok(state.stock[good] >= 0 && state.stock[good] <= WAREHOUSE_CAPACITY);
       }
     }
   }
+});
+
+test('fresh games dispatch on day zero before the player waits', () => {
+  const { cities, roads } = createWorldGraph();
+  for (let seed = 0; seed < 100; seed++) {
+    const world = initializeEvents({ seed, tick: 0, cities, roads, cityStates: {} }, cities[0].id);
+    assert.equal(world.tick, 0);
+    assert.ok(world.caravans.length > 0, `no start traffic for seed ${seed}`);
+    assert.equal(world.freightLosses.length, 0);
+  }
+});
+
+test('ambush destroys actual freight once per leg, with seeded evidence and no losses while closed', () => {
+  let matches = 0;
+  for (let seed = 0; seed < 100; seed++) {
+    const initial = { ...make([ { ...road(SOURCE, TARGET, 3), risk: 1 } ]), seed };
+    const dispatch = step(initial);
+    const first = dispatch.caravans[0];
+    const blocked = step(dispatch, () => true);
+    assert.equal(blocked.freightLosses.length, 0);
+    const next = step(dispatch);
+    assert.deepEqual(next, step(dispatch));
+    const losses = next.freightLosses.filter(l => l.caravanId === first.id);
+    if (losses.length) {
+      matches++;
+      assert.ok(losses[0].quantity >= 2 && losses[0].quantity <= 4);
+      assert.equal(losses[0].destination, TARGET);
+    }
+    assert.equal(total(next, 'fuel') + next.freightLosses.reduce((sum,l) => sum + l.quantity, 0), total(dispatch, 'fuel'));
+    const later = step(next);
+    assert.equal(later.freightLosses.filter(l => l.caravanId === first.id).length, losses.length);
+  }
+  assert.ok(matches > 25 && matches < 85);
 });
