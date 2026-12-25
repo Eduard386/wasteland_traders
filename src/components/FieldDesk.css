@@ -14,7 +14,7 @@
 .field-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .field-dialog-header h2 { font: 700 26px/1.15 Georgia,serif; color: #f2dfb0; margin: 6px 0 14px; }
 .field-kicker, .entry-date { font: 600 11px/1.5 ui-monospace,monospace; color: #c7ad75; letter-spacing: .04em; }
-.field-close { color: #f2dfb0; background: #3b3021; border: 1px solid #9a8159; border-radius: 5px; width: 36px; height: 36px; font-size: 24px; cursor: pointer; flex: 0 0 auto; }
+.field-close { color: #f2dfb0; background: #3b3021; border: 1px solid #9a8159; border-radius: 5px; width: 36px; height: 36px; min-width: 36px; padding: 0; display: grid; place-items: center; line-height: 1; font-size: 24px; cursor: pointer; flex: 0 0 auto; }
 .field-tabs { display: flex; border-bottom: 1px solid #8d7955; gap: 8px; padding-bottom: 1px; }
 .field-tabs button { font: 600 14px system-ui,sans-serif; border: 0; background: transparent; color: #bcb09d; padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
 .field-tabs button[aria-pressed="true"] { border-bottom-color: #e3bf79; color: #ffe3a5; }
