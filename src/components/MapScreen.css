@@ -147,3 +147,7 @@
 .map-freight-marker { min-width: 80px; font-size: 12px; }
 .freight-cargo img { width: 26px; height: 26px; }
 .map-event-stack { display: flex; flex-direction: column; gap: 1px; }
+
+.map-road.patrolled { background: #84c58c; }
+.road-patrol-marker { background: #304e38; border-color: #b0d19b; color: #ddf9c6; }
+.map-good.specialty { border-color: #9a8a63; background: #211e16db; }

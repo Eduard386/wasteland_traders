@@ -101,7 +101,7 @@ test('only a real exposed arrival can spread; blocked leg cannot and reload is r
       const heard=receiveReports({...announced,tick:5},player);
       const report=lastEpidemicReport(heard,target);
       assert.equal(report.sourceCityId,source);
-      assert.match(reportDescription(announced,report).detail,/convoy arrived/);
+      assert.match(reportDescription(announced,report).detail,/arrival of a convoy/);
     } else failures++;
     assert.equal(activeEpidemic(transmitAtArrival(w,'clean',source,target),target),undefined);
   }

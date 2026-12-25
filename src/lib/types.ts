@@ -82,6 +82,11 @@ export interface RaidEvent extends EventTiming {
   from: string;
   to: string;
 }
+export interface PatrolEvent extends EventTiming {
+  kind: "patrol";
+  from: string;
+  to: string;
+}
 // A failure ends when actual replacement parts and labour have been supplied.
 export interface BreakdownEvent {
   id: string;
@@ -105,7 +110,7 @@ export interface EpidemicEvent {
   treatedToday: number;
   sourceCityId?: string;
 }
-export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | BreakdownEvent | EpidemicEvent;
+export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | PatrolEvent | BreakdownEvent | EpidemicEvent;
 
 // Cargo exists independently of city inventories until it is delivered.
 export interface Caravan {
@@ -115,7 +120,7 @@ export interface Caravan {
   good: GoodId;
   quantity: number;
   cityId: string; // last settlement reached, or start of current leg
-  leg?: { to: string; length: number; remaining: number; exposure?: number };
+  leg?: { to: string; length: number; remaining: number; exposure?: number; departedAt?: number };
 }
 
 export interface FreightDelivery {
@@ -155,13 +160,21 @@ interface RadioObservation {
   id: string;
   day: number;
   availableAt: number;
+  source?: 'inspection'; // direct local observation, rather than intercepted broadcast
 }
 export type RadioReport =
   | (RadioObservation & { kind: 'breakdown'; change: 'started' | 'ended'; cityId: string; good: GoodId; partsRequired: number })
   | (RadioObservation & { kind: 'epidemic'; change: 'started' | 'ended'; cityId: string; sourceCityId?: string })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
-  | (RadioObservation & { kind: 'washout' | 'raiders'; change: 'started' | 'ended'; from: string; to: string })
-  | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; destination: string; good: GoodId; quantity: number });
+  | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string })
+  | CaravanSighting
+  | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId });
+export interface CaravanSighting extends RadioObservation {
+  kind: 'caravan';
+  from: string;
+  to: string;
+  good: GoodId;
+}
 
 export interface JournalEntry {
   day: number;

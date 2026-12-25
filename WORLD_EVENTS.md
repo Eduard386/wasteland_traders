@@ -120,9 +120,10 @@ last 200 reports, and the journal retains up to 300 personal entries.
   reduce actual hazard and conditional losses regardless of player intel.
 - Local drought can be observed directly. Remote drought, breakdown, epidemic and raid markers
   are based on received reports, with dates where appropriate.
-- Physical road closures, current freight and market stock are still
-  public for usability. Later: geographic news propagation, aged reports,
-  local stock observations and blocked-route discovery without omniscience.
+- Iteration 11 supersedes public remote data: radio is limited to the current
+  and directly adjacent settlements, and roads touching the current one.
+  Only dated heard sightings appear on the map; remote live stocks are hidden.
+  Gate checks discover direct road closures without spending rations.
 - The travel journal records committed trades, rest, trips and outcomes,
   and radio reception. Opening archive/journal does not advance time.
 
@@ -169,3 +170,12 @@ Clinic notices report treatment and stock in the city. Reports of onset
 and recovery travel via radio, including origin of convoy-linked cases.
 The local background tint responds to severity; remote markers need
 intercepted observations. Original event artwork and audio remain planned.
+
+## Ranger patrols and bidirectional risk reports
+
+When a raid ends, a seeded ranger victory may secure that road for 2–4 days.
+While occupied, the road cannot receive a new raid and its actual ambush
+risk is 55% of its normal value (both directions, freight and solo trader).
+Withdrawal restores baseline danger without refunding lost cargo. Both
+the patrol and its withdrawal create local broadcast reports; until received,
+player estimates can lag behind actual conditions. No guarantee of safety.

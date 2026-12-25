@@ -11,6 +11,7 @@ Object.defineProperty(globalThis, 'localStorage', {
   },
 });
 const { useGameStore } = await import('../src/state/store.ts');
+const { unreadReports } = await import('../src/lib/radio.ts');
 const { withStock, quoteItem, WAREHOUSE_CAPACITY } = await import('../src/lib/markets.ts');
 
 test('a trip is saved before animation and callbacks cannot advance time again', async () => {
@@ -105,7 +106,8 @@ test('radio interception and journal entries are idempotent, persisted and reset
   store.getState().setScreen('city');
   store.getState().interceptRadio();
   const received = store.getState();
-  assert.equal(received.player.reports.length, 2);
+  assert.equal(received.player.reports.length, unreadReports(started.world, started.player).length);
+  assert.ok(received.player.reports.length > 0);
   assert.equal(received.world.tick, started.world.tick);
   assert.deepEqual(received.player.inv, started.player.inv);
   assert.equal(received.player.journal.at(-1).kind, 'radio');
@@ -118,4 +120,26 @@ test('radio interception and journal entries are idempotent, persisted and reset
   store.getState().initializeGame(321);
   assert.equal(store.getState().player.reports.length, 0);
   assert.equal(store.getState().player.journal.length, 1);
+});
+
+test('an unheard road closure is only discovered by checking the direct route; blocked departure spends nothing', () => {
+  const store=useGameStore;
+  store.getState().initializeGame(123);
+  const {world,player}=store.getState();
+  const road=world.roads.find(r=>r.from===player.cityId);
+  const events=[{kind:'washout',id:'test',from:road.from,to:road.to,startsAt:0,endsAt:1}];
+  store.setState({world:{...world,events},player:{...player,inv:{food:6},reports:[]},currentScreen:'map'});
+  assert.equal(store.getState().startTravel(road.to),false);
+  const after=store.getState();
+  assert.equal(after.world.tick,0);
+  assert.deepEqual(after.player.inv,{food:6});
+  assert.equal(after.currentScreen,'map');
+  assert.equal(after.player.reports.at(-1).source,'inspection');
+  assert.equal(after.player.reports.at(-1).change,'started');
+  assert.equal(store.getState().checkPassage(road.to),false);
+  assert.equal(store.getState().player.reports.length,1);
+  store.setState({world:{...after.world,tick:1}});
+  assert.equal(store.getState().checkPassage(road.to),true);
+  assert.equal(store.getState().player.reports.at(-1).change,'ended');
+  assert.equal(store.getState().world.tick,1);
 });

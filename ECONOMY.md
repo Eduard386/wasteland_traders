@@ -55,8 +55,10 @@ reports retained for three days. NPC operating costs and freight trading by
 players are not implemented. Freight, losses and delivery reports survive
 save/load; legacy worlds acquire freight during the next day.
 
-The map displays direction-specific manifests and a detailed caravan ledger; the
-selected city and local market display its inbound goods and deliveries.
+Iteration 11 replaces omniscient manifests with intercepted local sightings.
+A sighting reports direction and goods type, never actual quantity or position.
+The local market displays heard inbound goods and observed warehouse deliveries
+without convoy cargo counts; the map shows remote specialties, not live quotes.
 Parameters are provisional; mass player-strategy simulations will tune them.
 
 ## One-time repair demand

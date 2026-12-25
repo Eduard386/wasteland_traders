@@ -3,8 +3,8 @@ import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import { GOODS, type GoodId } from '../lib/types';
 import { GOOD_IDS, ECONOMIES, quoteBasket, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
-import { activeDrought, endedDrought, isRoadClosed } from '../lib/worldEvents';
-import { caravanDelayed, cargoSummary } from '../lib/freight';
+import { activeDrought, endedDrought } from '../lib/worldEvents';
+import { knownCaravans } from '../lib/radio';
 import FieldDesk from './FieldDesk';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
 import { activeBreakdown, endedBreakdown } from '../lib/industry';
@@ -165,9 +165,9 @@ const CityScreen = () => {
   const giveValue = tradeValue(giveItems, 'sell');
   const takeValue = tradeValue(takeItems, 'buy');
 
-  const inbound = (world.caravans ?? []).filter(c => c.destination === currentCity.id);
+  const inbound = knownCaravans(world, player).filter(c => c.to === currentCity.id);
   const delivered = (world.deliveries ?? []).filter(d => d.cityId === currentCity.id);
-  const delayed = inbound.filter(c => caravanDelayed(world, c, road => isRoadClosed(world, road))).length;
+  const goodsNamed = (items: {good: GoodId}[]) => [...new Set(items.map(c => GOODS[c.good]))].join(', ');
   const isValidTrade = proposeTrade(giveItems, takeItems);
   const feedback = !Object.keys(giveItems).length || !Object.keys(takeItems).length
     ? 'Choose goods to give and take.'
@@ -254,8 +254,8 @@ const CityScreen = () => {
             <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => good === failure?.good ? `${GOODS[good]} (offline)` : outbreak ? `${GOODS[good]} (reduced)` : GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
             {(inbound.length > 0 || delivered.length > 0) && (
               <div className="market-freight" aria-live="polite">
-                {delivered.length > 0 && <span>Delivered today: <strong>{cargoSummary(delivered)}</strong></span>}
-                {inbound.length > 0 && <span>Incoming: <strong>{cargoSummary(inbound)}</strong>{delayed > 0 && <span className="freight-delay"> · {delayed} delayed</span>}</span>}
+                {delivered.length > 0 && <span>Warehouse received: <strong>{goodsNamed(delivered)}</strong></span>}
+                {inbound.length > 0 && <span>Reported inbound: <strong>{goodsNamed(inbound)}</strong> · Arrival unconfirmed</span>}
               </div>
             )}
             <div className="items-row">

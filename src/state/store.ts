@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { GOODS, type World, type Player, type CityState, type GoodId } from '../lib/types.ts';
-import { createWorldGraph } from '../lib/graph.ts';
+import { createWorldGraph, getRoad } from '../lib/graph.ts';
 import { createRNG } from '../lib/random.ts';
 import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY } from '../lib/markets.ts';
-import { advanceWorld, initializeEvents } from '../lib/worldEvents.ts';
+import { advanceWorld, initializeEvents, isRoadClosed } from '../lib/worldEvents.ts';
 import { consumeRations, rationCount, resolveTrip } from '../lib/travel.ts';
-import { receiveReports, unreadReports } from '../lib/radio.ts';
+import { receiveReports, unreadReports, rememberPassage } from '../lib/radio.ts';
 import { addJournal, cityName, manifest } from '../lib/journal.ts';
 import { expandWorld } from '../lib/migration.ts';
 
@@ -29,6 +29,7 @@ interface GameState {
   executeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
   setScreen: (screen: 'city' | 'map' | 'guards' | 'travel' | 'robbed') => void;
   setSelectedCity: (cityId: string | null) => void;
+  checkPassage: (toCityId: string) => boolean;
   startTravel: (toCityId: string, guarded?: boolean) => boolean;
   completeTravel: () => void;
   completeRobbery: () => void;
@@ -226,12 +227,25 @@ export const useGameStore = create<GameState>()(
       setScreen: (screen) => set({ currentScreen: screen }),
       setSelectedCity: (cityId) => set({ selectedCityId: cityId }),
 
+      // Check only this adjacent road at departure, without consuming rations.
+      checkPassage: (toCityId) => {
+        const { world, player, currentScreen } = get();
+        if (currentScreen !== 'map' && currentScreen !== 'guards') return false;
+        const road = getRoad(player.cityId, toCityId, world.roads);
+        if (!road) return false;
+        const closed = isRoadClosed(world, road);
+        const observed = rememberPassage(player, road, world.tick, closed);
+        if (observed !== player) set({ player: observed });
+        return !closed;
+      },
+
       // Resolve and persist the entire trip before playing the animation.
       // Reloading or duplicate animation callbacks cannot reroll the outcome.
       startTravel: (toCityId, guarded = false) => {
         const { world, player, currentScreen } = get();
         if (currentScreen !== (guarded ? 'guards' : 'map')) return false;
-        const result = resolveTrip(world, player, toCityId, guarded);
+        if (!get().checkPassage(toCityId)) return false;
+        const result = resolveTrip(world, get().player, toCityId, guarded);
         if (!result) return false;
         set({
           world: result.world,

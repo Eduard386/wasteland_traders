@@ -70,7 +70,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
   const exposureAt = (cityId: string) => activeEpidemic(epidemicWorld(), cityId)?.severity;
   const legFor = (cityId: string, first: Route['first']) => {
     const exposure = exposureAt(cityId);
-    return { ...first, remaining: first.length, ...(exposure ? { exposure } : {}) };
+    return { ...first, remaining: first.length, departedAt: world.tick, ...(exposure ? { exposure } : {}) };
   };
   const caravans: Caravan[] = [];
   const deliveries: FreightDelivery[] = [];

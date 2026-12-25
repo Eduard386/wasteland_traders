@@ -56,13 +56,13 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
                 <h3>{entry.title}</h3><p>{entry.detail}</p>
               </article>) : <p className="field-empty">No recorded entries yet. Your next trade or journey will be written here.</p>
           ) : <>
-            <p className="radio-note">Reports describe past observations, not current conditions. The situation may have changed.</p>
+            <p className="radio-note">Only this settlement, neighboring settlements and directly connected roads are in radio range. Reports are dated observations, not live tracking.</p>
             {inCity && pending > 0 && <button type="button" className="field-btn radio-pending" onClick={interceptRadio}>Receive {pending} new transmissions</button>}
             {!inCity && pending > 0 && <p className="radio-note">Return to a settlement to receive new transmissions.</p>}
             {(player.reports ?? []).length ? [...(player.reports ?? [])].reverse().map(r => {
               const { title, detail } = reportDescription(world, r);
               return <article key={r.id} className="field-entry radio-entry">
-                <div className="entry-date">OBSERVED DAY {r.day} · {world.tick - r.day === 0 ? 'TODAY' : `${world.tick - r.day} DAY(S) AGO`}</div>
+                <div className="entry-date">{r.source === 'inspection' ? 'ROAD CHECK' : 'OBSERVED'} DAY {r.day} · {world.tick - r.day === 0 ? 'TODAY' : `${world.tick - r.day} DAY(S) AGO`}</div>
                 <h3>{title}</h3><p>{detail}</p>
               </article>;
             }) : <p className="field-empty">No intercepted reports. Listen for broadcasts in a settlement.</p>}

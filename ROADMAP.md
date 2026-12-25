@@ -14,11 +14,11 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | 7. Mass game simulation and balance analysis | In progress: seeded economy and freight checks; automated player strategies and survival metrics remain |
 | 8. Remaining defects and technical debt | Ongoing: trade validation and overlapping inventory fixed; link sharing, additional defects and manual playtests remain |
 | 9. Settlement identity | Planned: distinct settlement artwork, production, residents and environmental details |
-| 10. Radio, rumours and uncertainty | In progress: dated intercepts and archive, delayed transmission, player knowledge separate from simulation; next local/remote propagation and incomplete reports |
+| 10. Radio, rumours and uncertainty | In progress: dated intercepts and archive, delayed transmission, player knowledge separate from simulation; local radio range, incomplete caravan sightings, dated closures/reopenings and ranger patrols implemented; next richer information sources |
 | 11. Travel journal | In progress: persistent day-by-day trades, rest, trips, raids and intercepts; open from city and map |
 | 12. Dynamic environment | Planned: city conditions driven by events and stock levels; distinct visuals for prosperity, shortages and disasters |
 | 13. Sound atmosphere | Planned: original settlement/road ambience, effects and optional spoken radio; sound controls and mute |
-| 14. Causal event catalogue and cascades | In progress: industrial failure and resource-dependent repair implemented; next epidemic, fire, good harvest and rebuilding; secondary pressure derives from demand, freight frequency, risk and resource scarcity rather than another arbitrary roll |
+| 14. Causal event catalogue and cascades | In progress: industrial failure, resource-dependent repair, epidemic and ranger patrol implemented; next fire, good harvest and rebuilding; secondary pressure derives from demand, freight frequency, risk and resource scarcity rather than another arbitrary roll |
 
 ## World topology
 
@@ -96,10 +96,9 @@ remote information constraints remain a later iteration.
 3. **Dynamic world presentation:** visible evidence of shortages, dry wells,
    missing shipments, damaged roads and recovery. Scene variants and
    ambient effects follow real world state rather than independent rolls.
-4. **Information geography:** reports travel between settlements; freshness
-   and credibility matter; remove remaining omniscient remote market/closure
-   information with an explicit blocked-route discovery rule. Journal
-   preserves received facts and personal observations, not hidden state.
+4. **Information geography:** local radio range, unknown caravan cargo counts,
+   dated route observations and gate inspection implemented in iteration 11.
+   Next: market-price memories, rumor credibility, richer information sources.
 5. **Sound:** original ambient loops by location, sparse road/market
    effects, distinct event sounds, radio static and later spoken dispatches.
    Require user gesture to enable audio, mute and separate volume options.
@@ -152,3 +151,41 @@ worlds (206 due to caravans), 358 recovered, 86 severe city-days; isolated
 worlds had 120 outbreaks, 88 recovered and 1,079 severe city-days.
 Freight both transmits the outbreak and delivers medicine; no-route worlds
 are a deliberately extreme comparison, not paired equivalent outbreaks.
+
+## Iteration 11 — local radio, uncertain traffic and ranger protection
+
+Every radio intercept is geographically scoped: city events in the current
+or a directly adjacent settlement, and road events only on incident edges.
+Both directions are heard. The archive preserves older intercepted reports.
+No fresh information comes from a distant road just because it connects
+to a neighboring city.
+
+For each physical NPC leg departure a fixed seeded 55% chance produces a
+same-day sighting, reporting only direction, goods type and observation day.
+The player must intercept it while in range and before the nominal leg
+travel duration has elapsed. Markers are stationary dated observations, not
+live cargo icons. No current quantities, route progress, delay, or cargo
+loss amount is exposed: the world continues independently. Local warehouse
+delivery goods may be observed after arrival, without convoy cargo counts.
+The map shows static remote specialties rather than live remote prices.
+Historical sightings remain in the archive; only fresh sightings on
+adjacent roads appear on the map.
+
+Road washout/reopening markers rely on intercepted observations. A failed
+departure or escort enquiry checks the selected adjacent road at the gate,
+records a local observation and spends no rations or time. A known closure
+can be rechecked even without rations. No exact remaining closure duration
+is revealed.
+
+On raid expiry, a seeded 55% chance of ranger victory starts a 2–4 day
+patrol on that road. Actual risk is 55% of ordinary danger while patrolled;
+both freight and the player benefit, and guards still further reduce risk.
+Onset and withdrawal broadcasts update the player's estimate only when
+received. Patrols temporarily deter new raids on the same road. No live
+patrol status or predetermined end date is displayed.
+
+Radio simulation (50 worlds × 60 days): 20,227 of 36,661 leg departures
+broadcast sightings (55.2%); at Rust Town 2,569 of 4,717 incident departures
+were locally available (54.5%). The simulation also generated 130 ranger
+patrols and 379 patrol road-days. Actual observations still require the
+player to intercept while within range. All 55 rule tests pass.

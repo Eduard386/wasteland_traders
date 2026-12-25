@@ -1,6 +1,7 @@
 import { createRNG } from './random.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
+import { activePatrol } from './roadThreat.ts';
 import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
@@ -62,7 +63,7 @@ function createWashout(world: World): WashoutEvent | undefined {
 }
 
 function createRaid(world: World): RaidEvent | undefined {
-  const open = world.roads.filter(road => !isRoadClosed(world, road));
+  const open = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road));
   if (!open.length) return undefined;
   const rng = createRNG(world.seed, world.tick, 'event:raiders');
   const road = rng.choice(open);
@@ -104,6 +105,13 @@ export function advanceWorld(world: World): World {
       (!world.washoutIntroduced || createRNG(world.seed, tick, 'event:spawn:washout').bool(0.18))) {
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
+  }
+  // A ranger victory is a real, temporary favorable cause after a raid.
+  // The reduction applies to NPCs and players before any broadcast is heard.
+  for (const raid of events.filter((e): e is RaidEvent => e.kind === 'raiders' && e.endsAt === tick)) {
+    const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);
+    if (rng.bool(.55)) events.push({ kind: 'patrol', id: `patrol:${raid.id}`,
+      from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(2, 5) });
   }
   if (!events.some(event => event.kind === 'raiders') &&
       createRNG(world.seed, tick, 'event:spawn:raiders').bool(.16)) {
