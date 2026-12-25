@@ -144,3 +144,5 @@
 .ledger-row small { color: #c5b79b; }
 .ledger-losses { color: #ffba91; padding-top: 10px; }
 .ledger-losses p { margin: 5px 0; }
+.map-freight-marker { min-width: 80px; font-size: 12px; }
+.freight-cargo img { width: 26px; height: 26px; }

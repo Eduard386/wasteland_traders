@@ -97,9 +97,13 @@ const MapScreen = () => {
                   // it clear of settlement labels at the ends of each road.
                   const progress = cargo.reduce((sum, c) => sum + (1 - c.leg!.remaining / c.leg!.length), 0) / cargo.length;
                   const t = .32 + .36 * (start === road.from ? progress : 1 - progress);
-                  const fraction = cargo.every(c => c.leg!.length === 1) ? .5 : t;
+                  const fraction = directions.length > 1 || cargo.every(c => c.leg!.length === 1) ? .5 : t;
                   const point = {x: from.x + dx * fraction, y: from.y + dy * fraction};
-                  const offset = directions.length > 1 ? (index === 0 ? -31 : 31) : washed || threatened ? -29 : 0;
+                  const variety = Math.max(...directions.map(group => new Set(group.cargo.map(c => c.good)).size));
+                  const manifestWidth = Math.min(162, Math.max(90, variety * 50 + 12));
+                  const laneGap = Math.min((manifestWidth / 2 + 8) / Math.max(.001, Math.abs(nx)),
+                    (variety > 2 ? 49 : 35) / Math.max(.001, Math.abs(ny)));
+                  const offset = directions.length > 1 ? (index === 0 ? -laneGap : laneGap) : washed || threatened ? -33 : 0;
                   const label = `${cityName(start)} → ${cityName(end)}: ${cargoSummary(cargo)}`;
                   return <button type="button" key={start} className={`map-freight-marker ${washed ? 'delayed' : ''}`}
                     style={{left: `calc(${point.x*100}% + ${nx*offset}px)`, top: `calc(${point.y*100}% + ${ny*offset}px)`}}
