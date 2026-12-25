@@ -3,9 +3,8 @@ import { persist } from 'zustand/middleware';
 import { GOODS, type World, type Player, type CityState, type GoodId } from '../lib/types.ts';
 import { createWorldGraph } from '../lib/graph.ts';
 import { createRNG } from '../lib/random.ts';
-import { generateMarketMode } from '../lib/markets.ts';
+import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY } from '../lib/markets.ts';
 import { advanceWorld, initializeEvents } from '../lib/worldEvents.ts';
-import { getAllPrices } from '../lib/values.ts';
 import { consumeRations, rationCount, resolveTrip } from '../lib/travel.ts';
 import { expandWorld } from '../lib/migration.ts';
 
@@ -60,14 +59,8 @@ export const useGameStore = create<GameState>()(
 
         // Создаем начальные рынки для всех городов
         const cityStates: Record<string, CityState> = {};
-        const rng = createRNG(gameSeed, 0, 'init');
-
         cities.forEach(city => {
-          cityStates[city.id] = {
-            cityId: city.id,
-            market: generateMarketMode(rng),
-            updatedAtTick: 0
-          };
+          cityStates[city.id] = initialCityState(city.id, gameSeed, 0);
         });
 
         // Начальный инвентарь - 1 вода, 1 еда, и 2 случайных товара
@@ -119,38 +112,16 @@ export const useGameStore = create<GameState>()(
         const { player, world } = get();
         const inv = player.inv;
 
-        // Проверяем, есть ли хоть что-то в инвентаре
-        if (Object.keys(inv).length === 0 || Object.values(inv).every(count => count <= 0)) {
-          return true;
-        }
-
-        // Получаем текущий город и его цены
-        const currentCity = world.cityStates[player.cityId];
-        if (!currentCity) return false;
-
-        const prices = getAllPrices(currentCity.market);
-        const waterPrice = prices['water'];
-        const foodPrice = prices['food'];
-
-        // Проверяем новые условия банкротства
-        const inventoryItems = Object.entries(inv).filter(([, count]) => count > 0);
-
-        // Если у игрока остался только 1 товар
-        if (inventoryItems.length === 1) {
-          const [goodId, count] = inventoryItems[0];
-
-          // Если это не еда и не вода, и у игрока только 1 единица
-          if (goodId !== 'water' && goodId !== 'food' && count === 1) {
-            const itemPrice = prices[goodId as GoodId];
-
-            // Если товар дешевый (стоимость 1) и еда/вода стоят больше 1
-            if (itemPrice === 1 && waterPrice > 1 && foodPrice > 1) {
-              return true; // Банкротство
-            }
-          }
-        }
-
-        return false;
+        if (rationCount(inv) > 0) return false;
+        const city = world.cityStates[player.cityId];
+        if (!city) return !Object.values(inv).some(count => count > 0);
+        const stock = stockOf(city);
+        const cheapestRation = Math.min(...(['water', 'food'] as const)
+          .filter(good => stock[good] > 0)
+          .map(good => quoteItem(city, good, 1, 'buy')));
+        const availableValue = (Object.keys(GOODS) as GoodId[]).reduce((sum, good) =>
+          sum + quoteItem(city, good, Math.min(inv[good] ?? 0, WAREHOUSE_CAPACITY - stock[good]), 'sell'), 0);
+        return availableValue < cheapestRation;
       },
 
       // Функция для траты ресурсов (вода или еда)
@@ -188,24 +159,20 @@ export const useGameStore = create<GameState>()(
       // Предложение сделки
       proposeTrade: (give, take) => {
         const { world, player, currentScreen } = get();
-        const market = world.cityStates[player.cityId]?.market;
-        if (!market || currentScreen !== 'city') return false;
-        const prices = getAllPrices(market);
-        const limits = player.tradeLimits;
+        const city = world.cityStates[player.cityId];
+        if (!city || currentScreen !== 'city') return false;
+        const stock = stockOf(city);
         const validItems = (items: Record<GoodId, number>) =>
           Object.entries(items).every(([good, count]) =>
-            Object.hasOwn(GOODS, good) && Number.isInteger(count) && count > 0);
+            Object.hasOwn(GOODS, good) && Number.isSafeInteger(count) && count > 0);
         if (!Object.keys(give).length || !Object.keys(take).length || !validItems(give) || !validItems(take)) return false;
-        let offered = 0, requested = 0;
         for (const [good, count] of Object.entries(give) as [GoodId, number][]) {
-          if (count > (player.inv[good] ?? 0) || count + (limits?.soldItems[good] ?? 0) > 4 || take[good]) return false;
-          offered += count * prices[good];
+          if (count > (player.inv[good] ?? 0) || count + stock[good] > WAREHOUSE_CAPACITY || take[good]) return false;
         }
         for (const [good, count] of Object.entries(take) as [GoodId, number][]) {
-          if (count + (limits?.boughtItems[good] ?? 0) > 4) return false;
-          requested += count * prices[good];
+          if (count > stock[good]) return false;
         }
-        return offered >= requested;
+        return quoteBasket(city, give, 'sell') >= quoteBasket(city, take, 'buy');
       },
 
       // Выполнение сделки
@@ -216,27 +183,6 @@ export const useGameStore = create<GameState>()(
 
         const currentCity = world.cityStates[player.cityId];
         if (!currentCity) return false;
-
-        // Backward compatibility for tradeLimits
-        const tradeLimits = player.tradeLimits || { boughtItems: {}, soldItems: {}, lastCityId: player.cityId };
-        const boughtItems = { ...tradeLimits.boughtItems };
-        const soldItems = { ...tradeLimits.soldItems };
-
-        // Check and update buy limits
-        for (const [good, count] of Object.entries(take)) {
-          const goodId = good as GoodId;
-          const currentBought = boughtItems[goodId] || 0;
-          if (currentBought + count > 4) return false; // Limit 4 per item
-          boughtItems[goodId] = currentBought + count;
-        }
-
-        // Check and update sell limits
-        for (const [good, count] of Object.entries(give)) {
-          const goodId = good as GoodId;
-          const currentSold = soldItems[goodId] || 0;
-          if (currentSold + count > 4) return false; // Limit 4 per item
-          soldItems[goodId] = currentSold + count;
-        }
 
         // Обновляем инвентарь игрока
         const newInv = { ...player.inv };
@@ -255,15 +201,8 @@ export const useGameStore = create<GameState>()(
         }
 
         set({
-          player: {
-            ...player,
-            inv: newInv,
-            tradeLimits: {
-              boughtItems,
-              soldItems,
-              lastCityId: player.cityId
-            }
-          }
+          world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: exchangeStock(currentCity, give, take) } },
+          player: { ...player, inv: newInv }
         });
 
         return true;

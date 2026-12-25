@@ -4,6 +4,7 @@ import { GOODS, type City, type GoodId, type Road } from '../lib/types';
 import { activeDrought, activeWashout, isRoadClosed } from '../lib/worldEvents';
 import { getRoad } from '../lib/graph';
 import { rationCount } from '../lib/travel';
+import { stockOf } from '../lib/markets';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
 import './MapScreen.css';
 
@@ -69,7 +70,9 @@ const MapScreen = () => {
             );
           })}
           {world.cities.map(city => {
-            const market = world.cityStates[city.id]?.market;
+            const state = world.cityStates[city.id];
+            const market = state?.market;
+            const stock = state && stockOf(state);
             const drought = activeDrought(world, city.id);
             const directRoad = getRoad(player.cityId, city.id, world.roads);
             const blocked = directRoad ? isRoadClosed(world, directRoad) : false;
@@ -95,8 +98,8 @@ const MapScreen = () => {
                 <span className="map-goods">
                   {prices.map(({ id, price }) => (
                     <span key={id} className={`map-good ${price === 1 ? 'cheap' : 'expensive'}`}
-                      title={`${GOODS[id]}: value ${price}`}>
-                      <img src={getGoodImage(id)} alt={GOODS[id]} />{price}
+                      title={`${GOODS[id]}: ${stock?.[id] ?? 0} in stock · buy value ${price}`}>
+                      <img src={getGoodImage(id)} alt={GOODS[id]} />{stock?.[id] === 0 ? '×' : price}
                     </span>
                   ))}
                 </span>

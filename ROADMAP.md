@@ -7,9 +7,9 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | --- | --- |
 | 1. Random generator fixes | Done: full scope keys and reproducible regression tests |
 | 2. Game time and state transitions | In progress: one daily update; travel/robbery committed atomically before animations; save migration |
-| 3. Economy based on actual supply, demand and stocks | Planned: production, consumption, deliveries, market stock and derived pricing |
-| 4. Random causes with lawful consequences | In progress: drought and road washout implemented; next real supply disruptions |
-| 5. Asymmetry of creation and destruction | Planned: damage cascades, slow replenishment and resilience; positive events create opportunity rather than free wealth |
+| 3. Economy based on actual supply, demand and stocks | In progress: finite city stocks, specialization, daily production and consumption, marginal barter pricing; next NPC deliveries |
+| 4. Random causes with lawful consequences | In progress: drought reduces stocks and production; road washout blocks travel; next delivery disruptions |
+| 5. Asymmetry of creation and destruction | In progress: sudden drought losses and slow replenishment; next cascades, resilience and positive production events |
 | 6. Travel, robbery and guards | In progress: route length consumes rations and advances time, route risk applies, payment cannot consume reserved rations; guards still eliminate ambush risk in this interim version |
 | 7. Mass game simulation and balance analysis | Planned: automated seeded agents, property-style checks and survival/economic metrics |
 | 8. Remaining defects and technical debt | Ongoing: trade validation and overlapping inventory fixed; link sharing, additional defects and manual playtests remain |
@@ -26,3 +26,11 @@ Iteration 4: irregular outer loop and interior junctions, full-width map,
 road washout temporarily blocks a route, validated barter and non-overlapping
 city layout. Next: replace provisional random pricing with actual stock flows
 and connect road closures to disrupted deliveries. See [WORLD_EVENTS.md](WORLD_EVENTS.md).
+
+
+Iteration 5: stocks replace random background pricing. Six goods have finite
+warehouses (24 units each), local production and demand, and per-unit marginal
+barter quotes. Drought destroys half of existing food/water reserves at onset
+and suppresses their production until it ends. Existing saves preserve price
+tiers when initialized to stock quantities. NPC supply chains and road effects
+on freight are the next iteration, not yet implemented.

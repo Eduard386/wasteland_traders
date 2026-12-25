@@ -5,7 +5,7 @@ Player decisions change exposure and resilience, not the laws of the world.
 A disaster can destroy several assets at once; a favorable situation creates
 an opportunity which still requires time, resources, and an actual trade.
 
-## Implemented prototype: drought
+## Implemented: drought
 
 - A new game starts with a drought in one randomly selected city outside the
   starting city. An existing save receives its first event on the next day.
@@ -13,19 +13,18 @@ an opportunity which still requires time, resources, and an actual trade.
   another drought in a random city. At most one drought is active at once. A separate road washout can coexist.
 - Start day, affected city, and duration are generated deterministically from
   the game's seed. Duration is 2–4 days, inclusive; the ending day is exclusive.
-- Dry wells and failed crops raise both water and food to barter value 4
-  (ordinary value 2). These prices remain affected throughout the event,
-  even when the temporary underlying market changes.
+- Dry wells and failed crops destroy half of local food and water reserves at
+  onset (rounded down) and halve production during the event. Demand continues.
+  Prices are derived from the remaining stock and local demand.
 - The city header reports the cause, city, and visible effects. The map
   marks the affected city. The player sees no exact end date.
-- When the event ends, its price overlay is removed. The closing report
-  stays visible for one day. No extra price roll is triggered by the report.
+- When the event ends, normal production resumes, but lost stock is not
+  restored. The closing report stays visible for one day.
 - Waiting and both types of travel advance the same world clock. Each trip
   advances one day per unit of road length, even if attacked; animation callbacks
   only display the already committed outcome. Loading a save does not advance it.
-- This is a prototype: the current barter system still uses price tiers
-  and old random background price changes. There are not yet actual
-  local stocks, weather simulation, or supply-chain recovery.
+- Prices retain the three barter tiers but are now entirely stock-derived.
+  NPC deliveries and broader supply-chain recovery are next.
 
 ## Implemented: road washout
 
@@ -40,7 +39,7 @@ an opportunity which still requires time, resources, and an actual trade.
 - A trip is committed at departure; closures that begin while its days
   elapse affect future departures, not the already committed trip.
 - No artificial price penalty yet: disrupted deliveries will affect stocks
-  once the supply model exists.
+  once NPC deliveries are implemented.
 
 ## Proposed next causes (not implemented)
 

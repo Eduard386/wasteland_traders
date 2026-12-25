@@ -11,6 +11,7 @@ Object.defineProperty(globalThis, 'localStorage', {
   },
 });
 const { useGameStore } = await import('../src/state/store.ts');
+const { withStock, quoteItem, WAREHOUSE_CAPACITY } = await import('../src/lib/markets.ts');
 
 test('a trip is saved before animation and callbacks cannot advance time again', async () => {
   const store = useGameStore;
@@ -60,4 +61,30 @@ test('equal-value barter works; invalid offers cannot alter inventory', () => {
   assert.equal(store.getState().executeTrade({ ammo: 1 }, { food: 1 }), true);
   assert.deepEqual(store.getState().player.inv, { ammo: 3, food: 2 });
   assert.equal(store.getState().world.tick, 0);
+});
+
+test('barter uses finite stock, warehouse capacity, and immediately reprices while conserving goods', () => {
+  const store = useGameStore;
+  store.getState().initializeGame(123);
+  const { world, player } = store.getState();
+  const city = world.cityStates[player.cityId];
+  const current = withStock(city, { ...city.stock, ammo: 0, food: 4, scrap: WAREHOUSE_CAPACITY });
+  store.setState({ player: { ...player, inv: { ammo: 12, food: 1, scrap: 2 } },
+    world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: current } } });
+  const before = store.getState();
+  assert.equal(store.getState().executeTrade({ ammo: 12 }, { food: 5 }), false);
+  assert.equal(store.getState().executeTrade({ scrap: 1 }, { food: 1 }), false);
+  assert.equal(store.getState().executeTrade({ food: 1 }, { ammo: 1 }), false);
+  assert.equal(store.getState().world, before.world);
+  assert.equal(store.getState().executeTrade({ ammo: 3 }, { food: 2 }), true);
+  const after = store.getState();
+  const next = after.world.cityStates[player.cityId];
+  assert.equal(next.stock.food, 2);
+  assert.equal(next.stock.ammo, 3);
+  assert.equal(quoteItem(current, 'food', 1, 'buy'), 2);
+  assert.equal(quoteItem(next, 'food', 1, 'buy'), 4);
+  for (const good of ['ammo', 'food', 'scrap']) {
+    assert.equal(current.stock[good] + (before.player.inv[good] ?? 0), next.stock[good] + (after.player.inv[good] ?? 0));
+  }
+  assert.equal(after.world.tick, before.world.tick);
 });

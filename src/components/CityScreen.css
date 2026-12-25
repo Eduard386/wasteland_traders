@@ -76,3 +76,16 @@
   .city-screen .trade-zone { gap: 4px; }
   .city-screen .action-btn { padding: 8px 10px; font-size: .8rem; }
 }
+.city-screen .market-specialty {
+  font-size: .78rem; text-align: center; color: #f7e7c6;
+  text-shadow: 0 1px 4px #000; padding: 2px 6px;
+  background: #1d1910ac; border-radius: 4px;
+}
+.city-screen .good-item .good-image { height: calc(100% - 16px); }
+.city-screen .good-count { color: #ffe5af; font-size: .8rem; min-width: 23px; height: 21px; width: auto; padding: 0 5px; border-radius: 5px; }
+.city-screen .good-quote {
+  position: absolute; bottom: 3px; left: 2px; right: 2px;
+  text-align: center; line-height: 1.25; font-size: clamp(.65rem, 1.25vmin, .88rem);
+  font-weight: 700; color: #fff3d7; background: #17130de0; border-radius: 3px;
+  white-space: nowrap;
+}

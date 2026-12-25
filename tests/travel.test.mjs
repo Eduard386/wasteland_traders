@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph, getRoad } from '../src/lib/graph.ts';
 import { expandWorld } from '../src/lib/migration.ts';
+import { stockOf } from '../src/lib/markets.ts';
+import { getAllPrices } from '../src/lib/values.ts';
 import { consumeRations, rationCount, quoteGuards, resolveTrip } from '../src/lib/travel.ts';
 import { advanceWorld } from '../src/lib/worldEvents.ts';
 
@@ -50,7 +52,10 @@ test('migration preserves existing markets, time and events, creates the missing
   assert.equal(migrated.cities.length, 8);
   assert.equal(migrated.tick, 12);
   assert.deepEqual(migrated.events, old.events);
-  for (const id of oldIds) assert.deepEqual(migrated.cityStates[id], old.cityStates[id]);
+  for (const id of oldIds) {
+    assert.deepEqual(migrated.cityStates[id].stock, stockOf(old.cityStates[id]));
+    assert.deepEqual(getAllPrices(migrated.cityStates[id].market), getAllPrices(old.cityStates[id].market));
+  }
   assert.equal(Object.keys(migrated.cityStates).length, 8);
   assert.deepEqual(expandWorld(migrated), migrated);
 });

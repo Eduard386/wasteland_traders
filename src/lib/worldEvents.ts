@@ -1,16 +1,6 @@
 import { createRNG } from './random.ts';
-import { generateMarketMode } from './markets.ts';
-import type { CityMarket, CityState, World, DroughtEvent, WashoutEvent, Road } from './types.ts';
-
-// Prototype: a single local cause can affect multiple goods for several days.
-// Price tiers are the existing barter system; real stocks/recovery come later.
-export function applyDrought(market: CityMarket): CityMarket {
-  const expensive = new Set(market.exp ?? []);
-  expensive.add('water');
-  expensive.add('food');
-  const cheap = (market.cheap ?? []).filter(good => !expensive.has(good));
-  return { mode: 'EVENT', cheap, exp: [...expensive] };
-}
+import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
+import type { World, DroughtEvent, WashoutEvent, Road } from './types.ts';
 
 export function activeDrought(world: World, cityId?: string): DroughtEvent | undefined {
   return world.events?.find((event): event is DroughtEvent =>
@@ -67,56 +57,40 @@ function createWashout(world: World): WashoutEvent | undefined {
   };
 }
 
-function applyEvents(world: World): World {
-  const cityStates: Record<string, CityState> = {};
-  for (const [cityId, state] of Object.entries(world.cityStates)) {
-    const normal = state.baseMarket ?? state.market;
-    if (activeDrought(world, cityId)) {
-      cityStates[cityId] = { ...state, market: applyDrought(normal), baseMarket: normal };
-    } else {
-      const { baseMarket: _base, ...rest } = state;
-      void _base;
-      cityStates[cityId] = { ...rest, market: normal };
-    }
-  }
-  return { ...world, cityStates };
-}
-
-// A fresh game starts with one report outside the player's starting city.
-// Old saves receive their first report when the next day begins.
+// A fresh game starts with reports outside the player's starting city.
 export function initializeEvents(world: World, startingCityId?: string): World {
   const drought = createDrought(world, startingCityId);
   const washout = createWashout(world);
-  return applyEvents({
-    ...world, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
+  const initial = ensureEconomy(world);
+  if (drought) initial.cityStates[drought.cityId] = droughtDamage(initial.cityStates[drought.cityId], world.tick);
+  return {
+    ...initial, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
     washoutIntroduced: true,
-  });
+  };
 }
 
 export function advanceWorld(world: World): World {
   const tick = world.tick + 1;
-  // Preserve the old neutral-market behavior until the stock economy replaces it.
-  const rng = createRNG(world.seed, tick, 'tick');
-  const available = world.cities.map(city => city.id);
-  const cityStates = { ...world.cityStates };
-  for (let i = 0; i < 2 && available.length; i++) {
-    const cityId = rng.choice(available);
-    available.splice(available.indexOf(cityId), 1);
-    cityStates[cityId] = { cityId, market: generateMarketMode(rng), updatedAtTick: tick };
-  }
-
-  // Keep an ended event for one day so the player sees a closing report.
+  const nextWorld = { ...ensureEconomy(world), tick };
+  // Keep ended events for one day so the player sees a closing report.
   const events = (world.events ?? []).filter(event => event.endsAt >= tick);
-  const nextWorld = { ...world, tick, cityStates, events };
+  nextWorld.events = events;
   if (!events.some(event => event.kind === 'drought') &&
       (world.events === undefined || createRNG(world.seed, tick, 'event:spawn').bool(0.25))) {
     const drought = createDrought(nextWorld);
-    if (drought) events.push(drought);
+    if (drought) {
+      events.push(drought);
+      nextWorld.cityStates[drought.cityId] = droughtDamage(nextWorld.cityStates[drought.cityId], tick);
+    }
   }
   if (!events.some(event => event.kind === 'washout') &&
       (!world.washoutIntroduced || createRNG(world.seed, tick, 'event:spawn:washout').bool(0.18))) {
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
   }
-  return applyEvents({ ...nextWorld, washoutIntroduced: true });
+  nextWorld.washoutIntroduced = true;
+  for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
+    nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId));
+  }
+  return nextWorld;
 }

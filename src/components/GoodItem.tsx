@@ -12,6 +12,7 @@ interface GoodItemProps {
   isExpensive?: boolean;
   isLimitReached?: boolean;
   onClick?: () => void;
+  quoteLabel?: string;
 }
 
 const GoodItem: React.FC<GoodItemProps> = ({
@@ -22,6 +23,7 @@ const GoodItem: React.FC<GoodItemProps> = ({
   isCheap: propIsCheap,
   isExpensive: propIsExpensive,
   isLimitReached = false,
+  quoteLabel,
   onClick
 }) => {
 
@@ -44,6 +46,7 @@ const GoodItem: React.FC<GoodItemProps> = ({
   return (
     <div
       className={`good-item ${isCheap ? 'cheap' : ''} ${isExpensive ? 'exp' : ''} ${isMarket ? 'market' : 'inventory'} ${isLimitReached ? 'limit-reached' : ''}`}
+      title={`${getGoodName(goodId)}: ${count} available${quoteLabel ? ` · ${quoteLabel}` : ''}`}
       onClick={onClick}
       style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
@@ -56,7 +59,8 @@ const GoodItem: React.FC<GoodItemProps> = ({
           e.currentTarget.style.display = 'none';
         }}
       />
-      {count > 1 && <div className="good-count">{count}</div>}
+      {(isMarket || count > 0) && <div className="good-count">{count}</div>}
+      {quoteLabel && <span className="good-quote">{quoteLabel}</span>}
     </div>
   );
 };

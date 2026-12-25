@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
-import type { GoodId } from '../lib/types';
-import { getAllPrices } from '../lib/values';
+import { GOODS, type GoodId } from '../lib/types';
+import { GOOD_IDS, ECONOMIES, quoteBasket, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import { activeDrought, endedDrought, activeWashout, endedWashout } from '../lib/worldEvents';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
@@ -27,16 +27,12 @@ const CityScreen = () => {
 
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
-  const prices: Record<GoodId, 1 | 2 | 4> = currentCityState ? getAllPrices(currentCityState.market) : {
-    water: 2,
-    food: 2,
-    fuel: 2,
-    ammo: 2,
-    scrap: 2,
-    medicine: 2
-  };
-
-
+  const stock = currentCityState ? stockOf(currentCityState) : null;
+  const tradeValue = (items: Record<GoodId, number>, side: 'buy' | 'sell') =>
+    currentCityState ? quoteBasket(currentCityState, items, side) : 0;
+  const nextPrice = (good: GoodId, side: 'buy' | 'sell', reserved = 0) =>
+    currentCityState ? quoteItem(currentCityState, good, reserved + 1, side) -
+      quoteItem(currentCityState, good, reserved, side) : 2;
 
   // Вычисляем доступный инвентарь (исключая товары в Give Items)
   const getAvailableInventory = () => {
@@ -58,38 +54,10 @@ const CityScreen = () => {
 
 
 
-  const calculateValue = (items: Record<GoodId, number>) => {
-    return Object.entries(items).reduce((total, [good, count]) => {
-      return total + (count * (prices[good as GoodId] || 2));
-    }, 0);
-  };
-
-  // Проверка лимитов торговли
-  const tradeLimits = player.tradeLimits || { boughtItems: {}, soldItems: {}, lastCityId: player.cityId };
-
-  const canBuyItem = (goodId: GoodId, count: number) => {
-    const currentBought = tradeLimits.boughtItems?.[goodId] || 0;
-    const inTakeItems = takeItems[goodId] || 0;
-    return currentBought + inTakeItems + count <= 4;
-  };
-
-  const canSellItem = (goodId: GoodId, count: number) => {
-    const currentSold = tradeLimits.soldItems?.[goodId] || 0;
-    const inGiveItems = giveItems[goodId] || 0;
-    return currentSold + inGiveItems + count <= 4;
-  };
-
-  const isItemBoughtLimitReached = (goodId: GoodId) => {
-    const currentBought = tradeLimits.boughtItems?.[goodId] || 0;
-    const inTakeItems = takeItems[goodId] || 0;
-    return currentBought + inTakeItems >= 4;
-  };
-
-  const isItemSoldLimitReached = (goodId: GoodId) => {
-    const currentSold = tradeLimits.soldItems?.[goodId] || 0;
-    const inGiveItems = giveItems[goodId] || 0;
-    return currentSold + inGiveItems >= 4;
-  };
+  const canBuyItem = (good: GoodId, count: number) =>
+    !!stock && !giveItems[good] && (takeItems[good] ?? 0) + count <= stock[good];
+  const canSellItem = (good: GoodId, count: number) =>
+    !!stock && !takeItems[good] && stock[good] + (giveItems[good] ?? 0) + count <= WAREHOUSE_CAPACITY;
 
   const handleMarketItemClick = (goodId: GoodId) => {
     if (canBuyItem(goodId, 1)) {
@@ -137,80 +105,43 @@ const CityScreen = () => {
   };
 
   const renderMarketItems = () => {
-    const goods: GoodId[] = ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine'];
-    return goods.map(goodId => {
-      const price = prices[goodId] || 2;
-      const isCheap = price === 1;
-      const isExpensive = price === 4;
-      const isLimitReached = isItemBoughtLimitReached(goodId);
-
+    return GOOD_IDS.map(goodId => {
+      const remaining = (stock?.[goodId] ?? 0) - (takeItems[goodId] ?? 0);
+      const price = nextPrice(goodId, 'buy', takeItems[goodId] ?? 0);
+      const disabled = !canBuyItem(goodId, 1);
       return (
-        <GoodItem
-          key={goodId}
-          goodId={goodId}
-          count={0} // 0 означает "бесконечное количество"
-          price={price}
-          isMarket={true}
-          isCheap={isCheap}
-          isExpensive={isExpensive}
-          isLimitReached={isLimitReached}
-          onClick={isLimitReached ? undefined : () => handleMarketItemClick(goodId)}
-        />
+        <GoodItem key={goodId} goodId={goodId} count={remaining} price={price}
+          isMarket isLimitReached={disabled}
+          quoteLabel={remaining === 0 ? 'Sold out' : `Buy · ${price}`}
+          onClick={disabled ? undefined : () => handleMarketItemClick(goodId)} />
       );
     });
   };
 
-  const renderInventoryItems = () => {
-    const available = getAvailableInventory();
-    return Object.entries(available)
-      .filter(([, count]) => count > 0)
-      .map(([goodId, count]) => {
-        const goodIdTyped = goodId as GoodId;
-        const price = prices[goodIdTyped] || 2;
-        const isCheap = price === 1;
-        const isExpensive = price === 4;
-        const isLimitReached = isItemSoldLimitReached(goodIdTyped);
+  const renderInventoryItems = () => Object.entries(getAvailableInventory())
+    .filter(([, count]) => count > 0)
+    .map(([id, count]) => {
+      const goodId = id as GoodId;
+      const price = nextPrice(goodId, 'sell', giveItems[goodId] ?? 0);
+      const full = (stock?.[goodId] ?? 0) + (giveItems[goodId] ?? 0) >= WAREHOUSE_CAPACITY;
+      const disabled = !canSellItem(goodId, 1);
+      return (
+        <GoodItem key={goodId} goodId={goodId} count={count} price={price}
+          isLimitReached={disabled} quoteLabel={full ? 'Storage full' : `Sell · ${price}`}
+          onClick={disabled ? undefined : () => handleInventoryItemClick(goodId)} />
+      );
+    });
 
-        return (
-          <GoodItem
-            key={goodId}
-            goodId={goodIdTyped}
-            count={count}
-            price={price}
-            isMarket={false}
-            isCheap={isCheap}
-            isExpensive={isExpensive}
-            isLimitReached={isLimitReached}
-            onClick={isLimitReached ? undefined : () => handleInventoryItemClick(goodIdTyped)}
-          />
-        );
-      });
-  };
-
-  const renderTradeZone = (items: Record<GoodId, number>, onClickHandler: (goodId: GoodId) => void) => {
-    return (
-      <div className="trade-zone">
-        {Object.entries(items).map(([goodId, count]) => {
-          const price = prices[goodId as GoodId] || 2;
-          const isCheap = price === 1;
-          const isExpensive = price === 4;
-
-          return (
-            <GoodItem
-              key={goodId}
-              goodId={goodId as GoodId}
-              count={count}
-              price={price}
-              isMarket={false}
-              isCheap={isCheap}
-              isExpensive={isExpensive}
-              onClick={() => onClickHandler(goodId as GoodId)}
-            />
-          );
-        })}
-      </div>
-    );
-  };
+  const renderTradeZone = (items: Record<GoodId, number>, side: 'buy' | 'sell', onClickHandler: (goodId: GoodId) => void) => (
+    <div className="trade-zone">
+      {Object.entries(items).map(([id, count]) => {
+        const goodId = id as GoodId;
+        const total = currentCityState ? quoteItem(currentCityState, goodId, count, side) : 0;
+        return <GoodItem key={id} goodId={goodId} count={count} price={total / count}
+          quoteLabel={`Value · ${total}`} onClick={() => onClickHandler(goodId)} />;
+      })}
+    </div>
+  );
 
   if (!currentCity || !currentCityState) {
     return <div>Loading...</div>;
@@ -221,8 +152,8 @@ const CityScreen = () => {
   const reportedEvent = drought ?? ended;
   const reportedCity = world.cities.find(city => city.id === reportedEvent?.cityId);
 
-  const giveValue = calculateValue(giveItems);
-  const takeValue = calculateValue(takeItems);
+  const giveValue = tradeValue(giveItems, 'sell');
+  const takeValue = tradeValue(takeItems, 'buy');
 
   const washout = activeWashout(world);
   const reopened = endedWashout(world);
@@ -232,7 +163,7 @@ const CityScreen = () => {
   const feedback = !Object.keys(giveItems).length || !Object.keys(takeItems).length
     ? 'Choose goods to give and take.'
     : giveValue < takeValue ? `Offer ${takeValue - giveValue} more value.`
-      : !isValidTrade ? 'Check trade limits and avoid exchanging the same item.' : '';
+      : !isValidTrade ? 'Check stock, storage capacity and selected goods.' : '';
 
   const handleTrade = () => {
     if (executeTrade(giveItems, takeItems)) {
@@ -288,8 +219,8 @@ const CityScreen = () => {
             <div className={`world-news ${ended ? 'world-news-ended' : ''}`} role="status">
               <strong>{ended ? 'Relief' : 'Drought'} · {reportedCity.name}</strong>
               {' — '}{ended
-                ? 'The drought has ended. Market conditions are no longer affected by it.'
-                : 'Wells are drying up and crops are failing. Water and food are expensive (value 4). End date unknown.'}
+                ? 'Rain has returned. Production recovers, but depleted stocks need time to rebuild.'
+                : 'Wells are drying up and crops are failing. Water and food reserves are depleted; production is reduced. End date unknown.'}
             </div>
           )}
 
@@ -303,6 +234,7 @@ const CityScreen = () => {
           {/* Market Goods (Top Row) */}
           <div className="market-section">
             <h3>Market Goods</h3>
+            <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
             <div className="items-row">
               {renderMarketItems()}
             </div>
@@ -311,12 +243,12 @@ const CityScreen = () => {
           {/* Trade Zones */}
           <div className="trade-zones">
             <div className="trade-zone-container">
-              <h3 className="trade-zone-title">Take: {calculateValue(takeItems)}</h3>
-              {renderTradeZone(takeItems, handleTakeItemClick)}
+              <h3 className="trade-zone-title">Take: {takeValue}</h3>
+              {renderTradeZone(takeItems, 'buy', handleTakeItemClick)}
             </div>
             <div className="trade-zone-container">
-              <h3 className="trade-zone-title">Give: {calculateValue(giveItems)}</h3>
-              {renderTradeZone(giveItems, handleGiveItemClick)}
+              <h3 className="trade-zone-title">Give: {giveValue}</h3>
+              {renderTradeZone(giveItems, 'sell', handleGiveItemClick)}
             </div>
           </div>
 

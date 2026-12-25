@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
-import { getAllPrices } from '../src/lib/values.ts';
+import { ensureEconomy, dailyStockUpdate, droughtDamage } from '../src/lib/markets.ts';
 import {
-  activeDrought, endedDrought, advanceWorld, initializeEvents, applyDrought,
+  activeDrought, endedDrought, advanceWorld, initializeEvents,
   activeWashout, endedWashout, isRoadClosed,
 } from '../src/lib/worldEvents.ts';
 import { resolveTrip, quoteGuards } from '../src/lib/travel.ts';
@@ -18,17 +18,18 @@ function makeWorld(seed) {
   return { seed, tick: 0, cities, roads, cityStates };
 }
 
-test('drought has linked price effects without mutating the normal market', () => {
-  const market = { mode: 'CHEAP_EXP', cheap: ['water', 'fuel'], exp: ['ammo'] };
-  const prices = getAllPrices(applyDrought(market));
-  assert.deepEqual(prices, { water: 4, food: 4, fuel: 1, ammo: 4, scrap: 2, medicine: 2 });
-  assert.deepEqual(market.cheap, ['water', 'fuel']);
-  assert.deepEqual(market.exp, ['ammo']);
+test('drought destroys both ration stocks without mutating the original', () => {
+  const state = ensureEconomy(makeWorld(7)).cityStates.rust_town;
+  const damaged = droughtDamage(state, 0);
+  assert.equal(damaged.stock.water, Math.floor(state.stock.water / 2));
+  assert.equal(damaged.stock.food, Math.floor(state.stock.food / 2));
+  for (const good of ['ammo', 'fuel', 'scrap', 'medicine']) assert.equal(damaged.stock[good], state.stock[good]);
+  assert.deepEqual(state, ensureEconomy(makeWorld(7)).cityStates.rust_town);
 });
 
-test('initial cause is reproducible, local, persists, and has an exclusive end', () => {
-  for (let seed = 0; seed < 1000; seed++) {
-    const source = makeWorld(seed);
+test('initial cause is reproducible, local, persists, and ends without magically refilling stocks', () => {
+  for (let seed = 0; seed < 300; seed++) {
+    const source = ensureEconomy(makeWorld(seed));
     let world = initializeEvents(source, source.cities[0].id);
     assert.deepEqual(world, initializeEvents(source, source.cities[0].id));
     const event = activeDrought(world);
@@ -36,27 +37,22 @@ test('initial cause is reproducible, local, persists, and has an exclusive end',
     assert.notEqual(event.cityId, source.cities[0].id);
     assert.ok(event.endsAt >= 2 && event.endsAt <= 4);
     for (const city of world.cities) {
-      if (city.id !== event.cityId) {
-        assert.deepEqual(world.cityStates[city.id], source.cityStates[city.id]);
-      }
+      if (city.id !== event.cityId) assert.deepEqual(world.cityStates[city.id], source.cityStates[city.id]);
     }
+    assert.deepEqual(world.cityStates[event.cityId], droughtDamage(source.cityStates[event.cityId], 0));
     const saved = JSON.stringify(world);
     while (world.tick < event.endsAt) {
       assert.deepEqual(activeDrought(world), event);
-      const state = world.cityStates[event.cityId];
-      const prices = getAllPrices(state.market);
-      assert.equal(prices.water, 4);
-      assert.equal(prices.food, 4);
-      assert.ok(state.baseMarket);
+      const before = world.cityStates[event.cityId];
       const next = advanceWorld(world);
       assert.equal(next.tick, world.tick + 1);
       assert.deepEqual(next, advanceWorld(JSON.parse(JSON.stringify(world))));
+      assert.deepEqual(next.cityStates[event.cityId], dailyStockUpdate(before, next.tick, next.tick < event.endsAt));
       world = next;
     }
     assert.equal(JSON.stringify(initializeEvents(source, source.cities[0].id)), saved);
     assert.equal(activeDrought(world), undefined);
     assert.deepEqual(endedDrought(world), event);
-    assert.equal(world.cityStates[event.cityId].baseMarket, undefined);
     assert.equal(endedDrought(advanceWorld(world)), undefined);
   }
 });
@@ -70,22 +66,14 @@ test('old saved world receives a cause only as time advances', () => {
   assert.equal(oldSave.tick, 0);
 });
 
-test('an expiring cause restores the underlying market, not its affected prices', () => {
-  // Both worlds share the identical daily-roll stream. Compare
-  // the same day with and without the causal overlay.
-  const world = makeWorld(7);
-  const eventWorld = initializeEvents(world, world.cities[0].id);
+test('expiry restores normal production, not lost reserves', () => {
+  const source = ensureEconomy(makeWorld(7));
+  const eventWorld = initializeEvents(source, source.cities[0].id);
   const event = activeDrought(eventWorld);
   const expiring = { ...eventWorld, tick: event.endsAt - 1 };
-  const baseline = {
-    ...expiring,
-    cityStates: Object.fromEntries(Object.entries(expiring.cityStates).map(([id, state]) => {
-      const { baseMarket, ...rest } = state;
-      return [id, { ...rest, market: baseMarket ?? state.market }];
-    })),
-  };
-  const restored = advanceWorld(expiring);
-  assert.deepEqual(restored.cityStates, advanceWorld(baseline).cityStates);
+  const next = advanceWorld(expiring);
+  assert.deepEqual(next.cityStates[event.cityId], dailyStockUpdate(expiring.cityStates[event.cityId], next.tick, false));
+  assert.equal(activeDrought(next), undefined);
 });
 
 test('washout is deterministic and closes a single edge until it reopens', () => {

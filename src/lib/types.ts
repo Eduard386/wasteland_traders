@@ -14,7 +14,7 @@ export const GOODS: Record<GoodId, string> = {
 export type MarketMode = "ALL2" | "ONE_CHEAP" | "TWO_CHEAP" | "ONE_EXP" | "CHEAP_EXP";
 
 export interface CityMarket {
-  mode: MarketMode | "EVENT";
+  mode: MarketMode | "EVENT" | "STOCK";
   cheap?: GoodId[]; // значения 1
   exp?: GoodId[];   // значения 4
 }
@@ -38,12 +38,14 @@ export interface CityState {
   cityId: string;
   market: CityMarket;
   updatedAtTick: number;
-  // Unmodified market while a temporary world event is affecting it.
+  stock?: Stock; // absent only in legacy saves
+  // Legacy price-overlay field, discarded during migration.
   baseMarket?: CityMarket;
 }
 
 // Инвентарь (локальный, без сервера)
 export type Inventory = Partial<Record<GoodId, number>>;
+export type Stock = Record<GoodId, number>;
 
 // Игрок
 export interface Player {
