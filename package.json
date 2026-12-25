@@ -14,7 +14,8 @@
     "check:fix": "npm run lint:fix",
     "pre-commit": "lint-staged",
     "preview": "vite preview",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/sortable": "^10.0.0",

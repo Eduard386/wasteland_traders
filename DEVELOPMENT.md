@@ -13,6 +13,8 @@ git checkout -b dev/feature-name
 - Исправляйте ошибки: `npm run check:fix`
 
 ### 3. Тестирование
+
+Автоматические тесты игровых правил: `npm test` (Node.js 24).
 ```bash
 npm run dev  # Запуск с автоматической проверкой кода
 # Откройте http://localhost:5173/
