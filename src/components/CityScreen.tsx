@@ -3,9 +3,9 @@ import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import { GOODS, type GoodId } from '../lib/types';
 import { GOOD_IDS, ECONOMIES, quoteBasket, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
-import { activeDrought, endedDrought, activeWashout, endedWashout, isRoadClosed } from '../lib/worldEvents';
+import { activeDrought, endedDrought, isRoadClosed } from '../lib/worldEvents';
 import { caravanDelayed, cargoSummary } from '../lib/freight';
-import { activeRaid, endedRaid } from '../lib/roadThreat';
+import FieldDesk from './FieldDesk';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
@@ -149,21 +149,15 @@ const CityScreen = () => {
     return <div>Loading...</div>;
   }
 
-  const drought = activeDrought(world);
-  const ended = endedDrought(world);
+  const drought = activeDrought(world, currentCity.id);
+  const relief = endedDrought(world);
+  const ended = relief?.cityId === currentCity.id ? relief : undefined;
   const reportedEvent = drought ?? ended;
   const reportedCity = world.cities.find(city => city.id === reportedEvent?.cityId);
 
   const giveValue = tradeValue(giveItems, 'sell');
   const takeValue = tradeValue(takeItems, 'buy');
 
-  const washout = activeWashout(world);
-  const reopened = endedWashout(world);
-  const roadEvent = washout ?? reopened;
-  const roadNames = roadEvent ? [roadEvent.from, roadEvent.to].map(id => world.cities.find(city => city.id === id)?.name ?? id).join(' — ') : '';
-  const raid = activeRaid(world) ?? endedRaid(world);
-  const raidRoute = raid ? [raid.from, raid.to].map(id => world.cities.find(c => c.id === id)?.name ?? id).join(' — ') : '';
-  const loss = [...(world.freightLosses ?? [])].reverse().find(l => l.destination === currentCity.id || l.from === currentCity.id || l.to === currentCity.id);
   const inbound = (world.caravans ?? []).filter(c => c.destination === currentCity.id);
   const delivered = (world.deliveries ?? []).filter(d => d.cityId === currentCity.id);
   const delayed = inbound.filter(c => caravanDelayed(world, c, road => isRoadClosed(world, road))).length;
@@ -202,6 +196,7 @@ const CityScreen = () => {
           <div className="city-header">
             <h1 className="city-name">{currentCity.name} (Day: {world.tick})</h1>
             <div className="header-buttons">
+              <FieldDesk inCity />
               <button
                 className="btn action-btn"
                 onClick={() => setScreen('map')}
@@ -231,18 +226,6 @@ const CityScreen = () => {
                 : 'Wells are drying up and crops are failing. Water and food reserves are depleted; production is reduced. End date unknown.'}
             </div>
           )}
-
-          {roadEvent && (
-            <div className={`world-news ${reopened ? 'world-news-ended' : ''}`} role="status">
-              <strong>{reopened ? 'Road reopened' : 'Road washed out'} · {roadNames}</strong>
-              {' — '}{reopened ? 'Travel is possible again.' : 'Flood damage blocks passage and may delay freight. Repair time unknown.'}
-            </div>
-          )}
-
-          {raid && <div className={`world-news ${raid.endsAt === world.tick ? 'world-news-ended' : ''}`} role="status">
-            <strong>Road watch · {raidRoute}</strong>{' — '}{raid.endsAt === world.tick ? 'The raiders have moved on.' : 'Travellers report raiders. Convoys and lone traders are at greater risk.'}
-          </div>}
-          {loss && <div className="world-news" role="status"><strong>Caravan report · Day {loss.tick}</strong>{' — '}{GOODS[loss.good]} ×{loss.quantity} lost on the road to {world.cities.find(c => c.id === loss.to)?.name}. Supplies bound for {world.cities.find(c => c.id === loss.destination)?.name} were reduced.</div>}
 
           {/* Market Goods (Top Row) */}
           <div className="market-section">

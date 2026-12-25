@@ -1,5 +1,6 @@
 import { createWorldGraph } from './graph.ts';
 import { ensureEconomy } from './markets.ts';
+import { publishRadio } from './radio.ts';
 import type { World } from './types.ts';
 
 // Preserve seed, time, inventory, event history and existing stock. Missing
@@ -7,5 +8,5 @@ import type { World } from './types.ts';
 export function expandWorld(world: World): World {
   if (!world.cities.length) return world;
   const { cities, roads } = createWorldGraph();
-  return ensureEconomy({ ...world, cities, roads, caravans: world.caravans ?? [], deliveries: world.deliveries ?? [], freightLosses: world.freightLosses ?? [] });
+  return publishRadio(ensureEconomy({ ...world, cities, roads, caravans: world.caravans ?? [], deliveries: world.deliveries ?? [], freightLosses: world.freightLosses ?? [] }));
 }

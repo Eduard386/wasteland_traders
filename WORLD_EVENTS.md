@@ -16,8 +16,9 @@ an opportunity which still requires time, resources, and an actual trade.
 - Dry wells and failed crops destroy half of local food and water reserves at
   onset (rounded down) and halve production during the event. Demand continues.
   Prices are derived from the remaining stock and local demand.
-- The city header reports the cause, city, and visible effects. The map
-  marks the affected city. The player sees no exact end date.
+- The local city reports firsthand drought effects. Remote cities appear
+  affected on the map after the player intercepts a dated radio report. The
+  player sees no exact end date.
 - When the event ends, normal production resumes, but lost stock is not
   restored. The closing report stays visible for one day.
 - Waiting and both types of travel advance the same world clock. Each trip
@@ -32,8 +33,7 @@ an opportunity which still requires time, resources, and an actual trade.
 - A new game starts with one closure; existing saves receive the first one on
   the next day. Later there is an 18% daily chance when no washout is active
   or just ended. It lasts 2–4 days; no exact expiry is shown.
-- The map marks the blocked road in red with a cross, the city displays a
-  report, and both travel actions reject the route without spending cargo/time.
+- The map marks the blocked road in red with a cross, the radio carries a dated report, and both travel actions reject the route without spending cargo/time.
 - Every single-road closure leaves a connected graph. The player can go
   around it, trade elsewhere, or wait. Repaired roads reopen automatically.
 - A trip is committed at departure; closures that begin while its days
@@ -54,10 +54,10 @@ an opportunity which still requires time, resources, and an actual trade.
   departure, including trips lasting multiple days.
 - Actual lost cargo is removed permanently. A city that misses supplies
   continues consuming stock and its prices follow actual scarcity.
-- Player escort fee scales with length, hazard and cargo value after ration
-  reservation; escort reduces conditional loss severity too. Small cargo
+- Player escort fee scales with length, baseline hazard and cargo value after
+  ration reservation; reading news does not alter its price; escort reduces conditional loss severity too. Small cargo
   lots are discrete, so the loss may exceed a nominal fraction.
-- Road watch reports and map warnings trace the cause. Loss reports are
+- Road watch radio reports and map warnings trace the cause only after reception. Loss reports are
   dated and show the route, good, quantity and intended recipient.
 - Caravans detour around closures, but do not yet actively avoid raiders.
   The end of the event restores base risk, not lost goods.
@@ -80,14 +80,27 @@ laws. Cascades may overlap; long-lived shortages outlast the initiating event.
 
 ## Information and uncertainty
 
-For the prototype all event reports are public and accurate. Later:
+The simulation produces historical observations, not a live mirror of its
+hidden events. Radio intercepts in a settlement receive queued reports:
+day zero reports are available immediately, later observations after one day.
+The archive records the original observation day. No report predicts the
+event expiry. The queue retains the last 14 days; the archive retains the
+last 200 reports, and the journal retains up to 300 personal entries.
 
-- In a city: firsthand observation (current local stocks and prices);
-- On the map: reports from traders, annotated with the day received;
-- Nearby cities: reports may be delayed; distant conditions can be unknown.
-- No exact end dates or future RNG outcomes. A rumor is information, not a
-  guaranteed future condition. A player can choose to scout or wait.
-- Visible closure indicators belong to individual roads, not whole cities.
+- Baseline danger is always available. A received raid report raises the
+  **estimate**, not the actual hazard; real danger already changed when the
+  raiders arrived. Until a new report arrives, the estimate may be stale.
+- An all-clear report restores the baseline estimate. A new unseen raid can
+  still make the actual hazard greater. Guard payment is based on baseline
+  danger so neither reading nor hidden threats alter the price; guards
+  reduce actual hazard and conditional losses regardless of player intel.
+- Local drought can be observed directly. Remote drought and raid markers
+  are based on received reports, with dates where appropriate.
+- Physical road closures, current freight and market stock are still
+  public for usability. Later: geographic news propagation, aged reports,
+  local stock observations and blocked-route discovery without omniscience.
+- The travel journal records committed trades, rest, trips and outcomes,
+  and radio reception. Opening archive/journal does not advance time.
 
 ## Proposed map expansion
 

@@ -33,7 +33,7 @@ const GuardsScreen = ({ targetCityId, onDecline, onTurnBack }: GuardsScreenProps
                 {quote && prices && road && target ? (
                     <>
                         <p>{target.name} · {road.length} day(s) · {road.length} ration(s) reserved</p>
-                        <p className="guard-risk-quote">Ambush risk: {Math.round(quote.unguardedRisk * 100)}% → {Math.round(quote.risk * 100)}% with escort. We can help, but we cannot promise a safe road.</p>
+                        <p className="guard-risk-quote">Estimated ambush risk: {Math.round(quote.unguardedRisk * 100)}% → {Math.round(quote.risk * 100)}% with escort. Based on known road reports. We can help, but cannot promise a safe road.</p>
                         <div className="guards-payment-items">
                             {Object.entries(quote.items).map(([goodId, count]) => (
                                 <GoodItem key={goodId} goodId={goodId as GoodId} count={count}

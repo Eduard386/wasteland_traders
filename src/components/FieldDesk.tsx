@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState } from 'react';
+import { useGameStore } from '../state/store';
+import { reportDescription, unreadReports } from '../lib/radio';
+import './FieldDesk.css';
+
+type Tab = 'journal' | 'radio';
+
+export default function FieldDesk({ inCity }: { inCity: boolean }) {
+  const { world, player, interceptRadio } = useGameStore();
+  const [tab, setTab] = useState<Tab>('journal');
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const pending = unreadReports(world, player).length;
+
+  useEffect(() => {
+    const el = dialog.current;
+    if (open && el && !el.open) el.showModal();
+    if (!open && el?.open) el.close();
+  }, [open]);
+
+  const openJournal = () => { setTab('journal'); setOpen(true); };
+  const openRadio = () => {
+    if (inCity) interceptRadio();
+    setTab('radio'); setOpen(true);
+  };
+
+  return <>
+    <div className="field-controls">
+      {inCity && <button type="button" className={`field-btn radio-btn ${pending ? 'radio-pending' : ''}`}
+        aria-label={pending ? `Radio intercept: ${pending} new transmissions` : 'Radio intercept'}
+        aria-haspopup="dialog" onClick={openRadio}>
+        <span className="radio-light" aria-hidden="true"/> Radio intercept {pending > 0 && <span className="radio-count">{pending}</span>}
+      </button>}
+      <button type="button" className="field-btn journal-btn" aria-haspopup="dialog" onClick={openJournal}>Journal</button>
+    </div>
+    <dialog ref={dialog} className="field-dialog" aria-label={tab === 'journal' ? 'Travel journal' : 'Radio intercepts'}
+      onClose={() => setOpen(false)} onCancel={() => setOpen(false)}
+      onClick={e => { if (e.target === e.currentTarget) setOpen(false); }}>
+      <div className="field-dialog-body">
+        <header className="field-dialog-header">
+          <div>
+            <div className="field-kicker">WASTELAND · DAY {world.tick}</div>
+            <h2>{tab === 'journal' ? 'Travel journal' : 'Radio intercepts'}</h2>
+          </div>
+          <button type="button" className="field-close" autoFocus onClick={() => setOpen(false)} aria-label="Close journal or radio">×</button>
+        </header>
+        <nav className="field-tabs" aria-label="Journal views">
+          <button type="button" aria-pressed={tab === 'journal'} onClick={() => setTab('journal')}>Travel log</button>
+          <button type="button" aria-pressed={tab === 'radio'} onClick={() => setTab('radio')}>Radio archive</button>
+        </nav>
+        <section className="field-entries" aria-label={tab === 'journal' ? 'Journey entries' : 'Received transmissions'}>
+          {tab === 'journal' ? (
+            (player.journal ?? []).length ?
+              [...(player.journal ?? [])].reverse().map((entry, i) => <article key={i} className="field-entry">
+                <div className="entry-date">DAY {entry.day} · {entry.kind.toUpperCase()}</div>
+                <h3>{entry.title}</h3><p>{entry.detail}</p>
+              </article>) : <p className="field-empty">No recorded entries yet. Your next trade or journey will be written here.</p>
+          ) : <>
+            <p className="radio-note">Reports describe past observations, not current conditions. The situation may have changed.</p>
+            {inCity && pending > 0 && <button type="button" className="field-btn radio-pending" onClick={interceptRadio}>Receive {pending} new transmissions</button>}
+            {!inCity && pending > 0 && <p className="radio-note">Return to a settlement to receive new transmissions.</p>}
+            {(player.reports ?? []).length ? [...(player.reports ?? [])].reverse().map(r => {
+              const { title, detail } = reportDescription(world, r);
+              return <article key={r.id} className="field-entry radio-entry">
+                <div className="entry-date">OBSERVED DAY {r.day} · {world.tick - r.day === 0 ? 'TODAY' : `${world.tick - r.day} DAY(S) AGO`}</div>
+                <h3>{title}</h3><p>{detail}</p>
+              </article>;
+            }) : <p className="field-empty">No intercepted reports. Listen for broadcasts in a settlement.</p>}
+          </>}
+        </section>
+      </div>
+    </dialog>
+  </>;
+}

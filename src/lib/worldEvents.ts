@@ -1,4 +1,5 @@
 import { createRNG } from './random.ts';
+import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
 import type { World, DroughtEvent, WashoutEvent, RaidEvent, Road } from './types.ts';
@@ -78,9 +79,9 @@ export function initializeEvents(world: World, startingCityId?: string): World {
   if (drought) initial.cityStates[drought.cityId] = droughtDamage(initial.cityStates[drought.cityId], world.tick);
   const started: World = {
     ...initial, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
-    washoutIntroduced: true, caravans: [], deliveries: [], freightLosses: [],
+    washoutIntroduced: true, caravans: [], deliveries: [], freightLosses: [], radioReports: [],
   };
-  return advanceFreight(started, road => isRoadClosed(started, road));
+  return publishRadio(advanceFreight(started, road => isRoadClosed(started, road)));
 }
 
 export function advanceWorld(world: World): World {
@@ -111,5 +112,5 @@ export function advanceWorld(world: World): World {
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId));
   }
-  return advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road));
+  return publishRadio(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)));
 }

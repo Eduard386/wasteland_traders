@@ -25,6 +25,8 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.equal(resolved.player.cityId, 'bottle_cap_canyon');
   assert.equal(resolved.currentScreen, 'travel');
   assert.equal(resolved.isRobbed, true);
+  assert.equal(resolved.player.journal.at(-1).kind, 'travel');
+  assert.match(resolved.player.journal.at(-1).detail, /Ambushed/);
   assert.equal(store.getState().startTravel('salt_flats'), false);
   const saved = JSON.parse(memory.get('wasteland-traders-save')).state;
   assert.deepEqual(saved.player, resolved.player);
@@ -61,6 +63,8 @@ test('equal-value barter works; invalid offers cannot alter inventory', () => {
   assert.equal(store.getState().executeTrade({ ammo: 1 }, { food: 1 }), true);
   assert.deepEqual(store.getState().player.inv, { ammo: 3, food: 2 });
   assert.equal(store.getState().world.tick, 0);
+  assert.equal(store.getState().player.journal.at(-1).kind, 'barter');
+  assert.equal(store.getState().player.journal.length, 2);
 });
 
 test('barter uses finite stock, warehouse capacity, and immediately reprices while conserving goods', () => {
@@ -87,4 +91,31 @@ test('barter uses finite stock, warehouse capacity, and immediately reprices whi
     assert.equal(current.stock[good] + (before.player.inv[good] ?? 0), next.stock[good] + (after.player.inv[good] ?? 0));
   }
   assert.equal(after.world.tick, before.world.tick);
+});
+
+test('radio interception and journal entries are idempotent, persisted and reset on new game', async () => {
+  const store = useGameStore;
+  store.getState().initializeGame(123);
+  const started = store.getState();
+  assert.equal(started.player.journal.length, 1);
+  assert.equal(started.player.reports.length, 0);
+  store.getState().setScreen('map');
+  store.getState().interceptRadio();
+  assert.equal(store.getState().player.reports.length, 0);
+  store.getState().setScreen('city');
+  store.getState().interceptRadio();
+  const received = store.getState();
+  assert.equal(received.player.reports.length, 2);
+  assert.equal(received.world.tick, started.world.tick);
+  assert.deepEqual(received.player.inv, started.player.inv);
+  assert.equal(received.player.journal.at(-1).kind, 'radio');
+  store.getState().interceptRadio();
+  assert.equal(store.getState().player, received.player);
+  await store.persist.rehydrate();
+  assert.deepEqual(store.getState().player, received.player);
+  assert.equal(store.getState().doTick(), true);
+  assert.equal(store.getState().player.journal.at(-1).kind, 'wait');
+  store.getState().initializeGame(321);
+  assert.equal(store.getState().player.reports.length, 0);
+  assert.equal(store.getState().player.journal.length, 1);
 });

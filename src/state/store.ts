@@ -6,6 +6,8 @@ import { createRNG } from '../lib/random.ts';
 import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY } from '../lib/markets.ts';
 import { advanceWorld, initializeEvents } from '../lib/worldEvents.ts';
 import { consumeRations, rationCount, resolveTrip } from '../lib/travel.ts';
+import { receiveReports, unreadReports } from '../lib/radio.ts';
+import { addJournal, cityName, manifest } from '../lib/journal.ts';
 import { expandWorld } from '../lib/migration.ts';
 
 interface GameState {
@@ -22,6 +24,7 @@ interface GameState {
   spendResource: () => Partial<Record<GoodId, number>> | false;
   isBankrupt: () => boolean;
   doTick: () => boolean;
+  interceptRadio: () => void;
   proposeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
   executeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
   setScreen: (screen: 'city' | 'map' | 'guards' | 'travel' | 'robbed') => void;
@@ -89,6 +92,8 @@ export const useGameStore = create<GameState>()(
           player: {
             cityId: cities[0].id, // Начинаем с первого города
             inv: initialInv,
+            reports: [],
+            journal: [{ day: 0, kind: 'start', title: 'Journey begins', detail: `Started in ${cities[0].name} with ${manifest(initialInv)}.` }],
             tradeLimits: {
               boughtItems: {},
               soldItems: {},
@@ -142,7 +147,7 @@ export const useGameStore = create<GameState>()(
 
         set({
           world: advanceWorld(world),
-          player: {
+          player: addJournal({
             ...player,
             inv: newInv,
             tradeLimits: {
@@ -150,10 +155,20 @@ export const useGameStore = create<GameState>()(
               soldItems: {},
               lastCityId: player.cityId
             }
-          }
+          }, { day: world.tick + 1, kind: 'wait', title: 'Rested for a day',
+            detail: `${cityName(world, player.cityId)} · One ration consumed.` })
         });
 
         return true;
+      },
+
+      interceptRadio: () => {
+        const { world, player, currentScreen } = get();
+        if (currentScreen !== 'city') return;
+        const unread = unreadReports(world, player);
+        if (!unread.length) return;
+        set({ player: addJournal(receiveReports(world, player), { day: world.tick, kind: 'radio',
+          title: 'Radio intercepted', detail: `${unread.length} transmission(s) received in ${cityName(world, player.cityId)}.` }) });
       },
 
       // Предложение сделки
@@ -202,7 +217,7 @@ export const useGameStore = create<GameState>()(
 
         set({
           world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: exchangeStock(currentCity, give, take) } },
-          player: { ...player, inv: newInv }
+          player: addJournal({ ...player, inv: newInv }, { day: world.tick, kind: 'barter', title: `Barter · ${cityName(world, player.cityId)}`, detail: `Gave ${manifest(give)}; received ${manifest(take)}.` })
         });
 
         return true;
@@ -220,7 +235,9 @@ export const useGameStore = create<GameState>()(
         if (!result) return false;
         set({
           world: result.world,
-          player: result.player,
+          player: addJournal(result.player, { day: result.world.tick, kind: 'travel',
+            title: `${cityName(world, player.cityId)} → ${cityName(world, toCityId)}`,
+            detail: `Departed Day ${world.tick}; ${result.world.tick - world.tick} day(s), ${guarded ? 'with escort' : 'alone'}. ${result.ambushed ? `Ambushed; lost ${manifest(result.stolenItems)}.` : 'Arrived safely.'}` }),
           selectedCityId: null,
           isRobbed: result.ambushed,
           robbedItems: result.stolenItems,

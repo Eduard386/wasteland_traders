@@ -1,4 +1,5 @@
 import { getRoad } from './graph.ts';
+import { estimatedRoadRisk } from './radio.ts';
 import { roadRisk, guardedRisk } from './roadThreat.ts';
 import { createRNG } from './random.ts';
 import { advanceWorld, isRoadClosed } from './worldEvents.ts';
@@ -25,7 +26,8 @@ export function consumeRations(inv: Inventory, days: number, seed: number, tick:
 
 export interface GuardQuote { items: Inventory; value: number; risk: number; unguardedRisk: number }
 
-// Route length, danger and cargo value determine the fee. Never charge
+// Route length, baseline danger and cargo value determine the fee.
+// Reading a report must neither raise the price nor reveal a hidden threat. Never charge
 // the rations reserved for the trip. The same quote is deducted on consent.
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
   const road = getRoad(player.cityId, target, world.roads);
@@ -33,9 +35,9 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   if (!road || !market || isRoadClosed(world, road)) return null;
   const cargo = consumeRations(player.inv, road.length, world.seed, world.tick);
   if (!cargo) return null;
-  const risk = roadRisk(world, road);
+  const risk = estimatedRoadRisk(player, road);
   const cargoValue = inventoryValue(cargo, market);
-  const cost = Math.ceil(road.length * .5 + risk * 3 + cargoValue * .08);
+  const cost = Math.ceil(road.length * .5 + road.risk * 3 + cargoValue * .08);
   if (cargoValue < cost) return null;
   const prices = getAllPrices(market);
   const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);

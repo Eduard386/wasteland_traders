@@ -51,6 +51,8 @@ export type Stock = Record<GoodId, number>;
 export interface Player {
   cityId: string;
   inv: Inventory;
+  reports?: RadioReport[]; // intercepted, dated observations
+  journal?: JournalEntry[];
   tradeLimits?: {
     boughtItems: Partial<Record<GoodId, number>>;  // how many of each item bought in current city
     soldItems: Partial<Record<GoodId, number>>;    // how many of each item sold in current city
@@ -117,7 +119,26 @@ export interface World {
   cityStates: Record<string, CityState>;
   events?: WorldEvent[]; // optional for saves predating world events
   caravans?: Caravan[]; // optional for saves before freight
+  radioReports?: RadioReport[]; // bounded broadcast queue
   freightLosses?: FreightLoss[]; // recent reports, not cargo in storage
   deliveries?: FreightDelivery[]; // accepted at warehouses during current day
   washoutIntroduced?: boolean; // legacy saves get first road event on next day
+}
+
+// Reports are historical observations, never a live reference to a world event.
+interface RadioObservation {
+  id: string;
+  day: number;
+  availableAt: number;
+}
+export type RadioReport =
+  | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
+  | (RadioObservation & { kind: 'washout' | 'raiders'; change: 'started' | 'ended'; from: string; to: string })
+  | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; destination: string; good: GoodId; quantity: number });
+
+export interface JournalEntry {
+  day: number;
+  kind: 'start' | 'wait' | 'barter' | 'travel' | 'radio';
+  title: string;
+  detail: string;
 }

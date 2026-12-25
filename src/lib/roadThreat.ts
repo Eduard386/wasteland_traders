@@ -12,9 +12,13 @@ export function endedRaid(world: World): RaidEvent | undefined {
 }
 
 // One common cause changes the hazard for everyone using this road.
+export function raisedRaidRisk(base: number): number {
+  const risk = Math.max(0, Math.min(1, base));
+  return risk + .35 * (1 - risk);
+}
 export function roadRisk(world: World, road: Road): number {
   const base = Math.max(0, Math.min(1, road.risk));
-  return activeRaid(world, road) ? base + .35 * (1 - base) : base;
+  return activeRaid(world, road) ? raisedRaidRisk(base) : base;
 }
 
 export const guardedRisk = (risk: number) => risk * .4;

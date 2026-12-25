@@ -7,7 +7,8 @@ import { rationCount } from '../lib/travel';
 import { GOOD_IDS, stockOf } from '../lib/markets';
 import { caravanDelayed, cargoSummary } from '../lib/freight';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
-import { activeRaid, roadRisk } from '../lib/roadThreat';
+import { estimatedRoadRisk, lastDroughtReport, lastRaidReport } from '../lib/radio';
+import FieldDesk from './FieldDesk';
 import './MapScreen.css';
 
 type Point = Pick<City, 'x' | 'y'>;
@@ -42,7 +43,6 @@ const MapScreen = () => {
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const closed = route ? isRoadClosed(world, route) : false;
   const report = activeWashout(world);
-  const raid = activeRaid(world);
   const rations = rationCount(player.inv);
   const canTravel = !!route && !closed && rations >= route.length;
   const cityName = (id: string) => world.cities.find(c => c.id === id)?.name ?? id;
@@ -50,7 +50,8 @@ const MapScreen = () => {
   const delayed = caravans.filter(caravan => caravanDelayed(world, caravan, road => isRoadClosed(world, road))).length;
   const initials = (id: string) => cityName(id).split(' ').map(word => word[0]).join('');
   const listed = filter ? caravans.filter(c => c.cityId === filter.from && c.leg?.to === filter.to) : caravans;
-  const recentLosses = (world.freightLosses ?? []).filter(l => !filter || l.from === filter.from && l.to === filter.to);
+  const recentLosses = (player.reports ?? []).filter(l => l.kind === 'freight_loss' && (!filter || l.from === filter.from && l.to === filter.to));
+  const routeIntel = route ? lastRaidReport(player, route) : undefined;
   const inbound = selected ? caravans.filter(caravan => caravan.destination === selected.id) : [];
 
   return (
@@ -58,7 +59,7 @@ const MapScreen = () => {
       <header className="map-header">
         <span><strong>{current?.name}</strong> · Day {world.tick}</span>
         {report && <span className="map-closure-news" role="status">Road washed out: {cityName(report.from)} — {cityName(report.to)}</span>}
-        {raid && <span className="map-closure-news" role="status">Raiders: {cityName(raid.from)} — {cityName(raid.to)}</span>}
+        <FieldDesk inCity={false} />
         <button className="map-freight-header" aria-expanded={ledger} onClick={() => { setLedger(!ledger || !!filter); setFilter(null); }}>Caravans: <strong>{caravans.length}</strong>{delayed > 0 && <span className="map-warning"> · {delayed} delayed</span>} ▾</button>
         <span>Rations: <strong>{rations}</strong></span>
       </header>
@@ -74,7 +75,8 @@ const MapScreen = () => {
             const traffic = caravans.filter(caravan => caravan.leg &&
               ((caravan.cityId === road.from && caravan.leg.to === road.to) ||
                 (caravan.cityId === road.to && caravan.leg.to === road.from)));
-            const threatened = !!activeRaid(world, road);
+            const raidReport = lastRaidReport(player, road);
+            const threatened = raidReport?.kind === 'raiders' && raidReport.change === 'started';
             const directions = [[road.from, road.to], [road.to, road.from]]
               .map(([start, end]) => ({ start, end, cargo: traffic.filter(c => c.cityId === start) }))
               .filter(group => group.cargo.length);
@@ -90,7 +92,7 @@ const MapScreen = () => {
                 ))}
                 {washed && <span className="road-closed-marker" style={{ left: `${points[2].x*100}%`, top: `${points[2].y*100}%` }}
                   title={`Closed: ${from.name} — ${to.name}`} aria-label={`Road closed: ${from.name} — ${to.name}`}>×</span>}
-                {threatened && !washed && <span className="road-raid-marker" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}} title="Raiders reported">!</span>}
+                {threatened && !washed && <span className="road-raid-marker" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}} title={`Raiders reported Day ${raidReport?.day}; current conditions unknown`}>!</span>}
                 {directions.map(({start, end, cargo}, index) => {
                   // A compact manifest represents traffic in one direction.
                   // Multi-day legs shift its position as progress advances; keep
@@ -125,7 +127,8 @@ const MapScreen = () => {
             const state = world.cityStates[city.id];
             const market = state?.market;
             const stock = state && stockOf(state);
-            const drought = activeDrought(world, city.id);
+            const droughtReport = lastDroughtReport(player, city.id);
+            const drought = city.id === player.cityId ? !!activeDrought(world, city.id) : droughtReport?.kind === 'drought' && droughtReport.change === 'started';
             const directRoad = getRoad(player.cityId, city.id, world.roads);
             const blocked = directRoad ? isRoadClosed(world, directRoad) : false;
             const neighboring = !!directRoad && !blocked;
@@ -155,7 +158,7 @@ const MapScreen = () => {
                     </span>
                   ))}
                 </span>
-                {drought && <span className="map-event">Drought</span>}
+                {drought && <span className="map-event">{city.id === player.cityId ? 'Drought' : `Drought · D${droughtReport?.day}`}</span>}
               </button>
             );
           })}
@@ -172,7 +175,7 @@ const MapScreen = () => {
             <small>{c.leg ? `${cityName(c.cityId)} → ${cityName(c.leg.to)} · ${caravanDelayed(world, c, r => isRoadClosed(world,r)) ? 'Road closed' : `${c.leg.remaining} day(s) on this leg if clear`}` : c.cityId === c.destination ? 'Waiting for warehouse space' : `Waiting at ${cityName(c.cityId)} for an open route`}</small>
           </div>
         </div>)}
-        {recentLosses.length > 0 && <div className="ledger-losses"><strong>Road watch — losses</strong>{recentLosses.slice(-8).reverse().map(l => <p key={`${l.caravanId}:${l.tick}:${l.from}`}>Day {l.tick} · {cityName(l.from)} → {cityName(l.to)} · {GOODS[l.good]} ×{l.quantity} lost, bound for {cityName(l.destination)}</p>)}</div>}
+        {recentLosses.length > 0 && <div className="ledger-losses"><strong>Road watch — losses</strong>{recentLosses.slice(-8).reverse().map(l => l.kind === 'freight_loss' && <p key={l.id}>Day {l.day} · {cityName(l.from)} → {cityName(l.to)} · {GOODS[l.good]} ×{l.quantity} lost, bound for {cityName(l.destination)}</p>)}</div>}
       </aside>}
       <section className="map-footer">
         <div className="map-route-info" aria-live="polite">
@@ -180,8 +183,11 @@ const MapScreen = () => {
             <>
               <strong>{selected.name}</strong>
               {closed ? <span className="map-warning">Road washed out — wait for repairs or take another route.</span> :
-                route ? <span>{route.length} day(s) · {route.length} ration(s) · {Math.round(roadRisk(world, route)*100)}% ambush risk</span> :
+                route ? <span>{route.length} day(s) · {route.length} ration(s) · {Math.round(estimatedRoadRisk(player, route)*100)}% estimated ambush risk</span> :
                 <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
+              {route && !closed && <span className={routeIntel?.kind === 'raiders' && routeIntel.change === 'started' ? 'map-warning' : 'map-inbound'}>
+                {routeIntel?.kind === 'raiders' ? `${routeIntel.change === 'started' ? 'Raiders reported' : 'Raiders moved on'} · Day ${routeIntel.day}; current conditions unknown.` : 'Ordinary road risk; no intercepted threat report.'}
+              </span>}
               {route && !closed && !canTravel && <span className="map-warning">Not enough rations for this road</span>}
               {inbound.length > 0 && <span className="map-inbound">Incoming freight: {cargoSummary(inbound)}</span>}
             </>
