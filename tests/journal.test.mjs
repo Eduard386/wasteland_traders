@@ -74,6 +74,7 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
     [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Dusty Oasis to Bottle Cap Canyon.'],
     [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Metal Hill and Bottle Cap Canyon.'],
     [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'ended'},'The road between Metal Hill and Bottle Cap Canyon has reopened.'],
+    [{kind:'washout',source:'inspection',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Found flood damage blocking the road between Metal Hill and Bottle Cap Canyon.'],
   ]) {
     assert.equal(reportDescription(world,{...base,...report}).detail,expected);
   }

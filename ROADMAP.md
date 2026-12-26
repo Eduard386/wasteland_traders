@@ -367,7 +367,8 @@ broadcasts; the radio button still receives later broadcasts and opens the
 same notebook. Reception day and settlement are recorded, independent of
 observation time. The existing information restrictions remain unchanged.
 Old saves recover reception batches when possible; unmatched historical
-observations remain under “Earlier radio reports” without invented dates.
+observations remain under “Earlier observations” without invented reception dates.
+Direct road checks are worded as first-hand observations, not broadcasts.
 
 ## Pending — radio voices and fallible route knowledge
 
