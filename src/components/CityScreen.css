@@ -1,18 +1,18 @@
 /* All trading panels participate in normal document flow. No fixed inventory
    or viewport-dependent offsets can cover the Barter button. */
 .city-screen {
-  width: 100%; height: 100dvh; overflow: auto;
-  position: fixed; inset: 0; color: #fff;
+  width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
+  position: relative; color: #fff;
   transition: opacity .25s ease-in-out;
 }
 .city-background {
-  min-height: 100%; width: 100%;
+  min-height: 100%; width: 100%; display: flex;
   background-size: cover; background-position: center;
   background-color: #342b20;
 }
 .city-overlay {
-  --item-size: clamp(68px, 11vmin, 112px);
-  min-height: 100dvh; width: 100%; padding: clamp(10px, 2vmin, 26px);
+  --item-size: clamp(64px, min(11vmin, 11cqw), 112px);
+  flex: 1; min-height: 100%; width: 100%; padding: clamp(10px, 2vmin, 26px);
   display: flex; flex-direction: column; align-items: center;
   gap: clamp(8px, 1.6vmin, 19px);
   background: linear-gradient(#0c0b09a0, #17140b24 40%, #100e0950);
@@ -70,8 +70,9 @@
   font-size: .85rem; text-align: center;
 }
 .world-news-ended { border-color: #789b72; color: #bfe0ba; }
-@media (max-width: 500px) {
-  .city-overlay { --item-size: 65px; gap: 9px; padding: 9px; }
+@container (max-width: 500px) {
+  .city-overlay { --item-size: clamp(44px, calc((100cqw - 73px) / 6), 65px); gap: 6px; padding: 9px; }
+  .city-screen .items-row { gap: 5px; }
   .city-screen .trade-zones { gap: 8px; }
   .city-screen .trade-zone { gap: 4px; }
   .city-screen .action-btn { padding: 8px 10px; font-size: .8rem; }

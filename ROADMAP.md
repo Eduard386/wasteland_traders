@@ -431,3 +431,19 @@ sound toggle and are not music.
 - [ ] Later: stagger individual radio receptions by short real-time intervals
   after entering a settlement, without advancing simulation days or rerolling
   broadcasts. Keep journal entry dates and saved reception state consistent.
+
+## Iteration 21 — continuous field desk
+
+The journal is now a permanent ruled notebook to the left of the city, world
+map and escort negotiation. Only the right-hand scene changes; the Journal
+button and notebook close control are gone. Back/Next and the master sound
+toggle share a fixed paper footer. The notebook retains its selected page
+when changing scenes on the same day and returns to the latest page on a new
+day. Page turns and item selections retain their foley; opening/closing
+foley is no longer triggered because there is no notebook dialog.
+
+Each pane scrolls independently. On narrow portrait phones the notebook is
+above the scene, and maps retain a readable, internally pannable canvas.
+Route details scroll separately from departure controls. Travel, robbery
+and bankruptcy remain full-screen transitions; the arrival day's journal
+appears only once travel has completed.

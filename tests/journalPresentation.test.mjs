@@ -27,7 +27,7 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol|Rust Town|Dusty Oasis|Travel log/);
     assert.match(html, />Back<\/button>/);
     assert.doesNotMatch(html, />Next<\/button>/);
-    assert.match(html, /aria-label="Close journal"/);
+    assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
     assert.match(middle,/Day 2\. <strong>Dusty Oasis<\/strong>\./);
     assert.match(middle,/>Back<\/button>/);
@@ -43,7 +43,9 @@ test('the notebook renders a single day and town heading, news then concise acti
     const { default: FieldDesk } = await vite.ssrLoadModule('/src/components/FieldDesk.tsx');
     const controls=renderToStaticMarkup(createElement(FieldDesk));
     assert.doesNotMatch(controls,/Radio intercept/);
-    assert.match(controls,/>Journal<\/button>/);
+    assert.match(controls,/<aside class="field-desk" aria-label="Travel journal">/);
+    assert.match(controls,/aria-label="Game sound"/);
+    assert.doesNotMatch(controls,/<dialog|>Journal<\/button>|Close journal/);
     player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId,good:'fuel',condition:'scarce'});
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.match(withShortage,/Merchants reported a shortage of Fuel in Bottle Cap Canyon/);
@@ -52,7 +54,7 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.ok(news1>=0 && news1<news2 && news2<html.indexOf(barter));
     assert.match(html, /class="journal-group-heading">Bottle Cap Canyon<\/h4>/);
     assert.match(html, /class="journal-group-heading">Bottle Cap Canyon — Metal Hill<\/h4>/);
-    assert.match(html, /class="field-close"/);
+    assert.doesNotMatch(html, /class="field-close"/);
 
   } finally {
     await vite.close();

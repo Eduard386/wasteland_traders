@@ -6,7 +6,6 @@ import { GOODS, type GoodId } from '../lib/types';
 import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { knownCaravans } from '../lib/radio';
-import FieldDesk from './FieldDesk';
 import { displayDay } from '../lib/reportDates';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
 import { activeHarvest, endedHarvest } from '../lib/harvest';
@@ -214,7 +213,6 @@ const CityScreen = () => {
             <h1 className="city-name">{currentCity.name} (Day: {displayDay(world.tick)})</h1>
             <p className="city-landmark">{SETTLEMENTS[currentCity.id]?.landmark}</p>
             <div className="header-buttons">
-              <FieldDesk />
               <button
                 className="btn action-btn"
                 onClick={() => setScreen('map')}

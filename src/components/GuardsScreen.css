@@ -1,12 +1,13 @@
 .guards-screen {
-    width: 100vw;
-    height: 100vh;
-    position: fixed;
-    top: 0;
-    left: 0;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    isolation: isolate;
+    background: #211c16;
     color: #f8f9fa;
     z-index: 1000;
-    overflow: hidden;
+    overflow: auto;
+    overscroll-behavior: contain;
     transition: opacity 1s ease-in-out;
 }
 
@@ -23,7 +24,8 @@
 .guards-content-overlay {
     position: relative;
     width: 100%;
-    height: 100%;
+    min-height: 100%;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -322,3 +324,11 @@
         width: 100px;
     }
 }.guard-risk-quote { max-width: 600px; text-align: center; padding: 8px 14px; background: #20190fd9; border-radius: 5px; color: #ffe7b5; }
+
+/* Keep the escort controls inside the right pane, including short screens. */
+@container (max-width: 600px) {
+    .guards-title { font-size: 1.5rem; margin-bottom: 12px; }
+    .guards-payment-items { margin-bottom: 12px; min-height: 75px; padding: 8px; min-width: 0; max-width: 100%; }
+    .guards-buttons-row { flex-direction: row; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .agree-btn, .decline-btn, .turn-back-btn { width: auto; min-width: 112px; font-size: .9rem; padding: 9px 12px; }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type City, type GoodId, type Road } from '../lib/types';
 import { activeDrought } from '../lib/worldEvents';
@@ -9,7 +9,6 @@ import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } 
 import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport, lastFireReport, lastHarvestReport } from '../lib/radio';
 import { knownMarketRumors, marketRumorLabel } from '../lib/marketRumors';
 import { dayLabel, observationAge, observationDate } from '../lib/reportDates';
-import FieldDesk from './FieldDesk';
 import { activeHarvest } from '../lib/harvest';
 import { activeFire } from '../lib/fire';
 import { activeEpidemic } from '../lib/epidemic';
@@ -44,6 +43,19 @@ const MapScreen = () => {
   const [ledger, setLedger] = useState(false);
   const [filter, setFilter] = useState<{ from: string; to: string } | null>(null);
   const current = world.cities.find(city => city.id === player.cityId);
+  const mapScroll = useRef<HTMLDivElement>(null);
+  const currentX = current?.x, currentY = current?.y;
+  // On a narrow pane the map retains readable markers and pans internally.
+  // Start at the player's settlement instead of an arbitrary cropped edge.
+  useEffect(() => {
+    const pane = mapScroll.current;
+    const canvas = pane?.firstElementChild;
+    if (!pane || !canvas || currentX === undefined || currentY === undefined) return;
+    pane.scrollTo({
+      left: currentX * canvas.clientWidth - pane.clientWidth / 2,
+      top: currentY * canvas.clientHeight - pane.clientHeight / 2,
+    });
+  }, [currentX, currentY]);
   const selected = world.cities.find(city => city.id === selectedCityId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const closureReport = route ? lastWashoutReport(player, route) : undefined;
@@ -63,11 +75,10 @@ const MapScreen = () => {
     <div className="map-screen">
       <header className="map-header">
         <span><strong>{current?.name}</strong> · {dayLabel(world.tick)}</span>
-        <FieldDesk />
         <button className="map-freight-header" aria-expanded={ledger} onClick={() => { setLedger(!ledger || !!filter); setFilter(null); }}>Caravan reports: <strong>{caravans.length}</strong> ▾</button>
         <span>Rations: <strong>{rations}</strong></span>
       </header>
-      <div className="map-scroll">
+      <div ref={mapScroll} className="map-scroll" tabIndex={0} aria-label="Scrollable world map">
         <div className="world-map" style={{ backgroundImage: `url(${getWorldMap()})` }}>
           {world.roads.map(road => {
             const from = world.cities.find(c => c.id === road.from);

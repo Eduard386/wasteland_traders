@@ -9,42 +9,30 @@
   src: url('/assets/fonts/alegreya-latin-wght-italic.woff2') format('woff2');
   font-weight: 400 900; font-style: italic; font-display: swap;
 }
-.field-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; }
-.field-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid #9a8159; border-radius: 5px; color: #ffebbd; background: #29261deb; font: 700 13px/1.2 system-ui,sans-serif; cursor: pointer; }
-.field-btn:hover, .field-btn:focus-visible { background: #4e4230; outline: 2px solid #e6cb90; outline-offset: 2px; }
-.sound-btn[aria-pressed="true"] { color: #d8edc1; border-color: #91ad70; background: #35412be8; }
-
-/* One portrait-oriented paper leaf, with controls printed directly on it. */
-.field-dialog {
-  position: fixed; inset: 0; margin: auto; padding: 0;
-  width: min(560px, calc(100vw - 24px), 64dvh);
-  height: min(760px, 90dvh);
-  max-width: none; max-height: none;
-  border: 1px solid #b9a67f; border-radius: 2px 4px 4px 2px;
-  color: #352e27; background: #f3e4c0; color-scheme: light;
-  box-shadow: 2px 3px 0 #d4c19e, 4px 6px 0 #b9a583, 0 18px 75px #0009;
-  overflow: hidden; text-align: left; text-shadow: none;
-  font: 17px/1.5 'Alegreya', Georgia, serif;
+/* A bound, permanent paper notebook: a modest leather edge between paper
+   and the scene. The paper footer remains visible while notes scroll. */
+.field-desk {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  padding: 9px 10px 11px 8px;
+  background: linear-gradient(90deg, #292015, #4a3825 97%, #18130e);
+  border-right: 1px solid #73583a;
+  color: #352e27; color-scheme: light; text-shadow: none;
 }
-.field-dialog::backdrop { background: #080705b8; backdrop-filter: blur(3px); }
+.field-desk .journal-layout {
+  flex: 1; border: 1px solid #b9a67f; border-radius: 3px 6px 6px 3px;
+  box-shadow: 2px 2px 0 #c9b591, 4px 4px 0 #9f8966, 0 6px 16px #0006;
+  overflow: hidden;
+}
 .journal-layout {
-  --line: 29px;
-  --margin: clamp(28px, 6vw, 48px);
-  --sheet-left: calc(var(--margin) + 14px);
-  --sheet-right: clamp(14px, 3vw, 26px);
+  --line: 27px;
+  --margin: clamp(18px, 2vw, 32px);
+  --sheet-left: calc(var(--margin) + 10px);
+  --sheet-right: clamp(12px, 1.4vw, 21px);
   position: relative; display: flex; flex-direction: column;
   box-sizing: border-box; height: 100%; min-height: 0;
   background: linear-gradient(90deg, #e0cca5 0, #f6e8c8 13px, #f3e4c0 96%, #e5d3ae 100%);
 }
-.field-close {
-  position: absolute; z-index: 1; top: 5px; right: 7px;
-  width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
-  font: 400 28px/1 Georgia, serif; color: #694a36; background: transparent;
-  border: 0; border-radius: 3px; cursor: pointer; text-shadow: none;
-}
-.field-close:hover, .journal-navigation button:hover { color: #2c221a; background: #a2773e16; }
-.field-close:focus { outline: none; }
-.field-close:focus-visible { color: #2c221a; font-weight: 700; }
+.journal-navigation button:hover { color: #2c221a; background: #a2773e16; }
 .journal-navigation button:focus-visible { outline: 2px solid #84633c; outline-offset: -3px; }
 .field-entries {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
@@ -53,7 +41,7 @@
 .field-entries:focus-visible { outline: 2px solid #b8a071; outline-offset: -2px; }
 .journal-sheet {
   box-sizing: border-box; min-height: 100%;
-  padding: calc(var(--line) * 2) var(--sheet-right) var(--line) var(--sheet-left);
+  padding: var(--line) var(--sheet-right) var(--line) var(--sheet-left);
   background:
     linear-gradient(90deg, transparent calc(var(--margin) - 1px), #ad634d80 calc(var(--margin) - 1px), #ad634d80 var(--margin), transparent var(--margin)),
     repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), #8b9aa65c calc(var(--line) - 1px), #8b9aa65c var(--line));
@@ -73,8 +61,8 @@
 .journal-note { margin: 0; padding: 0; line-height: var(--line); }
 .journal-empty { margin: 0; font-style: italic; color: #665443; }
 .journal-navigation {
-  flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr;
-  min-height: 49px; padding: 4px 17px;
+  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-height: 49px; padding: 3px 8px; align-items: center;
   border-top: 1px solid #8b9aa65c;
 }
 .journal-navigation button {
@@ -83,14 +71,20 @@
   cursor: pointer; text-decoration: none;
 }
 .journal-back { grid-column: 1; justify-self: start; }
-.journal-next { grid-column: 2; justify-self: end; }
+.journal-next { grid-column: 3; justify-self: end; }
 
-@media (max-width: 480px) {
-  .journal-layout { --margin: 23px; }
-  .journal-sheet { font-size: 17px; }
-  .journal-day .journal-day-heading { font-size: 22px; }
-  .journal-group-heading { font-size: 17px; }
+/* Sound belongs to the shared workspace, not either location screen. */
+.journal-navigation .sound-btn {
+  grid-column: 2; grid-row: 1; justify-self: center; color: #745e46;
+  font: 600 12px/1.2 system-ui, sans-serif; padding: 7px 5px;
 }
-@media (max-height: 640px) and (min-width: 481px) {
-  .field-dialog { height: 92dvh; }
+.journal-navigation .sound-btn[aria-pressed="true"] { color: #435b35; }
+.journal-back, .journal-next { grid-row: 1; }
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
+  .field-desk { padding: 5px 7px 7px 5px; border-right: 0; border-bottom: 1px solid #73583a; }
+  .journal-layout { --margin: 23px; --line: 25px; }
+  .journal-sheet { padding-top: 0; font-size: 17px; }
+  .journal-day .journal-day-heading { font-size: 21px; margin-bottom: 0; }
+  .journal-group-heading { font-size: 17px; }
+  .journal-navigation { min-height: 43px; padding-block: 0; }
 }

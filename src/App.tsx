@@ -7,6 +7,7 @@ import GuardsScreen from './components/GuardsScreen';
 import TravelScreen from './components/TravelScreen';
 import RobbedScreen from './components/RobbedScreen';
 import AmbientAudio from './components/AmbientAudio';
+import FieldDesk from './components/FieldDesk';
 import './App.css';
 
 function App() {
@@ -66,9 +67,19 @@ function App() {
     }
   };
 
+  // Travel and robbery are cinematic transitions: do not expose the arrival
+  // journal before the player actually finishes the journey.
+  const atDesk = currentScreen !== 'travel' && currentScreen !== 'robbed';
   return (
     <div className="app">
-      <AmbientAudio>{renderScreen()}</AmbientAudio>
+      <AmbientAudio>
+        {atDesk ? (
+          <div className="game-desk">
+            <FieldDesk key={world.tick} />
+            <main className="game-scene">{renderScreen()}</main>
+          </div>
+        ) : renderScreen()}
+      </AmbientAudio>
     </div>
   );
 }

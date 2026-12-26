@@ -1,6 +1,6 @@
 .map-screen {
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   background-color: #251f19;
@@ -11,13 +11,14 @@
 }
 
 .map-header, .map-footer {
+  flex: 0 0 auto;
   background: rgba(18, 16, 12, .92);
   padding: 10px 18px;
   box-shadow: 0 2px 12px #0007;
   z-index: 4;
 }
 .map-header { display: flex; justify-content: space-between; gap: 10px; }
-.map-scroll { flex: 1; min-height: 0; overflow: auto; }
+.map-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .world-map { position: relative; width: 100%; min-width: 680px; height: 100%; min-height: 320px; }
 .map-road {
   position: absolute; inset: 0; pointer-events: none;
@@ -75,14 +76,13 @@
 .map-actions .guard-btn { background: #315b80; }
 .map-actions .travel-btn { background: #935539; }
 .map-actions .btn:disabled { background: #555; color: #ddd; cursor: not-allowed; opacity: .7; }
-@media(max-width: 680px) {
+@container (max-width: 680px) {
   .map-header, .map-footer { padding: 8px 10px; }
   .map-city-label { font-size: 12px; }
   .map-actions .btn { padding: 8px 10px; font-size: 12px; }
 }
 
-/* The map canvas (not its content) fills the available browser viewport. */
-.map-screen { width: 100vw; }
+/* The canvas fills its pane; narrow or short panes can pan internally. */
 .map-scroll { width: 100%; }
 .world-map {
   background-size: 100% 100%; background-position: center; background-repeat: no-repeat;
@@ -102,7 +102,7 @@
 .map-city.blocked .map-marker { border-color: #bd6250; }
 .map-closure-news { color: #ffc1a3; font-size: 12px; text-align: center; }
 .map-header { flex-wrap: wrap; align-items: center; }
-@media (min-width: 1200px) {
+@container (min-width: 1000px) {
   .map-marker, .map-city { width: 76px; height: 76px; }
   .map-goods { bottom: 81px; }
   .map-city-label { top: 80px; font-size: 15px; }
@@ -171,3 +171,12 @@
 .market-rumor small { white-space: nowrap; font-size: 9px; }
 .map-event-stack { max-width: 160px; width: max-content; white-space: normal; line-height: 1.3; }
 .freight-direction { font-size: 11px; letter-spacing: 0; }
+
+/* Long route reports scroll independently; departure buttons stay in view. */
+.map-footer { max-height: 48%; overflow: hidden; }
+.map-route-info { flex: 1 1 260px; min-width: 0; max-height: min(24dvh, 160px); overflow-y: auto; overscroll-behavior: contain; }
+.map-actions { flex: 0 0 auto; }
+@container (max-width: 750px) {
+  .map-footer { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+  .map-route-info { min-height: 0; }
+}

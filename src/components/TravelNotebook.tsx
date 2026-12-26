@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Player, World } from '../lib/types';
 import { reportDescription } from '../lib/radio';
 import { cityName, journalNewsGroups, notebookPages, noteText } from '../lib/journal';
@@ -10,10 +10,10 @@ interface NotebookProps {
   pageIndex?: number;
   onBack?: () => void;
   onNext?: () => void;
-  onClose?: () => void;
+  footerControl?: ReactNode;
 }
 
-export default function TravelNotebook({ world, player, pageIndex = 0, onBack, onNext, onClose }: NotebookProps) {
+export default function TravelNotebook({ world, player, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = notebookPages(world, player);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
@@ -25,7 +25,6 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
 
   return (
     <div className="journal-layout">
-      <button type="button" className="field-close" autoFocus onClick={onClose} aria-label="Close journal">×</button>
       <section ref={entries} className="field-entries" tabIndex={0} aria-label="Journey entries">
         <div className="journal-sheet">
           {page.kind === 'day' ? (
@@ -55,6 +54,7 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
       </section>
       <nav className="journal-navigation" aria-label="Journal pages">
         {index < pages.length - 1 && <button type="button" className="journal-back" onClick={onBack}>Back</button>}
+        {footerControl}
         {index > 0 && <button type="button" className="journal-next" onClick={onNext}>Next</button>}
       </nav>
     </div>
