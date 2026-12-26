@@ -1,6 +1,7 @@
 import { createRNG } from './random.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
+import { advanceHarvest } from './harvest.ts';
 import { advanceFires } from './fire.ts';
 import { activePatrol } from './roadThreat.ts';
 import { publishRadio } from './radio.ts';
@@ -88,7 +89,7 @@ export function initializeEvents(world: World, startingCityId?: string): World {
   return publishRadio(advanceFreight(started, road => isRoadClosed(started, road)));
 }
 
-export function advanceWorld(world: World): World {
+export function advanceWorld(world: World, options: { harvest?: boolean } = {}): World {
   const tick = world.tick + 1;
   let nextWorld = { ...ensureEconomy(world), tick };
   // Keep ended events for one day so the player sees a closing report.
@@ -124,5 +125,6 @@ export function advanceWorld(world: World): World {
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
   }
+  if (options.harvest !== false) nextWorld = advanceHarvest(nextWorld);
   return publishRadio(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)));
 }

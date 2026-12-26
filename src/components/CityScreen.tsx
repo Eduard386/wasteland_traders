@@ -7,6 +7,7 @@ import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { knownCaravans } from '../lib/radio';
 import FieldDesk from './FieldDesk';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
+import { activeHarvest, endedHarvest } from '../lib/harvest';
 import { activeFire, endedFire } from '../lib/fire';
 import { activeBreakdown, endedBreakdown } from '../lib/industry';
 import { getCityImage } from '../utils/assets';
@@ -163,6 +164,9 @@ const CityScreen = () => {
   const outbreak = activeEpidemic(world, currentCity.id);
   const reliefFromSickness = endedEpidemic(world, currentCity.id);
 
+  const harvest = activeHarvest(world, currentCity.id);
+  const harvestEnd = endedHarvest(world, currentCity.id);
+  const harvestConstraint = { drought: 'Drought prevents the extra harvest.', fire: 'The burning food warehouse cannot safely accept extra crops.', labour: 'Not enough healthy workers for the full harvest.', water: 'Water reserves are too low. Traders can bring more water.', storage: 'Warehouse space limits the extra harvest.' };
   const fire = activeFire(world, currentCity.id);
   const fireRelief = endedFire(world, currentCity.id);
 
@@ -197,7 +201,7 @@ const CityScreen = () => {
     >
       {/* Фон города */}
       <div
-        className={`city-background ${outbreak ? "city-sickness" : ""} ${outbreak && outbreak.severity >= 4 ? "city-sickness-severe" : ""} ${fire ? "city-fire" : ""}`}
+        className={`city-background ${harvest && harvest.lastYield && harvest.lastYield.food > 0 ? "city-harvest" : ""} ${outbreak ? "city-sickness" : ""} ${outbreak && outbreak.severity >= 4 ? "city-sickness-severe" : ""} ${fire ? "city-fire" : ""}`}
         style={{
           backgroundImage: `url(${getCityImage(currentCity.id)})`
         }}
@@ -258,6 +262,14 @@ const CityScreen = () => {
             <span>{fire
               ? `Fire crews need Water ×${fire.remainingWater} more · Stock: ${stock?.water ?? 0}. Until contained, supplies keep burning and exports stop. Sell water here to help.`
               : 'The fire is out, but lost supplies must be replaced through production and imports.'}</span>
+          </div>}
+
+          {(harvest || harvestEnd) && <div className="world-news harvest-news" role="status">
+            <strong>{harvest ? 'Good harvest window' : 'Harvest season ends'}</strong>
+            {harvest ? <>
+              <span>Extra food stored today: {harvest.lastYield?.food ?? 0} · Water used: {harvest.lastYield?.water ?? 0}.</span>
+              {harvest.lastYield?.constraint && <span>{harvestConstraint[harvest.lastYield.constraint]}</span>}
+            </> : <span>Ordinary production resumes. Unsold food remains available; caravans continue their journeys.</span>}
           </div>}
 
           {/* Market Goods (Top Row) */}

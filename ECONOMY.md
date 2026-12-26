@@ -98,3 +98,15 @@ but affected goods cannot be newly dispatched until containment. Existing
 caravans continue following their normal routes. Fire can compound existing
 drought or epidemic scarcity. Water spent and goods destroyed are never
 refunded. Price quotes preserve stock-boundary symmetry.
+
+## Favorable production opportunities
+
+A harvest window can add at most two extra food units daily after
+normal stock updates and before physical freight. One actual water
+unit is consumed only when extra food can be stored. A four-day water
+reserve and emergency fire requirement take priority. The outcome
+depends on labour, drought, fire, water and warehouse capacity.
+Prices respond solely to resulting real reserves. No special export
+rule or scripted price move applies; competing shipments and player
+trades come out of the same stock. An optional harvest-disabled control
+in the daily engine is used by the paired simulation, not a player setting.

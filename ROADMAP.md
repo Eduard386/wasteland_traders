@@ -216,3 +216,36 @@ different incident counts reflect the one-active-fire limit, not a change
 in ignition probability. All 62 rule tests pass. Parameters are provisional;
 dedicated fire artwork and sound are deferred. Next: a favorable cause
 that creates productive capacity and trade opportunities instead of free wealth.
+
+## Iteration 13 — favorable weather and constrained harvest
+
+At a food-producing settlement a seeded 12% eligible-day roll can open
+a 3–5 day growing window. Ordinary production continues. After daily
+production and emergency consumption, up to two extra food units can be
+stored by spending one real water unit above a four-day ordinary reserve
+and all outstanding firefighting demand. Drought, a burning food warehouse,
+or severe illness prevent extra yield; mild illness limits it to one unit.
+Full warehouses cannot absorb new food and do not spend additional water.
+No automatic price change, inventory gift, or guaranteed profit. The
+additional supply can attract NPC freight using ordinary trade rules;
+freight travels, competes for available reserves, and faces ordinary risk.
+Unsold stocks survive the end of the window.
+
+Local notices explain the realized yield and limiting cause; the map
+uses dated radio observations outside the current city. Both the start
+and end are reported without exact inventories or future expiry dates.
+
+Paired simulation: 50 seeds × 60 days with and without harvest enabled,
+using identical initial states and roads. Of 972 opportunity-days, 713
+produced two extra food units, 53 produced one, and 206 produced none.
+Total extra food: 1,479 units; actual water consumed: 766. Empty food
+city-days fell from 359 to 278, cheap food city-days increased from 2,888
+to 4,083, and NPC food deliveries increased from 7,597 to 7,825 units.
+Later trajectories diverge through the economy; this is a policy comparison,
+not a guarantee for each seed. Run `node scripts/simulate-harvest.mjs 50 60`
+to reproduce. 69 rule tests pass. Provisional parameters, not final balance.
+
+Next: make distant reports more useful for route and trade decisions without
+disclosing live stock or granting guaranteed profits; continue atmospheric
+city/event artwork and sound, persistent city uniqueness and player-strategy
+simulations.

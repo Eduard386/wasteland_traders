@@ -122,7 +122,15 @@ export interface FireEvent {
   remainingWater: number;
   destroyed: Inventory;
 }
-export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | PatrolEvent | BreakdownEvent | EpidemicEvent | FireEvent;
+// Favorable weather opens a short production window. Actual bonus is recorded
+// after ordinary production, resource use and storage constraints.
+export type HarvestConstraint = 'drought' | 'fire' | 'labour' | 'water' | 'storage';
+export interface HarvestEvent extends EventTiming {
+  kind: 'harvest';
+  cityId: string;
+  lastYield?: { day: number; food: number; water: number; constraint?: HarvestConstraint };
+}
+export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | PatrolEvent | BreakdownEvent | EpidemicEvent | FireEvent | HarvestEvent;
 
 // Cargo exists independently of city inventories until it is delivered.
 export interface Caravan {
@@ -179,6 +187,7 @@ export type RadioReport =
   | (RadioObservation & { kind: 'epidemic'; change: 'started' | 'ended'; cityId: string; sourceCityId?: string })
   | (RadioObservation & { kind: 'fire'; change: 'started' | 'ended'; cityId: string; goods: GoodId[] })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
+  | (RadioObservation & { kind: 'harvest'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string })
   | CaravanSighting
   | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId });

@@ -201,3 +201,18 @@ The city notice displays accumulated losses and remaining water, while
 neighboring towns can intercept dated onset and extinction reports describing
 affected goods but not precise inventories, water requirements, or end dates.
 The map relies on these observations for distant fires.
+
+## Good growing conditions: a favorable capacity window
+
+A seeded 12% eligible-day roll selects a food-producing city without an
+active drought. One such event lasts 3–5 days; its actual expiry is private
+world state. Near the end of every daily economy step, immediately before
+freight, the city may produce up to two additional food units at the cost
+of one water unit. Water is used only when stored yield is positive, and
+only above a four-day ordinary reserve plus outstanding firefighting demand.
+Drought, a burning food warehouse, or severe illness blocks the bonus;
+mild illness limits it to one. Storage capacity can reduce or eliminate
+extra yield. Thus a positive cause may yield nothing; an adverse cause
+still has its ordinary destructive effect. On expiry the production
+opportunity disappears, not the food previously produced. Radio reports
+announce both ends of the window, scoped to the listener's local geography.

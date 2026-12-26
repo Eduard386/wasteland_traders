@@ -151,3 +151,5 @@
 .map-road.patrolled { background: #84c58c; }
 .road-patrol-marker { background: #304e38; border-color: #b0d19b; color: #ddf9c6; }
 .map-good.specialty { border-color: #9a8a63; background: #211e16db; }
+
+.map-harvest-label { color: #cce9a4; }

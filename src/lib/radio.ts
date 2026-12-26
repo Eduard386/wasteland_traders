@@ -18,7 +18,7 @@ export function publishRadio(world: World): World {
       const id = `${event.id}:${change}`;
       if (reports.has(id)) continue;
       const timing = { id, day, availableAt: day === 0 ? 0 : day + 1 };
-      const report: RadioReport = event.kind === 'drought'
+      const report: RadioReport = event.kind === 'drought' || event.kind === 'harvest'
         ? { ...timing, kind: event.kind, change, cityId: event.cityId }
         : event.kind === 'breakdown'
           ? { ...timing, kind: event.kind, change, cityId: event.cityId, good: event.good, partsRequired: event.partsRequired }
@@ -106,6 +106,11 @@ export function lastEpidemicReport(player: Player, cityId: string) {
     .sort((a,b) => b.day - a.day)[0];
 }
 
+export function lastHarvestReport(player: Player, cityId: string) {
+  return (player.reports ?? []).filter(r => r.kind === 'harvest' && r.cityId === cityId)
+    .sort((a,b) => b.day - a.day)[0];
+}
+
 export function lastFireReport(player: Player, cityId: string) {
   return (player.reports ?? []).filter(r => r.kind === 'fire' && r.cityId === cityId)
     .sort((a,b) => b.day - a.day)[0];
@@ -150,6 +155,9 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'epidemic') return r.change === 'started'
     ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic is overflowing. Medicine is urgently needed; workshops are short of hands.${r.sourceCityId ? ` Cases followed the arrival of a convoy.` : ''}` }
     : { title: `Clinic quiet again · ${name(r.cityId)}`, detail: 'The outbreak has subsided. Workers are returning; depleted warehouses still need to recover.' };
+  if (r.kind === 'harvest') return r.change === 'started'
+    ? { title: `Good growing conditions · ${name(r.cityId)}`, detail: 'Farmers expect an unusually good food harvest if water, labour and warehouses hold out. Traders are watching the market; supply and prices are not guaranteed.' }
+    : { title: `Harvest season ends · ${name(r.cityId)}`, detail: 'The extra growing window has closed. Ordinary production resumes; remaining food stays in storage or in transit.' };
   if (r.kind === 'fire') return r.change === 'started'
     ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `${r.goods.map(g => GOODS[g]).join(' and ')} stocks are burning. Water is urgently needed. Local exports of affected goods have stopped.` }
     : { title: `Fire extinguished · ${name(r.cityId)}`, detail: 'The flames are out. Destroyed supplies are gone; production and imports must rebuild reserves.' };

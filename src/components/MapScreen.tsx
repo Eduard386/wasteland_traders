@@ -6,8 +6,9 @@ import { getRoad } from '../lib/graph';
 import { rationCount } from '../lib/travel';
 import { GOOD_IDS, ECONOMIES, stockOf } from '../lib/markets';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
-import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport, lastFireReport } from '../lib/radio';
+import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport, lastFireReport, lastHarvestReport } from '../lib/radio';
 import FieldDesk from './FieldDesk';
+import { activeHarvest } from '../lib/harvest';
 import { activeFire } from '../lib/fire';
 import { activeEpidemic } from '../lib/epidemic';
 import { activeBreakdown } from '../lib/industry';
@@ -135,7 +136,11 @@ const MapScreen = () => {
             const fireReport = lastFireReport(player, city.id);
             const knownFire = city.id === player.cityId ? activeFire(world, city.id) :
               fireReport?.kind === 'fire' && fireReport.change === 'started' ? fireReport : undefined;
+            const harvestReport = lastHarvestReport(player, city.id);
+            const knownHarvest = city.id === player.cityId ? activeHarvest(world, city.id) :
+              harvestReport?.kind === 'harvest' && harvestReport.change === 'started' ? harvestReport : undefined;
             const eventLabels = [
+              knownHarvest ? `Harvest${city.id !== player.cityId ? ` · D${harvestReport?.day}` : ''}` : null,
               knownFire ? `Fire${city.id !== player.cityId ? ` · D${fireReport?.day}` : ''}` : null,
               knownOutbreak ? `Sickness${city.id !== player.cityId ? ` · D${outbreakReport?.day}` : ''}` : null,
               drought ? city.id === player.cityId ? 'Drought' : `Drought · D${droughtReport?.day}` : null,
@@ -172,7 +177,7 @@ const MapScreen = () => {
                     </span>
                   ))}
                 </span>
-                {eventLabels.length > 0 && <span className="map-event map-event-stack">{eventLabels.map(label => <span key={label}>{label}</span>)}</span>}
+                {eventLabels.length > 0 && <span className="map-event map-event-stack">{eventLabels.map(label => <span key={label} className={label?.startsWith('Harvest') ? 'map-harvest-label' : undefined}>{label}</span>)}</span>}
               </button>
             );
           })}
