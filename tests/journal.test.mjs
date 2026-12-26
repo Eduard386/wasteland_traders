@@ -96,13 +96,70 @@ test('notebook pages begin today, skip empty transit days and keep undated obser
   assert.equal(notebookPages({tick:2},player).filter(p=>p.kind==='day' && p.day===2).length,1);
 });
 
-test('both distinct notebook sound effects are shipped as non-empty MP3 assets', async () => {
+test('distinct notebook and barter sound effects are shipped as non-empty MP3 assets', async () => {
   const { readFile } = await import('node:fs/promises');
-  const effects=await Promise.all(['page-turn','book-close'].map(async name =>
-    readFile(new URL(`../public/assets/notebook/${name}.mp3`,import.meta.url))));
+  const effects=await Promise.all(['notebook/page-turn','notebook/book-close','notebook/book-open','barter/item-select'].map(async name =>
+    readFile(new URL(`../public/assets/${name}.mp3`,import.meta.url))));
   for(const bytes of effects) {
     assert.ok(bytes.length>1000);
     assert.ok(bytes.subarray(0,3).toString()==='ID3' || (bytes[0]===255 && (bytes[1]&224)===224));
   }
-  assert.notDeepEqual(effects[0],effects[1]);
+  assert.equal(new Set(effects.map(b=>b.toString('base64'))).size,4);
+});
+
+test('current local bulletin repeats relevant known reports once per city/day, without resurrecting ended events or distant news', async () => {
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
+  const { createWorldGraph } = await import('../src/lib/graph.ts');
+  const graph = createWorldGraph();
+  const cityId = 'rust_town';
+  const neighbor = graph.cities.find(c => c.id === cityId).neighbors[0];
+  const remote = graph.cities.find(c => c.id !== cityId && !c.neighbors.includes(cityId)).id;
+  const base = {day:3,availableAt:3};
+  const active = {...base,id:'crisis:started',kind:'drought',change:'started',cityId:neighbor};
+  const stale = {...base,id:'old:started',kind:'drought',change:'started',cityId};
+  const ended = {...stale,id:'old:ended',change:'ended',day:4,availableAt:4};
+  const market = {...base,id:'market',kind:'market',good:'water',condition:'scarce',cityId:neighbor};
+  const caravan = {id:'caravan',day:4,availableAt:4,kind:'caravan',from:neighbor,to:cityId,good:'food'};
+  const far = {...active,id:'far:started',cityId:remote};
+  const future = {...active,id:'future:started',day:5,availableAt:5};
+  const world={...graph,tick:4,radioReports:[active,stale,ended,market,caravan,far,future]};
+  const before={cityId,inv:{},reports:[active,stale,market],journal:[
+    {day:3,cityId,kind:'radio',title:'',detail:'original',report:active},
+  ]};
+  const after=receiveJournalRadio(world,before);
+  assert.deepEqual(after.journal.filter(e=>e.day===4).map(e=>e.report.id),[active.id,ended.id,market.id,caravan.id]);
+  assert.equal(after.journal[0],before.journal[0]);
+  assert.equal(new Set(after.reports.map(r=>r.id)).size,after.reports.length);
+  assert.equal(receiveJournalRadio(world,after),after);
+  // Already-heard local news also appears for the next settlement.
+  const arrived=receiveJournalRadio({...world,tick:5},{...after,cityId:neighbor});
+  assert.ok(arrived.journal.some(e=>e.day===5 && e.cityId===neighbor && e.report.id===active.id));
+  assert.ok(!arrived.journal.some(e=>e.day===5 && e.report.id===ended.id));
+});
+
+test('older saves unlock same-day broadcasts without inventing new rumors', async () => {
+  const { expandWorld } = await import('../src/lib/migration.ts');
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
+  const { createWorldGraph } = await import('../src/lib/graph.ts');
+  const world={...createWorldGraph(), seed:12,tick:8,cityStates:{},radioReports:[
+    {id:'legacy-market',day:8,availableAt:9,kind:'market',cityId:'rust_town',good:'food',condition:'scarce'},
+  ]};
+  const player={cityId:'rust_town',inv:{},reports:[],journal:[]};
+  const migrated=expandWorld(world);
+  assert.equal(migrated.radioReports[0].availableAt,8);
+  assert.equal(receiveJournalRadio(migrated,player).journal[0].day,8);
+  assert.equal(world.radioReports[0].availableAt,9);
+});
+
+test('a long-running crisis remains available and is not reannounced as active after recovery', async () => {
+  const { publishRadio } = await import('../src/lib/radio.ts');
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
+  const { createWorldGraph } = await import('../src/lib/graph.ts');
+  const cityId='rust_town';
+  const event={id:'long',kind:'breakdown',cityId,good:'fuel',startsAt:0,endsAt:null,partsRequired:10};
+  const world=publishRadio({...createWorldGraph(),seed:1,tick:20,cityStates:{},events:[event]});
+  const player={cityId,inv:{},journal:[],reports:[]};
+  assert.equal(receiveJournalRadio(world,player).journal[0].report.id,'long:started');
+  const ended=publishRadio({...world,events:[{...event,endsAt:20}]});
+  assert.deepEqual(receiveJournalRadio(ended,player).journal.map(e=>e.report.id),['long:ended']);
 });

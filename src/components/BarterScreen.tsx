@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { AmbienceContext } from '../context/ambience';
 import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import type { GoodId } from '../lib/types';
@@ -13,6 +14,7 @@ const BarterScreen = () => {
     executeTrade
   } = useGameStore();
 
+  const sound = useContext(AmbienceContext);
   const [giveItems, setGiveItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
   const [takeItems, setTakeItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
 
@@ -56,6 +58,7 @@ const BarterScreen = () => {
   };
 
   const handleMarketItemClick = (goodId: GoodId) => {
+    sound.playEffect("item-select");
     setTakeItems(prev => ({
       ...prev,
       [goodId]: (prev[goodId] || 0) + 1
@@ -63,6 +66,7 @@ const BarterScreen = () => {
   };
 
   const handleTakeItemClick = (goodId: GoodId) => {
+    sound.playEffect("item-select");
     setTakeItems(prev => {
       const newItems = { ...prev };
       if (newItems[goodId] === 1) {
@@ -77,6 +81,7 @@ const BarterScreen = () => {
   const handleInventoryItemClick = (goodId: GoodId) => {
     const available = getAvailableInventory();
     if (available[goodId] && available[goodId] > 0) {
+      sound.playEffect("item-select");
       setGiveItems(prev => ({
         ...prev,
         [goodId]: (prev[goodId] || 0) + 1
@@ -85,6 +90,7 @@ const BarterScreen = () => {
   };
 
   const handleGiveItemClick = (goodId: GoodId) => {
+    sound.playEffect("item-select");
     setGiveItems(prev => {
       const newItems = { ...prev };
       if (newItems[goodId] === 1) {

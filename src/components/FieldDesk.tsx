@@ -20,23 +20,23 @@ export default function FieldDesk() {
 
   const closeJournal = () => {
     if (!open) return;
-    sound.playNotebook('book-close');
+    sound.playEffect('book-close');
     setOpen(false);
   };
   const turnPage = (delta: number) => {
     const next = pageIndex + delta;
     if (next < 0 || next >= notebookPages(world, player).length) return;
-    sound.playNotebook('page-turn');
+    sound.playEffect('page-turn');
     setPageIndex(next);
   };
 
   return <>
     <div className="field-controls">
       <button type="button" className="field-btn sound-btn" aria-pressed={sound.enabled}
-        aria-label="Game sound" onClick={sound.toggle} title={sound.error ? "Playback unavailable. Try again." : "Toggle environmental and notebook sounds — no music"}>
+        aria-label="Game sound" onClick={sound.toggle} title={sound.error ? "Playback unavailable. Try again." : "Toggle environmental and interaction sounds — no music"}>
         {sound.error ? "Sound unavailable" : sound.enabled ? "Sound on" : "Sound off"}
       </button>
-      <button type="button" className="field-btn journal-btn" aria-haspopup="dialog" onClick={() => { setPageIndex(0); setOpen(true); }}>Journal</button>
+      <button type="button" className="field-btn journal-btn" aria-haspopup="dialog" onClick={() => { sound.playEffect("book-open"); setPageIndex(0); setOpen(true); }}>Journal</button>
     </div>
     <dialog ref={dialog} className="field-dialog journal-dialog" aria-label="Travel journal"
       onClose={() => setOpen(false)} onCancel={e => { e.preventDefault(); closeJournal(); }}

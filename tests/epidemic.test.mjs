@@ -97,8 +97,9 @@ test('only a real exposed arrival can spread; blocked leg cannot and reload is r
       const announced=publishRadio(result);
       const player={cityId:source,inv:{},reports:[]};
       assert.equal(lastEpidemicReport(player,target),undefined);
-      assert.ok(!unreadReports(announced,player).some(r=>r.kind==='epidemic' && r.cityId===target));
-      const heard=receiveReports({...announced,tick:5},player);
+      assert.ok(unreadReports(announced,player).some(r=>r.kind==='epidemic' && r.cityId===target));
+      assert.ok(!unreadReports({...announced,tick:3},player).some(r=>r.kind==='epidemic' && r.cityId===target));
+      const heard=receiveReports(announced,player);
       const report=lastEpidemicReport(heard,target);
       assert.equal(report.sourceCityId,source);
       assert.match(reportDescription(announced,report).detail,/arrival of a convoy/);

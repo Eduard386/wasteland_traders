@@ -92,7 +92,8 @@ test('physical new food attracts NPC freight only when a usable road exists',()=
 test('harvest closing preserves the actual surplus and does not disclose the future end',()=>{
   let w=publishRadio(advanceHarvest(fixture()));
   const player={cityId:target,inv:{},reports:[]};
-  assert.equal(unreadReports(w,player).some(r=>r.kind==='harvest'),false);
+  assert.equal(unreadReports(w,player).some(r=>r.kind==='harvest'),true);
+  assert.equal(unreadReports({...w,tick:0},player).some(r=>r.kind==='harvest'),false);
   w=publishRadio({...w,tick:2});
   const heard=receiveReports(w,player);
   const report=lastHarvestReport(heard,source);
@@ -105,7 +106,8 @@ test('harvest closing preserves the actual surplus and does not disclose the fut
   assert.equal(activeHarvest(ended),undefined);
   assert.ok(endedHarvest(ended,source));
   assert.deepEqual(ended.cityStates,w.cityStates);
-  assert.equal(unreadReports(ended,heard).some(r=>r.kind==='harvest' && r.change==='ended'),false);
+  assert.equal(unreadReports(ended,heard).some(r=>r.kind==='harvest' && r.change==='ended'),true);
+  assert.equal(unreadReports({...ended,tick:3},heard).some(r=>r.kind==='harvest' && r.change==='ended'),false);
   assert.equal(lastHarvestReport(receiveReports(publishRadio({...ended,tick:5,events:[]}),heard),source).change,'ended');
 });
 

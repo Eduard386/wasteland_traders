@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AmbienceContext, type NotebookSound } from '../context/ambience';
+import { AmbienceContext, type GameEffect } from '../context/ambience';
 import { ambienceScene } from '../lib/ambience';
 import { useGameStore } from '../state/store';
 import { getAssetPath } from '../utils/assets';
@@ -12,17 +12,19 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLAudioElement>(null);
   const pageTurn = useRef<HTMLAudioElement>(null);
   const bookClose = useRef<HTMLAudioElement>(null);
-  const stopNotebook = () => {
-    pageTurn.current?.pause();
-    bookClose.current?.pause();
+  const bookOpen = useRef<HTMLAudioElement>(null);
+  const itemSelect = useRef<HTMLAudioElement>(null);
+  const effects = { 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect };
+  const stopEffects = () => {
+    Object.values(effects).forEach(ref => ref.current?.pause());
   };
-  const playNotebook = (effect: NotebookSound) => {
+  const playEffect = (effect: GameEffect) => {
     if (!enabled || document.hidden) return;
-    const audio = effect === 'page-turn' ? pageTurn.current : bookClose.current;
+    const audio = effects[effect].current;
     if (!audio) return;
-    stopNotebook();
+    stopEffects();
     audio.currentTime = 0;
-    audio.volume = .85;
+    audio.volume = effect === 'item-select' ? .65 : .85;
     void audio.play().catch(() => {});
   };
   const { track, volume, fire } = ambienceScene(world, player.cityId, currentScreen);
@@ -34,7 +36,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     if (enabled) {
       base.current?.pause();
       overlay.current?.pause();
-      stopNotebook();
+      stopEffects();
       setEnabled(false);
     } else {
       // Start directly inside the click for browsers requiring user activation.
@@ -87,17 +89,21 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
       if (document.hidden) {
         pageTurn.current?.pause();
         bookClose.current?.pause();
+        bookOpen.current?.pause();
+        itemSelect.current?.pause();
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
     return () => document.removeEventListener('visibilitychange', stopIfHidden);
   }, []);
 
-  return <AmbienceContext.Provider value={{ enabled, error, toggle, playNotebook }}>
+  return <AmbienceContext.Provider value={{ enabled, error, toggle, playEffect }}>
     <audio ref={base} src={baseSrc} preload="none" loop />
     <audio ref={overlay} src={overlaySrc} preload="none" loop />
     <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3')} preload="auto" />
     <audio ref={bookClose} src={getAssetPath('notebook/book-close.mp3')} preload="auto" />
+    <audio ref={bookOpen} src={getAssetPath('notebook/book-open.mp3')} preload="auto" />
+    <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
     {children}
   </AmbienceContext.Provider>;
 }

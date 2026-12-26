@@ -60,18 +60,19 @@ test('one genuine seeded report per city per two days, same day cannot reroll',(
     seen++;
     const r=reports[0];
     assert.equal(r.condition,marketCondition(base.cityStates[r.cityId],r.good));
-    assert.equal(r.availableAt,2);
+    assert.equal(r.availableAt,r.day);
     assert.deepEqual(Object.keys(r).sort(),['availableAt','cityId','condition','day','good','id','kind']);
     assert.equal(publishMarketRumors({...w,tick:2}).radioReports.length,1);
   }
   assert.ok(seen>30 && missed>10);
 });
 
-test('day-late market intelligence is geographically limited and changes only when intercepted',()=>{
+test('same-day market intelligence is geographically limited and changes only when intercepted',()=>{
   let w=firstObservation(stock(fixture(),target,'food',1));
   const remote=w.cities.find(c=>c.id!==target && !w.roads.some(r=>r.from===target && r.to===c.id || r.to===target && r.from===c.id));
   assert.ok(w.roads.some(r=>r.from===source && r.to===target || r.to===source && r.from===target));
-  assert.equal(unreadReports(w,listener).length,0);
+  assert.equal(unreadReports(w,listener).length,1);
+  assert.equal(unreadReports({...w,tick:0},listener).length,0);
   assert.deepEqual(knownMarketRumors(w,listener,target),[]);
   // Change the actual stock before the listener receives the news.
   w=stock({...w,tick:2},target,'food',24);
@@ -103,7 +104,8 @@ test('shortages easing and surpluses diminishing replace older warnings, without
     assert.equal(recovery.condition,'adequate');
     assert.equal(recovery.previous,prior);
     assert.equal(marketRumorLabel(recovery),label);
-    assert.ok(!unreadReports(w,informed).some(r=>r.id===recovery.id));
+    assert.ok(unreadReports(w,informed).some(r=>r.id===recovery.id));
+    assert.ok(!unreadReports({...w,tick:w.tick-1},informed).some(r=>r.id===recovery.id));
     informed=receiveReports({...w,tick:w.tick+1},informed);
     assert.equal(knownMarketRumors({...w,tick:w.tick+1},informed,target)[0].id,recovery.id);
     assert.equal(informed.reports.length,2);

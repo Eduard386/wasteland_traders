@@ -126,15 +126,16 @@ test('fire damage can worsen the clinic shortage instead of independently rollin
 test('start and containment are dated local observations, without exact remote losses or deadlines', () => {
   const w = publishRadio({...fixture(6),tick:1,events:[{...fire,startsAt:1}]});
   const player = {cityId:source,inv:{},reports:[]};
-  assert.equal(unreadReports(w,player).length,0);
+  assert.equal(unreadReports(w,player).length,1);
+  assert.equal(unreadReports({...w,tick:0},player).length,0);
   const ended = publishRadio(advanceFires({...w,tick:2}));
-  const heard = receiveReports(ended,player);
+  const heard = receiveReports(w,player);
   const observation = lastFireReport(heard,target);
   assert.equal(observation.change,'started');
   assert.equal(observation.destroyed,undefined);
   assert.equal(observation.endsAt,undefined);
   assert.match(reportDescription(ended,observation).title,/Warehouse fire/);
   assert.equal(unreadReports(ended,{...player,cityId:distant}).length,0);
-  const received = receiveReports(publishRadio({...ended,tick:3,events:[]}),heard);
+  const received = receiveReports(ended,heard);
   assert.equal(lastFireReport(received,target).change,'ended');
 });

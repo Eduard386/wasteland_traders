@@ -105,11 +105,13 @@ laws. Cascades may overlap; long-lived shortages outlast the initiating event.
 ## Information and uncertainty
 
 The simulation produces historical observations, not a live mirror of its
-hidden events. Radio intercepts in a settlement receive queued reports:
-day zero reports are available immediately, later observations after one day.
-The archive records the original observation day. No report predicts the
-event expiry. The queue retains the last 14 days; the archive retains the
-last 200 reports, and the journal retains up to 300 personal entries.
+hidden events. The settlement journal automatically receives all eligible local
+broadcasts on the observation day. Relevant ongoing news repeats on each
+new day, while one-off old news is recorded once. The archive records the
+original observation day. No report predicts the event expiry. The queue
+retains the last 14 days (plus starts of still-active events); the archive
+retains the last 200 unique reports, and the journal retains approximately
+300 entries, keeping whole days.
 
 - Baseline danger is always available. A received raid report raises the
   **estimate**, not the actual hazard; real danger already changed when the
@@ -226,6 +228,7 @@ an easing announcement. No independent random price movement, fictional
 cargo, or hidden expiry is introduced. Broadcast timing and coverage are
 seeded and selective. A received rumor remains a historical observation
 even if intervening deliveries, trade or events have already changed the
-market. One-day delay and a four-day observation age limit govern new
-reception and map display; older received reports stay in the archive.
+market. Observations are available the same day; a four-day observation age
+limit governs new reception and map display. Older received reports stay
+in the archive.
 Previous discovery does not grant live remote knowledge.

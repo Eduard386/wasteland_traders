@@ -7,18 +7,19 @@ import { patrolledRisk, raisedRaidRisk } from './roadThreat.ts';
 const RETENTION_DAYS = 14;
 const MAX_RECEIVED = 200;
 
-// Reports are emitted by the real simulation. The first broadcasts are
-// available on Day 0; subsequent observations take one day to reach towns.
-// An ending is only reported after it has happened.
+// Reports are emitted by the real simulation and available on the observation
+// day. An ending is only reported after it has happened. Active event starts
+// stay available even during a long-running crisis.
 export function publishRadio(world: World): World {
-  const reports = new Map((world.radioReports ?? []).filter(r => r.day >= world.tick - RETENTION_DAYS).map(r => [r.id, r]));
+  const active = new Set((world.events ?? []).filter(e => e.startsAt <= world.tick && (e.endsAt === null || e.endsAt >= world.tick)).map(e => `${e.id}:started`));
+  const reports = new Map((world.radioReports ?? []).filter(r => r.day >= world.tick - RETENTION_DAYS || active.has(r.id)).map(r => [r.id, r]));
   for (const event of world.events ?? []) {
     for (const change of ['started', 'ended'] as const) {
       const day = change === 'started' ? event.startsAt : event.endsAt;
-      if (day === null || day > world.tick || day < world.tick - RETENTION_DAYS) continue;
+      if (day === null || day > world.tick || (day < world.tick - RETENTION_DAYS && !active.has(`${event.id}:${change}`))) continue;
       const id = `${event.id}:${change}`;
       if (reports.has(id)) continue;
-      const timing = { id, day, availableAt: day === 0 ? 0 : day + 1 };
+      const timing = { id, day, availableAt: day };
       const report: RadioReport = event.kind === 'drought' || event.kind === 'harvest'
         ? { ...timing, kind: event.kind, change, cityId: event.cityId }
         : event.kind === 'breakdown'
@@ -45,7 +46,7 @@ export function publishRadio(world: World): World {
   for (const loss of world.freightLosses ?? []) {
     const id = `loss:${loss.caravanId}:${loss.tick}:${loss.from}:${loss.to}`;
     if (reports.has(id)) continue;
-    reports.set(id, { id, day: loss.tick, availableAt: loss.tick + 1, kind: 'freight_loss',
+    reports.set(id, { id, day: loss.tick, availableAt: loss.tick, kind: 'freight_loss',
       from: loss.from, to: loss.to, good: loss.good });
   }
   return { ...world, radioReports: [...reports.values()].sort((a,b) => a.day - b.day || a.id.localeCompare(b.id)) };
@@ -72,12 +73,17 @@ export function knownCaravans(world: Pick<World, 'tick' | 'roads'>, player: Play
     r.kind === 'caravan' && touchesCity(r, player.cityId) && freshSighting(world, r));
 }
 
+// Eligible broadcasts are independent of what the player has heard before.
+export function localReports(world: World, cityId: string): RadioReport[] {
+  const broadcasts = (world.radioReports ?? []).filter(r => r.day <= world.tick && r.availableAt <= world.tick);
+  const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
+  return broadcasts.filter(r => inRadioRange(world, cityId, r) &&
+    (r.kind !== 'caravan' || freshSighting(world, r)) && (r.kind !== 'market' || latestMarket.has(r.id)));
+}
+
 export function unreadReports(world: World, player: Player): RadioReport[] {
   const heard = new Set((player.reports ?? []).map(r => r.id));
-  const broadcasts = (world.radioReports ?? []).filter(r => r.availableAt <= world.tick);
-  const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
-  return broadcasts.filter(r => !heard.has(r.id) && inRadioRange(world, player.cityId, r) &&
-    (r.kind !== 'caravan' || freshSighting(world, r)) && (r.kind !== 'market' || latestMarket.has(r.id)));
+  return localReports(world, player.cityId).filter(r => !heard.has(r.id));
 }
 
 export function receiveReports(world: World, player: Player): Player {

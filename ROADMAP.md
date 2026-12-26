@@ -14,7 +14,7 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | 7. Mass game simulation and balance analysis | In progress: seeded economy and freight checks; automated player strategies and survival metrics remain |
 | 8. Remaining defects and technical debt | Ongoing: trade validation and overlapping inventory fixed; link sharing, additional defects and manual playtests remain |
 | 9. Settlement identity | Planned: distinct settlement artwork, production, residents and environmental details |
-| 10. Radio, rumours and uncertainty | In progress: dated intercepts and archive, delayed transmission, player knowledge separate from simulation; local radio range, incomplete caravan sightings, dated closures/reopenings and ranger patrols implemented; next richer information sources |
+| 10. Radio, rumours and uncertainty | In progress: dated automatic local bulletins and archive, player knowledge separate from simulation (short real-time radio delay planned); local radio range, incomplete caravan sightings, dated closures/reopenings and ranger patrols implemented; next richer information sources |
 | 11. Travel journal | In progress: persistent day-by-day trades, rest, trips, raids and intercepts; open from city and map |
 | 12. Dynamic environment | Planned: city conditions driven by events and stock levels; distinct visuals for prosperity, shortages and disasters |
 | 13. Sound atmosphere | Planned: original settlement/road ambience, effects and optional spoken radio; sound controls and mute |
@@ -408,3 +408,26 @@ Distinct short, non-musical paper-turn and notebook-close foley assets are
 played on the corresponding actions when the existing game sound toggle is
 on. They are not ambient loops and never autoplay; the mute toggle continues
 to silence all game audio. No music.
+
+## Iteration 20 — instant local bulletins and tactile interaction
+
+Radio publications are now immediately available on the observation day,
+including the start and end of events, freight losses and merchant rumors.
+Older saves unlock broadcasts still scheduled under the previous one-day
+delay. The journal receives all eligible local news automatically; already
+heard, still-relevant event, market and caravan observations are repeated on
+a new city/day page. Superseded event starts, expired sightings and expired
+market rumors are not repeated, nor are old already-heard one-off losses
+or event endings. Reopening the same journal, returning from the map and
+reloading cannot duplicate a report on the same city/day. The underlying
+knowledge archive still stores unique broadcasts only. No visibility beyond
+adjacent roads/settlements and no change to the random generation of news.
+
+The notebook also plays a distinct book-opening sound. Market and inventory
+selections, including returning goods from TAKE/GIVE, now play a short tactile
+sound for each valid click. All four interaction sounds respect the master
+sound toggle and are not music.
+
+- [ ] Later: stagger individual radio receptions by short real-time intervals
+  after entering a settlement, without advancing simulation days or rerolling
+  broadcasts. Keep journal entry dates and saved reception state consistent.

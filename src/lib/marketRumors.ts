@@ -79,7 +79,7 @@ export function publishMarketRumors(world: World): World {
     additions.push({
       kind: 'market', id: `market:${world.tick}:${city.id}:${chosen.good}`, cityId: city.id,
       good: chosen.good, condition: chosen.condition, day: world.tick,
-      availableAt: world.tick === 0 ? 0 : world.tick + 1,
+      availableAt: world.tick,
       ...(chosen.prior && chosen.prior.condition !== chosen.condition ? { previous: chosen.prior.condition } : {}),
     });
   }

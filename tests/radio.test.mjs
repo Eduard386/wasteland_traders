@@ -28,14 +28,13 @@ test('new game has genuine day zero broadcasts; no future expiry or duplicate br
   assert.deepEqual(expandWorld(initial), initial);
 });
 
-test('unheard raiders affect the world immediately; knowledge follows next-day broadcast', () => {
+test('unheard raiders affect the world immediately; knowledge follows same-day reception', () => {
   let { world, road, raid, player } = fixture();
   world = publishRadio(world);
   assert.ok(roadRisk(world, road) > road.risk);
   assert.equal(estimatedRoadRisk(player, road), road.risk);
-  assert.equal(unreadReports(world, player).length, 0);
-  assert.equal(receiveReports(world, player), player);
-  world = publishRadio({ ...world, tick: 4 });
+  assert.equal(unreadReports({...world,tick:2}, player).length, 0);
+  assert.equal(receiveReports({...world,tick:2}, player), player);
   assert.equal(unreadReports(world, player).length, 1);
   const informed = receiveReports(world, player);
   assert.equal(unreadReports(world, informed).length, 0);
@@ -46,7 +45,8 @@ test('unheard raiders affect the world immediately; knowledge follows next-day b
   world = publishRadio({ ...world, tick: raid.endsAt });
   assert.equal(roadRisk(world, road), road.risk);
   assert.ok(estimatedRoadRisk(informed, road) > road.risk, 'knowledge must not read actual expiry');
-  assert.equal(unreadReports(world, informed).length, 0);
+  assert.equal(unreadReports({...world,tick:raid.endsAt-1}, informed).length, 0);
+  assert.equal(unreadReports(world, informed)[0].change, 'ended');
   world = publishRadio({ ...world, events: [], tick: raid.endsAt + 1 });
   assert.equal(unreadReports(world, informed)[0].change, 'ended');
   assert.equal(estimatedRoadRisk(receiveReports(world, informed), road), road.risk);
@@ -76,7 +76,8 @@ test('caravan loss messages have no quantities and survive the loss record expir
   let { world, player, road } = fixture(4);
   const loss = { caravanId: 'convoy', from: road.from, to: road.to, destination: road.to, tick: 4, good: 'fuel', quantity: 3 };
   world = publishRadio({ ...world, freightLosses: [loss] });
-  assert.equal(unreadReports(world, player).filter(r => r.kind === 'freight_loss').length, 0);
+  assert.equal(unreadReports(world, player).filter(r => r.kind === 'freight_loss').length, 1);
+  assert.equal(unreadReports({...world,tick:3}, player).filter(r => r.kind === 'freight_loss').length, 0);
   world = publishRadio({ ...world, tick: 8, freightLosses: [], events: [] });
   const report = unreadReports(world, player).find(r => r.kind === 'freight_loss');
   assert.ok(report);
@@ -111,7 +112,8 @@ test('a closure and reopening are observed both ways, never from the actual hidd
   const reversed={...road,from:road.to,to:road.from};
   assert.equal(lastWashoutReport(informed,reversed).change,'started');
   w=publishRadio({...w,tick:5});
-  assert.equal(lastWashoutReport(receiveReports(w,informed),road).change,'started');
+  assert.equal(lastWashoutReport(informed,road).change,'started');
+  assert.equal(lastWashoutReport(receiveReports(w,informed),road).change,'ended');
   w=publishRadio({...w,tick:6,events:[]});
   assert.equal(lastWashoutReport(receiveReports(w,informed),reversed).change,'ended');
 });
@@ -172,6 +174,7 @@ test('real ranger success reduces actual risk below baseline, report changes est
   assert.equal(estimatedRoadRisk(received,road),roadRisk(w,road));
   const cleared=publishRadio({...w,tick:patrol.endsAt,events:[patrol]});
   assert.equal(roadRisk(cleared,road),road.risk);
-  assert.equal(estimatedRoadRisk(receiveReports(cleared,received),road),patrolledRisk(road.risk));
+  assert.equal(estimatedRoadRisk(received,road),patrolledRisk(road.risk));
+  assert.equal(estimatedRoadRisk(receiveReports(cleared,received),road),road.risk);
   assert.equal(estimatedRoadRisk(receiveReports({...cleared,tick:patrol.endsAt+1},received),road),road.risk);
 });

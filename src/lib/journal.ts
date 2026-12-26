@@ -1,5 +1,5 @@
 import { GOODS, type Inventory, type GoodId, type JournalEntry, type Player, type RadioReport, type World } from './types.ts';
-import { inRadioRange, receiveReports, reportDescription, unreadReports } from './radio.ts';
+import { inRadioRange, localReports, receiveReports, reportDescription } from './radio.ts';
 
 export const cityName = (world: World, id: string) => world.cities.find(c => c.id === id)?.name ?? id;
 export const manifest = (inv: Inventory): string =>
@@ -13,17 +13,26 @@ export function addJournal(player: Player, entry: JournalEntry): Player {
 }
 
 export function recordReport(world: World, player: Player, report: RadioReport): Player {
-  if ((player.journal ?? []).some(entry => entry.report?.id === report.id)) return player;
+  if ((player.journal ?? []).some(entry => entry.day === world.tick && entry.cityId === player.cityId && entry.report?.id === report.id)) return player;
   return addJournal(player, { day: world.tick, kind: 'radio', title: '',
     detail: reportDescription(world, report).detail, report });
 }
 
-// Archive each actual reception, not the broadcast's observation date. The
-// known-intelligence archive remains separate internally and bounded as before.
+// A town's daily bulletin is not the lifetime intelligence archive. Repeat
+// still-relevant observations on a new page, but do not keep repeating old
+// endings or freight losses; never show the start of an already-ended event
+// as new news. The once-per-day/town journal key makes re-entry/reload safe.
 export function receiveJournalRadio(world: World, player: Player): Player {
-  const unread = unreadReports(world, player);
-  if (!unread.length) return player;
-  return unread.reduce((next, report) => recordReport(world, next, report), receiveReports(world, player));
+  const local = localReports(world, player.cityId);
+  const heard = new Set((player.reports ?? []).map(report => report.id));
+  const ended = new Set(local.filter(r => 'change' in r && r.change === 'ended')
+    .map(r => r.id.replace(/:ended$/, ':started')));
+  const bulletin = local.filter(r => {
+    if ('change' in r && r.change === 'started') return !ended.has(r.id);
+    if (r.kind === 'market' || r.kind === 'caravan') return true;
+    return !heard.has(r.id) || r.day === world.tick;
+  });
+  return bulletin.reduce((next, report) => recordReport(world, next, report), receiveReports(world, player));
 }
 
 export function journalDays(entries: readonly JournalEntry[]) {
