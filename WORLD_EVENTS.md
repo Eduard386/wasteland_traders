@@ -106,9 +106,11 @@ laws. Cascades may overlap; long-lived shortages outlast the initiating event.
 
 The simulation produces historical observations, not a live mirror of its
 hidden events. The settlement journal automatically receives all eligible local
-broadcasts on the observation day. Relevant ongoing news repeats on each
-new day, while one-off old news is recorded once. The archive records the
-original observation day. No report predicts the event expiry. The queue
+broadcasts on the observation day. Only reports observed on that day appear
+in the journal, grouped by affected city or road. Routine caravan sightings and
+losses on the same route are summarized by cargo type; individual reports remain
+in the intelligence archive for map estimates, including eligible older reports
+heard on arrival. Days spent travelling do not receive fictional news entries. No report predicts the event expiry. The queue
 retains the last 14 days (plus starts of still-active events); the archive
 retains the last 200 unique reports, and the journal retains approximately
 300 entries, keeping whole days.

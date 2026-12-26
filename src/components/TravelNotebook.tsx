@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Player, World } from '../lib/types';
 import { reportDescription } from '../lib/radio';
-import { cityName, notebookPages, noteText } from '../lib/journal';
+import { cityName, journalNewsGroups, notebookPages, noteText } from '../lib/journal';
 import { dayLabel } from '../lib/reportDates';
 
 interface NotebookProps {
@@ -31,10 +31,16 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
           {page.kind === 'day' ? (
             <article className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
               <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
+              {journalNewsGroups(world, page.entries, page.cityId).map(group => (
+                <section className="journal-news-group" key={group.key}>
+                  <h4 className="journal-group-heading">{group.heading}</h4>
+                  <ul className="journal-notes">{group.lines.map((line, i) => <li className="journal-note" key={i}>{line}</li>)}</ul>
+                </section>
+              ))}
               <ul className="journal-notes">
-                {[...page.entries.filter(e => e.kind === 'radio'), ...page.entries.filter(e => e.kind !== 'radio')].map((entry, i) => {
-                  const text = entry.report ? reportDescription(world, entry.report).detail : noteText(entry);
-                  return text && <li className="journal-note" key={entry.report?.id ?? i}>{text}</li>;
+                {page.entries.filter(entry => entry.kind !== 'radio').map((entry, i) => {
+                  const text = noteText(entry);
+                  return text && <li className="journal-note" key={i}>{text}</li>;
                 })}
               </ul>
             </article>

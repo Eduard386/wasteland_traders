@@ -18,21 +18,64 @@ export function recordReport(world: World, player: Player, report: RadioReport):
     detail: reportDescription(world, report).detail, report });
 }
 
-// A town's daily bulletin is not the lifetime intelligence archive. Repeat
-// still-relevant observations on a new page, but do not keep repeating old
-// endings or freight losses; never show the start of an already-ended event
-// as new news. The once-per-day/town journal key makes re-entry/reload safe.
+// A daily journal is not the lifetime intelligence archive. On arrival,
+// receive all eligible intelligence for the map, but record only observations
+// made today. No radio reception is simulated while travelling.
 export function receiveJournalRadio(world: World, player: Player): Player {
-  const local = localReports(world, player.cityId);
-  const heard = new Set((player.reports ?? []).map(report => report.id));
-  const ended = new Set(local.filter(r => 'change' in r && r.change === 'ended')
-    .map(r => r.id.replace(/:ended$/, ':started')));
-  const bulletin = local.filter(r => {
-    if ('change' in r && r.change === 'started') return !ended.has(r.id);
-    if (r.kind === 'market' || r.kind === 'caravan') return true;
-    return !heard.has(r.id) || r.day === world.tick;
-  });
+  const bulletin = localReports(world, player.cityId).filter(report => report.day === world.tick);
   return bulletin.reduce((next, report) => recordReport(world, next, report), receiveReports(world, player));
+}
+
+export interface JournalNewsGroup {
+  key: string;
+  heading: string;
+  lines: string[];
+}
+
+// City news is grouped by the place it concerns, not by reception location.
+// Road intelligence belongs to one undirected road, with sighting directions
+// preserved. Summarize repeated routine sightings without hiding incidents.
+export function journalNewsGroups(world: World, entries: readonly JournalEntry[], home?: string): JournalNewsGroup[] {
+  const groups = new Map<string, { heading: string; reports: RadioReport[]; road: boolean; cityId?: string }>();
+  for (const entry of entries) {
+    const report = entry.report;
+    if (entry.kind !== 'radio' || !report || report.day !== entry.day) continue;
+    const road = 'from' in report;
+    const ids = road ? [report.from, report.to].sort() : [report.cityId];
+    const key = (road ? 'road:' : 'city:') + ids.join(':');
+    const group = groups.get(key) ?? { heading: ids.map(id => cityName(world, id)).join(' — '), road, reports: [], cityId: road ? undefined : ids[0] };
+    if (!group.reports.some(r => r.id === report.id)) group.reports.push(report);
+    groups.set(key, group);
+  }
+  return [...groups.entries()].sort(([,a], [,b]) => Number(a.road) - Number(b.road) ||
+    Number(b.cityId === home) - Number(a.cityId === home) || a.heading.localeCompare(b.heading)).map(([key, group]) => {
+    const lines: string[] = [];
+    const market = new Map<string, Set<string>>();
+    const sightings = new Map<string, Set<string>>();
+    const losses = new Set<string>();
+    for (const report of group.reports) {
+      if (report.kind === 'market') {
+        const label = report.condition === 'scarce' ? 'Shortage' : report.condition === 'abundant' ? 'Plentiful supplies' :
+          report.previous === 'scarce' ? 'Shortage eased' : 'Surplus diminished';
+        const goods = market.get(label) ?? new Set<string>();
+        goods.add(GOODS[report.good]);
+        market.set(label, goods);
+      } else if (report.kind === 'caravan') {
+        const direction = `${cityName(world, report.from)} → ${cityName(world, report.to)}`;
+        const goods = sightings.get(direction) ?? new Set<string>();
+        goods.add(GOODS[report.good]);
+        sightings.set(direction, goods);
+      } else if (report.kind === 'freight_loss') {
+        losses.add(GOODS[report.good]);
+      } else {
+        lines.push(reportDescription(world, report).detail);
+      }
+    }
+    if (losses.size) lines.push(`Convoy attacks reported; cargo: ${[...losses].join(', ')}.`);
+    for (const [label, goods] of market) lines.push(`${label}: ${[...goods].join(', ')}.`);
+    for (const [direction, goods] of sightings) lines.push(`Caravan sightings (${direction}): ${[...goods].join(', ')}.`);
+    return { key, heading: group.heading, lines };
+  });
 }
 
 export function journalDays(entries: readonly JournalEntry[]) {

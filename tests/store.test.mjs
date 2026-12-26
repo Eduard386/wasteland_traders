@@ -48,7 +48,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.deepEqual(arrived.journal.slice(0, resolved.player.journal.length), resolved.player.journal);
   const received = arrived.journal.slice(resolved.player.journal.length);
   assert.ok(received.length > 0);
-  assert.ok(received.every(e => e.report && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
+  assert.ok(received.every(e => e.report && e.report.day === 2 && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
   assert.equal(new Set(arrived.reports.map(r => r.id)).size, arrived.reports.length);
   assert.equal(store.getState().currentScreen, 'city');
   assert.equal(unreadReports(resolved.world, arrived).length,0);
@@ -128,9 +128,8 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   assert.ok(received.player.reports.some(r=>r.id===report.id));
   assert.ok(!received.player.reports.some(r=>r.id===remote.id));
   const note=received.player.journal.find(e=>e.report?.id===report.id);
-  assert.equal(note.day,1);
-  assert.equal(note.report.day,0);
-  assert.equal(note.cityId,started.player.cityId);
+  assert.equal(note,undefined);
+  assert.ok(received.player.journal.filter(e=>e.kind==='radio' && e.day===1).every(e=>e.report.day===1));
   assert.equal(unreadReports(received.world,received.player).length,0);
   store.getState().setScreen('map');
   store.getState().setScreen('city');

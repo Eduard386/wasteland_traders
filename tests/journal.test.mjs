@@ -107,7 +107,7 @@ test('distinct notebook and barter sound effects are shipped as non-empty MP3 as
   assert.equal(new Set(effects.map(b=>b.toString('base64'))).size,4);
 });
 
-test('current local bulletin repeats relevant known reports once per city/day, without resurrecting ended events or distant news', async () => {
+test('daily local bulletin records only today’s observations without losing older map intelligence', async () => {
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const graph = createWorldGraph();
@@ -127,13 +127,15 @@ test('current local bulletin repeats relevant known reports once per city/day, w
     {day:3,cityId,kind:'radio',title:'',detail:'original',report:active},
   ]};
   const after=receiveJournalRadio(world,before);
-  assert.deepEqual(after.journal.filter(e=>e.day===4).map(e=>e.report.id),[active.id,ended.id,market.id,caravan.id]);
+  assert.deepEqual(after.journal.filter(e=>e.day===4).map(e=>e.report.id),[ended.id,caravan.id]);
   assert.equal(after.journal[0],before.journal[0]);
   assert.equal(new Set(after.reports.map(r=>r.id)).size,after.reports.length);
   assert.equal(receiveJournalRadio(world,after),after);
-  // Already-heard local news also appears for the next settlement.
+  // A later arrival never copies old observations onto a new page.
   const arrived=receiveJournalRadio({...world,tick:5},{...after,cityId:neighbor});
-  assert.ok(arrived.journal.some(e=>e.day===5 && e.cityId===neighbor && e.report.id===active.id));
+  assert.ok(!arrived.journal.some(e=>e.day===5 && e.cityId===neighbor && e.report.id===active.id));
+  assert.ok(arrived.reports.some(r=>r.id===active.id));
+  assert.ok(arrived.reports.some(r=>r.id===market.id));
   assert.ok(!arrived.journal.some(e=>e.day===5 && e.report.id===ended.id));
 });
 
@@ -159,7 +161,40 @@ test('a long-running crisis remains available and is not reannounced as active a
   const event={id:'long',kind:'breakdown',cityId,good:'fuel',startsAt:0,endsAt:null,partsRequired:10};
   const world=publishRadio({...createWorldGraph(),seed:1,tick:20,cityStates:{},events:[event]});
   const player={cityId,inv:{},journal:[],reports:[]};
-  assert.equal(receiveJournalRadio(world,player).journal[0].report.id,'long:started');
+  const heard=receiveJournalRadio(world,player);
+  assert.equal(heard.reports[0].id,'long:started');
+  assert.deepEqual(heard.journal,[]);
   const ended=publishRadio({...world,events:[{...event,endsAt:20}]});
   assert.deepEqual(receiveJournalRadio(ended,player).journal.map(e=>e.report.id),['long:ended']);
+});
+
+test('journal groups affected cities and road routes, ignores backdated radio entries, and merges routine reports', async () => {
+  const { journalNewsGroups } = await import('../src/lib/journal.ts');
+  const { createWorldGraph } = await import('../src/lib/graph.ts');
+  const world = {...createWorldGraph(), tick:4};
+  const cityId = 'salt_flats', other = 'bottle_cap_canyon';
+  const reports = [
+    {id:'m1',kind:'market',cityId,good:'water',condition:'scarce'},
+    {id:'m2',kind:'market',cityId:other,good:'scrap',condition:'abundant'},
+    {id:'m3',kind:'market',cityId,good:'food',condition:'scarce'},
+    {id:'m4',kind:'market',cityId:other,good:'medicine',condition:'abundant',day:3},
+    {id:'c1',kind:'caravan',from:cityId,to:other,good:'ammo'},
+    {id:'c2',kind:'caravan',from:cityId,to:other,good:'fuel'},
+    {id:'c3',kind:'caravan',from:other,to:cityId,good:'water'},
+    {id:'c4',kind:'caravan',from:cityId,to:other,good:'ammo'},
+    {id:'l1',kind:'freight_loss',from:cityId,to:other,good:'fuel'},
+    {id:'l2',kind:'freight_loss',from:cityId,to:other,good:'fuel'},
+  ].map(r=>({day:4,availableAt:4,...r}));
+  const entries=reports.map(report=>({day:4,cityId,kind:'radio',title:'',detail:'',report}));
+  const before=structuredClone(entries);
+  const groups=journalNewsGroups(world,entries,cityId);
+  assert.deepEqual(groups.map(g=>g.heading),['Salt Flats','Bottle Cap Canyon','Bottle Cap Canyon — Salt Flats']);
+  assert.deepEqual(groups[0].lines,['Shortage: Water, Food.']);
+  assert.deepEqual(groups[1].lines,['Plentiful supplies: Scrap.']);
+  assert.deepEqual(groups[2].lines,[
+    'Convoy attacks reported; cargo: Fuel.',
+    'Caravan sightings (Salt Flats → Bottle Cap Canyon): Ammo, Fuel.',
+    'Caravan sightings (Bottle Cap Canyon → Salt Flats): Water.',
+  ]);
+  assert.deepEqual(entries,before);
 });

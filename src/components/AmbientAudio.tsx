@@ -15,7 +15,36 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const bookOpen = useRef<HTMLAudioElement>(null);
   const itemSelect = useRef<HTMLAudioElement>(null);
   const effects = { 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect };
+  const effectContext = useRef<AudioContext | null>(null);
+  const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
+  const activeEffect = useRef<AudioBufferSourceNode | null>(null);
+  const prepareEffects = () => {
+    // Unlock on the actual Sound on click. Decode once, before journal clicks;
+    // don't wait for an asynchronous decode in the page-turn handler.
+    try {
+      let context = effectContext.current;
+      if (!context) {
+        if (typeof AudioContext === 'undefined') return;
+        context = new AudioContext();
+        effectContext.current = context;
+        for (const [key, ref] of Object.entries(effects)) {
+          if (!ref.current) continue;
+          const src = ref.current.src;
+          const audioContext = context;
+          void fetch(src).then(response => {
+            if (!response.ok) throw new Error('Sound unavailable');
+            return response.arrayBuffer();
+          }).then(bytes => audioContext.decodeAudioData(bytes)).then(buffer => {
+            if (effectContext.current === audioContext) effectBuffers.current.set(key as GameEffect, buffer);
+          }).catch(() => { /* Use the preloaded audio element if decoding fails. */ });
+        }
+      }
+      void context.resume().catch(() => {});
+    } catch { /* HTMLAudioElement remains available as fallback. */ }
+  };
   const stopEffects = () => {
+    activeEffect.current?.stop();
+    activeEffect.current = null;
     Object.values(effects).forEach(ref => ref.current?.pause());
   };
   const playEffect = (effect: GameEffect) => {
@@ -23,8 +52,27 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     const audio = effects[effect].current;
     if (!audio) return;
     stopEffects();
+    const volume = effect === 'item-select' ? .65 : 1;
+    const context = effectContext.current;
+    const buffer = effectBuffers.current.get(effect);
+    if (context?.state === 'running' && buffer) {
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = buffer;
+      gain.gain.value = volume;
+      source.connect(gain).connect(context.destination);
+      activeEffect.current = source;
+      source.onended = () => {
+        if (activeEffect.current === source) activeEffect.current = null;
+        source.disconnect();
+        gain.disconnect();
+      };
+      source.start();
+      return;
+    }
+    // The fallback also begins in this click; never replay late when decode finishes.
     audio.currentTime = 0;
-    audio.volume = effect === 'item-select' ? .65 : .85;
+    audio.volume = volume;
     void audio.play().catch(() => {});
   };
   const { track, volume, fire } = ambienceScene(world, player.cityId, currentScreen);
@@ -39,6 +87,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
       stopEffects();
       setEnabled(false);
     } else {
+      prepareEffects();
       // Start directly inside the click for browsers requiring user activation.
       if (base.current) {
         base.current.volume = volume;
@@ -87,6 +136,8 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stopIfHidden = () => {
       if (document.hidden) {
+        activeEffect.current?.stop();
+        activeEffect.current = null;
         pageTurn.current?.pause();
         bookClose.current?.pause();
         bookOpen.current?.pause();
@@ -94,15 +145,21 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
-    return () => document.removeEventListener('visibilitychange', stopIfHidden);
+    return () => {
+      document.removeEventListener('visibilitychange', stopIfHidden);
+      activeEffect.current?.stop();
+      activeEffect.current = null;
+      void effectContext.current?.close().catch(() => {});
+      effectContext.current = null;
+    };
   }, []);
 
   return <AmbienceContext.Provider value={{ enabled, error, toggle, playEffect }}>
     <audio ref={base} src={baseSrc} preload="none" loop />
     <audio ref={overlay} src={overlaySrc} preload="none" loop />
-    <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3')} preload="auto" />
-    <audio ref={bookClose} src={getAssetPath('notebook/book-close.mp3')} preload="auto" />
-    <audio ref={bookOpen} src={getAssetPath('notebook/book-open.mp3')} preload="auto" />
+    <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3?v=2')} preload="auto" />
+    <audio ref={bookClose} src={getAssetPath('notebook/book-close.mp3?v=2')} preload="auto" />
+    <audio ref={bookOpen} src={getAssetPath('notebook/book-open.mp3?v=2')} preload="auto" />
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
     {children}
   </AmbienceContext.Provider>;

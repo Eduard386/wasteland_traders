@@ -19,8 +19,8 @@ test('the notebook renders a single day and town heading, news then concise acti
       {day:2,cityId,kind:'travel',title:'Dusty Oasis → Bottle Cap Canyon',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'},
       {day:2,cityId,kind:'barter',title:'Barter · Bottle Cap Canyon',detail:barter}
     ]};
-    player=recordReport(world,player,{id:'market',day:1,availableAt:2,kind:'market',cityId,good:'medicine',condition:'abundant'});
-    player=recordReport(world,player,{id:'road',day:1,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});
+    player=recordReport(world,player,{id:'market',day:2,availableAt:2,kind:'market',cityId,good:'medicine',condition:'abundant'});
+    player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.match(html, /Day 3\. <strong>Bottle Cap Canyon<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
@@ -44,9 +44,13 @@ test('the notebook renders a single day and town heading, news then concise acti
     const controls=renderToStaticMarkup(createElement(FieldDesk));
     assert.doesNotMatch(controls,/Radio intercept/);
     assert.match(controls,/>Journal<\/button>/);
-    const news1=html.indexOf('Merchants reported plentiful Medicine supplies in Bottle Cap Canyon.');
+    const news1=html.indexOf('Plentiful supplies: Medicine.');
     const news2=html.indexOf('Flood damage has blocked the road between Metal Hill and Bottle Cap Canyon.');
     assert.ok(news1>=0 && news1<news2 && news2<html.indexOf(barter));
+    assert.match(html, /class="journal-group-heading">Bottle Cap Canyon<\/h4>/);
+    assert.match(html, /class="journal-group-heading">Bottle Cap Canyon — Metal Hill<\/h4>/);
+    assert.match(html, /class="field-close"/);
+
   } finally {
     await vite.close();
   }
