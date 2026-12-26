@@ -13,17 +13,8 @@
 .field-dialog-body { padding: clamp(15px, 3vw, 24px); }
 .field-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .field-dialog-header h2 { font: 700 26px/1.15 Georgia,serif; color: #f2dfb0; margin: 6px 0 14px; }
-.field-kicker, .entry-date { font: 600 11px/1.5 ui-monospace,monospace; color: #c7ad75; letter-spacing: .04em; }
+.field-close:focus-visible { outline: 2px solid #e3bf79; }
 .field-close { color: #f2dfb0; background: #3b3021; border: 1px solid #9a8159; border-radius: 5px; width: 36px; height: 36px; min-width: 36px; padding: 0; display: grid; place-items: center; line-height: 1; font-size: 24px; cursor: pointer; flex: 0 0 auto; }
-.field-tabs { display: flex; border-bottom: 1px solid #8d7955; gap: 8px; padding-bottom: 1px; }
-.field-tabs button { font: 600 14px system-ui,sans-serif; border: 0; background: transparent; color: #bcb09d; padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
-.field-tabs button[aria-pressed="true"] { border-bottom-color: #e3bf79; color: #ffe3a5; }
-.field-tabs button:focus-visible, .field-close:focus-visible { outline: 2px solid #e3bf79; }
-.field-entry { border-bottom: 1px solid #71604275; padding: 14px 2px; }
-.field-entry h3 { margin: 4px 0; color: #f1e2c6; font-size: 16px; }
-.field-entry p, .radio-note, .field-empty { font: 14px/1.55 system-ui,sans-serif; color: #d4c8b2; }
-.radio-note { color: #bdb095; padding: 12px 0; font-style: italic; }
-.field-empty { padding: 18px 0; }
 
 .sound-btn[aria-pressed="true"] { color: #d8edc1; border-color: #91ad70; background: #35412be8; }
 
@@ -38,7 +29,7 @@
   max-height: min(790px, 90dvh);
   min-height: 0;
 }
-.field-dialog-header, .field-tabs { flex: 0 0 auto; }
+.field-dialog-header { flex: 0 0 auto; }
 .field-entries { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .field-dialog.journal-dialog {
   width: min(760px, calc(100% - 24px));
@@ -49,7 +40,6 @@
   box-shadow: inset 7px 0 10px #1c160f80, 0 22px 100px #000a;
 }
 .journal-dialog .field-dialog-body { padding: clamp(10px, 2.3vw, 22px); }
-.journal-dialog .field-tabs { border-bottom: 0; padding-bottom: 5px; }
 .journal-dialog .field-entries {
   border: 1px solid #b9a67f;
   border-radius: 2px 5px 5px 2px;
@@ -74,17 +64,11 @@
 .journal-day { margin: 0 0 var(--line); }
 .journal-day:last-child { margin-bottom: 0; }
 .journal-day-heading {
-  margin: 0; font: italic 700 20px/var(--line) Georgia, serif;
-  color: #693d2e; text-decoration: underline; text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  margin: 0; font: italic 400 20px/var(--line) Georgia, serif;
+  color: #693d2e;
 }
 .journal-notes { list-style: none; margin: 0; padding: 0; }
 .journal-note { position: relative; margin: 0; padding: 0; line-height: var(--line); }
-.journal-note::before {
-  content: ''; position: absolute; left: -11px; top: 13px; width: 3px; height: 3px;
-  border-radius: 50%; background: #75604a;
-}
-.journal-note strong { font-weight: 700; color: #292921; }
 .journal-empty { margin: 0; font-style: italic; color: #665443; }
 @media (max-width: 480px) {
   .journal-sheet { font-size: 15px; --margin: 23px; }

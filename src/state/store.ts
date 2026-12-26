@@ -6,8 +6,8 @@ import { createRNG } from '../lib/random.ts';
 import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY } from '../lib/markets.ts';
 import { advanceWorld, initializeEvents, isRoadClosed } from '../lib/worldEvents.ts';
 import { consumeRations, rationCount, resolveTrip } from '../lib/travel.ts';
-import { receiveReports, unreadReports, rememberPassage } from '../lib/radio.ts';
-import { addJournal, cityName, manifest } from '../lib/journal.ts';
+import { rememberPassage } from '../lib/radio.ts';
+import { addJournal, manifest, migrateJournal, receiveJournalRadio, recordReport } from '../lib/journal.ts';
 import { expandWorld } from '../lib/migration.ts';
 
 interface GameState {
@@ -82,25 +82,21 @@ export const useGameStore = create<GameState>()(
           initialInv[good] = (initialInv[good] || 0) + invRng.int(1, 4);
         }
 
+        const world = initializeEvents({ seed: gameSeed, tick: 0, cities, roads, cityStates }, cities[0].id);
         set({
-          world: initializeEvents({
-            seed: gameSeed,
-            tick: 0,
-            cities,
-            roads,
-            cityStates
-          }, cities[0].id),
-          player: {
+          world,
+          player: receiveJournalRadio(world, {
             cityId: cities[0].id, // Начинаем с первого города
             inv: initialInv,
             reports: [],
-            journal: [{ day: 0, kind: 'start', title: 'Journey begins', detail: `Started in ${cities[0].name} with ${manifest(initialInv)}.` }],
+            journalVersion: 2,
+            journal: [{ day: 0, cityId: cities[0].id, kind: 'start', title: '', detail: '' }],
             tradeLimits: {
               boughtItems: {},
               soldItems: {},
               lastCityId: cities[0].id
             }
-          },
+          }),
           currentScreen: 'city',
           selectedCityId: null,
           isRobbed: false,
@@ -157,7 +153,7 @@ export const useGameStore = create<GameState>()(
               lastCityId: player.cityId
             }
           }, { day: world.tick + 1, kind: 'wait', title: 'Rested for a day',
-            detail: `${cityName(world, player.cityId)} · One ration consumed.` })
+            detail: 'Rested for a day.' })
         });
 
         return true;
@@ -166,10 +162,8 @@ export const useGameStore = create<GameState>()(
       interceptRadio: () => {
         const { world, player, currentScreen } = get();
         if (currentScreen !== 'city') return;
-        const unread = unreadReports(world, player);
-        if (!unread.length) return;
-        set({ player: addJournal(receiveReports(world, player), { day: world.tick, kind: 'radio',
-          title: 'Radio intercepted', detail: `${unread.length} transmission(s) received in ${cityName(world, player.cityId)}.` }) });
+        const next = receiveJournalRadio(world, player);
+        if (next !== player) set({ player: next });
       },
 
       // Предложение сделки
@@ -218,7 +212,7 @@ export const useGameStore = create<GameState>()(
 
         set({
           world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: exchangeStock(currentCity, give, take) } },
-          player: addJournal({ ...player, inv: newInv }, { day: world.tick, kind: 'barter', title: `Barter · ${cityName(world, player.cityId)}`, detail: `Gave ${manifest(give)}; received ${manifest(take)}.` })
+          player: addJournal({ ...player, inv: newInv }, { day: world.tick, kind: 'barter', title: '', detail: `Exchanged ${manifest(give)} for ${manifest(take)}.` })
         });
 
         return true;
@@ -235,14 +229,17 @@ export const useGameStore = create<GameState>()(
         if (!road) return false;
         const closed = isRoadClosed(world, road);
         const observed = rememberPassage(player, road, world.tick, closed);
-        if (observed !== player) set({ player: observed });
+        if (observed !== player) {
+          const report = observed.reports?.at(-1);
+          set({ player: report ? recordReport(world, observed, report) : observed });
+        }
         return !closed;
       },
 
       // Resolve and persist the entire trip before playing the animation.
       // Reloading or duplicate animation callbacks cannot reroll the outcome.
       startTravel: (toCityId, guarded = false) => {
-        const { world, player, currentScreen } = get();
+        const { world, currentScreen } = get();
         if (currentScreen !== (guarded ? 'guards' : 'map')) return false;
         if (!get().checkPassage(toCityId)) return false;
         const result = resolveTrip(world, get().player, toCityId, guarded);
@@ -250,8 +247,7 @@ export const useGameStore = create<GameState>()(
         set({
           world: result.world,
           player: addJournal(result.player, { day: result.world.tick, kind: 'travel',
-            title: `${cityName(world, player.cityId)} → ${cityName(world, toCityId)}`,
-            detail: `Departed Day ${world.tick}; ${result.world.tick - world.tick} day(s), ${guarded ? 'with escort' : 'alone'}. ${result.ambushed ? `Ambushed; lost ${manifest(result.stolenItems)}.` : 'Arrived safely.'}` }),
+            title: '', detail: result.ambushed ? `Ambushed; lost ${manifest(result.stolenItems)}.` : '' }),
           selectedCityId: null,
           isRobbed: result.ambushed,
           robbedItems: result.stolenItems,
@@ -261,13 +257,16 @@ export const useGameStore = create<GameState>()(
       },
 
       completeTravel: () => {
-        if (get().currentScreen !== 'travel') return;
-        set({ currentScreen: get().isRobbed ? 'robbed' : 'city' });
+        const { world, player, currentScreen, isRobbed } = get();
+        if (currentScreen !== 'travel') return;
+        if (isRobbed) set({ currentScreen: 'robbed' });
+        else set({ currentScreen: 'city', player: receiveJournalRadio(world, player) });
       },
 
       completeRobbery: () => {
-        if (get().currentScreen !== 'robbed') return;
-        set({ isRobbed: false, robbedItems: {}, currentScreen: 'city' });
+        const { world, player, currentScreen } = get();
+        if (currentScreen !== 'robbed') return;
+        set({ isRobbed: false, robbedItems: {}, currentScreen: 'city', player: receiveJournalRadio(world, player) });
       }
     }),
     {
@@ -282,7 +281,8 @@ export const useGameStore = create<GameState>()(
       }),
       merge: (persisted, current) => {
         const saved = persisted as Partial<GameState> | undefined;
-        return { ...current, ...saved, world: expandWorld(saved?.world ?? current.world) };
+        const world = expandWorld(saved?.world ?? current.world);
+        return { ...current, ...saved, world, player: migrateJournal(world, saved?.player ?? current.player) };
       }
     }
   )

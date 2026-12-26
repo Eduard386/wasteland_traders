@@ -81,7 +81,7 @@ test('day-late market intelligence is geographically limited and changes only wh
   assert.equal(known.length,1);
   assert.equal(known[0].condition,'scarce');
   assert.equal(marketCondition(w.cityStates[target],'food'),'abundant');
-  assert.match(reportDescription(w,known[0]).detail,/current prices and quantities are unknown/);
+  assert.equal(reportDescription(w,known[0]).detail,`Merchants reported a shortage of Food in ${w.cities.find(c=>c.id===target).name}.`);
   assert.deepEqual(knownMarketRumors({tick:2},informed,target),known);
   assert.deepEqual(knownMarketRumors({tick:6},informed,target),[]);
   assert.ok(informed.reports.includes(known[0]));

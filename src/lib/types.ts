@@ -56,6 +56,8 @@ export interface Player {
   inv: Inventory;
   reports?: RadioReport[]; // intercepted, dated observations
   journal?: JournalEntry[];
+  journalVersion?: 2;
+  legacyRadio?: RadioReport[]; // old reports whose reception date cannot be recovered
   tradeLimits?: {
     boughtItems: Partial<Record<GoodId, number>>;  // how many of each item bought in current city
     soldItems: Partial<Record<GoodId, number>>;    // how many of each item sold in current city
@@ -210,6 +212,8 @@ export interface CaravanSighting extends RadioObservation {
 
 export interface JournalEntry {
   day: number;
+  cityId?: string; // where the note was made; optional for legacy saves
+  report?: RadioReport; // immutable observation, ready for future audio playback
   kind: 'start' | 'wait' | 'barter' | 'travel' | 'radio';
   title: string;
   detail: string;

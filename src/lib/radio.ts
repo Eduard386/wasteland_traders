@@ -151,39 +151,43 @@ export function estimatedRoadRisk(player: Player, road: Road): number {
 export function reportDescription(world: World, r: RadioReport): { title: string; detail: string } {
   const name = (id: string) => world.cities.find(c => c.id === id)?.name ?? id;
   if (r.kind === 'drought') return r.change === 'started'
-    ? { title: `Drought · ${name(r.cityId)}`, detail: 'The wells are running dry. Harvests have failed. Food and water stocks are falling.' }
-    : { title: `Rain returns · ${name(r.cityId)}`, detail: 'Production can recover, but empty warehouses will take time to refill.' };
+    ? { title: `Drought · ${name(r.cityId)}`, detail: `The wells are running dry in ${name(r.cityId)}. Harvests have failed. Food and water stocks are falling.` }
+    : { title: `Rain returns · ${name(r.cityId)}`, detail: `Rain has returned to ${name(r.cityId)}. Production can recover, but the warehouses will take time to refill.` };
   if (r.kind === 'breakdown') return r.change === 'started'
-    ? { title: `Workshop failure · ${name(r.cityId)}`, detail: `${GOODS[r.good]} production has stopped. The mechanics need Scrap ×${r.partsRequired} for replacement parts and time to rebuild. Existing stocks are all that remain.` }
-    : { title: `Workshop running again · ${name(r.cityId)}`, detail: `Mechanics have repaired the machinery. ${GOODS[r.good]} production is resuming; inventories still need to rebuild.` };
+    ? { title: `Workshop failure · ${name(r.cityId)}`, detail: `${GOODS[r.good]} production has stopped in ${name(r.cityId)}. Mechanics need Scrap ×${r.partsRequired} for replacement parts.` }
+    : { title: `Workshop running again · ${name(r.cityId)}`, detail: `Mechanics in ${name(r.cityId)} have repaired the machinery. ${GOODS[r.good]} production is resuming.` };
   if (r.kind === 'epidemic') return r.change === 'started'
-    ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic is overflowing. Medicine is urgently needed; workshops are short of hands.${r.sourceCityId ? ` Cases followed the arrival of a convoy.` : ''}` }
-    : { title: `Clinic quiet again · ${name(r.cityId)}`, detail: 'The outbreak has subsided. Workers are returning; depleted warehouses still need to recover.' };
+    ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic in ${name(r.cityId)} is overflowing. Medicine is urgently needed; workshops are short of hands.${r.sourceCityId ? ' Cases followed the arrival of a convoy.' : ''}` }
+    : { title: `Clinic quiet again · ${name(r.cityId)}`, detail: `The outbreak in ${name(r.cityId)} has subsided. Workers are returning.` };
   if (r.kind === 'harvest') return r.change === 'started'
-    ? { title: `Good growing conditions · ${name(r.cityId)}`, detail: 'Farmers expect an unusually good food harvest if water, labour and warehouses hold out. Traders are watching the market; supply and prices are not guaranteed.' }
-    : { title: `Harvest season ends · ${name(r.cityId)}`, detail: 'The extra growing window has closed. Ordinary production resumes; remaining food stays in storage or in transit.' };
+    ? { title: `Good growing conditions · ${name(r.cityId)}`, detail: `Farmers in ${name(r.cityId)} expect a good harvest if water, labour and storage hold out; it is not guaranteed.` }
+    : { title: `Harvest season ends · ${name(r.cityId)}`, detail: `The extra growing season in ${name(r.cityId)} has ended.` };
   if (r.kind === 'market') return {
     title: `${marketRumorLabel(r)} · ${GOODS[r.good]} · ${name(r.cityId)}`,
-    detail: `${r.condition === 'scarce' ? 'Traders reported tight supplies and strong local need.'
-      : r.condition === 'abundant' ? 'Merchants reported plentiful supplies.'
-      : r.previous === 'scarce' ? 'Local traders reported that the previous shortage had eased.'
-      : 'The reported surplus has diminished.'} Conditions may have changed since this observation; current prices and quantities are unknown.`,
+    detail: r.condition === 'scarce'
+      ? `Merchants reported a shortage of ${GOODS[r.good]} in ${name(r.cityId)}.`
+      : r.condition === 'abundant'
+        ? `Merchants reported plentiful ${GOODS[r.good]} supplies in ${name(r.cityId)}.`
+        : r.previous === 'scarce'
+          ? `Merchants reported that the ${GOODS[r.good]} shortage in ${name(r.cityId)} had eased.`
+          : `Merchants reported that the ${GOODS[r.good]} surplus in ${name(r.cityId)} had diminished.`,
   };
   if (r.kind === 'fire') return r.change === 'started'
-    ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `${r.goods.map(g => GOODS[g]).join(' and ')} stocks are burning. Water is urgently needed. Local exports of affected goods have stopped.` }
-    : { title: `Fire extinguished · ${name(r.cityId)}`, detail: 'The flames are out. Destroyed supplies are gone; production and imports must rebuild reserves.' };
+    ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `A warehouse fire in ${name(r.cityId)} is destroying ${r.goods.map(g => GOODS[g]).join(' and ')}. Water is urgently needed; exports of affected goods have stopped.` }
+    : { title: `Fire extinguished · ${name(r.cityId)}`, detail: `The warehouse fire in ${name(r.cityId)} is out. Lost supplies still need to be replaced.` };
   const road = `${name(r.from)} — ${name(r.to)}`;
+  const between = `between ${name(r.from)} and ${name(r.to)}`;
   if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,
-    detail: `Reported cargo: ${GOODS[r.good]}. Quantity and arrival are unconfirmed.` };
+    detail: `A caravan carrying ${GOODS[r.good]} was spotted travelling from ${name(r.from)} to ${name(r.to)}.` };
   if (r.kind === 'patrol') return r.change === 'started'
-    ? { title: `Rangers secured the road · ${road}`, detail: 'Rangers defeated the raider gang and are patrolling the route. Ambush risk is below ordinary levels while they remain.' }
-    : { title: `Ranger patrol has withdrawn · ${road}`, detail: 'The road is no longer patrolled. Ordinary road danger returns.' };
+    ? { title: `Rangers secured the road · ${road}`, detail: `Rangers defeated the raider gang and are patrolling the road ${between}.` }
+    : { title: `Ranger patrol has withdrawn · ${road}`, detail: `Rangers have stopped patrolling the road ${between}.` };
   if (r.kind === 'washout') return r.change === 'started'
-    ? { title: `Road washed out · ${road}`, detail: 'Flood damage has blocked the road. Caravans are stranded; use another route.' }
-    : { title: `Road reopened · ${road}`, detail: 'Passage has been restored. Delayed shipments can continue.' };
+    ? { title: `Road washed out · ${road}`, detail: `Flood damage has blocked the road ${between}.` }
+    : { title: `Road reopened · ${road}`, detail: `The road ${between} has reopened.` };
   if (r.kind === 'raiders') return r.change === 'started'
-    ? { title: `Raiders sighted · ${road}`, detail: 'Travellers report an armed gang on this road. Lone traders and convoys face higher risk. The map estimate has been updated.' }
-    : { title: `Raiders moved on · ${road}`, detail: 'Road watch reports the gang has dispersed. The gang no longer poses an extra threat. Lost cargo is not recovered; check for any ranger patrol report.' };
-  if (r.kind === 'freight_loss') return { title: `Caravan hit · ${road}`, detail: `A convoy carrying ${GOODS[r.good]} was attacked. The losses and remaining cargo are unknown.` };
+    ? { title: `Raiders sighted · ${road}`, detail: `Travellers spotted an armed gang on the road ${between}.` }
+    : { title: `Raiders moved on · ${road}`, detail: `Road watch reports that the raider gang on the road ${between} has dispersed.` };
+  if (r.kind === 'freight_loss') return { title: `Caravan hit · ${road}`, detail: `A convoy carrying ${GOODS[r.good]} was attacked on the road ${between}.` };
   throw new Error('Unknown radio report');
 }

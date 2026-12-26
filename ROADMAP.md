@@ -353,3 +353,37 @@ representations.
   never expose an unobserved distant event or roll a cosmetic event.
 - [ ] Keep images optimized, handle simultaneous events and respect
   the existing no-music, environmental-sound-only direction.
+
+## Iteration 18 — one travel notebook
+
+The ruled notebook combines travel notes and archived radio observations.
+A day starts with “Day N. Settlement.” Successful trips have no separate
+technical log; actual ambush losses remain. Barters read “Exchanged X for Y.”
+Each intercepted report is a short, self-contained English sentence or
+paragraph, with location and direction in the text instead of a separate
+heading. Reports appear in reception order before the day's actions.
+Initial settlement and actual arrival automatically receive eligible local
+broadcasts; the radio button still receives later broadcasts and opens the
+same notebook. Reception day and settlement are recorded, independent of
+observation time. The existing information restrictions remain unchanged.
+Old saves recover reception batches when possible; unmatched historical
+observations remain under “Earlier radio reports” without invented dates.
+
+## Pending — radio voices and fallible route knowledge
+
+- [ ] Add individual click-to-play spoken radio transmissions to notebook
+  entries (with atmospheric radio static, no music); retain readable text
+  and never autoplay spoken messages.
+- [ ] Remove the red blocked-road marker and all advance UI disclosure of
+  actual or previously reported road closure on the world map. The player
+  should remember the report or consult the journal; road-reopening news
+  remains important.
+- [ ] Replace the cost-free gate check and rejected departure with a failed
+  journey when the road is actually blocked: consume travel rations and
+  advance days, then return the player to the departure city. Define the
+  time/ration cost, guard payment and events along the failed trip
+  consistently; persist the outcome and write a short first-hand note.
+  Do not let hiring guards, route inspection, or disabled controls reveal
+  closure for free. NPC freight still follows physical road availability.
+- [ ] Regression-test blocked/cleared routes, stale or missing news, failed
+  travel, rations and elapsed days, reload, and repeated callbacks.

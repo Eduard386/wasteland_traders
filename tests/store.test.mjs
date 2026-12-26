@@ -42,8 +42,16 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   store.getState().completeRobbery();
   store.getState().completeRobbery();
   assert.equal(store.getState().world.tick, 2);
-  assert.deepEqual(store.getState().player, resolved.player);
+  const arrived = store.getState().player;
+  assert.deepEqual(arrived.inv, resolved.player.inv);
+  assert.deepEqual(arrived.cityId, resolved.player.cityId);
+  assert.deepEqual(arrived.journal.slice(0, resolved.player.journal.length), resolved.player.journal);
+  const received = arrived.journal.slice(resolved.player.journal.length);
+  assert.ok(received.length > 0);
+  assert.ok(received.every(e => e.report && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
+  assert.equal(new Set(arrived.reports.map(r => r.id)).size, arrived.reports.length);
   assert.equal(store.getState().currentScreen, 'city');
+  assert.equal(unreadReports(resolved.world, arrived).length,0);
 });
 
 test('equal-value barter works; invalid offers cannot alter inventory', () => {
@@ -65,7 +73,8 @@ test('equal-value barter works; invalid offers cannot alter inventory', () => {
   assert.deepEqual(store.getState().player.inv, { ammo: 3, food: 2 });
   assert.equal(store.getState().world.tick, 0);
   assert.equal(store.getState().player.journal.at(-1).kind, 'barter');
-  assert.equal(store.getState().player.journal.length, 2);
+  assert.equal(store.getState().player.journal.length, before.journal.length + 1);
+  assert.equal(store.getState().player.journal.at(-1).detail, 'Exchanged Ammo ×1 for Food ×1.');
 });
 
 test('barter uses finite stock, warehouse capacity, and immediately reprices while conserving goods', () => {
@@ -98,28 +107,38 @@ test('radio interception and journal entries are idempotent, persisted and reset
   const store = useGameStore;
   store.getState().initializeGame(123);
   const started = store.getState();
-  assert.equal(started.player.journal.length, 1);
-  assert.equal(started.player.reports.length, 0);
+  assert.equal(started.player.journal[0].kind, 'start');
+  assert.ok(started.player.reports.length > 0);
+  assert.equal(started.player.journal.length, started.player.reports.length + 1);
+  assert.ok(started.player.journal.slice(1).every(e => e.report && e.cityId === started.player.cityId && e.day === 0));
+  assert.equal(unreadReports(started.world, started.player).length, 0);
+  // New local report on a later day can still be manually received, only in town.
+  const report = { id: 'later', day: 0, availableAt: 1, kind: 'drought', change: 'started', cityId: started.player.cityId };
+  assert.equal(store.getState().doTick(), true);
+  assert.equal(store.getState().player.journal.at(-1).kind, 'wait');
+  const before = store.getState();
+  store.setState({world: {...before.world, radioReports: [report]}});
   store.getState().setScreen('map');
   store.getState().interceptRadio();
-  assert.equal(store.getState().player.reports.length, 0);
+  assert.equal(store.getState().player, before.player);
   store.getState().setScreen('city');
   store.getState().interceptRadio();
   const received = store.getState();
-  assert.equal(received.player.reports.length, unreadReports(started.world, started.player).length);
-  assert.ok(received.player.reports.length > 0);
-  assert.equal(received.world.tick, started.world.tick);
-  assert.deepEqual(received.player.inv, started.player.inv);
+  assert.equal(received.player.reports.length, before.player.reports.length + 1);
+  assert.equal(received.world.tick, 1);
+  assert.deepEqual(received.player.inv, before.player.inv);
   assert.equal(received.player.journal.at(-1).kind, 'radio');
+  assert.equal(received.player.journal.at(-1).day, 1);
+  assert.equal(received.player.journal.at(-1).report.day, 0);
   store.getState().interceptRadio();
   assert.equal(store.getState().player, received.player);
   await store.persist.rehydrate();
   assert.deepEqual(store.getState().player, received.player);
-  assert.equal(store.getState().doTick(), true);
-  assert.equal(store.getState().player.journal.at(-1).kind, 'wait');
   store.getState().initializeGame(321);
-  assert.equal(store.getState().player.reports.length, 0);
-  assert.equal(store.getState().player.journal.length, 1);
+  const reset = store.getState().player;
+  assert.ok(reset.reports.every(r => r.id !== report.id));
+  assert.equal(reset.journal[0].kind, 'start');
+  assert.equal(reset.journal.length, reset.reports.length + 1);
 });
 
 test('an unheard road closure is only discovered by checking the direct route; blocked departure spends nothing', () => {

@@ -135,7 +135,8 @@ test('a caravan sighting is partial, same-day, local and immutable regardless of
       assert.equal(r.availableAt,4);
       assert.ok(!Object.hasOwn(r,'quantity'));
       assert.ok(!Object.hasOwn(r,'destination'));
-      assert.match(reportDescription(w,r).detail,/Quantity and arrival are unconfirmed/);
+      assert.match(reportDescription(w,r).detail,/^A caravan carrying (Medicine|Fuel) was spotted travelling from .+ to .+\.$/);
+      assert.doesNotMatch(reportDescription(w,r).detail,/\d|×/);
     }
     const heard=receiveReports(w,player);
     assert.deepEqual(knownCaravans(w,heard),reports);
