@@ -166,7 +166,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
     ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic in ${name(r.cityId)} is overflowing. Medicine is urgently needed; workshops are short of hands.${r.sourceCityId ? ' Cases followed the arrival of a convoy.' : ''}` }
     : { title: `Clinic quiet again · ${name(r.cityId)}`, detail: `The outbreak in ${name(r.cityId)} has subsided. Workers are returning.` };
   if (r.kind === 'harvest') return r.change === 'started'
-    ? { title: `Good growing conditions · ${name(r.cityId)}`, detail: `Farmers in ${name(r.cityId)} expect a good harvest if water, labour and storage hold out; it is not guaranteed.` }
+    ? { title: `Good growing conditions · ${name(r.cityId)}`, detail: `Farmers in ${name(r.cityId)} expect a good harvest if water, labour and storage hold out.` }
     : { title: `Harvest season ends · ${name(r.cityId)}`, detail: `The extra growing season in ${name(r.cityId)} has ended.` };
   if (r.kind === 'market') return {
     title: `${marketRumorLabel(r)} · ${GOODS[r.good]} · ${name(r.cityId)}`,

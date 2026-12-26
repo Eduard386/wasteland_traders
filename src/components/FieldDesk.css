@@ -70,6 +70,12 @@
   text-align: center; font: italic 500 23px/var(--line) 'Alegreya', Georgia, serif;
   color: #693d2e; text-shadow: none;
 }
+.journal-day .journal-day-heading:has(+ .journal-landmark) { margin-bottom: 0; }
+.journal-landmark {
+  margin: 0 calc(14px - var(--sheet-right)) var(--line) calc(14px - var(--sheet-left));
+  text-align: center; font: italic 400 16px/var(--line) 'Alegreya', Georgia, serif;
+  color: #665443;
+}
 .journal-group-heading { margin: 0; font: 700 18px/var(--line) 'Alegreya', Georgia, serif; color: #693d2e; text-shadow: none; }
 .journal-news-group + .journal-news-group { margin-top: var(--line); }
 .journal-news-group + .journal-notes:not(:empty) { margin-top: var(--line); }
@@ -113,6 +119,7 @@
   .journal-layout { --margin: 23px; --line: 25px; }
   .journal-sheet { padding-top: 0; font-size: 17px; }
   .journal-day .journal-day-heading { font-size: 21px; margin-bottom: 0; }
+  .journal-landmark { font-size: 15px; }
   .journal-group-heading { font-size: 17px; }
   .journal-navigation { min-height: 43px; padding-block: 0; }
 }

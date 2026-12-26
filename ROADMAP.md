@@ -620,3 +620,13 @@ settlement from all eight equally eligible towns using its own seeded RNG
 stream; inventory generation remains unchanged and existing saved games
 keep their city. The fixed-cycle headless strategy now approaches its loop
 from any starting town before following the original cycle.
+
+## Iteration 31 — journal heading and road information
+
+The barter background no longer repeats the settlement name or landmark.
+Every dated notebook page centers the description of its own settlement
+immediately below the day and town. Route selection and escort hiring no
+longer display numeric ambush estimates; travel supplies, duration and
+escort payment are still shown, and the internal risk model is unchanged.
+The harvest forecast retains its conditional wording but drops the
+redundant final disclaimer, including on older journal pages.

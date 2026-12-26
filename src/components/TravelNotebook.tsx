@@ -3,6 +3,7 @@ import type { Player, World } from '../lib/types';
 import { reportDescription } from '../lib/radio';
 import { cityName, journalNewsGroups, notebookPages, noteText } from '../lib/journal';
 import { dayLabel } from '../lib/reportDates';
+import { SETTLEMENTS } from '../lib/ambience';
 
 interface NotebookProps {
   world: World;
@@ -26,6 +27,7 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
   const pages = notebookPages(world, player);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
+  const landmark = page.kind === 'day' && page.cityId ? SETTLEMENTS[page.cityId]?.landmark : undefined;
   const entries = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
           {page.kind === 'day' ? (
             <article className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
               <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
+              {landmark && <p className="journal-landmark">{landmark}</p>}
               {journalNewsGroups(world, page.entries, page.cityId).map(group => (
                 <section className="journal-news-group" key={group.key}>
                   <h4 className="journal-group-heading">{group.heading}</h4>

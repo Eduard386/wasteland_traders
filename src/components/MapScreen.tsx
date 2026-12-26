@@ -6,7 +6,6 @@ import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
 import { ECONOMIES } from '../lib/markets';
 import { getGoodImage } from '../utils/assets';
-import { estimatedRoadRisk } from '../lib/radio';
 import { deskView, journeyPosition, type TripPresentation } from '../lib/tripPresentation';
 import { dayLabel } from '../lib/reportDates';
 import { MAP_NOTE_KINDS, roadKey, type MapNoteKind } from '../lib/mapNotes';
@@ -279,7 +278,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             <span>{trip.encounter?.phase === 'paused' ? 'Stopped on the road' : trip.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning' : 'Travelling'} · {trip.duration} {trip.duration === 1 ? 'day' : 'days'}</span>
           </> : selected ? <>
             <strong>{selected.name}</strong>
-            {route ? <span>{route.length} {route.length === 1 ? 'day' : 'days'} · {travelSuppliesPerDay(player.inv)} Food or Water per day · {Math.round(estimatedRoadRisk(player, route)*100)}% estimated ambush risk</span> :
+            {route ? <span>{route.length} {route.length === 1 ? 'day' : 'days'} · {travelSuppliesPerDay(player.inv)} Food or Water per day</span> :
               <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
             {route && !canTravel && <span className="map-warning">Not enough Food or Water for this road (need {travelSupplyCost(player.inv, route.length)})</span>}
             {route && pendingTrade && <span className="map-warning">Finish or clear your barter before departure.</span>}
@@ -287,7 +286,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         </div>
         {escortOpen ? <div className="escort-offer">
           {quote ? <>
-            <span>Escort payment · Estimated risk {Math.round(quote.unguardedRisk*100)}% → {Math.round(quote.risk*100)}%</span>
+            <span>Escort payment</span>
             <div className="escort-payment">
               {Object.entries(quote.items).map(([id,count]) => <span key={id}><img src={getGoodImage(id)} alt={GOODS[id as GoodId]} /> ×{count}</span>)}
             </div>

@@ -24,17 +24,20 @@ test('the notebook renders a single day and town heading, news then concise acti
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.match(html, /Day 3\. <strong>Fairview<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
+    assert.match(html, /<p class="journal-landmark">Sheltered farms and a canyon clinic<\/p>/);
     assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol|Benton|Cottonwood|Travel log/);
     assert.match(html, /aria-label="Back"><span aria-hidden="true">←<\/span>/);
     assert.doesNotMatch(html, /aria-label="Next"/);
     assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
     assert.match(middle,/Day 2\. <strong>Cottonwood<\/strong>\./);
+    assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs<\/p>/);
     assert.match(middle,/aria-label="Back"/);
     assert.match(middle,/aria-label="Next"><span aria-hidden="true">→<\/span>/);
     assert.doesNotMatch(middle,/Fairview|Benton/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
     assert.match(oldest,/Day 1\. <strong>Benton<\/strong>\./);
+    assert.match(oldest, /<p class="journal-landmark">Scrapyards among the rusted ruins<\/p>/);
     assert.match(oldest,/aria-label="Next"/);
     assert.doesNotMatch(oldest,/aria-label="Back"|Cottonwood|Fairview/);
     const first=renderToStaticMarkup(createElement(TravelNotebook,{world:{...world,tick:0},player:{cityId:'rust_town',inv:{},journal:[]}}));
@@ -60,6 +63,17 @@ test('the notebook renders a single day and town heading, news then concise acti
       assert.ok(notes.every(note => note[1].startsWith('<span aria-hidden="true">—</span><span>')));
     }
     assert.doesNotMatch(html, /class="field-close"/);
+    const oldHarvest={day:2,cityId,kind:'radio',title:'',detail:'Farmers in Fairview expect a good harvest if water, labour and storage hold out; it is not guaranteed.',
+      report:{id:'harvest',kind:'harvest',cityId,day:2,availableAt:2,change:'started'}};
+    const harvestPage=renderToStaticMarkup(createElement(TravelNotebook,{world,player:{...player,journal:[...player.journal,oldHarvest]}}));
+    assert.match(harvestPage,/Farmers in Fairview expect a good harvest if water, labour and storage hold out\./);
+    assert.doesNotMatch(harvestPage,/not guaranteed/);
+    const {SETTLEMENTS}=await vite.ssrLoadModule('/src/lib/ambience.ts');
+    for(const city of world.cities){
+      const current=renderToStaticMarkup(createElement(TravelNotebook,{world,player:{cityId:city.id,inv:{},journal:[]}}));
+      assert.ok(current.includes(`<strong>${city.name}</strong>.</h3><p class="journal-landmark">${SETTLEMENTS[city.id].landmark}</p>`),city.name);
+      assert.equal((current.match(/class="journal-landmark"/g)??[]).length,1);
+    }
     const failedDetail='The road to Mill Creek was washed out. Returned to Fairview after 1 day; travel supplies and escort payment were spent.';
     const failed=renderToStaticMarkup(createElement(TravelNotebook,{world,player:{...player,journal:[...player.journal,
       {day:2,cityId,kind:'travel',title:'',detail:failedDetail}

@@ -40,6 +40,7 @@ test('the map displays permanent settlement specialties, not journal news or car
       assert.deepEqual(specialties, ECONOMIES[city.id].produces.map(good => GOODS[good]), city.name);
     }
     assert.match(html, /1 Food or Water per day/);
+    assert.doesNotMatch(html, /estimated ambush risk|Estimated risk/i);
     assert.match(html, /Travel \(1 day\)/);
     assert.doesNotMatch(html, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, inv: { food: 1, medicine: 38 } };
@@ -122,4 +123,27 @@ test('bankruptcy uses the same dialog above the complete game desk and only allo
     assert.match(transit,/You were robbed!/);
     assert.doesNotMatch(transit,/You are bankrupt!/);
   } finally {await vite.close();}
+});
+
+test('the barter pane has no duplicate city heading and escort offers reveal no numeric risk', async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:App}=await vite.ssrLoadModule('/src/App.tsx');
+    const {useGameStore}=await vite.ssrLoadModule('/src/state/store.ts');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const {world,player}=newGame(123);
+    const snapshot=useGameStore.getInitialState();
+    Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',currentScreen:'city'});
+    const html=renderToStaticMarkup(createElement(App));
+    assert.match(html,/journal-day-heading">Day 1\. <strong>Benton<\/strong>\./);
+    assert.equal((html.match(/Scrapyards among the rusted ruins/g)??[]).length,1);
+    assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk/i);
+    assert.match(html,/Wait \(1 water or 1 food\)/);
+    snapshot.currentScreen='guards';
+    const escort=renderToStaticMarkup(createElement(App));
+    assert.match(escort,/Escort payment/);
+    assert.match(escort,/class="escort-payment"/);
+    assert.match(escort,/Agree &amp; travel/);
+    assert.doesNotMatch(escort,/estimated risk|ambush risk|\d+%\s*→/i);
+  }finally{await vite.close();}
 });

@@ -17,14 +17,6 @@
   gap: clamp(8px, 1.6vmin, 19px);
   background: linear-gradient(#0c0b09a0, #17140b24 40%, #100e0950);
 }
-.city-header { text-align: center; width: 100%; }
-.city-header .city-name {
-  margin: 0; font-size: clamp(1.5rem, 3.5vmin, 3rem); color: #fff;
-  text-shadow: 0 2px 5px #000;
-}
-.header-buttons {
-  display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;
-}
 .city-screen .action-btn { background: #31514b; color: white; padding: 9px 17px; }
 .city-screen .action-btn:disabled { background: #555; cursor: not-allowed; }
 .city-screen .market-section, .city-screen .inventory-section {
@@ -108,7 +100,6 @@
 
 .harvest-news { display: flex; flex-direction: column; gap: 3px; border-color: #8caa65; color: #e5eec7; background: #242e1cf2; }
 
-.city-landmark { margin: 4px 0 0; font-size: 13px; color: #ebddbd; text-shadow: 0 1px 4px #000; }
 
 /* Keep the six resource types usable in the narrower permanent trade pane. */
 .city-overlay {
@@ -116,6 +107,5 @@
   padding: clamp(8px, 1.7cqw, 18px);
   gap: clamp(7px, 1.6cqw, 13px);
 }
-.city-header .city-name { font-size: clamp(1.35rem, 5.5cqw, 2.2rem); }
 .city-screen .trade-zones { gap: 8px; }
 .city-screen .items-row { gap: 5px; }

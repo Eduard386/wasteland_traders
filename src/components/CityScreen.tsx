@@ -12,7 +12,6 @@ import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
 import { activeHarvest, endedHarvest } from '../lib/harvest';
 import { activeFire, endedFire } from '../lib/fire';
 import { activeBreakdown, endedBreakdown } from '../lib/industry';
-import { SETTLEMENTS } from '../lib/ambience';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
@@ -216,25 +215,18 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
         }}
       >
         <div className="city-overlay">
-          {/* Заголовок города */}
-          <div className="city-header">
-            <h1 className="city-name">{currentCity.name}</h1>
-            <p className="city-landmark">{SETTLEMENTS[currentCity.id]?.landmark}</p>
-            <div className="header-buttons">
-              <button
-                className={`btn action-btn ${!hasResources ? 'disabled' : ''}`}
-                disabled={!hasResources}
-                onClick={() => {
-                  if (doTick()) {
-                    setGiveItems({} as Record<GoodId, number>);
-                    setTakeItems({} as Record<GoodId, number>);
-                  }
-                }}
-              >
-                Wait (1 water or 1 food)
-              </button>
-            </div>
-          </div>
+          <button
+            className={`btn action-btn ${!hasResources ? 'disabled' : ''}`}
+            disabled={!hasResources}
+            onClick={() => {
+              if (doTick()) {
+                setGiveItems({} as Record<GoodId, number>);
+                setTakeItems({} as Record<GoodId, number>);
+              }
+            }}
+          >
+            Wait (1 water or 1 food)
+          </button>
 
           {reportedCity && reportedEvent && (
             <div className={`world-news ${ended ? 'world-news-ended' : ''}`} role="status">

@@ -101,7 +101,8 @@ test('harvest closing preserves the actual surplus and does not disclose the fut
   assert.equal(report.change,'started');
   assert.equal(report.endsAt,undefined);
   assert.equal(report.lastYield,undefined);
-  assert.match(reportDescription(w,report).detail,/not guaranteed/);
+  assert.equal(reportDescription(w,report).detail,
+    `Farmers in ${source} expect a good harvest if water, labour and storage hold out.`);
   assert.equal(unreadReports(w,{...player,cityId:distant}).some(r=>r.kind==='harvest'),false);
   const ended=publishRadio(advanceHarvest({...w,tick:4}));
   assert.equal(activeHarvest(ended),undefined);

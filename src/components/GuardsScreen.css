@@ -323,7 +323,8 @@
         font-size: 0.9rem;
         width: 100px;
     }
-}.guard-risk-quote { max-width: 600px; text-align: center; padding: 8px 14px; background: #20190fd9; border-radius: 5px; color: #ffe7b5; }
+}
+
 
 /* Keep the escort controls inside the right pane, including short screens. */
 @container (max-width: 600px) {
