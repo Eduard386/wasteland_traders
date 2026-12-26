@@ -16,7 +16,7 @@ export function newGame(seed: number): { world: World; player: Player } {
     const good = rng.choice(['fuel', 'ammo', 'scrap', 'medicine'] as const);
     inv[good] = (inv[good] ?? 0) + rng.int(4, 7);
   }
-  const cityId = cities[0].id;
+  const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
   const world = initializeEvents({ seed, tick: 0, cities, roads, cityStates }, cityId);
   const player = receiveJournalRadio(world, { cityId, inv, reports: [], journalVersion: 2,
     journal: [{ day: 0, cityId, kind: 'start', title: '', detail: '' }],

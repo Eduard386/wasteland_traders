@@ -162,3 +162,8 @@ escort price, reduction in ambush probability, travel time and provisions
 are unchanged. Washouts still prevent passage regardless of an escort.
 The long-horizon survival benchmarks above have not been rerun for this
 revision.
+
+Starting settlements are randomized in iteration 30. Future strategy
+benchmarks therefore include all eight towns; the fixed-cycle strategy
+first takes a shortest route to its original loop. Earlier numerical
+benchmarks used a fixed starting city.

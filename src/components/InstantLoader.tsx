@@ -27,9 +27,9 @@ const InstantLoader = () => {
         { preloadOnMount: true }
     );
 
-    const { loadComponent: loadBankruptcyScreen } = useLazyLoading(
-        'BankruptcyScreen',
-        () => import('./BankruptcyScreen'),
+    const { loadComponent: loadBankruptcyDialog } = useLazyLoading(
+        'BankruptcyDialog',
+        () => import('./BankruptcyDialog'),
         { preloadOnMount: true }
     );
 
@@ -42,7 +42,7 @@ const InstantLoader = () => {
                     loadMapScreen(),
                     loadGuardsScreen(),
                     loadBarterScreen(),
-                    loadBankruptcyScreen()
+                    loadBankruptcyDialog()
                 ]);
             } catch (error) {
                 console.warn('Some components failed to preload:', error);
@@ -50,7 +50,7 @@ const InstantLoader = () => {
         };
 
         loadAllCritical();
-    }, [loadCityScreen, loadMapScreen, loadGuardsScreen, loadBarterScreen, loadBankruptcyScreen]);
+    }, [loadCityScreen, loadMapScreen, loadGuardsScreen, loadBarterScreen, loadBankruptcyDialog]);
 
     // Этот компонент не рендерит ничего видимого
     return null;

@@ -73,3 +73,24 @@ test('a second gang can occupy a different road, but never a patrolled road or d
   }
   assert.ok(second>10);
 });
+
+test('fixed-cycle benchmark reaches its loop from every random starting city',async()=>{
+  const {fixedCycleRoads}=await import('../scripts/player-strategies.mjs');
+  const world=createWorldGraph();
+  const cycle=['rust_town','metal_hill','bottle_cap_canyon','dusty_oasis'];
+  for(const origin of world.cities){
+    let city=origin.id;
+    const visited=new Set();
+    while(!cycle.includes(city)){
+      assert.ok(!visited.has(city));
+      visited.add(city);
+      const roads=world.roads.filter(r=>r.from===city||r.to===city);
+      const next=fixedCycleRoads(world,city,roads)[0];
+      assert.ok(next);
+      city=next.from===city?next.to:next.from;
+    }
+    const next=fixedCycleRoads(world,city,world.roads.filter(r=>r.from===city||r.to===city));
+    assert.equal(next.length,1);
+    assert.equal(next[0].from===city?next[0].to:next[0].from,cycle[(cycle.indexOf(city)+1)%cycle.length]);
+  }
+});

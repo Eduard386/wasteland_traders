@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { useGameStore } from './state/store';
 import CityScreen from './components/CityScreen';
 import MapScreen from './components/MapScreen';
-import BankruptcyScreen from './components/BankruptcyScreen';
+import BankruptcyDialog from './components/BankruptcyDialog';
+import { isBankrupt } from './lib/playerRules';
 import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
 import FieldDesk from './components/FieldDesk';
 import './App.css';
 
 function App() {
-  const { world, initializeGame, currentScreen, trip, isBankrupt, robbedItems, completeTravel, completeRobbery, dismissEncounter, setScreen } = useGameStore();
+  const { world, player, initializeGame, currentScreen, trip, robbedItems, completeTravel, completeRobbery, dismissEncounter, setScreen } = useGameStore();
   const [pendingTrade, setPendingTrade] = useState(false);
 
   useEffect(() => {
@@ -19,13 +20,13 @@ function App() {
   }, [world.cities.length, initializeGame, currentScreen, trip, completeTravel, setScreen]);
 
   if (!world.cities.length) return <div>Loading...</div>;
-  if (currentScreen !== 'robbed' && currentScreen !== 'travel' && isBankrupt()) return <BankruptcyScreen />;
+  const bankrupt = currentScreen !== 'robbed' && currentScreen !== 'travel' && isBankrupt(world, player);
   const encounter = trip?.encounter?.phase === 'paused' ? trip.encounter : null;
 
   return (
     <div className="app">
       <AmbientAudio>
-          <main className="game-desk">
+          <main className="game-desk" key={world.seed} inert={bankrupt}>
             <div className="planning-desk">
               <section className="game-scene map-pane" aria-label="World map">
                 <MapScreen pendingTrade={pendingTrade} />
@@ -38,6 +39,7 @@ function App() {
           </main>
           {encounter && <RoadEncounterDialog guarded={encounter.guarded} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}
           {currentScreen === 'robbed' && <RoadEncounterDialog guarded={false} stolenItems={robbedItems} onDismiss={completeRobbery} />}
+          {bankrupt && <BankruptcyDialog onNewGame={() => { setPendingTrade(false); initializeGame(); }} />}
       </AmbientAudio>
     </div>
   );

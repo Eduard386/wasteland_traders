@@ -29,11 +29,6 @@ export const getWorldMap = (): string => {
   return getAssetPath(`world_map.png?v=${version}`);
 };
 
-export const getBankruptImage = (): string => {
-  const version = 'v2';
-  return getAssetPath(`bankrupt.png?v=${version}`);
-};
-
 export const getGuardsImage = (): string => {
   const version = 'v2';
   return getAssetPath(`guards.png?v=${version}`);

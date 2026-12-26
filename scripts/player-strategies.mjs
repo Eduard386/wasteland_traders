@@ -14,6 +14,21 @@ const count = inv=>Object.values(inv).reduce((a,b)=>a+b,0);
 const meanWorth = inv=>2*count(inv); // fixed basket unit index; not a live market quote
 const side = (road,city)=>road.from===city ? road.to : road.from;
 
+// A random starting city can be outside the old four-town cycle. Follow
+// shortest travel-day routes to the cycle before repeating it. No market
+// knowledge or hidden events are used for this approach.
+export function fixedCycleRoads(world, cityId, roads) {
+  const index=CYCLE.indexOf(cityId);
+  if(index>=0) return roads.filter(r=>side(r,cityId)===CYCLE[(index+1)%CYCLE.length]);
+  const distance=Object.fromEntries(world.cities.map(c=>[c.id,CYCLE.includes(c.id)?0:Infinity]));
+  for(let i=0;i<world.cities.length;i++) for(const r of world.roads) {
+    distance[r.from]=Math.min(distance[r.from],r.length+distance[r.to]);
+    distance[r.to]=Math.min(distance[r.to],r.length+distance[r.from]);
+  }
+  return roads.filter(r=>r.length+distance[side(r,cityId)]===distance[cityId]);
+}
+
+
 // Deliberately imprecise remote forecast, derived from heard rumors and usual
 // production. Knowledge is never read from remote cityStates or world.events.
 function forecastStock(player,target,good,tick,memory) {
@@ -160,7 +175,7 @@ export function simulatePlayer(seed, strategy, horizon=60) {
         }
       }
     }else{
-      const eligible=strategy==='fixed-cycle'?roads.filter(r=>side(r,player.cityId)===CYCLE[(CYCLE.indexOf(player.cityId)+1)%CYCLE.length]):roads;
+      const eligible=strategy==='fixed-cycle'?fixedCycleRoads(world,player.cityId,roads):roads;
       const alternatives=eligible.map(road=>plan(state,road,strategy,memory)).filter(Boolean).sort((a,b)=>b.score-a.score);
       if(alternatives.length){
         const best=alternatives[0];state=best.state;choice=best;guarded=best.guarded;metrics.trades+=best.trades;

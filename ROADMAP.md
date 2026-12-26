@@ -610,3 +610,13 @@ separate reason to turn back. Travel supplies, time and escort payment are
 charged once. The outcome and paused encounter are persisted, so reloading
 cannot reroll the result. With sound enabled, the encounter plays its own
 gunfire and spoken challenge (with an additional response for the escort).
+
+## Iteration 30 — centered dialogs and random starting settlement
+
+Road encounters and bankruptcy use the same centered translucent dialog
+on desktop and mobile. A terminal loss retains the entire tabletop and
+blocks interaction until New Game is selected. A new run draws its starting
+settlement from all eight equally eligible towns using its own seeded RNG
+stream; inventory generation remains unchanged and existing saved games
+keep their city. The fixed-cycle headless strategy now approaches its loop
+from any starting town before following the original cycle.

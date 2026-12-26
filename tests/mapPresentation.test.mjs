@@ -96,3 +96,30 @@ test('the encounter overlay lists stolen goods, or reports a successful escort',
     assert.doesNotMatch(guarded,/encounter-losses/);
   } finally { await vite.close(); }
 });
+
+test('bankruptcy uses the same dialog above the complete game desk and only allows restarting', async () => {
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try {
+    const {default:App}=await vite.ssrLoadModule('/src/App.tsx');
+    const {useGameStore}=await vite.ssrLoadModule('/src/state/store.ts');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const {world,player}=newGame(0);
+    const snapshot=useGameStore.getInitialState();
+    Object.assign(snapshot,{world,player:{...player,inv:{}}});
+    const html=renderToStaticMarkup(createElement(App));
+    assert.match(html,/class="game-desk" inert=""/);
+    assert.match(html,/aria-label="World map"/);
+    assert.match(html,/aria-label="Travel journal"/);
+    assert.match(html,/aria-label="City barter"/);
+    assert.match(html,/<dialog class="game-dialog bankruptcy-dialog"/);
+    assert.match(html,/You are bankrupt!/);
+    assert.match(html,/>New Game<\/button>/);
+    assert.doesNotMatch(html,/bankruptcy-screen|Close encounter/);
+    // A fatal loss must still finish its road encounter before showing game over.
+    snapshot.currentScreen='travel';
+    snapshot.trip={from:player.cityId,to:world.cities.find(c=>c.id===player.cityId).neighbors[0],duration:1,departedAt:0,departureWorld:world,departureInventory:{food:1},encounter:{guarded:false,returned:false,phase:'paused',stolenItems:{food:1}}};
+    const transit=renderToStaticMarkup(createElement(App));
+    assert.match(transit,/You were robbed!/);
+    assert.doesNotMatch(transit,/You are bankrupt!/);
+  } finally {await vite.close();}
+});

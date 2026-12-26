@@ -1,0 +1,33 @@
+.game-dialog {
+  position: fixed; inset: 0; margin: auto;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 28px)); max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 28px); overflow: auto;
+  padding: 26px 22px 22px;
+  background: #10100eeb; color: #f4ecdb; color-scheme: dark;
+  border: 1px solid #b8a48847; border-radius: 7px;
+  box-shadow: 0 12px 40px #0009;
+}
+.game-dialog::backdrop { background: #0002; }
+.game-dialog h2 {
+  margin: 0 0 10px; color: #f5e5ce;
+  font-size: clamp(21px, 2vw, 28px); line-height: 1.2;
+}
+.game-dialog:has(.dialog-close) h2 { margin-right: 30px; }
+.game-dialog p { margin: 4px 0; color: #ded2bf; font-size: 15px; line-height: 1.45; }
+.dialog-close {
+  position: absolute; right: 6px; top: 6px; width: 38px; height: 38px;
+  border: 0; padding: 0; background: none; color: #f4ecdb;
+  font: 400 30px/1 system-ui, sans-serif; cursor: pointer;
+}
+.dialog-close:hover { color: #fff; background: #fff1; }
+.dialog-close:focus:not(:focus-visible) { outline: none; }
+.dialog-close:focus-visible { outline: 1px solid #e0c9a5; outline-offset: -4px; }
+.bankruptcy-dialog .new-game-btn {
+  display: block; width: 100%; margin-top: 20px; padding: 12px 16px;
+  border: 1px solid #b8a48870; border-radius: 4px;
+  background: #39362b; color: #f4ecdb; font: 600 15px/1.35 system-ui, sans-serif;
+  cursor: pointer;
+}
+.bankruptcy-dialog .new-game-btn:hover { background: #514b3b; }
+.bankruptcy-dialog .new-game-btn:focus-visible { outline: 1px solid #e0c9a5; outline-offset: 3px; }

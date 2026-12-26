@@ -294,6 +294,7 @@ test('return and guarded encounter phases persist without rerolling or double pa
     for (let seed=0;seed<100;seed++) {
       store.getState().initializeGame(seed);
       const {world,player}=store.getState();
+      if(player.cityId!=='rust_town') continue;
       const dangerous={...world,roads:world.roads.map(r=>({...r,risk:1}))};
       const ready={...player,inv:{food:10,ammo:7,scrap:5}};
       const result=resolveTrip(dangerous,ready,'metal_hill',guarded);
@@ -330,4 +331,51 @@ test('return and guarded encounter phases persist without rerolling or double pa
     assert.equal(after.world.tick,saved.world.tick);
     assert.deepEqual(after.player.inv,saved.player.inv);
   }
+});
+
+test('new games start in all eight settlements; the selected start and its journal survive reload', async () => {
+  const {newGame} = await import('../src/lib/playerRules.ts');
+  const counts = new Map();
+  for(let seed=0;seed<256;seed++) {
+    const {world,player} = newGame(seed);
+    counts.set(player.cityId, (counts.get(player.cityId)??0)+1);
+    assert.ok(world.cities.some(city=>city.id===player.cityId));
+    assert.ok(world.cityStates[player.cityId]);
+    assert.equal(player.tradeLimits.lastCityId,player.cityId);
+    assert.equal(player.journal[0].kind,'start');
+    assert.equal(player.journal[0].cityId,player.cityId);
+    assert.ok(player.journal.every(entry=>entry.cityId===player.cityId));
+    assert.equal(player.inv.water,3);
+    assert.equal(player.inv.food,3);
+  }
+  assert.equal(counts.size,8);
+  assert.ok([...counts.values()].every(count=>count>=16&&count<=48),JSON.stringify([...counts]));
+  assert.deepEqual(newGame(42),newGame(42));
+  const store=useGameStore;
+  store.getState().initializeGame(0);
+  assert.notEqual(store.getState().player.cityId,'rust_town');
+  const state=store.getState();
+  await store.persist.rehydrate();
+  assert.deepEqual(store.getState().player,state.player);
+  assert.equal(store.getState().world.seed,state.world.seed);
+});
+
+test('a bankrupt saved game remains bankrupt on reload and New Game resets its run',async()=>{
+  const store=useGameStore;
+  store.getState().initializeGame(0);
+  const {world,player}=store.getState();
+  store.setState({world:{...world,tick:9},player:{...player,inv:{}}});
+  assert.equal(store.getState().isBankrupt(),true);
+  await store.persist.rehydrate();
+  assert.equal(store.getState().isBankrupt(),true);
+  assert.equal(store.getState().world.tick,9);
+  store.getState().initializeGame(1);
+  const after=store.getState();
+  assert.equal(after.isBankrupt(),false);
+  assert.equal(after.world.tick,0);
+  assert.notEqual(after.player.cityId,player.cityId);
+  assert.equal(after.player.journal[0].kind,'start');
+  assert.equal(after.player.journal[0].cityId,after.player.cityId);
+  assert.equal(after.trip,null);
+  assert.deepEqual(after.mapNotes,[]);
 });
