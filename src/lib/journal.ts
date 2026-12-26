@@ -170,7 +170,7 @@ export function noteText(entry: JournalEntry): string {
   if (entry.kind === 'start') return '';
   if (entry.kind === 'travel') {
     if (entry.detail.startsWith('The road to ') && entry.detail.includes(' was washed out.')) return entry.detail;
-    return entry.detail.match(/Ambushed; lost .*\.$/)?.[0] ?? '';
+    return entry.detail.match(/Ambushed; .*\.$/)?.[0] ?? '';
   }
   if (entry.kind === 'wait') return 'Rested for a day.';
   if (entry.kind === 'radio') return entry.report ? entry.detail : '';

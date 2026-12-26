@@ -51,32 +51,37 @@ function NoteGlyph({ kind }: { kind: MapNoteKind }) {
   );
 }
 
-function JourneyMarker({drawing, trip, onComplete}: {drawing: RoadDrawing; trip: TripPresentation; onComplete: () => void}) {
-  const [progress, setProgress] = useState(0);
+function JourneyMarker({drawing, trip, onMidpoint, onComplete}: {drawing: RoadDrawing; trip: TripPresentation; onMidpoint: () => void; onComplete: () => void}) {
+  const phase = trip.encounter?.phase;
+  const [progress, setProgress] = useState(phase === 'paused' || phase === 'resolved' ? .5 : 0);
   useEffect(() => {
+    if (phase === 'paused') return;
+    const from = phase === 'resolved' ? .5 : 0;
+    const to = phase === 'approaching' ? .5 : 1;
+    const finished = phase === 'approaching' ? onMidpoint : onComplete;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const timer = setTimeout(onComplete, 250);
+      const timer = setTimeout(finished, 250);
       return () => clearTimeout(timer);
     }
-    const duration = 1000 + 900 * trip.duration;
+    const duration = (1000 + 900 * trip.duration) * (to-from);
     let frame = 0;
     const start = performance.now();
     const animate = (now: number) => {
       const fraction = Math.min(1, (now-start)/duration);
-      setProgress(fraction);
+      setProgress(from + (to-from)*fraction);
       if (fraction < 1) frame = requestAnimationFrame(animate);
-      else onComplete();
+      else finished();
     };
     frame = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frame);
-  }, [trip, onComplete]);
-  const point = journeyPosition(drawing.points, drawing.road.from !== trip.from, progress, trip);
+  }, [phase, trip.duration, onMidpoint, onComplete]);
+  const point = journeyPosition(drawing.points, drawing.road.from !== trip.from, phase === 'paused' ? .5 : progress, trip);
   return <span className="journey-marker" role="img" aria-label="Your travelling caravan" style={{left: `${point.x*100}%`, top: `${point.y*100}%`}} />;
 }
 
 function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const state = useGameStore();
-  const { currentScreen, setScreen, startTravel, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
+  const { currentScreen, setScreen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
   const { world, player } = deskView(state.world, state.player, trip);
   const traveling = currentScreen === 'travel';
   const selectedId = trip?.to ?? selectedCityId;
@@ -108,8 +113,11 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   }, [traveling]);
   const tripDrawing = trip ? drawings.find(d => d.id === roadKey({from:trip.from,to:trip.to})) : undefined;
   useEffect(() => {
-    if (traveling && trip && !tripDrawing) completeTravel();
-  }, [traveling, trip, tripDrawing, completeTravel]);
+    if (traveling && trip && !tripDrawing) {
+      if (trip.encounter?.phase === 'approaching') pauseEncounter();
+      else if (trip.encounter?.phase !== 'paused') completeTravel();
+    }
+  }, [traveling, trip, tripDrawing, completeTravel, pauseEncounter]);
   const nearRoad = (x: number, y: number): string | null => {
     const rect = canvasRef.current?.getBoundingClientRect(), pane = scrollRef.current?.getBoundingClientRect();
     const matrix = roadsRef.current?.getScreenCTM();
@@ -244,7 +252,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
               })}
             </div>;
           })}
-          {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onComplete={completeTravel} />}
+          {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={completeTravel} />}
         </div>
       </div>
       <div ref={trayRef} className="map-note-tray" aria-label="Personal map notes">
@@ -259,7 +267,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           </button>)}
         </div>
         <div className="note-instructions" aria-live="polite">
-          <span>{traveling ? 'Travelling…' : picked ? (picked.roadId ? `Move ${NOTE_LABELS[picked.kind]} to another road.` : `Choose a road for ${NOTE_LABELS[picked.kind]}.`) : 'Drag a token to a road, or select and click.'}</span>
+          <span>{traveling ? trip?.encounter?.phase === 'paused' ? 'Caravan stopped.' : 'Travelling…' : picked ? (picked.roadId ? `Move ${NOTE_LABELS[picked.kind]} to another road.` : `Choose a road for ${NOTE_LABELS[picked.kind]}.`) : 'Drag a token to a road, or select and click.'}</span>
           {!traveling && picked?.roadId && <button type="button" onClick={() => { removeNote(picked.kind, picked.roadId!); setPicked(null); }}>Remove</button>}
           {!traveling && picked && <button type="button" onClick={() => setPicked(null)}>Cancel</button>}
         </div>
@@ -268,7 +276,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         <div className="map-route-info" aria-live="polite">
           {traveling && trip ? <>
             <strong>{current?.name} → {selected?.name}</strong>
-            <span>Travelling · {trip.duration} {trip.duration === 1 ? 'day' : 'days'}</span>
+            <span>{trip.encounter?.phase === 'paused' ? 'Stopped on the road' : trip.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning' : 'Travelling'} · {trip.duration} {trip.duration === 1 ? 'day' : 'days'}</span>
           </> : selected ? <>
             <strong>{selected.name}</strong>
             {route ? <span>{route.length} {route.length === 1 ? 'day' : 'days'} · {travelSuppliesPerDay(player.inv)} Food or Water per day · {Math.round(estimatedRoadRisk(player, route)*100)}% estimated ambush risk</span> :

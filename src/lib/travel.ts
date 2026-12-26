@@ -67,10 +67,13 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   return { items, value, risk: guardedRisk(risk), unguardedRisk: risk };
 }
 
-export interface TripResult { world: World; player: Player; stolenItems: Inventory; ambushed: boolean; blockedOn?: number; guardPayment: Inventory }
+export interface TripResult {
+  world: World; player: Player; stolenItems: Inventory; ambushed: boolean;
+  returnedAfterAmbush: boolean; blockedOn?: number; guardPayment: Inventory;
+}
 
 // Risk is per attempt, not per day; every outcome advances the same scheduled
-// days. Guards reduce probability and conditional losses, never guarantee safety.
+// days. Escorts repel any attempted robbery, but cannot repair a blocked road.
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
@@ -90,14 +93,24 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   const key = [road.from, road.to].sort().join(':');
   const risk = roadRisk(world, road);
   const roll = createRNG(world.seed, world.tick, `robbery:${key}`);
-  const ambushed = roll.bool(guarded ? guardedRisk(risk) : risk);
+  // Count traffic with the load leaving town (after provisions/escort payment).
+  // A washout is its own failed crossing, not a second event combined with
+  // an ambush that promises safe arrival or an even chance of turning back.
+  let nextWorld = recordTraffic(world, road, inventoryValue(inv, market));
+  let blockedOn: number | undefined;
+  for (let day = 0; day < road.length; day++) {
+    if (blockedOn === undefined && isRoadClosed(nextWorld, road)) blockedOn = nextWorld.tick;
+    nextWorld = advanceWorld(nextWorld);
+  }
+  const ambushed = blockedOn === undefined && roll.bool(guarded ? guardedRisk(risk) : risk);
+  const returnedAfterAmbush = ambushed && !guarded &&
+    createRNG(world.seed, world.tick, `ambush-return:${key}`).bool(.5);
   const stolenItems: Inventory = {};
-  if (ambushed) {
+  if (ambushed && !guarded) {
     const prices = getAllPrices(market);
-    // Variable loss size from the same seeded encounter; escorts limit damage.
+    // Variable loss size from the same seeded encounter for unescorted cargo.
     const raid = !!activeRaid(world, road);
-    const severity = guarded ? (raid ? .10 : .08) + .20 * roll.next()
-      : raid ? .60 + .35 * roll.next() : .30 + .30 * roll.next();
+    const severity = raid ? .60 + .35 * roll.next() : .30 + .30 * roll.next();
     const targetValue = Math.floor(inventoryValue(inv, market) * severity);
     const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
     let stolenValue = 0;
@@ -118,18 +131,10 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
       if (!inv[good]) delete inv[good];
     }
   }
-  // An attempted route consumes its full planned duration and provisions.
-  // A washout encountered before arrival forces a return; a reopening
-  // during the same attempt does not teleport the party to its destination.
-  let nextWorld = recordTraffic(world, road, inventoryValue(inv, market) + inventoryValue(stolenItems, market));
-  let blockedOn: number | undefined;
-  for (let day = 0; day < road.length; day++) {
-    if (blockedOn === undefined && isRoadClosed(nextWorld, road)) blockedOn = nextWorld.tick;
-    nextWorld = advanceWorld(nextWorld);
-  }
+  const destination = blockedOn !== undefined || returnedAfterAmbush ? player.cityId : target;
   return {
     world: nextWorld,
-    player: { ...player, cityId: blockedOn === undefined ? target : player.cityId, inv, tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: blockedOn === undefined ? target : player.cityId } },
-    stolenItems, ambushed, blockedOn, guardPayment,
+    player: { ...player, cityId: destination, inv, tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: destination } },
+    stolenItems, ambushed, returnedAfterAmbush, blockedOn, guardPayment,
   };
 }

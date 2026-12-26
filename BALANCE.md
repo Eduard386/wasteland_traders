@@ -152,3 +152,13 @@ The separate 80-world × 60-day connected economy run yielded 5,233 empty
 stock slots / 230,400 (2.27%), 44,471 delivered units, and 7,556 lost units
 (previous benchmark: 2.17%, 44,942, 7,130). The connected supply network is
 still functioning; the revision has not simply disabled autonomous trade.
+
+### Road encounter update (iteration 29)
+
+The simulations above describe the earlier robbery rules. An unguarded
+ambush now has a 50% chance of forcing a return to the departure city;
+an escorted ambush causes no theft and no forced return. The existing
+escort price, reduction in ambush probability, travel time and provisions
+are unchanged. Washouts still prevent passage regardless of an escort.
+The long-horizon survival benchmarks above have not been rerun for this
+revision.

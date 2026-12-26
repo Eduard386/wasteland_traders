@@ -3,13 +3,13 @@ import { useGameStore } from './state/store';
 import CityScreen from './components/CityScreen';
 import MapScreen from './components/MapScreen';
 import BankruptcyScreen from './components/BankruptcyScreen';
-import RobbedScreen from './components/RobbedScreen';
+import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
 import FieldDesk from './components/FieldDesk';
 import './App.css';
 
 function App() {
-  const { world, initializeGame, currentScreen, trip, isBankrupt, robbedItems, completeTravel, completeRobbery, setScreen } = useGameStore();
+  const { world, initializeGame, currentScreen, trip, isBankrupt, robbedItems, completeTravel, completeRobbery, dismissEncounter, setScreen } = useGameStore();
   const [pendingTrade, setPendingTrade] = useState(false);
 
   useEffect(() => {
@@ -19,13 +19,12 @@ function App() {
   }, [world.cities.length, initializeGame, currentScreen, trip, completeTravel, setScreen]);
 
   if (!world.cities.length) return <div>Loading...</div>;
-  const atDesk = currentScreen !== 'robbed';
-  if (atDesk && currentScreen !== 'travel' && isBankrupt()) return <BankruptcyScreen />;
+  if (currentScreen !== 'robbed' && currentScreen !== 'travel' && isBankrupt()) return <BankruptcyScreen />;
+  const encounter = trip?.encounter?.phase === 'paused' ? trip.encounter : null;
 
   return (
     <div className="app">
       <AmbientAudio>
-        {atDesk ? (
           <main className="game-desk">
             <div className="planning-desk">
               <section className="game-scene map-pane" aria-label="World map">
@@ -33,13 +32,12 @@ function App() {
               </section>
               <FieldDesk key={trip?.departedAt ?? world.tick} />
             </div>
-            <section className="game-scene barter-pane" aria-label="City barter" inert={currentScreen === 'guards' || currentScreen === 'travel'}>
+            <section className="game-scene barter-pane" aria-label="City barter" inert={currentScreen === 'guards' || currentScreen === 'travel' || currentScreen === 'robbed'}>
               <CityScreen onDraftChange={setPendingTrade} />
             </section>
           </main>
-        ) : (
-          <RobbedScreen stolenItems={robbedItems} onComplete={completeRobbery} />
-        )}
+          {encounter && <RoadEncounterDialog guarded={encounter.guarded} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}
+          {currentScreen === 'robbed' && <RoadEncounterDialog guarded={false} stolenItems={robbedItems} onDismiss={completeRobbery} />}
       </AmbientAudio>
     </div>
   );

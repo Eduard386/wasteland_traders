@@ -49,3 +49,8 @@ test('all eight settlements have individual WebP city scenes and map icons', () 
 test('successful barter has its own preloaded non-musical sound asset', () => {
   assert.ok(existsSync(new URL('../public/assets/barter/trade-success.mp3', import.meta.url)));
 });
+test('both road encounters have separate sound scenes', () => {
+  for (const file of ['ambush-robbed','ambush-guarded']) {
+    assert.ok(existsSync(new URL(`../public/assets/encounters/${file}.mp3`, import.meta.url)));
+  }
+});

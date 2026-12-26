@@ -93,16 +93,25 @@ test('every route spends its length in rations and elapsed days', () => {
 });
 
 test('ambush and guard payment never consume reserved rations twice', () => {
-  let guardedAmbushes = 0;
+  let guardedAmbushes = 0, attacks = 0, returns = 0;
   for (let seed = 0; seed < 1000; seed++) {
     const world = makeWorld(seed);
     const dangerous = { ...world, roads: world.roads.map(r => ({ ...r, risk: 1 })) };
     const player = { cityId: 'metal_hill', inv: { water: 2, food: 1, ammo: 5, scrap: 2 } };
     const result = resolveTrip(dangerous, player, 'salt_flats');
-    assert.ok(result.ambushed);
     assert.equal(result.world.tick, 3);
     assert.equal(rationCount(result.player.inv), 0);
-    assert.ok(Object.keys(result.stolenItems).length);
+    if (result.blockedOn !== undefined) {
+      assert.equal(result.ambushed,false);
+      assert.deepEqual(result.stolenItems,{});
+      assert.equal(result.player.cityId,player.cityId);
+    } else {
+      assert.ok(result.ambushed);
+      attacks++;
+      if (result.returnedAfterAmbush) returns++;
+      assert.ok(Object.keys(result.stolenItems).length);
+      assert.equal(result.player.cityId,result.returnedAfterAmbush ? player.cityId : 'salt_flats');
+    }
     for (const good of ['ammo', 'scrap']) {
       assert.equal((result.player.inv[good] ?? 0) + (result.stolenItems[good] ?? 0), player.inv[good]);
     }
@@ -114,13 +123,17 @@ test('ambush and guard payment never consume reserved rations twice', () => {
     assert.ok(guarded);
     assert.equal(quote.risk, 0.4);
     if (guarded.ambushed) guardedAmbushes++;
+    assert.deepEqual(guarded.stolenItems,{});
+    assert.equal(guarded.returnedAfterAmbush,false);
+    assert.equal(guarded.player.cityId,guarded.blockedOn !== undefined ? player.cityId : 'salt_flats');
     assert.equal(guarded.world.tick, 3);
     assert.equal(rationCount(guarded.player.inv), 0);
     for (const good of ['ammo', 'scrap']) {
       assert.equal((guarded.player.inv[good] ?? 0) + (quote.items[good] ?? 0) + (guarded.stolenItems[good] ?? 0), player.inv[good]);
     }
   }
-  assert.ok(guardedAmbushes > 300 && guardedAmbushes < 500);
+  assert.ok(guardedAmbushes > attacks*.3 && guardedAmbushes < attacks*.5);
+  assert.ok(returns > attacks*.44 && returns < attacks*.56, `${returns}/${attacks} turnbacks`);
 });
 
 test('raider presence raises the same road hazard in either direction and ends on schedule', () => {

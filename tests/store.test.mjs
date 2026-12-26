@@ -33,6 +33,9 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.equal(store.getState().currentScreen,'travel');
   assert.equal(store.getState().executeTrade({ammo:1},{food:1}),false);
   assert.equal(resolved.isRobbed, true);
+  assert.equal(resolved.trip.encounter.phase,'approaching');
+  assert.equal(resolved.trip.encounter.guarded,false);
+  assert.deepEqual(resolved.trip.encounter.stolenItems,resolved.robbedItems);
   assert.equal(resolved.player.journal.at(-1).kind, 'travel');
   assert.match(resolved.player.journal.at(-1).detail, /Ambushed/);
   assert.equal(store.getState().startTravel('salt_flats'), false);
@@ -46,8 +49,21 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.deepEqual(store.getState().player, resolved.player);
   assert.deepEqual(store.getState().trip,resolved.trip);
   store.getState().completeTravel();
-  assert.equal(store.getState().currentScreen, 'robbed');
-  assert.equal(store.getState().trip,null);
+  assert.equal(store.getState().currentScreen, 'travel');
+  assert.equal(store.getState().trip.encounter.phase,'approaching');
+  store.getState().pauseEncounter();
+  store.getState().pauseEncounter();
+  assert.equal(store.getState().trip.encounter.phase,'paused');
+  await store.persist.rehydrate();
+  assert.equal(store.getState().trip.encounter.phase,'paused');
+  assert.deepEqual(store.getState().player,resolved.player);
+  store.getState().completeTravel();
+  assert.equal(store.getState().currentScreen,'travel');
+  store.getState().dismissEncounter();
+  store.getState().dismissEncounter();
+  assert.equal(store.getState().trip.encounter.phase,'resolved');
+  await store.persist.rehydrate();
+  assert.equal(store.getState().trip.encounter.phase,'resolved');
   store.getState().completeTravel();
   store.getState().completeRobbery();
   store.getState().completeRobbery();
@@ -268,4 +284,50 @@ test('old town names upgrade in an active saved trip and journal without changin
   assert.match(updated.player.journal.at(-1).detail,/road to Mill Creek.*Returned to Benton/);
   assert.deepEqual(updated.trip.departureWorld.cityStates,state.trip.departureWorld.cityStates);
   assert.equal(updated.trip.departureWorld.tick,state.trip.departureWorld.tick);
+});
+
+test('return and guarded encounter phases persist without rerolling or double payment', async () => {
+  const { resolveTrip } = await import('../src/lib/travel.ts');
+  const store=useGameStore;
+  for (const guarded of [false,true]) {
+    let fixture;
+    for (let seed=0;seed<100;seed++) {
+      store.getState().initializeGame(seed);
+      const {world,player}=store.getState();
+      const dangerous={...world,roads:world.roads.map(r=>({...r,risk:1}))};
+      const ready={...player,inv:{food:10,ammo:7,scrap:5}};
+      const result=resolveTrip(dangerous,ready,'metal_hill',guarded);
+      if(result?.ambushed && (guarded || result.returnedAfterAmbush)){
+        fixture={world:dangerous,player:ready,result};break;
+      }
+    }
+    assert.ok(fixture);
+    store.setState({world:fixture.world,player:fixture.player,currentScreen:guarded?'guards':'city'});
+    assert.equal(store.getState().startTravel('metal_hill',guarded),true);
+    const saved=store.getState();
+    assert.equal(saved.trip.encounter.guarded,guarded);
+    assert.equal(saved.trip.encounter.returned,!guarded);
+    assert.equal(saved.player.cityId,guarded?'metal_hill':'rust_town');
+    assert.deepEqual(saved.player.inv,fixture.result.player.inv);
+    if(guarded) {
+      assert.deepEqual(saved.trip.encounter.stolenItems,{});
+      assert.match(saved.player.journal.at(-1).detail,/guards repelled.*No goods stolen/);
+    } else {
+      assert.ok(Object.keys(saved.trip.encounter.stolenItems).length);
+      assert.match(saved.player.journal.at(-1).detail,/Ambushed; lost.*Returned to Benton/);
+    }
+    store.getState().pauseEncounter();
+    await store.persist.rehydrate();
+    assert.equal(store.getState().trip.encounter.phase,'paused');
+    store.getState().dismissEncounter();
+    await store.persist.rehydrate();
+    assert.equal(store.getState().trip.encounter.phase,'resolved');
+    store.getState().completeTravel();
+    store.getState().completeTravel();
+    const after=store.getState();
+    assert.equal(after.currentScreen,'city');
+    assert.equal(after.player.cityId,saved.player.cityId);
+    assert.equal(after.world.tick,saved.world.tick);
+    assert.deepEqual(after.player.inv,saved.player.inv);
+  }
 });

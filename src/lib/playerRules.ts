@@ -77,14 +77,18 @@ export function journey(world: World, player: Player, target: string, guarded = 
   const road = getRoad(player.cityId, target, world.roads);
   if (!result || !road) return null;
   const failed = result.blockedOn !== undefined;
-  const observed = rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed);
+  const observed = result.returnedAfterAmbush ? result.player :
+    rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed);
   // A first-hand closure is recorded as a travel outcome, even if the
   // observation day was in transit. A successful crossing updates stale intel.
   const latest = observed !== result.player ? observed.reports?.at(-1) : undefined;
   const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
   const detail = [
     failed ? `The road to ${cityName(world, target)} was washed out. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
-    result.ambushed ? `Ambushed; lost ${manifest(result.stolenItems)}.` : '',
+    result.ambushed ? guarded
+      ? `Ambushed; guards repelled the raiders. No goods stolen. Arrived in ${cityName(world, target)}.`
+      : `Ambushed; lost ${manifest(result.stolenItems)}. ${result.returnedAfterAmbush ? 'Returned to' : 'Arrived in'} ${cityName(world, result.player.cityId)}.`
+      : '',
   ].filter(Boolean).join(' ');
   return { ...result, player: addJournal(informed, { day: result.world.tick, kind: 'travel', title: '', detail, ...(failed && latest ? { report: latest } : {}) }) };
 }

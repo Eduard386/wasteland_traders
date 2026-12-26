@@ -597,3 +597,16 @@ Canyon, Salt Flats and Cinder Crossing. All map IDs, cities, specialization,
 roads, stock and event identities remain stable. Existing games update
 the displayed names and historical journal prose upon loading, including
 the departure snapshot of an unfinished trip.
+
+## Iteration 29 — road encounter
+
+An ambush now interrupts the travelling marker at the midpoint of the road.
+The tabletop stays visible; a dark overlay lists stolen goods or confirms
+that the escort repelled the attackers. Closing it resumes the journey:
+an unguarded caravan has an equal chance of reaching its destination or
+returning to its starting city. An escorted caravan loses no goods to
+raiders and always completes an unblocked journey. Road closures remain a
+separate reason to turn back. Travel supplies, time and escort payment are
+charged once. The outcome and paused encounter are persisted, so reloading
+cannot reroll the result. With sound enabled, the encounter plays its own
+gunfire and spoken challenge (with an additional response for the escort).

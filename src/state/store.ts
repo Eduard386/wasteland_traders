@@ -32,6 +32,8 @@ interface GameState {
   placeNote: (kind: MapNoteKind, target: string, source?: string) => void;
   removeNote: (kind: MapNoteKind, roadId: string) => void;
   startTravel: (toCityId: string, guarded?: boolean) => boolean;
+  pauseEncounter: () => void;
+  dismissEncounter: () => void;
   completeTravel: () => void;
   completeRobbery: () => void;
   initializeGame: (seed?: number) => void;
@@ -141,6 +143,10 @@ export const useGameStore = create<GameState>()(
         const trip: TripPresentation = {
           from: player.cityId, to: toCityId, duration: road.length, departedAt: world.tick,
           ...(result.blockedOn !== undefined ? { blockedOn: result.blockedOn } : {}),
+          ...(result.ambushed ? { encounter: {
+            guarded, returned: result.returnedAfterAmbush,
+            phase: 'approaching' as const, stolenItems: result.stolenItems,
+          } } : {}),
           departureWorld: world, departureInventory: player.inv, departureReports: player.reports,
         };
         set({
@@ -148,18 +154,33 @@ export const useGameStore = create<GameState>()(
           player: result.player,
           trip,
           selectedCityId: null,
-          isRobbed: result.ambushed,
+          isRobbed: result.ambushed && !guarded,
           robbedItems: result.stolenItems,
           currentScreen: 'travel'
         });
         return true;
       },
 
+      pauseEncounter: () => {
+        const { trip, currentScreen } = get();
+        if (currentScreen !== 'travel' || trip?.encounter?.phase !== 'approaching') return;
+        set({ trip: { ...trip, encounter: { ...trip.encounter, phase: 'paused' } } });
+      },
+
+      dismissEncounter: () => {
+        const { trip, currentScreen } = get();
+        if (currentScreen !== 'travel' || trip?.encounter?.phase !== 'paused') return;
+        set({ trip: { ...trip, encounter: { ...trip.encounter, phase: 'resolved' } } });
+      },
+
       completeTravel: () => {
-        const { world, player, currentScreen, isRobbed } = get();
+        const { world, player, currentScreen, trip, isRobbed } = get();
         if (currentScreen !== 'travel') return;
-        if (isRobbed) set({ currentScreen: 'robbed', trip: null });
-        else set({ currentScreen: 'city', trip: null, player: receiveJournalRadio(world, player) });
+        if (trip?.encounter && trip.encounter.phase !== 'resolved') return;
+        // Legacy saves without a departure snapshot already contain the outcome.
+        if (!trip?.encounter && isRobbed) set({ currentScreen: 'robbed', trip: null });
+        else set({ currentScreen: 'city', trip: null, isRobbed: false, robbedItems: {},
+          player: receiveJournalRadio(world, player) });
       },
 
       completeRobbery: () => {
@@ -186,7 +207,15 @@ export const useGameStore = create<GameState>()(
         const currentScreen = saved?.currentScreen ?? current.currentScreen;
         const player = migrateJournal(world, saved?.player ?? current.player);
         const trip = currentScreen === 'travel' ? saved?.trip ?? null : null;
-        const renamedTrip = trip ? { ...trip, departureWorld: { ...trip.departureWorld, cities: refreshCityNames(trip.departureWorld.cities) } } : null;
+        const renamedTrip: TripPresentation | null = trip ? {
+          ...trip, departureWorld: { ...trip.departureWorld, cities: refreshCityNames(trip.departureWorld.cities) },
+          // Old in-transit robberies were already resolved before animation.
+          // Present their committed result instead of rolling a new one.
+          ...(!trip.encounter && saved?.isRobbed ? { encounter: {
+            guarded: false, returned: player.cityId === trip.from,
+            stolenItems: saved.robbedItems ?? {}, phase: 'approaching' as const,
+          } } : {}),
+        } : null;
         return { ...current, ...saved, world, trip: renamedTrip, mapNotes: normalizeMapNotes(saved?.mapNotes, world.roads, world.tick), player: currentScreen === 'city' && world.cities.length
           ? receiveJournalRadio(world, player) : player };
       }

@@ -15,7 +15,10 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const bookOpen = useRef<HTMLAudioElement>(null);
   const itemSelect = useRef<HTMLAudioElement>(null);
   const tradeSuccess = useRef<HTMLAudioElement>(null);
-  const effects = { 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect, 'trade-success': tradeSuccess };
+  const ambushRobbed = useRef<HTMLAudioElement>(null);
+  const ambushGuarded = useRef<HTMLAudioElement>(null);
+  const effects = { 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect, 'trade-success': tradeSuccess,
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded };
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   const activeEffect = useRef<AudioBufferSourceNode | null>(null);
@@ -53,7 +56,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     const audio = effects[effect].current;
     if (!audio) return;
     stopEffects();
-    const volume = effect === 'item-select' ? .65 : 1;
+    const volume = effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : 1;
     const context = effectContext.current;
     const buffer = effectBuffers.current.get(effect);
     if (context?.state === 'running' && buffer) {
@@ -144,6 +147,8 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
         bookOpen.current?.pause();
         itemSelect.current?.pause();
         tradeSuccess.current?.pause();
+        ambushRobbed.current?.pause();
+        ambushGuarded.current?.pause();
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
@@ -164,6 +169,8 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     <audio ref={bookOpen} src={getAssetPath('notebook/book-open.mp3?v=2')} preload="auto" />
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
     <audio ref={tradeSuccess} src={getAssetPath('barter/trade-success.mp3')} preload="auto" />
+    <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3')} preload="auto" />
+    <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3')} preload="auto" />
     {children}
   </AmbienceContext.Provider>;
 }

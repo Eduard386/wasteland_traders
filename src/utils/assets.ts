@@ -43,8 +43,3 @@ export const getGuardsVideo = (): string => {
   const version = 'v2';
   return getAssetPath(`guards.mp4?v=${version}`);
 };
-
-export const getRobbedImage = (): string => {
-  const version = 'v1';
-  return getAssetPath(`robbed.png?v=${version}`);
-};

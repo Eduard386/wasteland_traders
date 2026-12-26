@@ -79,3 +79,20 @@ test('the map displays permanent settlement specialties, not journal news or car
     await vite.close();
   }
 });
+
+test('the encounter overlay lists stolen goods, or reports a successful escort', async () => {
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try {
+    const {default:RoadEncounterDialog}=await vite.ssrLoadModule('/src/components/RoadEncounterDialog.tsx');
+    const robbed=renderToStaticMarkup(createElement(RoadEncounterDialog,{guarded:false,stolenItems:{ammo:2,food:1},onDismiss:()=>{}}));
+    assert.match(robbed,/<dialog/);
+    assert.match(robbed,/You were robbed!/);
+    assert.match(robbed,/aria-label="Close encounter"/);
+    assert.match(robbed,/Ammo<\/span><strong>×2/);
+    assert.match(robbed,/Food<\/span><strong>×1/);
+    const guarded=renderToStaticMarkup(createElement(RoadEncounterDialog,{guarded:true,stolenItems:{},onDismiss:()=>{}}));
+    assert.match(guarded,/Attack repelled!/);
+    assert.match(guarded,/Nothing was stolen/);
+    assert.doesNotMatch(guarded,/encounter-losses/);
+  } finally { await vite.close(); }
+});
