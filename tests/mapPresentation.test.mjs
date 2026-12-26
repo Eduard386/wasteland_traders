@@ -28,6 +28,9 @@ test('the map displays permanent settlement specialties, not journal news or car
     const html = renderToStaticMarkup(createElement(MapScreen));
     assert.match(html, /class="map-note-tray"/);
     assert.equal((html.match(/class="palette-token /g) ?? []).length, 4);
+    assert.equal((html.match(/class="map-marker"/g) ?? []).length, graph.cities.length);
+    assert.equal((html.match(/class="map-road-outline"/g) ?? []).length, graph.roads.length);
+    assert.doesNotMatch(html, /town-drawing|map-initials|settlements\.webp/);
     assert.doesNotMatch(html, /data-note-road=|Return to City|map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
     for (const city of graph.cities) {
       const label = city.name + (city.id === from ? ', current city' : city.neighbors.includes(from) ? ', direct road' : '');

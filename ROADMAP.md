@@ -567,3 +567,15 @@ and presentation metadata are persisted before movement; reload cannot
 reroll the journey, consume supplies twice or duplicate radio reception.
 Older in-transit saves without presentation data finish once without
 replaying a guessed route.
+
+## Iteration 27 — printed automotive road atlas
+
+The planning map is a worn, folded road-atlas sheet with subdued printed
+terrain, uneven paper edges and a bent corner, lying at a slight angle on
+the wooden desk. The playable road network is drawn in a solid, double-line
+highway style and the eight settlement drawings are replaced with labeled
+cartographic points. Permanent specialties remain visible above the points;
+current and selected settlements and the selected route remain distinct.
+Only the original thirteen graph edges are playable. The road layer shares
+the sheet's rotation; pointer-based note placement uses the SVG's screen
+transform to preserve accurate hit detection on the rotated, scrollable map.

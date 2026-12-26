@@ -16,10 +16,6 @@ type Point = Pick<City, 'x' | 'y'>;
 type PickedNote = { kind: MapNoteKind; roadId?: string };
 type RoadDrawing = { road: Road; id: string; points: Point[]; label: string };
 type DragState = { note: PickedNote; x: number; y: number; moved: boolean };
-const TOWN_ART: Record<string, number> = {
-  rust_town: 0, dusty_oasis: 1, salt_flats: 2, iron_wells: 3,
-  cinder_crossing: 4, bottle_cap_canyon: 5, metal_hill: 6, ash_depot: 7,
-};
 const NOTE_LABELS: Record<MapNoteKind, string> = {
   raiders: 'Raiders', rangers: 'Rangers', washout: 'Washout', caravan: 'Caravan',
 };
@@ -38,10 +34,10 @@ const roadPath = (points: Point[]) => points.map((p, i) => `${i ? 'L' : 'M'} ${p
 
 // Distances are in displayed pixels, so touch and mouse targets have the
 // same forgiving radius irrespective of the canvas aspect ratio.
-function segmentDistance(x: number, y: number, a: Point, b: Point, w: number, h: number): number {
-  const ax = a.x*w, ay = a.y*h, dx = (b.x-a.x)*w, dy = (b.y-a.y)*h;
-  const t = Math.max(0, Math.min(1, ((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
-  return Math.hypot(x-ax-t*dx, y-ay-t*dy);
+function segmentDistance(x: number, y: number, a: Point, b: Point): number {
+  const dx = b.x-a.x, dy = b.y-a.y;
+  const t = Math.max(0, Math.min(1, ((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(x-a.x-t*dx, y-a.y-t*dy);
 }
 
 function NoteGlyph({ kind }: { kind: MapNoteKind }) {
@@ -86,6 +82,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const selectedId = trip?.to ?? selectedCityId;
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const roadsRef = useRef<SVGSVGElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const [picked, setPicked] = useState<PickedNote | null>(null);
@@ -115,12 +112,20 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   }, [traveling, trip, tripDrawing, completeTravel]);
   const nearRoad = (x: number, y: number): string | null => {
     const rect = canvasRef.current?.getBoundingClientRect(), pane = scrollRef.current?.getBoundingClientRect();
-    if (!rect || !pane || x < Math.max(rect.left, pane.left) || x > Math.min(rect.right, pane.right) ||
+    const matrix = roadsRef.current?.getScreenCTM();
+    if (!rect || !pane || !matrix || x < Math.max(rect.left, pane.left) || x > Math.min(rect.right, pane.right) ||
       y < Math.max(rect.top, pane.top) || y > Math.min(rect.bottom, pane.bottom)) return null;
+    // The atlas is tilted. Project the actual printed road coordinates into
+    // viewport pixels, rather than stretching them over an axis-aligned box.
+    const screenPoint = (p: Point): Point => ({
+      x: 1000*(p.x*matrix.a+p.y*matrix.c)+matrix.e,
+      y: 1000*(p.x*matrix.b+p.y*matrix.d)+matrix.f,
+    });
     let nearest: string | null = null, best = 30;
     for (const drawing of drawings) {
-      const distance = Math.min(...drawing.points.slice(1).map((p, i) =>
-        segmentDistance(x-rect.left, y-rect.top, drawing.points[i], p, rect.width, rect.height)));
+      const points = drawing.points.map(screenPoint);
+      const distance = Math.min(...points.slice(1).map((p, i) =>
+        segmentDistance(x, y, points[i], p)));
       if (distance < best) { nearest = drawing.id; best = distance; }
     }
     return nearest;
@@ -183,7 +188,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     <div className="map-screen" onKeyDown={e => { if (e.key === 'Escape') { setPicked(null); clearDrag(); } }}>
       <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map">
         <div ref={canvasRef} className={`world-map ${!traveling && (picked || ghost) ? 'placing-note' : ''}`}>
-          <svg className="map-roads" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
+          <svg ref={roadsRef} className="map-roads" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
             {drawings.map(({road, id, points, label}) => {
               const isNear = road.from === player.cityId || road.to === player.cityId;
               const path = roadPath(points);
@@ -202,7 +207,6 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             const neighboring = !!getRoad(player.cityId, city.id, world.roads);
             const isCurrent = city.id === player.cityId;
             const isSelected = city.id === selectedId;
-            const art = TOWN_ART[city.id];
             return (
               <button type="button" key={city.id}
                 className={`map-city ${isCurrent ? 'current' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
@@ -210,11 +214,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
                 onClick={() => selectCity(city.id)} disabled={traveling}
                 aria-label={city.name + (isCurrent ? ', current city' : neighboring ? ', direct road' : '')}
                 aria-pressed={isSelected}>
-                <span className="map-marker" aria-hidden="true">
-                  {art !== undefined ?
-                    <span className="town-drawing" style={{backgroundPosition: `${(art % 4) * 100 / 3}% ${art < 4 ? 0 : 100}%`}} /> :
-                    <span className="map-initials">{city.name.split(' ').map(word => word[0]).join('')}</span>}
-                </span>
+                <span className="map-marker" aria-hidden="true" />
                 <span className="map-city-label">{city.name}</span>
                 <span className="map-goods">
                   {(ECONOMIES[city.id]?.produces ?? []).map(id => (

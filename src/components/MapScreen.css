@@ -1,71 +1,77 @@
-/* Map sheet: one piece of parchment, blank on its left under the notebook.
-   The graph, notes and route controls share the uncovered right portion. */
+/* A worn printed road-atlas sheet under the notebook. The cartography
+   shares the paper's rotation; the controls remain comfortably upright. */
 .map-screen {
+  --atlas-tilt: -1.7deg;
   position: relative; isolation: isolate;
   width: 100%; height: 100%; display: flex; flex-direction: column;
-  padding: 3.4dvh 2.4% 3.4dvh calc(var(--journal-area, 0%) + 1.1%);
-  color: #4b3424; overflow: hidden;
+  padding: 4.5dvh 3.8% 5.8dvh calc(var(--journal-area, 0%) + 1.1%);
+  color: #363b37; overflow: hidden;
 }
 .map-screen::before {
-  content: ''; position: absolute; inset: 2.1dvh 1.1% 2.1dvh 0.7%;
+  content: ''; position: absolute; inset: 2.8dvh 1.7% 2.8dvh 1.5%;
   z-index: -1; pointer-events: none;
-  background: #eddbb1 url('/assets/desk/parchment.webp') center / 100% 100% no-repeat;
-  border: 1px solid #b39466;
-  border-radius: 2px 4px 3px 2px;
-  box-shadow: inset 0 0 18px #815c3440, 2px 5px 12px #24160db3;
+  background: url('/assets/desk/road-atlas.webp') center / 100% 100% no-repeat;
+  transform: rotate(var(--atlas-tilt));
+  filter: drop-shadow(2px 5px 4px #21160eb0);
 }
-.map-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-color: #aa8e65 #e8d5ad; }
+.map-scroll {
+  flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  padding: 10px clamp(8px, 1.35dvh, 16px);
+  scrollbar-color: #899084 #d5d4c8;
+}
 .world-map {
   position: relative; width: 100%; min-width: 315px; height: 100%; min-height: 490px;
   container-type: size; overflow: hidden; isolation: isolate;
+  transform: rotate(var(--atlas-tilt));
 }
 .map-roads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.map-road-outline { fill: none; stroke: #f0d4a2; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .65; pointer-events: none; }
+.map-road-outline { fill: none; stroke: #815b4e; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; opacity: .86; pointer-events: none; }
 .map-road {
-  fill: none; stroke: #896c4b; stroke-width: 2.3; opacity: .9;
-  stroke-dasharray: 5 3; stroke-linejoin: round; stroke-linecap: round; pointer-events: none;
+  fill: none; stroke: #e5c9a0; stroke-width: 2.2; opacity: .96;
+  stroke-linejoin: round; stroke-linecap: round; pointer-events: none;
 }
-.map-road.nearby { stroke: #705035; stroke-width: 2.8; opacity: 1; }
-.map-road.selected { stroke: #9a4f19; stroke-width: 4; stroke-dasharray: none; opacity: 1; }
-.map-road.drop-target { stroke: #c67515; stroke-width: 6; stroke-dasharray: none; opacity: 1; }
+.map-road.nearby { stroke: #ebbd7a; opacity: 1; }
+.map-road.selected { stroke: #b44926; stroke-width: 5; opacity: 1; }
+.map-road.drop-target { stroke: #c67515; stroke-width: 6; opacity: 1; }
 .road-hit { fill: none; stroke: transparent; stroke-width: 26; pointer-events: none; }
 .placing-note .road-hit { pointer-events: stroke; cursor: crosshair; }
 .placing-note .road-hit:hover, .road-hit:focus-visible { stroke: #ae762f69; outline: none; }
-/* Settlement drawings occupy individual atlas cells, without portrait frames. */
+/* Settlements are printed cartographic points, not illustrated town pins.
+   The invisible button remains large enough for a finger or mouse. */
 .map-city {
-  --city-size: clamp(60px, 18cqw, 105px);
   position: absolute; transform: translate(-50%, -50%);
-  width: var(--city-size); height: calc(var(--city-size) * .78);
+  width: 48px; height: 48px;
   padding: 0; background: none; border: 0; cursor: pointer; overflow: visible;
-  color: #503620; z-index: 2; display: block; isolation: isolate;
+  color: #363e37; z-index: 2; display: block; isolation: isolate;
 }
-.map-marker { display: grid; place-items: center; width: 100%; height: 100%; }
-.town-drawing {
-  display: block; position: absolute; inset: -8% 0;
-  background-image: url('/assets/desk/settlements.webp');
-  background-size: 400% 200%; background-repeat: no-repeat;
-  filter: saturate(.72) sepia(.12) contrast(1.05);
+.map-marker {
+  display: block; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #e9e5d9; border: 2px solid #424741;
+  box-shadow: 0 0 0 1px #e9e5d9;
 }
-.map-city.distant .town-drawing { opacity: .87; }
-.map-city.selected::before, .map-city:hover::before {
-  content: ''; position: absolute; inset: -5% -10%;
-  z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse, #fff2aee8 0%, #ffd66c9c 30%, transparent 72%);
+.map-city.current .map-marker {
+  background: #414b44; border-color: #f0eee3;
+  box-shadow: 0 0 0 2px #414b44;
+  width: 15px; height: 15px;
 }
-.map-city.selected .town-drawing { filter: saturate(.95) contrast(1.07) drop-shadow(0 0 5px #ffcf5b) drop-shadow(0 0 3px #fff0ac); opacity: 1; }
-.map-city:focus-visible { outline: 2px dashed #854f1e; outline-offset: 5px; border-radius: 3px; }
+.map-city.selected .map-marker, .map-city:hover .map-marker {
+  box-shadow: 0 0 0 3px #e6d4a7, 0 0 0 5px #ad5630;
+  background: #ac542f; border-color: #fff3d3;
+}
+.map-city:focus-visible { outline: 2px dashed #854f1e; outline-offset: 2px; border-radius: 50%; }
 .map-city.selected { z-index: 3; }
 .map-city-label, .map-goods { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .map-city-label {
-  top: calc(100% - 4px); font: 700 clamp(12px, 3.5cqw, 17px)/1.1 'Alegreya', Georgia, serif;
-  color: #543925; text-shadow: 0 1px 2px #f9eacb, 0 -1px 2px #f9eacb;
+  top: calc(50% + 12px); font: 600 clamp(11px, 3.2cqw, 15px)/1.1 Arial, sans-serif;
+  color: #383f38; text-shadow: 1px 0 2px #f5f1df, -1px 0 2px #f5f1df, 0 1px 2px #f5f1df, 0 -1px 2px #f5f1df;
 }
-.map-city.current .map-city-label { color: #563618; font-weight: 900; }
-.map-city.selected .map-city-label { color: #853a10; text-decoration: underline; text-decoration-color: #ad6627; text-underline-offset: 3px; }
-.map-goods { bottom: calc(100% + 1px); display: flex; gap: 2px; align-items: center; }
+.map-city.current .map-city-label { color: #26392f; font-weight: 800; }
+.map-city.selected .map-city-label { color: #953a20; font-weight: 800; }
+.map-goods { bottom: calc(50% + 11px); display: flex; gap: 2px; align-items: center; }
 .map-good { display: flex; align-items: center; padding: 0 2px; }
-.map-good img { width: clamp(17px, 5cqw, 25px); height: clamp(17px, 5cqw, 25px); object-fit: contain; filter: drop-shadow(0 1px 1px #76532f65); }
-.map-initials { font: 800 20px 'Alegreya', Georgia, serif; color: #533820; }
+.map-good img { width: clamp(17px, 4.5cqw, 23px); height: clamp(17px, 4.5cqw, 23px); object-fit: contain; filter: drop-shadow(0 1px 1px #595b5265); }
 
 /* The player's physical map tokens, visually distinct from the city pins. */
 .token-raiders { --token-color: #f4ad8e; --token-ground: #64382d; }
@@ -90,7 +96,7 @@
 }
 .placed-token:active, .palette-token:active { cursor: grabbing; }
 .map-note-tray {
-  flex: 0 0 auto; border-top: 1px solid #ab8b5e80; padding: 6px 5px 4px;
+  flex: 0 0 auto; border-top: 1px solid #78817470; padding: 6px 5px 4px;
   background: transparent;
 }
 .token-palette {
@@ -98,7 +104,7 @@
 }
 .palette-token {
   min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px;
-  background: #e5c99b56; border: 1px solid #96774c80; color: #573e29; border-radius: 5px;
+  background: #e9e7d866; border: 1px solid #7e847680; color: #3c453b; border-radius: 5px;
   padding: 5px 2px; font: 700 12px/1.15 'Alegreya', Georgia, serif;
   cursor: grab; touch-action: none;
 }
@@ -108,17 +114,17 @@
 .palette-token:focus-visible, .placed-token:focus-visible { outline: 2px solid #7c451d; outline-offset: 2px; }
 .note-instructions {
   display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
-  min-height: 25px; gap: 5px; padding-top: 4px; color: #5e442e; font-size: 11px; text-align: center;
+  min-height: 25px; gap: 5px; padding-top: 4px; color: #3e483e; font-size: 11px; text-align: center;
 }
 .note-instructions button { color: #ffe0a2; background: #51402a; border: 1px solid #8e7045; padding: 3px 6px; border-radius: 3px; cursor: pointer; }
 .drag-token { position: fixed; z-index: 10000; transform: translate(-50%, -50%); pointer-events: none; width: 44px; height: 44px; }
 
 .map-footer {
   flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px;
-  background: #d8b98436; border-top: 1px solid #a9895d80; color: #533924; z-index: 6;
+  background: #e9e7d84d; border-top: 1px solid #78817480; color: #39443d; z-index: 6;
 }
 .map-route-info { display: flex; flex-direction: column; gap: 3px; font-size: 12px; min-height: 20px; }
-.map-route-info strong { font-size: 14px; color: #56321a; }
+.map-route-info strong { font-size: 14px; color: #303d34; }
 .map-warning { color: #8a261c; }
 .map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .map-actions .btn {
@@ -139,8 +145,9 @@
 }
 
 @media (max-width: 620px) {
-  .map-screen { padding: 16px 12px 20px; }
-  .map-screen::before { inset: 5px 5px 8px; }
+  .map-screen { --atlas-tilt: -.9deg; padding: 22px 15px 26px; }
+  .map-screen::before { inset: 7px 5px 9px; }
+  .map-scroll { padding: 7px 5px; }
 }
 
 /* Only the player's dot travels. The towns, road marks and notebook stay
