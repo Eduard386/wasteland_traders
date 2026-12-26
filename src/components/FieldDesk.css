@@ -24,3 +24,5 @@
 .field-entry p, .radio-note, .field-empty { font: 14px/1.55 system-ui,sans-serif; color: #d4c8b2; }
 .radio-note { color: #bdb095; padding: 12px 0; font-style: italic; }
 .field-empty { padding: 18px 0; }
+
+.sound-btn[aria-pressed="true"] { color: #d8edc1; border-color: #91ad70; background: #35412be8; }

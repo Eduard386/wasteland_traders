@@ -113,3 +113,5 @@
 .fire-news.world-news-ended { color: #c1dbba; border-color: #789b72; background: #18231aef; }
 
 .harvest-news { display: flex; flex-direction: column; gap: 3px; border-color: #8caa65; color: #e5eec7; background: #242e1cf2; }
+
+.city-landmark { margin: 4px 0 0; font-size: 13px; color: #ebddbd; text-shadow: 0 1px 4px #000; }

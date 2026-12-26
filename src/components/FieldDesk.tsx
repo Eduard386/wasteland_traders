@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { reportDescription, unreadReports } from '../lib/radio';
 import { freshMarketRumor } from '../lib/marketRumors';
+import { AmbienceContext } from '../context/ambience';
 import './FieldDesk.css';
 
 type Tab = 'journal' | 'radio';
@@ -12,6 +13,7 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = unreadReports(world, player).length;
+  const sound = useContext(AmbienceContext);
 
   useEffect(() => {
     const el = dialog.current;
@@ -32,6 +34,10 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
         aria-haspopup="dialog" onClick={openRadio}>
         <span className="radio-light" aria-hidden="true"/> Radio intercept {pending > 0 && <span className="radio-count">{pending}</span>}
       </button>}
+      <button type="button" className="field-btn sound-btn" aria-pressed={sound.enabled}
+        aria-label="Environmental sound" onClick={sound.toggle} title={sound.error ? "Playback unavailable. Try again." : "Toggle environmental sounds — no music"}>
+        {sound.error ? "Sound unavailable" : sound.enabled ? "Sound on" : "Sound off"}
+      </button>
       <button type="button" className="field-btn journal-btn" aria-haspopup="dialog" onClick={openJournal}>Journal</button>
     </div>
     <dialog ref={dialog} className="field-dialog" aria-label={tab === 'journal' ? 'Travel journal' : 'Radio intercepts'}

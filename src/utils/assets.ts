@@ -15,24 +15,14 @@ export const getGoodImage = (goodId: string): string => {
 };
 
 const originalCityArt = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon'];
-export const hasCityArtwork = (cityId: string) => originalCityArt.includes(cityId);
+const newCityArt = ['iron_wells', 'ash_depot', 'salt_flats', 'cinder_crossing'];
+export const hasCityArtwork = (cityId: string) => originalCityArt.includes(cityId) || newCityArt.includes(cityId);
 
-export const getCityImage = (cityId: string): string => {
-  // Добавляем версию для принудительного обновления кэша
-  const version = 'v2'; // Увеличиваем версию при обновлении изображений
-  // New settlements use existing scenery until their own illustrations are made.
-  const fallback: Record<string, string> = {
-    iron_wells: 'metal_hill', ash_depot: 'rust_town',
-    salt_flats: 'dusty_oasis', cinder_crossing: 'bottle_cap_canyon',
-  };
-  return getAssetPath(`cities/${fallback[cityId] ?? cityId}.png?v=${version}`);
-};
+export const getCityImage = (cityId: string): string =>
+  getAssetPath(`cities/${cityId}.${newCityArt.includes(cityId) ? 'webp?v=v3' : 'png?v=v2'}`);
 
-export const getCityIcon = (cityId: string): string => {
-  // Добавляем версию для принудительного обновления кэша
-  const version = 'v2';
-  return getAssetPath(`city_icons/icon_${cityId}.png?v=${version}`);
-};
+export const getCityIcon = (cityId: string): string =>
+  getAssetPath(`city_icons/icon_${cityId}.${newCityArt.includes(cityId) ? 'webp?v=v3' : 'png?v=v2'}`);
 
 export const getWorldMap = (): string => {
   const version = 'v2';

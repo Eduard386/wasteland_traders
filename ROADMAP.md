@@ -287,3 +287,26 @@ simulation; actual play can produce additional divergence. Reproduce with
 Next: make the settlements more recognizable and atmospheric through
 distinct local environments and sound; continue player-strategy simulations
 and economic balancing.
+
+## Iteration 15 — settlement identity and environmental audio
+
+Iron Wells, Ash Depot, Salt Flats and Cinder Crossing have their own
+compressed scene and map portrait instead of reused illustrations/initials.
+All eight settlements have a permanent landmark description aligned with
+their economic specialization.
+
+Sound is opt-in, with a single toggle on the city and map screens; it stops
+when muted, the tab is hidden, or the game reaches bankruptcy. There is no
+music or soundtrack. Three shared environmental loops represent the open
+wasteland, industrial activity, and the oasis/wells, with a separate local
+fire loop. A drought removes the water environment, severe illness makes
+a settlement quiet, and a workshop breakdown reduces industrial noise.
+Recovery restores the ordinary environment. Only current, physically
+observable local events affect audio; the map and transit screens use
+the generic wind loop and never expose hidden information. Audio is
+presentation only, not a new random roll or economic mechanic.
+
+The initial audio assets are short crossfaded MP3 loops. More site-specific
+sounds, radio static, and dynamic event-specific artwork can be added in
+later iterations. The original source images and private audio generation
+working files are not shipped.

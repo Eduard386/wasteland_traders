@@ -10,6 +10,7 @@ import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
 import { activeHarvest, endedHarvest } from '../lib/harvest';
 import { activeFire, endedFire } from '../lib/fire';
 import { activeBreakdown, endedBreakdown } from '../lib/industry';
+import { SETTLEMENTS } from '../lib/ambience';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
@@ -210,6 +211,7 @@ const CityScreen = () => {
           {/* Заголовок города */}
           <div className="city-header">
             <h1 className="city-name">{currentCity.name} (Day: {world.tick})</h1>
+            <p className="city-landmark">{SETTLEMENTS[currentCity.id]?.landmark}</p>
             <div className="header-buttons">
               <FieldDesk inCity />
               <button

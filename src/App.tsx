@@ -6,6 +6,7 @@ import BankruptcyScreen from './components/BankruptcyScreen';
 import GuardsScreen from './components/GuardsScreen';
 import TravelScreen from './components/TravelScreen';
 import RobbedScreen from './components/RobbedScreen';
+import AmbientAudio from './components/AmbientAudio';
 import './App.css';
 
 function App() {
@@ -67,7 +68,7 @@ function App() {
 
   return (
     <div className="app">
-      {renderScreen()}
+      <AmbientAudio>{renderScreen()}</AmbientAudio>
     </div>
   );
 }
