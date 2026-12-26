@@ -184,6 +184,15 @@ Withdrawal restores baseline danger without refunding lost cargo. Both
 the patrol and its withdrawal create local broadcast reports; until received,
 player estimates can lag behind actual conditions. No guarantee of safety.
 
+A ranger patrol or raid report first received after its observation day is
+also written on the reception day's notebook page if it is the latest
+reported threat status of an adjacent road. Its original report date is
+explicit. An older withdrawal is recorded only when the notebook had the
+corresponding active threat or patrol; superseded starts and routine old
+market/caravan news are not replayed. This does not reveal the actual
+unobserved patrol duration, modify spawn probabilities, or change risk.
+
+
 ## Warehouse fire: destructive shock and resource-dependent containment
 
 On an eligible day a seeded 8% roll may ignite one warehouse in the world.

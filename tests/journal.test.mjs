@@ -198,3 +198,45 @@ test('journal groups affected cities and road routes, ignores backdated radio en
   ]);
   assert.deepEqual(entries,before);
 });
+
+test('late ranger patrol and withdrawal reports remain visible in the notebook without replaying stale news', async () => {
+  const { receiveJournalRadio, journalNewsGroups } = await import('../src/lib/journal.ts');
+  const { estimatedRoadRisk } = await import('../src/lib/radio.ts');
+  const { createWorldGraph } = await import('../src/lib/graph.ts');
+  const graph = createWorldGraph();
+  const road = graph.roads[0];
+  const { from, to } = road;
+  const start = { id: 'patrol:started', kind: 'patrol', change: 'started', from, to, day: 5, availableAt: 5 };
+  const raidEnd = { ...start, id: 'raid:ended', kind: 'raiders', change: 'ended' };
+  const oldMarket = { id: 'market', kind: 'market', cityId: to, good: 'water', condition: 'scarce', day: 5, availableAt: 5 };
+  const end = { ...start, id: 'patrol:ended', change: 'ended', day: 8, availableAt: 8 };
+  const world = { ...graph, tick: 6, radioReports: [raidEnd, start, oldMarket] };
+  const player = { cityId: from, inv: {}, journal: [], reports: [] };
+  const heard = receiveJournalRadio(world, player);
+  assert.deepEqual(heard.journal.map(e => [e.day, e.report.id, e.report.day]), [[6, start.id, 5]]);
+  assert.match(journalNewsGroups(world, heard.journal, from)[0].lines[0],
+    /^Report from Day 6: Rangers defeated the raider gang.*The risk of attack is lower while they remain\.$/);
+  assert.equal(estimatedRoadRisk(heard, road), road.risk * .55);
+  assert.equal(receiveJournalRadio(world, heard), heard);
+  assert.equal(receiveJournalRadio({ ...world, tick: 7 }, heard), heard);
+  // Older saves may hold an intercepted report that never became a notebook entry.
+  const cached = receiveJournalRadio(world, { ...player, reports: [start, raidEnd] });
+  assert.equal(cached.journal[0].report.id, start.id);
+  // The latest status, not all historical news, is recorded upon arrival.
+  const nextWorld = { ...world, tick: 9, radioReports: [...world.radioReports, end] };
+  const updated = receiveJournalRadio(nextWorld, { ...heard, cityId: to });
+  const last = updated.journal.at(-1);
+  assert.equal(last.report.id, end.id);
+  assert.equal(last.day, 9);
+  assert.match(journalNewsGroups(nextWorld, [last], to)[0].lines[0], /^Report from Day 9: Rangers have stopped patrolling/);
+  assert.equal(estimatedRoadRisk(updated, road), road.risk);
+  assert.equal(receiveJournalRadio(nextWorld, updated), updated);
+  assert.deepEqual(receiveJournalRadio(nextWorld, player).journal, []);
+  const far = graph.cities.find(c => c.id !== from && c.id !== to);
+  assert.deepEqual(receiveJournalRadio(world, { ...player, cityId: far.id }).journal, []);
+  // When a patrol is announced today, the usual daily bulletin still works.
+  const sameDay = receiveJournalRadio({ ...world, tick: 5 }, player);
+  const report = sameDay.journal.find(e => e.report.id === start.id);
+  assert.equal(report.day, 5);
+  assert.match(journalNewsGroups(world, [report], from)[0].lines[0], /^Rangers defeated/);
+});

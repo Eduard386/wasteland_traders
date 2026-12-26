@@ -1,5 +1,6 @@
 import { GOODS, type Inventory, type GoodId, type JournalEntry, type MarketRumor, type Player, type RadioReport, type CaravanSighting, type World } from './types.ts';
-import { inRadioRange, localReports, receiveReports, reportDescription } from './radio.ts';
+import { inRadioRange, latestThreatReport, localReports, receiveReports, reportDescription } from './radio.ts';
+import { dayLabel } from './reportDates.ts';
 
 export const cityName = (world: World, id: string) => world.cities.find(c => c.id === id)?.name ?? id;
 export const manifest = (inv: Inventory): string =>
@@ -12,17 +13,44 @@ export function addJournal(player: Player, entry: JournalEntry): Player {
   return { ...player, journal: entries.filter(item => item.day >= boundary) };
 }
 
+// A dated road-threat observation can remain valuable when first heard a
+// day or two later. Keep its source date separate from the notebook day.
+function isRoadThreat(report: RadioReport): boolean {
+  return report.kind === 'raiders' || report.kind === 'patrol';
+}
+
+function journalReportText(world: World, report: RadioReport, receptionDay: number): string {
+  const detail = reportDescription(world, report).detail;
+  return report.day < receptionDay ? `Report from ${dayLabel(report.day)}: ${detail}` : detail;
+}
+
 export function recordReport(world: World, player: Player, report: RadioReport): Player {
   if ((player.journal ?? []).some(entry => entry.day === world.tick && entry.cityId === player.cityId && entry.report?.id === report.id)) return player;
   return addJournal(player, { day: world.tick, kind: 'radio', title: '',
-    detail: reportDescription(world, report).detail, report });
+    detail: journalReportText(world, report, world.tick), report });
 }
 
-// A daily journal is not the lifetime intelligence archive. On arrival,
-// receive all eligible intelligence for the map, but record only observations
-// made today. No radio reception is simulated while travelling.
+// Routine news belongs to today only. The notebook is also the player's only
+// road intelligence feed: include the latest previously unrecorded threat or
+// patrol on an adjacent road when heard late, explicitly dated. A withdrawal
+// matters if the notebook previously reported the corresponding threat.
+// Never invent a current status or reprint an old, superseded start.
 export function receiveJournalRadio(world: World, player: Player): Player {
-  const bulletin = localReports(world, player.cityId).filter(report => report.day === world.tick);
+  const local = localReports(world, player.cityId);
+  const bulletin = local.filter(report => report.day === world.tick);
+  const journalReports = (player.journal ?? []).flatMap(entry => entry.report ? [entry.report] : []);
+  const recorded = new Set(journalReports.map(report => report.id));
+  const localPlayer = { ...player, reports: local };
+  const journalPlayer = { ...player, reports: journalReports };
+  for (const road of world.roads) {
+    if (road.from !== player.cityId && road.to !== player.cityId) continue;
+    const latest = latestThreatReport(localPlayer, road);
+    if (!latest || (latest.kind !== 'raiders' && latest.kind !== 'patrol') ||
+        latest.day >= world.tick || recorded.has(latest.id)) continue;
+    const previous = latestThreatReport(journalPlayer, road);
+    if (latest.change === 'started' ||
+        (previous?.kind === latest.kind && previous.change === 'started')) bulletin.push(latest);
+  }
   return bulletin.reduce((next, report) => recordReport(world, next, report), receiveReports(world, player));
 }
 
@@ -36,15 +64,16 @@ export interface JournalNewsGroup {
 // Road intelligence belongs to one undirected road, with sighting directions
 // preserved. Summarize repeated routine sightings without hiding incidents.
 export function journalNewsGroups(world: World, entries: readonly JournalEntry[], home?: string): JournalNewsGroup[] {
-  const groups = new Map<string, { heading: string; reports: RadioReport[]; road: boolean; cityId?: string }>();
+  const groups = new Map<string, { heading: string; reports: { report: RadioReport; receptionDay: number }[]; road: boolean; cityId?: string }>();
   for (const entry of entries) {
     const report = entry.report;
-    if (entry.kind !== 'radio' || !report || report.day !== entry.day) continue;
+    if (entry.kind !== 'radio' || !report || report.day > entry.day ||
+        (report.day !== entry.day && !isRoadThreat(report))) continue;
     const road = 'from' in report;
     const ids = road ? [report.from, report.to].sort() : [report.cityId];
     const key = (road ? 'road:' : 'city:') + ids.join(':');
     const group = groups.get(key) ?? { heading: ids.map(id => cityName(world, id)).join(' — '), road, reports: [], cityId: road ? undefined : ids[0] };
-    if (!group.reports.some(r => r.id === report.id)) group.reports.push(report);
+    if (!group.reports.some(r => r.report.id === report.id)) group.reports.push({ report, receptionDay: entry.day });
     groups.set(key, group);
   }
   return [...groups.entries()].sort(([,a], [,b]) => Number(a.road) - Number(b.road) ||
@@ -53,7 +82,7 @@ export function journalNewsGroups(world: World, entries: readonly JournalEntry[]
     const market = new Map<string, MarketRumor[]>();
     const sightings = new Map<string, CaravanSighting[]>();
     const losses: Extract<RadioReport, { kind: 'freight_loss' }>[] = [];
-    for (const report of group.reports) {
+    for (const { report, receptionDay } of group.reports) {
       if (report.kind === 'market') {
         const condition = report.condition === 'adequate' ? `adequate:${report.previous}` : report.condition;
         const reports = market.get(condition) ?? [];
@@ -67,7 +96,7 @@ export function journalNewsGroups(world: World, entries: readonly JournalEntry[]
       } else if (report.kind === 'freight_loss') {
         losses.push(report);
       } else {
-        lines.push(reportDescription(world, report).detail);
+        lines.push(journalReportText(world, report, receptionDay));
       }
     }
     const goodsList = (reports: {good: GoodId}[]) =>
