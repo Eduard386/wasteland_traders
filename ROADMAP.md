@@ -329,3 +329,27 @@ the actions in their original chronological sequence inside each day.
 The separate radio archive retains individual observed dates, and the
 journal's existing 300-entry retention target now keeps entire retained
 days rather than cutting off an arbitrary entry midway through a day.
+
+## Iteration 17 — barter by qualitative market signals
+
+The city trade interface no longer renders numeric buy/sell quotes,
+selected-stack values, basket totals or the amount by which an offer
+falls short. The TAKE and GIVE zones are labelled without values.
+The underlying per-unit stock-based quotes, validation and exchange
+are unchanged. A trader either accepts or rejects the proposed basket;
+quantities remain visible, and disabled-item tooltips explain stock
+constraints without exposing price. The existing red (cheap) / green
+(expensive) / neutral (ordinary or mixed) contours are retained.
+The current-city map markers also no longer disclose the exact price
+representations.
+
+## Pending — visible consequences in settlement artwork
+
+- [ ] Generate event-specific variants of settlement backgrounds,
+  preserving the recognizable layout and landmarks of each place.
+- [ ] Show the physical consequences of drought, fire, illness,
+  industrial failure and recovery at the affected city.
+- [ ] Derive visual state from active events and actual recovery;
+  never expose an unobserved distant event or roll a cosmetic event.
+- [ ] Keep images optimized, handle simultaneous events and respect
+  the existing no-music, environmental-sound-only direction.

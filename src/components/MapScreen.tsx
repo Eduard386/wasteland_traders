@@ -157,9 +157,9 @@ const MapScreen = () => {
             const isCurrent = city.id === player.cityId;
             const isSelected = city.id === selectedCityId;
             const rumors = isCurrent ? [] : knownMarketRumors(world, player, city.id);
-            const prices = [
-              ...(market?.cheap ?? []).map((id: GoodId) => ({ id, price: 1 })),
-              ...(market?.exp ?? []).map((id: GoodId) => ({ id, price: 4 })),
+            const marketSignals = [
+              ...(market?.cheap ?? []).map((id: GoodId) => ({ id, tier: 'cheap' })),
+              ...(market?.exp ?? []).map((id: GoodId) => ({ id, tier: 'expensive' })),
             ];
             return (
               <button type="button" key={city.id}
@@ -180,10 +180,10 @@ const MapScreen = () => {
                     </span>
                   ))}
                   {!isCurrent && !rumors.length && (ECONOMIES[city.id]?.produces ?? []).map(id => <span key={id} className="map-good specialty" title={`Typically produces ${GOODS[id]}; current stock and price unknown`}><img src={getGoodImage(id)} alt={GOODS[id]}/></span>)}
-                  {prices.map(({ id, price }) => (
-                    <span key={id} className={`map-good ${price === 1 ? 'cheap' : 'expensive'}`}
-                      title={`${GOODS[id]}: ${stock?.[id] ?? 0} in stock · buy value ${price}`}>
-                      <img src={getGoodImage(id)} alt={GOODS[id]} />{stock?.[id] === 0 ? '×' : price}
+                  {marketSignals.map(({ id, tier }) => (
+                    <span key={id} className={`map-good ${tier}`}
+                      title={`${GOODS[id]}: ${stock?.[id] ?? 0} in stock`}>
+                      <img src={getGoodImage(id)} alt={GOODS[id]} />{stock?.[id] === 0 ? '×' : null}
                     </span>
                   ))}
                 </span>
