@@ -10,14 +10,13 @@
   overflow: hidden;
 }
 
-.map-header, .map-footer {
+.map-footer {
   flex: 0 0 auto;
   background: rgba(18, 16, 12, .92);
   padding: 10px 18px;
   box-shadow: 0 2px 12px #0007;
   z-index: 4;
 }
-.map-header { display: flex; justify-content: space-between; gap: 10px; }
 .map-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .world-map { position: relative; width: 100%; min-width: 680px; height: 100%; min-height: 320px; }
 .map-road {
@@ -45,7 +44,7 @@
 .map-city.selected .map-marker { border: 3px solid #ffdf78; box-shadow: 0 0 14px #ffdf78a0; }
 .map-city:focus-visible { outline: 3px solid #fff; outline-offset: 5px; border-radius: 50%; }
 .map-city.selected { z-index: 3; }
-.map-city-label, .map-goods, .map-event {
+.map-city-label, .map-goods {
   position: absolute; left: 50%; transform: translateX(-50%);
   white-space: nowrap;
 }
@@ -62,12 +61,6 @@
   font: 700 11px/1 system-ui, sans-serif;
 }
 .map-good img { width: 21px; height: 21px; object-fit: contain; }
-.map-good.cheap { color: #ff9e92; border-color: #c65b4c; }
-.map-good.expensive { color: #a6e1a2; border-color: #73ad6e; }
-.map-event {
-  top: 88px; font-size: 11px; color: #ffdb9b; background: #241b13f0;
-  border: 1px solid #c79d51; border-radius: 4px; padding: 2px 5px;
-}
 .map-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: center; }
 .map-route-info { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 .map-warning { color: #ffb9a0; }
@@ -77,7 +70,7 @@
 .map-actions .travel-btn { background: #935539; }
 .map-actions .btn:disabled { background: #555; color: #ddd; cursor: not-allowed; opacity: .7; }
 @container (max-width: 680px) {
-  .map-header, .map-footer { padding: 8px 10px; }
+  .map-footer { padding: 8px 10px; }
   .map-city-label { font-size: 12px; }
   .map-actions .btn { padding: 8px 10px; font-size: 12px; }
 }
@@ -100,79 +93,18 @@
   box-shadow: 0 0 9px #000d;
 }
 .map-city.blocked .map-marker { border-color: #bd6250; }
-.map-closure-news { color: #ffc1a3; font-size: 12px; text-align: center; }
-.map-header { flex-wrap: wrap; align-items: center; }
 @container (min-width: 1000px) {
   .map-marker, .map-city { width: 76px; height: 76px; }
   .map-goods { bottom: 81px; }
   .map-city-label { top: 80px; font-size: 15px; }
-  .map-event { top: 104px; }
   .map-good img { width: 25px; height: 25px; }
 }
 .map-marker.new-settlement { position: relative; }
 .map-marker.new-settlement img { position: absolute; inset: 0; filter: brightness(.57) sepia(.15); }
 .map-initials { z-index: 1; color: #fff4de; text-shadow: 0 2px 5px #000; }
-.map-freight-header { font-size: 12px; color: #e8d8b6; }
-.map-freight-marker {
-  position: absolute; transform: translate(-50%, -50%); z-index: 1;
-  background: #2b2316f2; color: #f5d58a; border: 1px solid #c3a16a;
-  border-radius: 5px; padding: 2px 6px; font: 700 12px/1.2 system-ui, sans-serif;
-  box-shadow: 0 1px 4px #0009; cursor: help; white-space: nowrap;
-}
-.map-freight-marker.delayed { border-color: #d17e60; color: #ffb49b; background: #42231b; }
-.map-inbound { color: #e7d1a1; font-size: 12px; }
-
-/* Direction and manifest remain legible without hovering. */
-.map-screen { position: relative; }
-.map-freight-header { border: 1px solid #b39a68; background: #392d1b; border-radius: 5px; padding: 5px 10px; cursor: pointer; font: 700 13px system-ui,sans-serif; }
-.map-road.raiders { background: #db813e; opacity: 1; }
-.road-raid-marker { position: absolute; transform: translate(-50%,-50%); z-index: 1; border-radius: 50%; color: #ffefd0; background: #713c22; border: 1px solid #f9b373; width: 23px; height: 23px; text-align: center; font-weight: 800; pointer-events: none; }
-.map-freight-marker { z-index: 3; min-width: 64px; background: #252114f5; border: 1px solid #e9c386; color: #fff0c1; box-shadow: 0 2px 6px #000c; padding: 3px 5px; font: 700 11px/1.1 system-ui,sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.map-freight-marker:hover, .map-freight-marker:focus-visible { outline: 2px solid #f8e2a3; z-index: 5; }
-.freight-direction { white-space: nowrap; letter-spacing: .3px; }
-.freight-direction b { color: #ffd479; font-size: 15px; }
-.freight-cargo, .freight-cargo > span { display: flex; align-items: center; gap: 3px; }
-.freight-cargo { flex-wrap: wrap; justify-content: center; max-width: 140px; }
-.freight-cargo img { width: 23px; height: 23px; object-fit: contain; }
-.caravan-ledger { position: absolute; z-index: 6; top: 65px; right: 12px; width: min(370px, calc(100% - 24px)); max-height: 68%; overflow: auto; box-sizing: border-box; color: #f0e3c8; background: #201c15f7; border: 1px solid #b39868; border-radius: 6px; box-shadow: 0 8px 32px #000b; padding: 12px; font: 13px/1.4 system-ui,sans-serif; }
-.ledger-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 16px; }
-.ledger-heading button, .ledger-all { background: #4b3b26; border: 1px solid #9a8156; border-radius: 4px; color: #f9ebc9; padding: 4px 8px; cursor: pointer; }
-.ledger-all { margin-top: 7px; }
-.ledger-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #74664a65; }
-.ledger-row img { width: 36px; height: 36px; object-fit: contain; }
-.ledger-row div { display: flex; flex-direction: column; gap: 2px; }
-.ledger-row small { color: #c5b79b; }
-.ledger-losses { color: #ffba91; padding-top: 10px; }
-.ledger-losses p { margin: 5px 0; }
-.map-freight-marker { min-width: 80px; font-size: 12px; }
-.freight-cargo img { width: 26px; height: 26px; }
-.map-event-stack { display: flex; flex-direction: column; gap: 1px; }
-
-.map-road.patrolled { background: #84c58c; }
-.road-patrol-marker { background: #304e38; border-color: #b0d19b; color: #ddf9c6; }
 .map-good.specialty { border-color: #9a8a63; background: #211e16db; }
 
-.map-harvest-label { color: #cce9a4; }
-
-/* Dated qualitative merchant signals, never remote live inventory. */
-.market-rumor { gap: 3px; min-height: 24px; padding: 2px 4px; }
-.market-rumor > span { display: flex; flex-direction: column; line-height: 1; align-items: center; gap: 2px; }
-.market-rumor small { color: #eadcc0; font: 600 9px/1 system-ui,sans-serif; }
-.rumor-scarce { color: #ffb2a0; border-color: #bf7160; background: #36231eea; }
-.rumor-abundant { color: #bae4a1; border-color: #799b64; background: #273020ea; }
-.rumor-adequate { color: #ded5ae; border-color: #9a8a63; background: #2e2a20ea; }
-.map-market-intel { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #d9cdb7; }
-.map-market-specialty { color: #ecdfbe; }
-.map-market-rumors { display: flex; flex-wrap: wrap; gap: 4px; }
-.route-rumor { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid; border-radius: 4px; font-weight: 600; }
-.route-rumor img { width: 19px; height: 19px; object-fit: contain; }
-
-/* Unambiguous observation ages in place of D0/D1 abbreviations. */
-.market-rumor small { white-space: nowrap; font-size: 9px; }
-.map-event-stack { max-width: 160px; width: max-content; white-space: normal; line-height: 1.3; }
-.freight-direction { font-size: 11px; letter-spacing: 0; }
-
-/* Long route reports scroll independently; departure buttons stay in view. */
+/* Route details scroll independently; departure buttons stay in view. */
 .map-footer { max-height: 48%; overflow: hidden; }
 .map-route-info { flex: 1 1 260px; min-width: 0; max-height: min(24dvh, 160px); overflow-y: auto; overscroll-behavior: contain; }
 .map-actions { flex: 0 0 auto; }

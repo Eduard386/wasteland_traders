@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+
+test('the map displays permanent settlement specialties, not journal news or caravan reports', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
+  try {
+    const { default: MapScreen } = await vite.ssrLoadModule('/src/components/MapScreen.tsx');
+    const { useGameStore } = await vite.ssrLoadModule('/src/state/store.ts');
+    const { createWorldGraph } = await vite.ssrLoadModule('/src/lib/graph.ts');
+    const { ECONOMIES } = await vite.ssrLoadModule('/src/lib/markets.ts');
+    const { GOODS } = await vite.ssrLoadModule('/src/lib/types.ts');
+    const graph = createWorldGraph();
+    const from = 'rust_town', to = 'metal_hill';
+    const reports = [
+      { id: 'market', kind: 'market', cityId: to, good: 'medicine', condition: 'scarce' },
+      { id: 'freight', kind: 'caravan', from, to, good: 'fuel' },
+      { id: 'drought', kind: 'drought', cityId: to, change: 'started' },
+      { id: 'threat', kind: 'raiders', from, to, change: 'started' },
+    ].map(report => ({ ...report, day: 4, availableAt: 4 }));
+    const world = { ...graph, tick: 4, seed: 1, cityStates: {} };
+    // SSR reads Zustand's initial snapshot; configure that snapshot locally for
+    // the render, without running persistence or client-only effects.
+    const snapshot = useGameStore.getInitialState();
+    Object.assign(snapshot, { world, player: { cityId: from, inv: { food: 3 }, reports }, selectedCityId: to });
+    const html = renderToStaticMarkup(createElement(MapScreen));
+    assert.doesNotMatch(html, /map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
+    for (const city of graph.cities) {
+      const label = city.name + (city.id === from ? ', current city' : city.neighbors.includes(from) ? ', direct road' : '');
+      const cityButton = html.split(`aria-label="${label}"`)[1]?.split('</button>')[0];
+      assert.ok(cityButton, city.name);
+      const specialties = [...cityButton.matchAll(/class="map-good specialty" title="Typically produces ([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(specialties, ECONOMIES[city.id].produces.map(good => GOODS[good]), city.name);
+    }
+    assert.match(html, /1 Food or Water per day/);
+    assert.match(html, /Travel \(1 day\)/);
+    assert.doesNotMatch(html, /class="btn travel-btn" disabled/);
+    snapshot.player = { ...snapshot.player, inv: {} };
+    const noSupplies = renderToStaticMarkup(createElement(MapScreen));
+    assert.match(noSupplies, /Not enough Food or Water/);
+    assert.match(noSupplies, /class="btn travel-btn" disabled/);
+    snapshot.player = { ...snapshot.player, reports: [...reports, { id: 'closure', kind: 'washout', from, to, day: 4, availableAt: 4, change: 'started' }] };
+    const blocked = renderToStaticMarkup(createElement(MapScreen));
+    assert.match(blocked, /road-closed-marker/);
+    assert.match(blocked, /Check passage/);
+    assert.match(blocked, /class="btn guard-btn" disabled/);
+  } finally {
+    await vite.close();
+  }
+});

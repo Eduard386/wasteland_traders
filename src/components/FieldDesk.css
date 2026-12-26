@@ -58,7 +58,10 @@
 .journal-news-group + .journal-news-group { margin-top: var(--line); }
 .journal-news-group + .journal-notes:not(:empty) { margin-top: var(--line); }
 .journal-notes { list-style: none; margin: 0; padding: 0; }
-.journal-note { margin: 0; padding: 0; line-height: var(--line); }
+.journal-note {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em;
+  margin: 0; padding: 0; line-height: var(--line);
+}
 .journal-empty { margin: 0; font-style: italic; color: #665443; }
 .journal-navigation {
   flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

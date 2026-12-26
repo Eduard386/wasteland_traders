@@ -447,3 +447,15 @@ above the scene, and maps retain a readable, internally pannable canvas.
 Route details scroll separately from departure controls. Travel, robbery
 and bankruptcy remain full-screen transitions; the arrival day's journal
 appears only once travel has completed.
+
+## Iteration 22 — geographic map and notebook intelligence
+
+The map no longer repeats the notebook's current day/city, caravan ledger,
+caravan sightings, city events, stock/price signals, or dated merchant rumors.
+Every settlement, including the current one, always shows its usual production
+specialties. Known blocked passages and the selected route's operational
+details remain available, including travel duration and estimated danger.
+Travel still consumes one Food or Water per day, shown in plain terms when a
+route is selected rather than as a separate Rations counter. Simulation,
+radio reception, caravan movements, and saved observations are unchanged.
+Journal entries start with a dash and wrapped lines align with the entry text.

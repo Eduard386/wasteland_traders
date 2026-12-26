@@ -54,6 +54,11 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.ok(news1>=0 && news1<news2 && news2<html.indexOf(barter));
     assert.match(html, /class="journal-group-heading">Bottle Cap Canyon<\/h4>/);
     assert.match(html, /class="journal-group-heading">Bottle Cap Canyon — Metal Hill<\/h4>/);
+    for (const pageHtml of [html, middle, oldest, withShortage]) {
+      const notes = [...pageHtml.matchAll(/<li class="journal-note">(.*?)<\/li>/g)];
+      assert.ok(notes.length > 0);
+      assert.ok(notes.every(note => note[1].startsWith('<span aria-hidden="true">—</span><span>')));
+    }
     assert.doesNotMatch(html, /class="field-close"/);
 
   } finally {

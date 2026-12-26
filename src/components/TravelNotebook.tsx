@@ -13,6 +13,15 @@ interface NotebookProps {
   footerControl?: ReactNode;
 }
 
+function JournalNote({ children }: { children: ReactNode }) {
+  return (
+    <li className="journal-note">
+      <span aria-hidden="true">—</span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
 export default function TravelNotebook({ world, player, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = notebookPages(world, player);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
@@ -33,13 +42,13 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
               {journalNewsGroups(world, page.entries, page.cityId).map(group => (
                 <section className="journal-news-group" key={group.key}>
                   <h4 className="journal-group-heading">{group.heading}</h4>
-                  <ul className="journal-notes">{group.lines.map((line, i) => <li className="journal-note" key={i}>{line}</li>)}</ul>
+                  <ul className="journal-notes">{group.lines.map((line, i) => <JournalNote key={i}>{line}</JournalNote>)}</ul>
                 </section>
               ))}
               <ul className="journal-notes">
                 {page.entries.filter(entry => entry.kind !== 'radio').map((entry, i) => {
                   const text = noteText(entry);
-                  return text && <li className="journal-note" key={i}>{text}</li>;
+                  return text && <JournalNote key={i}>{text}</JournalNote>;
                 })}
               </ul>
             </article>
@@ -47,7 +56,7 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
             <h3 className="journal-day-heading">Earlier observations</h3>
             <p className="journal-empty">Reception dates were not recorded.</p>
             <ul className="journal-notes">{page.reports.map(report => (
-              <li className="journal-note" key={report.id}>{report.source === 'inspection' && <>{dayLabel(report.day)}. </>}{reportDescription(world, report).detail}</li>
+              <JournalNote key={report.id}>{report.source === 'inspection' && <>{dayLabel(report.day)}. </>}{reportDescription(world, report).detail}</JournalNote>
             ))}</ul>
           </article>}
         </div>
