@@ -1,3 +1,8 @@
+// All player-facing dates are one-based; the simulation and saves stay zero-based.
+export const displayDay = (tick: number): number => tick + 1;
+export const dayLabel = (tick: number | undefined): string =>
+  tick === undefined ? 'Unknown day' : `Day ${displayDay(tick)}`;
+
 // An observation is dated in the game's existing zero-based day counter.
 // Relative age is based on when it was observed, not when it was received.
 export function observationAge(today: number, observed: number | undefined): string {
@@ -10,5 +15,5 @@ export function observationAge(today: number, observed: number | undefined): str
 
 export function observationDate(today: number, observed: number | undefined): string {
   if (observed === undefined || observed > today) return 'Unknown date';
-  return `Day ${observed} · ${observationAge(today, observed)}`;
+  return `${dayLabel(observed)} · ${observationAge(today, observed)}`;
 }

@@ -103,7 +103,7 @@ test('barter uses finite stock, warehouse capacity, and immediately reprices whi
   assert.equal(after.world.tick, before.world.tick);
 });
 
-test('radio interception and journal entries are idempotent, persisted and reset on new game', async () => {
+test('radio is automatic at town entry and after waiting, localized, idempotent and persisted', async () => {
   const store = useGameStore;
   store.getState().initializeGame(123);
   const started = store.getState();
@@ -112,33 +112,36 @@ test('radio interception and journal entries are idempotent, persisted and reset
   assert.equal(started.player.journal.length, started.player.reports.length + 1);
   assert.ok(started.player.journal.slice(1).every(e => e.report && e.cityId === started.player.cityId && e.day === 0));
   assert.equal(unreadReports(started.world, started.player).length, 0);
-  // New local report on a later day can still be manually received, only in town.
   const report = { id: 'later', day: 0, availableAt: 1, kind: 'drought', change: 'started', cityId: started.player.cityId };
-  assert.equal(store.getState().doTick(), true);
-  assert.equal(store.getState().player.journal.at(-1).kind, 'wait');
-  const before = store.getState();
-  store.setState({world: {...before.world, radioReports: [report]}});
+  const remoteCity = started.world.cities.find(c => c.id !== started.player.cityId && !c.neighbors.includes(started.player.cityId));
+  const remote={...report,id:'remote',cityId:remoteCity.id};
+  store.setState({world: {...started.world, radioReports: [...started.world.radioReports,report,remote]}});
   store.getState().setScreen('map');
-  store.getState().interceptRadio();
-  assert.equal(store.getState().player, before.player);
+  assert.equal(store.getState().doTick(),false);
+  assert.equal(store.getState().world.tick,0);
   store.getState().setScreen('city');
-  store.getState().interceptRadio();
-  const received = store.getState();
-  assert.equal(received.player.reports.length, before.player.reports.length + 1);
-  assert.equal(received.world.tick, 1);
-  assert.deepEqual(received.player.inv, before.player.inv);
-  assert.equal(received.player.journal.at(-1).kind, 'radio');
-  assert.equal(received.player.journal.at(-1).day, 1);
-  assert.equal(received.player.journal.at(-1).report.day, 0);
-  store.getState().interceptRadio();
-  assert.equal(store.getState().player, received.player);
+  assert.equal(store.getState().player.reports.some(r=>r.id===report.id),false);
+  assert.equal(store.getState().doTick(), true);
+  const received=store.getState();
+  assert.equal(received.world.tick,1);
+  assert.ok(received.player.journal.some(e=>e.kind==='wait' && e.day===1));
+  assert.ok(received.player.reports.some(r=>r.id===report.id));
+  assert.ok(!received.player.reports.some(r=>r.id===remote.id));
+  const note=received.player.journal.find(e=>e.report?.id===report.id);
+  assert.equal(note.day,1);
+  assert.equal(note.report.day,0);
+  assert.equal(note.cityId,started.player.cityId);
+  assert.equal(unreadReports(received.world,received.player).length,0);
+  store.getState().setScreen('map');
+  store.getState().setScreen('city');
+  assert.equal(store.getState().player,received.player);
   await store.persist.rehydrate();
   assert.deepEqual(store.getState().player, received.player);
   store.getState().initializeGame(321);
-  const reset = store.getState().player;
-  assert.ok(reset.reports.every(r => r.id !== report.id));
-  assert.equal(reset.journal[0].kind, 'start');
-  assert.equal(reset.journal.length, reset.reports.length + 1);
+  const reset=store.getState().player;
+  assert.ok(reset.reports.every(r=>r.id!==report.id));
+  assert.equal(reset.journal[0].kind,'start');
+  assert.equal(reset.journal.length,reset.reports.length+1);
 });
 
 test('an unheard road closure is only discovered by checking the direct route; blocked departure spends nothing', () => {

@@ -24,7 +24,6 @@ interface GameState {
   spendResource: () => Partial<Record<GoodId, number>> | false;
   isBankrupt: () => boolean;
   doTick: () => boolean;
-  interceptRadio: () => void;
   proposeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
   executeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
   setScreen: (screen: 'city' | 'map' | 'guards' | 'travel' | 'robbed') => void;
@@ -134,7 +133,8 @@ export const useGameStore = create<GameState>()(
 
       // Тик рынков
       doTick: () => {
-        const { world, player } = get();
+        const { world, player, currentScreen } = get();
+        if (currentScreen !== 'city') return false;
 
         // Проверяем и тратим ресурсы
         const newInv = get().spendResource();
@@ -142,9 +142,10 @@ export const useGameStore = create<GameState>()(
           return false; // Не можем сделать тик без ресурсов
         }
 
+        const nextWorld = advanceWorld(world);
         set({
-          world: advanceWorld(world),
-          player: addJournal({
+          world: nextWorld,
+          player: receiveJournalRadio(nextWorld, addJournal({
             ...player,
             inv: newInv,
             tradeLimits: {
@@ -153,17 +154,10 @@ export const useGameStore = create<GameState>()(
               lastCityId: player.cityId
             }
           }, { day: world.tick + 1, kind: 'wait', title: 'Rested for a day',
-            detail: 'Rested for a day.' })
+            detail: 'Rested for a day.' }))
         });
 
         return true;
-      },
-
-      interceptRadio: () => {
-        const { world, player, currentScreen } = get();
-        if (currentScreen !== 'city') return;
-        const next = receiveJournalRadio(world, player);
-        if (next !== player) set({ player: next });
       },
 
       // Предложение сделки
@@ -218,7 +212,10 @@ export const useGameStore = create<GameState>()(
         return true;
       },
 
-      setScreen: (screen) => set({ currentScreen: screen }),
+      setScreen: (screen) => {
+        const { world, player } = get();
+        set(screen === 'city' ? { currentScreen: screen, player: receiveJournalRadio(world, player) } : { currentScreen: screen });
+      },
       setSelectedCity: (cityId) => set({ selectedCityId: cityId }),
 
       // Check only this adjacent road at departure, without consuming rations.
@@ -282,7 +279,10 @@ export const useGameStore = create<GameState>()(
       merge: (persisted, current) => {
         const saved = persisted as Partial<GameState> | undefined;
         const world = expandWorld(saved?.world ?? current.world);
-        return { ...current, ...saved, world, player: migrateJournal(world, saved?.player ?? current.player) };
+        const currentScreen = saved?.currentScreen ?? current.currentScreen;
+        const player = migrateJournal(world, saved?.player ?? current.player);
+        return { ...current, ...saved, world, player: currentScreen === 'city' && world.cities.length
+          ? receiveJournalRadio(world, player) : player };
       }
     }
   )

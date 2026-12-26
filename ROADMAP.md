@@ -388,3 +388,23 @@ Direct road checks are worded as first-hand observations, not broadcasts.
   closure for free. NPC freight still follows physical road availability.
 - [ ] Regression-test blocked/cleared routes, stale or missing news, failed
   travel, rations and elapsed days, reload, and repeated callbacks.
+
+## Iteration 19 — one page per day
+
+The visible calendar starts at Day 1 throughout the journal, settlement and
+map, including report dates. The seeded zero-based clock, observation ages
+and saved ticks are unchanged. The Radio intercept control is gone: local
+reports are automatically recorded on arrival, waiting a day, or returning
+to a city, with the existing range and availability rules.
+
+The notebook is a portrait-oriented ruled sheet, not a framed dialog.
+Opening shows only the current day. Back/Next at the lower corners move
+between retained days with entries; days spent entirely in transit are
+skipped. Legacy observations with unknown reception dates are accessible
+on a separate older page, rather than mixed into today. The close control
+is on the sheet itself, with no separate Travel log heading.
+
+Distinct short, non-musical paper-turn and notebook-close foley assets are
+played on the corresponding actions when the existing game sound toggle is
+on. They are not ambient loops and never autoplay; the mute toggle continues
+to silence all game audio. No music.

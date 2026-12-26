@@ -38,6 +38,25 @@ export function journalDays(entries: readonly JournalEntry[]) {
   })).sort((a, b) => b.day - a.day);
 }
 
+export type NotebookPage =
+  | { kind: 'day'; day: number; cityId?: string; entries: JournalEntry[] }
+  | { kind: 'legacy'; reports: RadioReport[] };
+
+// Always begin on today's page, even in an older save with no entry today.
+// Skip days with no notes (e.g. days in transit), and never assign dates to
+// observations whose reception time could not be recovered.
+export function notebookPages(world: Pick<World, 'tick'>, player: Player): NotebookPage[] {
+  const days = journalDays(player.journal ?? []).filter(group => group.day <= world.tick);
+  if (days[0]?.day !== world.tick) {
+    days.unshift({ day: world.tick, cityId: player.cityId, entries: [] });
+  } else {
+    days[0].cityId ??= player.cityId;
+  }
+  const pages: NotebookPage[] = days.map(group => ({ kind: 'day', ...group }));
+  if (player.legacyRadio?.length) pages.push({ kind: 'legacy', reports: player.legacyRadio });
+  return pages;
+}
+
 export function noteText(entry: JournalEntry): string {
   if (entry.kind === 'start') return '';
   if (entry.kind === 'travel') return entry.detail.match(/Ambushed; lost .*\.$/)?.[0] ?? '';

@@ -14,15 +14,36 @@ test('the notebook renders a single day and town heading, news then concise acti
     const cityId='bottle_cap_canyon';
     const barter='Exchanged Food ×1, Ammo ×1 for Medicine ×4.';
     let player={cityId,inv:{},journal:[
+      {day:0,cityId:'rust_town',kind:'barter',title:'',detail:'Exchanged Scrap ×1 for Ammo ×1.'},
+      {day:1,cityId:'dusty_oasis',kind:'wait',title:'',detail:'Rested for a day.'},
       {day:2,cityId,kind:'travel',title:'Dusty Oasis → Bottle Cap Canyon',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'},
       {day:2,cityId,kind:'barter',title:'Barter · Bottle Cap Canyon',detail:barter}
     ]};
     player=recordReport(world,player,{id:'market',day:1,availableAt:2,kind:'market',cityId,good:'medicine',condition:'abundant'});
     player=recordReport(world,player,{id:'road',day:1,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.match(html, /Day 2\. <strong>Bottle Cap Canyon<\/strong>\./);
+    assert.match(html, /Day 3\. <strong>Bottle Cap Canyon<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
-    assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol/);
+    assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol|Rust Town|Dusty Oasis|Travel log/);
+    assert.match(html, />Back<\/button>/);
+    assert.doesNotMatch(html, />Next<\/button>/);
+    assert.match(html, /aria-label="Close journal"/);
+    const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
+    assert.match(middle,/Day 2\. <strong>Dusty Oasis<\/strong>\./);
+    assert.match(middle,/>Back<\/button>/);
+    assert.match(middle,/>Next<\/button>/);
+    assert.doesNotMatch(middle,/Bottle Cap Canyon|Rust Town/);
+    const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
+    assert.match(oldest,/Day 1\. <strong>Rust Town<\/strong>\./);
+    assert.match(oldest,/>Next<\/button>/);
+    assert.doesNotMatch(oldest,/>Back<\/button>|Dusty Oasis|Bottle Cap Canyon/);
+    const first=renderToStaticMarkup(createElement(TravelNotebook,{world:{...world,tick:0},player:{cityId:'rust_town',inv:{},journal:[]}}));
+    assert.match(first,/Day 1\. <strong>Rust Town<\/strong>\./);
+    assert.doesNotMatch(first,/>Back<\/button>|>Next<\/button>|Day 0/);
+    const { default: FieldDesk } = await vite.ssrLoadModule('/src/components/FieldDesk.tsx');
+    const controls=renderToStaticMarkup(createElement(FieldDesk));
+    assert.doesNotMatch(controls,/Radio intercept/);
+    assert.match(controls,/>Journal<\/button>/);
     const news1=html.indexOf('Merchants reported plentiful Medicine supplies in Bottle Cap Canyon.');
     const news2=html.indexOf('Flood damage has blocked the road between Metal Hill and Bottle Cap Canyon.');
     assert.ok(news1>=0 && news1<news2 && news2<html.indexOf(barter));

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AmbienceContext } from '../context/ambience';
+import { AmbienceContext, type NotebookSound } from '../context/ambience';
 import { ambienceScene } from '../lib/ambience';
 import { useGameStore } from '../state/store';
 import { getAssetPath } from '../utils/assets';
@@ -10,6 +10,21 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const [error, setError] = useState(false);
   const base = useRef<HTMLAudioElement>(null);
   const overlay = useRef<HTMLAudioElement>(null);
+  const pageTurn = useRef<HTMLAudioElement>(null);
+  const bookClose = useRef<HTMLAudioElement>(null);
+  const stopNotebook = () => {
+    pageTurn.current?.pause();
+    bookClose.current?.pause();
+  };
+  const playNotebook = (effect: NotebookSound) => {
+    if (!enabled || document.hidden) return;
+    const audio = effect === 'page-turn' ? pageTurn.current : bookClose.current;
+    if (!audio) return;
+    stopNotebook();
+    audio.currentTime = 0;
+    audio.volume = .85;
+    void audio.play().catch(() => {});
+  };
   const { track, volume, fire } = ambienceScene(world, player.cityId, currentScreen);
   const baseSrc = getAssetPath(`ambience/${track}.mp3`);
   const overlaySrc = fire ? getAssetPath('ambience/fire.mp3') : undefined;
@@ -19,6 +34,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     if (enabled) {
       base.current?.pause();
       overlay.current?.pause();
+      stopNotebook();
       setEnabled(false);
     } else {
       // Start directly inside the click for browsers requiring user activation.
@@ -66,9 +82,22 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     };
   }, [enabled, baseSrc, overlaySrc, volume]);
 
-  return <AmbienceContext.Provider value={{ enabled, error, toggle }}>
+  useEffect(() => {
+    const stopIfHidden = () => {
+      if (document.hidden) {
+        pageTurn.current?.pause();
+        bookClose.current?.pause();
+      }
+    };
+    document.addEventListener('visibilitychange', stopIfHidden);
+    return () => document.removeEventListener('visibilitychange', stopIfHidden);
+  }, []);
+
+  return <AmbienceContext.Provider value={{ enabled, error, toggle, playNotebook }}>
     <audio ref={base} src={baseSrc} preload="none" loop />
     <audio ref={overlay} src={overlaySrc} preload="none" loop />
+    <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3')} preload="auto" />
+    <audio ref={bookClose} src={getAssetPath('notebook/book-close.mp3')} preload="auto" />
     {children}
   </AmbienceContext.Provider>;
 }

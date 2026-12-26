@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addJournal, journalDays } from '../src/lib/journal.ts';
-import { observationAge, observationDate } from '../src/lib/reportDates.ts';
+import { addJournal, journalDays, notebookPages } from '../src/lib/journal.ts';
+import { dayLabel, displayDay, observationAge, observationDate } from '../src/lib/reportDates.ts';
 const entry = (day, title) => ({day, title, kind: 'barter', detail: title});
 
 test('one group per day, latest day first, same-day notes in actual sequence', () => {
@@ -29,7 +29,11 @@ test('observations have unambiguous relative ages and retain their original date
   assert.equal(observationAge(0,0),'Today');
   assert.equal(observationAge(4,3),'Yesterday');
   assert.equal(observationAge(4,2),'2 days ago');
-  assert.equal(observationDate(4,2),'Day 2 · 2 days ago');
+  assert.equal(displayDay(0),1);
+  assert.equal(dayLabel(0),'Day 1');
+  assert.equal(dayLabel(3),'Day 4');
+  assert.equal(observationDate(0,0),'Day 1 · Today');
+  assert.equal(observationDate(4,2),'Day 3 · 2 days ago');
   assert.equal(observationAge(4,undefined),'Unknown date');
   assert.equal(observationAge(4,5),'Unknown date');
 });
@@ -78,4 +82,27 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
   ]) {
     assert.equal(reportDescription(world,{...base,...report}).detail,expected);
   }
+});
+
+test('notebook pages begin today, skip empty transit days and keep undated observations separate', () => {
+  const player = {cityId:'metal_hill', inv:{}, journal:[
+    {...entry(0,'first'),cityId:'rust_town'},
+    {...entry(2,'old'),cityId:'dusty_oasis'},
+  ], legacyRadio:[{id:'legacy'}]};
+  const pages=notebookPages({tick:4},player);
+  assert.deepEqual(pages.map(p=>p.kind==='day'?[p.day,p.cityId]:p.kind),[[4,'metal_hill'],[2,'dusty_oasis'],[0,'rust_town'],'legacy']);
+  assert.equal(pages[0].entries.length,0);
+  assert.equal(notebookPages({tick:0},{cityId:'rust_town',inv:{}}).length,1);
+  assert.equal(notebookPages({tick:2},player).filter(p=>p.kind==='day' && p.day===2).length,1);
+});
+
+test('both distinct notebook sound effects are shipped as non-empty MP3 assets', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const effects=await Promise.all(['page-turn','book-close'].map(async name =>
+    readFile(new URL(`../public/assets/notebook/${name}.mp3`,import.meta.url))));
+  for(const bytes of effects) {
+    assert.ok(bytes.length>1000);
+    assert.ok(bytes.subarray(0,3).toString()==='ID3' || (bytes[0]===255 && (bytes[1]&224)===224));
+  }
+  assert.notDeepEqual(effects[0],effects[1]);
 });

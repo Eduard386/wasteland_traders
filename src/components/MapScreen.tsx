@@ -8,7 +8,7 @@ import { GOOD_IDS, ECONOMIES, stockOf } from '../lib/markets';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
 import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport, lastFireReport, lastHarvestReport } from '../lib/radio';
 import { knownMarketRumors, marketRumorLabel } from '../lib/marketRumors';
-import { observationAge, observationDate } from '../lib/reportDates';
+import { dayLabel, observationAge, observationDate } from '../lib/reportDates';
 import FieldDesk from './FieldDesk';
 import { activeHarvest } from '../lib/harvest';
 import { activeFire } from '../lib/fire';
@@ -62,8 +62,8 @@ const MapScreen = () => {
   return (
     <div className="map-screen">
       <header className="map-header">
-        <span><strong>{current?.name}</strong> · Day {world.tick}</span>
-        <FieldDesk inCity={false} />
+        <span><strong>{current?.name}</strong> · {dayLabel(world.tick)}</span>
+        <FieldDesk />
         <button className="map-freight-header" aria-expanded={ledger} onClick={() => { setLedger(!ledger || !!filter); setFilter(null); }}>Caravan reports: <strong>{caravans.length}</strong> ▾</button>
         <span>Rations: <strong>{rations}</strong></span>
       </header>
@@ -96,9 +96,9 @@ const MapScreen = () => {
                     style={{ clipPath: roadShape(points[i], point) }} aria-hidden="true" />
                 ))}
                 {washed && <span className="road-closed-marker" style={{ left: `${points[2].x*100}%`, top: `${points[2].y*100}%` }}
-                  title={`Closure reported Day ${washout?.day}: ${from.name} — ${to.name}`} aria-label={`Road reported closed: ${from.name} — ${to.name}`}>×</span>}
-                {threatened && !washed && <span className="road-raid-marker" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}} title={`Raiders reported Day ${raidReport?.day}; current conditions unknown`}>!</span>}
-                {patrolled && !washed && <span className="road-raid-marker road-patrol-marker" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}} title={`Rangers reported Day ${raidReport?.day}; current conditions unknown`}>✓</span>}
+                  title={`Closure reported ${dayLabel(washout?.day)}: ${from.name} — ${to.name}`} aria-label={`Road reported closed: ${from.name} — ${to.name}`}>×</span>}
+                {threatened && !washed && <span className="road-raid-marker" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}} title={`Raiders reported ${dayLabel(raidReport?.day)}; current conditions unknown`}>!</span>}
+                {patrolled && !washed && <span className="road-raid-marker road-patrol-marker" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}} title={`Rangers reported ${dayLabel(raidReport?.day)}; current conditions unknown`}>✓</span>}
                 {directions.map(({start, end, cargo}, index) => {
                   // A dated sighting at a fixed midpoint, not real movement.
                   const point = {x: from.x + dx * .5, y: from.y + dy * .5};
@@ -204,20 +204,20 @@ const MapScreen = () => {
             <small>Observed {observationDate(world.tick, c.day)} · Quantity, current position and arrival unknown</small>
           </div>
         </div>)}
-        {recentLosses.length > 0 && <div className="ledger-losses"><strong>Road watch — losses</strong>{recentLosses.slice(-8).reverse().map(l => l.kind === 'freight_loss' && <p key={l.id}>Day {l.day} · {cityName(l.from)} → {cityName(l.to)} · {GOODS[l.good]} convoy attacked; losses unknown</p>)}</div>}
+        {recentLosses.length > 0 && <div className="ledger-losses"><strong>Road watch — losses</strong>{recentLosses.slice(-8).reverse().map(l => l.kind === 'freight_loss' && <p key={l.id}>{dayLabel(l.day)} · {cityName(l.from)} → {cityName(l.to)} · {GOODS[l.good]} convoy attacked; losses unknown</p>)}</div>}
       </aside>}
       <section className="map-footer">
         <div className="map-route-info" aria-live="polite">
           {selected ? (
             <>
               <strong>{selected.name}</strong>
-              {closed ? <span className="map-warning">Closure reported Day {closureReport?.day} — passage may have changed. Check before departing.</span> :
+              {closed ? <span className="map-warning">Closure reported {dayLabel(closureReport?.day)} — passage may have changed. Check before departing.</span> :
                 route ? <span>{route.length} day(s) · {route.length} ration(s) · {Math.round(estimatedRoadRisk(player, route)*100)}% estimated ambush risk</span> :
                 <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
               {route && !closed && <span className={routeIntel?.kind === 'raiders' && routeIntel.change === 'started' ? 'map-warning' : 'map-inbound'}>
-                {routeIntel?.kind === 'raiders' || routeIntel?.kind === 'patrol' ? `${routeIntel.kind === 'patrol' ? (routeIntel.change === 'started' ? 'Rangers patrolling' : 'Patrol withdrawn') : (routeIntel.change === 'started' ? 'Raiders reported' : 'Raiders moved on')} · Day ${routeIntel.day}; current conditions unknown.` : 'Ordinary road risk; no intercepted threat report.'}
+                {routeIntel?.kind === 'raiders' || routeIntel?.kind === 'patrol' ? `${routeIntel.kind === 'patrol' ? (routeIntel.change === 'started' ? 'Rangers patrolling' : 'Patrol withdrawn') : (routeIntel.change === 'started' ? 'Raiders reported' : 'Raiders moved on')} · ${dayLabel(routeIntel.day)}; current conditions unknown.` : 'Ordinary road risk; no intercepted threat report.'}
               </span>}
-              {closureReport?.kind === 'washout' && closureReport.change === 'ended' && <span className="map-inbound">Passage reported open · Day {closureReport.day}</span>}
+              {closureReport?.kind === 'washout' && closureReport.change === 'ended' && <span className="map-inbound">Passage reported open · {dayLabel(closureReport.day)}</span>}
               {route && !closed && !canTravel && <span className="map-warning">Not enough rations for this road</span>}
               {selected.id !== player.cityId && <div className="map-market-intel">
                 <span className="map-market-specialty">Usually produces: {(ECONOMIES[selected.id]?.produces ?? []).map(g => GOODS[g]).join(', ') || 'Unknown'}</span>

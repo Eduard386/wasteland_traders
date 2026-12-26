@@ -6,6 +6,7 @@ import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../
 import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { knownCaravans } from '../lib/radio';
 import FieldDesk from './FieldDesk';
+import { displayDay } from '../lib/reportDates';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
 import { activeHarvest, endedHarvest } from '../lib/harvest';
 import { activeFire, endedFire } from '../lib/fire';
@@ -204,10 +205,10 @@ const CityScreen = () => {
         <div className="city-overlay">
           {/* Заголовок города */}
           <div className="city-header">
-            <h1 className="city-name">{currentCity.name} (Day: {world.tick})</h1>
+            <h1 className="city-name">{currentCity.name} (Day: {displayDay(world.tick)})</h1>
             <p className="city-landmark">{SETTLEMENTS[currentCity.id]?.landmark}</p>
             <div className="header-buttons">
-              <FieldDesk inCity />
+              <FieldDesk />
               <button
                 className="btn action-btn"
                 onClick={() => setScreen('map')}
