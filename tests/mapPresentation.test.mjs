@@ -39,6 +39,11 @@ test('the map displays permanent settlement specialties, not journal news or car
     assert.match(html, /1 Food or Water per day/);
     assert.match(html, /Travel \(1 day\)/);
     assert.doesNotMatch(html, /class="btn travel-btn" disabled/);
+    snapshot.player = { ...snapshot.player, inv: { food: 1, medicine: 38 } };
+    const loaded = renderToStaticMarkup(createElement(MapScreen));
+    assert.match(loaded, /2 Food or Water per day/);
+    assert.match(loaded, /need 2/);
+    assert.match(loaded, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, inv: {} };
     const noSupplies = renderToStaticMarkup(createElement(MapScreen));
     assert.match(noSupplies, /Not enough Food or Water/);
@@ -59,6 +64,13 @@ test('the map displays permanent settlement specialties, not journal news or car
     assert.match(marked, /opacity:0.61/);
     assert.doesNotMatch(marked, /Check passage|Closure reported/); // No automatic disclosure.
     assert.doesNotMatch(marked, /data-note-kind="washout"/);
+    snapshot.currentScreen='travel';
+    snapshot.trip={from,to,duration:1,departedAt:4,departureWorld:world,departureInventory:{food:3},departureReports:reports};
+    const transit=renderToStaticMarkup(createElement(MapScreen));
+    assert.match(transit,/class="journey-marker"/);
+    assert.match(transit,/Rust Town → Metal Hill/);
+    assert.match(transit,/class="btn travel-btn" disabled/);
+    assert.doesNotMatch(transit,/travel-screen/);
 
   } finally {
     await vite.close();

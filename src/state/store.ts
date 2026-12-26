@@ -4,6 +4,8 @@ import { type World, type Player, type GoodId } from '../lib/types.ts';
 import { consumeRations, rationCount } from '../lib/travel.ts';
 import { receiveJournalRadio, migrateJournal } from '../lib/journal.ts';
 import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/playerRules.ts';
+import { getRoad } from '../lib/graph.ts';
+import type { TripPresentation } from '../lib/tripPresentation.ts';
 import { expandWorld } from '../lib/migration.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
@@ -14,6 +16,7 @@ interface GameState {
   currentScreen: 'city' | 'map' | 'guards' | 'travel' | 'robbed';
   selectedCityId: string | null;
   mapNotes: MapNote[];
+  trip: TripPresentation | null;
   isRobbed: boolean;
   robbedItems: Partial<Record<GoodId, number>>;
 
@@ -52,6 +55,7 @@ export const useGameStore = create<GameState>()(
       currentScreen: 'city',
       selectedCityId: null,
       mapNotes: [],
+      trip: null,
       isRobbed: false,
       robbedItems: {},
 
@@ -62,6 +66,7 @@ export const useGameStore = create<GameState>()(
           currentScreen: 'city',
           selectedCityId: null,
           mapNotes: [],
+          trip: null,
           isRobbed: false,
           robbedItems: {}
         });
@@ -106,17 +111,20 @@ export const useGameStore = create<GameState>()(
       },
 
       setScreen: (screen) => {
-        const { world, player } = get();
+        const { world, player, currentScreen } = get();
+        if (currentScreen === 'travel' || currentScreen === 'robbed') return;
         set(screen === 'city' ? { currentScreen: screen, player: receiveJournalRadio(world, player) } : { currentScreen: screen });
       },
-      setSelectedCity: (cityId) => set({ selectedCityId: cityId }),
+      setSelectedCity: (cityId) => { if (get().currentScreen !== 'travel' && get().currentScreen !== 'robbed') set({ selectedCityId: cityId }); },
       placeNote: (kind, target, source) => {
-        const { world, mapNotes } = get();
+        const { world, mapNotes, currentScreen } = get();
+        if (currentScreen === 'travel' || currentScreen === 'robbed') return;
         const notes = placeMapNote(mapNotes, world.roads, world.tick, kind, target, source);
         if (notes !== mapNotes) set({ mapNotes: notes });
       },
       removeNote: (kind, roadId) => {
-        const { mapNotes } = get();
+        const { mapNotes, currentScreen } = get();
+        if (currentScreen === 'travel' || currentScreen === 'robbed') return;
         const notes = removeMapNote(mapNotes, kind, roadId);
         if (notes !== mapNotes) set({ mapNotes: notes });
       },
@@ -126,11 +134,19 @@ export const useGameStore = create<GameState>()(
       startTravel: (toCityId, guarded = false) => {
         const { world, currentScreen } = get();
         if (guarded ? currentScreen !== 'guards' : currentScreen !== 'city' && currentScreen !== 'map') return false;
-        const result = journey(world, get().player, toCityId, guarded);
-        if (!result) return false;
+        const player = get().player;
+        const road = getRoad(player.cityId,toCityId,world.roads);
+        const result = journey(world, player, toCityId, guarded);
+        if (!result || !road) return false;
+        const trip: TripPresentation = {
+          from: player.cityId, to: toCityId, duration: road.length, departedAt: world.tick,
+          ...(result.blockedOn !== undefined ? { blockedOn: result.blockedOn } : {}),
+          departureWorld: world, departureInventory: player.inv, departureReports: player.reports,
+        };
         set({
           world: result.world,
           player: result.player,
+          trip,
           selectedCityId: null,
           isRobbed: result.ambushed,
           robbedItems: result.stolenItems,
@@ -142,8 +158,8 @@ export const useGameStore = create<GameState>()(
       completeTravel: () => {
         const { world, player, currentScreen, isRobbed } = get();
         if (currentScreen !== 'travel') return;
-        if (isRobbed) set({ currentScreen: 'robbed' });
-        else set({ currentScreen: 'city', player: receiveJournalRadio(world, player) });
+        if (isRobbed) set({ currentScreen: 'robbed', trip: null });
+        else set({ currentScreen: 'city', trip: null, player: receiveJournalRadio(world, player) });
       },
 
       completeRobbery: () => {
@@ -161,14 +177,15 @@ export const useGameStore = create<GameState>()(
         currentScreen: state.currentScreen === 'travel' || state.currentScreen === 'robbed'
           ? state.currentScreen : 'city',
         isRobbed: state.isRobbed,
-        robbedItems: state.robbedItems
+        robbedItems: state.robbedItems,
+        trip: state.currentScreen === 'travel' ? state.trip : null
       }),
       merge: (persisted, current) => {
         const saved = persisted as Partial<GameState> | undefined;
         const world = expandWorld(saved?.world ?? current.world);
         const currentScreen = saved?.currentScreen ?? current.currentScreen;
         const player = migrateJournal(world, saved?.player ?? current.player);
-        return { ...current, ...saved, world, mapNotes: normalizeMapNotes(saved?.mapNotes, world.roads, world.tick), player: currentScreen === 'city' && world.cities.length
+        return { ...current, ...saved, world, trip: currentScreen === 'travel' ? saved?.trip ?? null : null, mapNotes: normalizeMapNotes(saved?.mapNotes, world.roads, world.tick), player: currentScreen === 'city' && world.cities.length
           ? receiveJournalRadio(world, player) : player };
       }
     }

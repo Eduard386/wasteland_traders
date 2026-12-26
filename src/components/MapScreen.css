@@ -142,3 +142,14 @@
   .map-screen { padding: 16px 12px 20px; }
   .map-screen::before { inset: 5px 5px 8px; }
 }
+
+/* Only the player's dot travels. The towns, road marks and notebook stay
+   where they are. Pointer events fall through to the map. */
+.journey-marker {
+  position: absolute; z-index: 8; width: 13px; height: 13px;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: #b44d1f; border: 2px solid #fff2c9;
+  box-shadow: 0 0 0 2px #662e18, 0 0 9px #e4a238;
+  pointer-events: none;
+}
+.map-city:disabled, .palette-token:disabled, .placed-token:disabled { cursor: default; }

@@ -1,12 +1,14 @@
 import { useContext, useState } from 'react';
 import { useGameStore } from '../state/store';
+import { deskView } from '../lib/tripPresentation';
 import { notebookPages } from '../lib/journal';
 import TravelNotebook from './TravelNotebook';
 import { AmbienceContext } from '../context/ambience';
 import './FieldDesk.css';
 
 export default function FieldDesk() {
-  const { world, player } = useGameStore();
+  const state = useGameStore();
+  const { world, player } = deskView(state.world, state.player, state.trip);
   const [pageIndex, setPageIndex] = useState(0);
   const sound = useContext(AmbienceContext);
 

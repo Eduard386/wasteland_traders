@@ -14,7 +14,8 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const bookClose = useRef<HTMLAudioElement>(null);
   const bookOpen = useRef<HTMLAudioElement>(null);
   const itemSelect = useRef<HTMLAudioElement>(null);
-  const effects = { 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect };
+  const tradeSuccess = useRef<HTMLAudioElement>(null);
+  const effects = { 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect, 'trade-success': tradeSuccess };
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   const activeEffect = useRef<AudioBufferSourceNode | null>(null);
@@ -142,6 +143,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
         bookClose.current?.pause();
         bookOpen.current?.pause();
         itemSelect.current?.pause();
+        tradeSuccess.current?.pause();
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
@@ -161,6 +163,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     <audio ref={bookClose} src={getAssetPath('notebook/book-close.mp3?v=2')} preload="auto" />
     <audio ref={bookOpen} src={getAssetPath('notebook/book-open.mp3?v=2')} preload="auto" />
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
+    <audio ref={tradeSuccess} src={getAssetPath('barter/trade-success.mp3')} preload="auto" />
     {children}
   </AmbienceContext.Provider>;
 }

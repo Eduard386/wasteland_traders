@@ -88,3 +88,67 @@ economic role, with more opportunities created by actual expenses and
 scarcity rather than arbitrary pricing. These are not player win rates.
 No-road worlds deliberately represent an extreme control, not identical
 causal event trajectories.
+
+
+## Iteration 26 — a stronger test of blind circular trading
+
+Player playtest: reached Day 66 by repeatedly visiting Rust Town, Metal Hill,
+Bottle Cap Canyon and Dusty Oasis while trading cheaply bought goods for
+expensive ones, carrying a varied inventory, ignoring route estimates and
+the journal. This exposed a gap in the original benchmark: a random policy
+is not a competent trader who deliberately ignores intelligence.
+
+Two additional baseline policies use the same local legal-offer solver and
+visited-market memory as the existing agents, but no reports, escort or
+hazard penalty: **fixed-cycle** follows Rust Town → Metal Hill → Bottle Cap
+Canyon → Dusty Oasis → Rust Town; **uninformed** chooses among adjacent
+markets based on expected trading opportunities without reading reports.
+They know usual town specialties and use local quotes, not hidden remote
+stocks. Neither is a reconstruction of the player's precise actions/seed.
+
+Paired first 100 seeds, 66 elapsed days, same horizon and policies. Old
+control is the iteration-25 rules prior to the changes below; the new
+engine uses the actual shared travel and escort rules including load cost.
+Reproduce the new run with `node scripts/simulate-players.mjs 100 66 0 8`.
+
+| Policy | Old survivors / 100 | New survivors / 100 | Old median elapsed days | New median elapsed days |
+| --- | ---: | ---: | ---: | ---: |
+| Cautious | 41 | 42 | 34.5 | 50 |
+| Aggressive (uses reports) | 52 | 46 | 66 | 59 |
+| Uninformed (adaptive route) | 26 | 10 | 28 | 21 |
+| Fixed-cycle | 12 | 1 | 28 | 19.5 |
+| Random | 0 | 0 | 9 | 9 |
+
+Changes:
+- Up to two concurrent active gangs, on different open unpatrolled roads.
+  Daily chance 5.5% + 2.2 points × strongest eligible pressure, max 32%.
+  Destination pressure weight is 0.25 + pressure^1.6; existing physical
+  traffic decays. Ordinary road risks are unchanged.
+- A raid adds half the remaining probability to 100%. Unguarded raid
+  losses target 60–95% of departure cargo value; ordinary unguarded losses
+  still target 30–60%. Guarded losses target 10–30% on a raid and 8–28%
+  otherwise. Guarded encounter probability is still 40% of solo risk.
+- Rangers follow 75% of ended raids, for 3–6 days, reducing their road's
+  risk to 35% of ordinary. Escort fee reduced to ceil(0.2 × days + 1.2 ×
+  baseline risk + 0.025 × unreserved cargo value); reserve road supplies
+  first, no hidden hazard surcharge. Existing physical freight also faces
+  the revised danger and benefits from patrols.
+- The first 24 units of non-provision cargo require one Food or Water per
+  travel day. Every additional block of up to 24 requires another per day.
+  No hard cargo cap; food/water reserves are not commercial load. Waiting
+  still costs one ration. The fee and travel preview use the identical
+  departure calculation, including blocked trips. This adds a predictable
+  operating expense to wealth accumulation rather than an arbitrary tax
+  on repeatedly visiting particular towns.
+
+This sample does not prove the optimal strategy or eliminate lucky runs.
+The intended change is to make useful information and avoiding dangerous
+corridors materially more valuable while retaining opportunities for trade.
+
+
+Independent validation: seeds 100–199, same 66-day horizon; cautious 43/100,
+aggressive 51/100, uninformed 9/100, fixed-cycle 0/100, random 0/100 survived.
+The separate 80-world × 60-day connected economy run yielded 5,233 empty
+stock slots / 230,400 (2.27%), 44,471 delivered units, and 7,556 lost units
+(previous benchmark: 2.17%, 44,942, 7,130). The connected supply network is
+still functioning; the revision has not simply disabled autonomous trade.

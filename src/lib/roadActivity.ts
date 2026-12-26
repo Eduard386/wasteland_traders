@@ -25,8 +25,11 @@ export function raidPressure(world: World, road: Road): number {
   return Math.min(12, a.trips + Math.sqrt(a.cargoValue)/2);
 }
 export function raidSpawnChance(world: World, eligible: Road[]): number {
-  return eligible.length ? Math.min(.22,.045+.014*Math.max(...eligible.map(r=>raidPressure(world,r)))) : 0;
+  return eligible.length ? Math.min(.32,.055+.022*Math.max(...eligible.map(r=>raidPressure(world,r)))) : 0;
 }
+// Concentrated, sustained traffic makes a corridor much more attractive
+// than a quiet one; idle activity still decays every day. No player targeting.
+export const raidRouteWeight = (world: World, road: Road) => .25 + Math.pow(raidPressure(world, road), 1.6);
 export function weightedChoice<T>(rng: SeededRNG, candidates: readonly T[], weight: (item:T)=>number): T | undefined {
   if(!candidates.length)return undefined;
   const weights=candidates.map(item=>Math.max(0,weight(item)));

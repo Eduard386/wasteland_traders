@@ -18,7 +18,7 @@ export function inventoryValue(inv: Inventory, market: CityMarket): number {
 
 // Расчет стоимости охраны
 export function guardCost(routeValue: number, length: number, risk: number): number {
-  return Math.ceil(length * .25 + risk * 1.5 + routeValue * .035);
+  return Math.ceil(length * .20 + risk * 1.2 + routeValue * .025);
 }
 
 // Получение всех цен товаров в городе

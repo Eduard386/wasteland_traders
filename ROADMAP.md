@@ -540,3 +540,30 @@ settlement highlights its drawing and original route. The city market
 remains immediately accessible at the right. On tablets trade flows below
 the planning surface and on narrow phones the journal sits above the map
 to avoid blocking interactive roads. No topology, travel or barter changes.
+
+
+## Iteration 26 — meaningful trading risk and travel on the map
+
+Player feedback identified a stronger blind strategy than the prior random
+baseline: circle the four northern/central towns and trade cheap/expensive
+goods without using radio intelligence. The new fixed-cycle and uninformed
+policies benchmark this case. See [BALANCE.md](BALANCE.md) for paired
+results, cargo-dependent provisions, more concentrated raider pressure,
+additional gangs, more useful patrols and revised escort price/losses.
+The player can still choose any direct road, including a known danger;
+ordinary road risks and the underlying trade prices are not arbitrarily raised.
+
+A successful Barter click plays its own short dry physical exchange
+sound, respecting Game sound and using the existing immediately triggered
+predecoded effect path. Rejected or disabled offers make no success sound.
+
+Travel no longer replaces the tabletop. The player's dot follows the
+actual road line over about 1.9 seconds for a one-day route (longer for
+longer roads). A failed crossing visibly turns back. The departing day's
+notebook and market remain in place, with map/market actions locked during
+transit; the resolved arrival and any robbery are revealed afterward.
+The existing robbery and bankruptcy presentation remains. The outcome
+and presentation metadata are persisted before movement; reload cannot
+reroll the journey, consume supplies twice or duplicate radio reception.
+Older in-transit saves without presentation data finish once without
+replaying a guessed route.

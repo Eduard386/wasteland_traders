@@ -2,6 +2,8 @@ import { useContext, useState, useEffect } from 'react';
 import { AmbienceContext } from '../context/ambience';
 import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
+import { deskView } from '../lib/tripPresentation';
+import { travelSuppliesPerDay } from '../lib/travel';
 import { GOODS, type GoodId } from '../lib/types';
 import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import { activeDrought, endedDrought } from '../lib/worldEvents';
@@ -16,7 +18,9 @@ import './GoodItem.css';
 import './CityScreen.css';
 
 const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => void }) => {
-  const { world, player, doTick, executeTrade, proposeTrade } = useGameStore();
+  const state = useGameStore();
+  const { doTick, executeTrade, proposeTrade } = state;
+  const { world, player } = deskView(state.world, state.player, state.trip);
   const sound = useContext(AmbienceContext);
   const [giveItems, setGiveItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
   const [takeItems, setTakeItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
@@ -189,6 +193,7 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
 
   const handleTrade = () => {
     if (executeTrade(giveItems, takeItems)) {
+      sound.playEffect('trade-success');
       setGiveItems({} as Record<GoodId, number>);
       setTakeItems({} as Record<GoodId, number>);
     }
@@ -317,6 +322,7 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
           {/* Player Goods (Bottom Row) */}
           <div className="inventory-section">
             <h3>Your Goods</h3>
+            {travelSuppliesPerDay(player.inv) > 1 && <p className="market-specialty">Heavy cargo: {travelSuppliesPerDay(player.inv)} Food or Water per travel day</p>}
             <div className="items-row">
               {renderInventoryItems()}
             </div>

@@ -45,3 +45,7 @@ test('all eight settlements have individual WebP city scenes and map icons', () 
     assert.ok(existsSync(new URL(`../public/assets/city_icons/icon_${id}.webp`, import.meta.url)));
   }
 });
+
+test('successful barter has its own preloaded non-musical sound asset', () => {
+  assert.ok(existsSync(new URL('../public/assets/barter/trade-success.mp3', import.meta.url)));
+});

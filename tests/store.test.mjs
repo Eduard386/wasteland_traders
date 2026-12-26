@@ -25,6 +25,13 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.equal(resolved.world.tick, 2);
   assert.equal(resolved.player.cityId, 'bottle_cap_canyon');
   assert.equal(resolved.currentScreen, 'travel');
+  assert.deepEqual([resolved.trip.from,resolved.trip.to,resolved.trip.departedAt,resolved.trip.duration],
+    ['rust_town','bottle_cap_canyon',0,2]);
+  assert.equal(resolved.trip.departureWorld.tick,0);
+  assert.deepEqual(resolved.trip.departureInventory,{water:3,food:2,ammo:8});
+  store.getState().setScreen('city');
+  assert.equal(store.getState().currentScreen,'travel');
+  assert.equal(store.getState().executeTrade({ammo:1},{food:1}),false);
   assert.equal(resolved.isRobbed, true);
   assert.equal(resolved.player.journal.at(-1).kind, 'travel');
   assert.match(resolved.player.journal.at(-1).detail, /Ambushed/);
@@ -33,11 +40,14 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.deepEqual(saved.player, resolved.player);
   assert.equal(saved.world.tick, 2);
   assert.equal(saved.currentScreen, 'travel');
+  assert.deepEqual(saved.trip, resolved.trip);
   await store.persist.rehydrate();
   assert.equal(store.getState().currentScreen, 'travel');
   assert.deepEqual(store.getState().player, resolved.player);
+  assert.deepEqual(store.getState().trip,resolved.trip);
   store.getState().completeTravel();
   assert.equal(store.getState().currentScreen, 'robbed');
+  assert.equal(store.getState().trip,null);
   store.getState().completeTravel();
   store.getState().completeRobbery();
   store.getState().completeRobbery();
@@ -156,6 +166,8 @@ test('a washed-out journey costs time and supplies, returns home and survives re
   assert.deepEqual(after.player.inv,{food:6-road.length});
   assert.equal(after.player.cityId,player.cityId);
   assert.equal(after.currentScreen,'travel');
+  assert.equal(after.trip.blockedOn,0);
+  assert.equal(after.trip.to,road.to);
   assert.equal(after.player.reports.at(-1).source,'inspection');
   assert.equal(after.player.reports.at(-1).change,'started');
   assert.match(after.player.journal.at(-1).detail,/washed out.*Returned/);

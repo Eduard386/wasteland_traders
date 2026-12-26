@@ -4,7 +4,7 @@ import { createWorldGraph, getRoad } from '../src/lib/graph.ts';
 import { expandWorld } from '../src/lib/migration.ts';
 import { stockOf } from '../src/lib/markets.ts';
 import { getAllPrices, inventoryValue } from '../src/lib/values.ts';
-import { consumeRations, rationCount, quoteGuards, resolveTrip } from '../src/lib/travel.ts';
+import { consumeRations, rationCount, quoteGuards, resolveTrip, travelSuppliesPerDay, travelSupplyCost } from '../src/lib/travel.ts';
 import { roadRisk, guardedRisk } from '../src/lib/roadThreat.ts';
 import { advanceWorld } from '../src/lib/worldEvents.ts';
 import { recordTraffic } from '../src/lib/roadActivity.ts';
@@ -165,4 +165,29 @@ test('a closure encountered on a later day also forces a return, reopening canno
   assert.equal(trip.blockedOn,1);
   assert.equal(trip.player.cityId,road.from);
   assert.equal(trip.world.tick,road.length);
+});
+
+test('large loads spend extra provisions per travel day; escort quote reserves the exact same supplies', () => {
+  assert.equal(travelSuppliesPerDay({ food: 100, water: 100, medicine: 24 }), 1);
+  assert.equal(travelSuppliesPerDay({ medicine: 25 }), 2);
+  assert.equal(travelSuppliesPerDay({ medicine: 48 }), 2);
+  assert.equal(travelSuppliesPerDay({ medicine: 48, ammo: 1 }), 3);
+  const world = makeWorld(9);
+  const safe = { ...world, roads: world.roads.map(r => ({ ...r, risk: 0 })) };
+  const player = { cityId:'rust_town', inv:{food:4,medicine:25} };
+  assert.equal(travelSupplyCost(player.inv, 2), 4);
+  const road = getRoad('rust_town','bottle_cap_canyon',safe.roads);
+  assert.equal(road.length,2);
+  assert.equal(resolveTrip(safe,{...player,inv:{...player.inv,food:3}},road.to),null);
+  assert.equal(quoteGuards(safe,{...player,inv:{...player.inv,food:3}},road.to),null);
+  const quote=quoteGuards(safe,player,road.to);
+  assert.ok(quote);
+  assert.equal(rationCount(quote.items),0);
+  for(const guarded of [false,true]) {
+    const trip=resolveTrip(safe,player,road.to,guarded);
+    assert.ok(trip);
+    assert.equal(rationCount(trip.player.inv),0);
+    assert.equal(trip.world.tick,2);
+    assert.equal(trip.player.inv.medicine,25-(guarded?quote.items.medicine??0:0));
+  }
 });

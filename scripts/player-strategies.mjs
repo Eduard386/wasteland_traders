@@ -2,12 +2,13 @@
 // They use the exact exported barter, wait, trip and bankruptcy rules.
 import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY, dailyDemand, dailyProduction, stockPrice } from '../src/lib/markets.ts';
 import { barter, canTrade, isBankrupt, journey, newGame, rest } from '../src/lib/playerRules.ts';
-import { rationCount, quoteGuards } from '../src/lib/travel.ts';
+import { rationCount, quoteGuards, travelSupplyCost } from '../src/lib/travel.ts';
 import { estimatedRoadRisk, lastWashoutReport } from '../src/lib/radio.ts';
 import { createRNG } from '../src/lib/random.ts';
 import { receiveJournalRadio } from '../src/lib/journal.ts';
 const FOOD = ['food','water'];
-export const STRATEGIES = ['cautious', 'aggressive', 'random'];
+export const STRATEGIES = ['cautious', 'aggressive', 'random', 'fixed-cycle', 'uninformed'];
+const CYCLE = ['rust_town','metal_hill','bottle_cap_canyon','dusty_oasis'];
 const qty = (inv,g)=>inv[g]??0;
 const count = inv=>Object.values(inv).reduce((a,b)=>a+b,0);
 const meanWorth = inv=>2*count(inv); // fixed basket unit index; not a live market quote
@@ -89,20 +90,22 @@ function provision(state,desired,metrics,target,forecast) {
 function plan(state,road,strategy,memory) {
   const to=side(road,state.player.cityId), reserve=strategy==='cautious'?2:1;
   const m={trades:0};
-  const forecast=forecastFor(state.player,to,state.world.tick,memory);
-  let next=provision(state,road.length+reserve,m,to,forecast);
-  if(rationCount(next.player.inv)<road.length)return null;
+  const informed=strategy!=='fixed-cycle'&&strategy!=='uninformed';
+  const forecast=forecastFor(informed?state.player:{...state.player,reports:[]},to,state.world.tick,memory);
+  let next=provision(state,travelSupplyCost(state.player.inv,road.length)+reserve,m,to,forecast);
+  if(rationCount(next.player.inv)<travelSupplyCost(next.player.inv,road.length))return null;
   for(let exchange=0;exchange<2;exchange++){
     const {world,player}=next, baseline=valueAt(player.inv,to,forecast);
     let best=null,bestValue=baseline+.1;
     for(const g of GOOD_IDS){
       const stock=stockOf(world.cityStates[player.cityId])[g];
       for(const n of [1,2,3,4,6,8,12,16,24].filter(n=>n<=stock)){
-        const offer=makeOffer(world,player,g,n,road.length+reserve,to,forecast,true);
+        const offer=makeOffer(world,player,g,n,travelSupplyCost(player.inv,road.length)+reserve,to,forecast,true);
         if(!offer)continue;
         const inv={...player.inv};
         for(const g of GOOD_IDS)inv[g]=qty(inv,g)-qty(offer.give,g)+qty(offer.take,g);
-        const worth=valueAt(inv,to,forecast);
+        if (rationCount(inv)<travelSupplyCost(inv,road.length)) continue;
+        const worth=valueAt(inv,to,forecast)-2*Math.max(0,travelSupplyCost(inv,road.length)-travelSupplyCost(player.inv,road.length));
         // Preserve diverse goods for barter and the reserve as the
         // portfolio grows; selling a crate in a full city has limited value.
         const score=worth;
@@ -117,11 +120,11 @@ function plan(state,road,strategy,memory) {
   const before=valueAt(player.inv,to,forecast);
   const charge=quote?valueAt(quote.items,to,forecast):Infinity;
   const benefit=before*risk*.45;
-  const guarded=!!quote&&rationCount(player.inv)-rationCount(quote.items)>=road.length+Math.min(reserve,1)&&charge<=benefit*(strategy==='cautious'?.72:.5);
-  const remaining=before-(guarded?charge:0)-2*road.length;
-  const score=remaining*(1-risk*(guarded?.18:strategy==='cautious'?.68:.48))-
+  const guarded=informed&&!!quote&&rationCount(player.inv)-rationCount(quote.items)>=travelSupplyCost(player.inv,road.length)+Math.min(reserve,1)&&charge<=benefit*(strategy==='cautious'?.72:.5);
+  const remaining=before-(guarded?charge:0)-2*travelSupplyCost(player.inv,road.length);
+  const score=remaining*(1-(informed?risk:0)*(guarded?.18:strategy==='cautious'?.68:.48))-
     road.length*(strategy==='cautious'?1.1:.4)-
-    (reportedClosed(player,road,world.tick)?(strategy==='cautious'?40:20):0);
+    (informed&&reportedClosed(player,road,world.tick)?(strategy==='cautious'?40:20):0);
   return {state:next,to,guarded,score,trades:m.trades};
 }
 
@@ -143,21 +146,22 @@ export function simulatePlayer(seed, strategy, horizon=60) {
       const candidates=[...roads].sort((a,b)=>a.length-b.length);
       const target=candidates.length?rng.choice(candidates):null;
       if(target){
-        state=provision(state,target.length,metrics);
-        const viable=candidates.filter(r=>r.length<=rationCount(state.player.inv));
+        state=provision(state,travelSupplyCost(state.player.inv,target.length),metrics);
+        const viable=candidates.filter(r=>travelSupplyCost(state.player.inv,r.length)<=rationCount(state.player.inv));
         const road=viable.includes(target)?target:viable[0];
         if(road){
           choice={to:side(road,state.player.cityId)};
           const goods=GOOD_IDS.filter(g=>stockOf(state.world.cityStates[state.player.cityId])[g]>0);
           if(goods.length){
-            const offer=makeOffer(state.world,state.player,rng.choice(goods),rng.int(1,4),road.length);
-            if(offer){const next=barter(state.world,state.player,offer.give,offer.take);if(next){state=next;metrics.trades++;}}
+            const offer=makeOffer(state.world,state.player,rng.choice(goods),rng.int(1,4),travelSupplyCost(state.player.inv,road.length));
+            if(offer){const next=barter(state.world,state.player,offer.give,offer.take);if(next&&rationCount(next.player.inv)>=travelSupplyCost(next.player.inv,road.length)){state=next;metrics.trades++;}}
           }
           guarded=!!quoteGuards(state.world,state.player,choice.to)&&rng.bool(.2);
         }
       }
     }else{
-      const alternatives=roads.map(road=>plan(state,road,strategy,memory)).filter(Boolean).sort((a,b)=>b.score-a.score);
+      const eligible=strategy==='fixed-cycle'?roads.filter(r=>side(r,player.cityId)===CYCLE[(CYCLE.indexOf(player.cityId)+1)%CYCLE.length]):roads;
+      const alternatives=eligible.map(road=>plan(state,road,strategy,memory)).filter(Boolean).sort((a,b)=>b.score-a.score);
       if(alternatives.length){
         const best=alternatives[0];state=best.state;choice=best;guarded=best.guarded;metrics.trades+=best.trades;
       }

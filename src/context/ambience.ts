@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-export type GameEffect = 'page-turn' | 'book-close' | 'book-open' | 'item-select';
+export type GameEffect = 'page-turn' | 'book-close' | 'book-open' | 'item-select' | 'trade-success';
 
 export const AmbienceContext = createContext({
   enabled: false,

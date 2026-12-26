@@ -216,7 +216,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   assert.deepEqual(heard.journal.map(e => [e.day, e.report.id, e.report.day]), [[6, start.id, 5]]);
   assert.match(journalNewsGroups(world, heard.journal, from)[0].lines[0],
     /^Report from Day 6: Rangers defeated the raider gang.*The risk of attack is lower while they remain\.$/);
-  assert.equal(estimatedRoadRisk(heard, road), road.risk * .55);
+  assert.equal(estimatedRoadRisk(heard, road), road.risk * .35);
   assert.equal(receiveJournalRadio(world, heard), heard);
   assert.equal(receiveJournalRadio({ ...world, tick: 7 }, heard), heard);
   // Older saves may hold an intercepted report that never became a notebook entry.

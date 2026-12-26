@@ -45,10 +45,12 @@ an opportunity which still requires time, resources, and an actual trade.
 
 ## Implemented: raiders
 
-- When none are active or just ended, a 16% daily spawn chance chooses an
-  open road. Raiders stay 3–6 days; the exact end date is not shown.
-- Effective solo traveller hazard equals base risk + 35% of the remaining
-  probability to 100%. The same hazard applies in either direction.
+- Up to two gangs can occupy different open, unpatrolled roads at once.
+  Recent traffic determines which corridors attract gangs; see below.
+  Raiders stay 4–7 days; the exact end date is not shown.
+- Effective solo traveller hazard equals base risk + 50% of the remaining
+  probability to 100%. The same hazard applies in either direction;
+  ordinary road risks are unchanged.
 - NPC basic escorts multiply this risk by 0.55; hired player escorts by 0.4.
   Each NPC freight leg rolls once at departure; player trips roll at
   departure, including trips lasting multiple days.
@@ -177,9 +179,9 @@ intercepted observations. Original event artwork and audio remain planned.
 
 ## Ranger patrols and bidirectional risk reports
 
-When a raid ends, a seeded ranger victory may secure that road for 2–4 days.
+When a raid ends, a seeded ranger victory (75% chance) may secure that road for 3–6 days.
 While occupied, the road cannot receive a new raid and its actual ambush
-risk is 55% of its normal value (both directions, freight and solo trader).
+risk is 35% of its normal value (both directions, freight and solo trader).
 Withdrawal restores baseline danger without refunding lost cargo. Both
 the patrol and its withdrawal create local broadcast reports; until received,
 player estimates can lag behind actual conditions. No guarantee of safety.
@@ -261,10 +263,10 @@ with their actual dates. Freight still waits physically at blocked edges.
 The real activity of both players and freight accumulates per undirected
 road on actual departure / first open movement. Daily memory decay (25%)
 causes unused routes to lose attractiveness. The new raid spawn chance is
-4.5% plus 1.4 percentage points per maximum eligible corridor pressure
-(trips + half the square root of cargo value, capped at 12; maximum 22%).
-A raid chooses a road weighted by recent pressure plus a small background
-weight; no patrol or closed road is eligible. Actual risk increases only
+5.5% plus 2.2 percentage points per maximum eligible corridor pressure
+(trips + half the square root of cargo value, capped at 12; maximum 32%).
+A raid chooses a road with weight 0.25 + pressure^1.6; no patrolled,
+already raided or closed road is eligible, and at most two gangs coexist. Actual risk increases only
 when a raid occurs. The player learns it through the same local reports,
 not hidden live activity. Ordinary road hazards were reduced; an active
 raid still raises probability and conditional loss substantially.

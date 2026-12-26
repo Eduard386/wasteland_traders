@@ -9,6 +9,13 @@ import { GOODS, type GoodId, type Inventory, type Player, type World } from './t
 
 export const rationCount = (inv: Inventory) => (inv.water ?? 0) + (inv.food ?? 0);
 
+// A loaded caravan needs more carriers, provisions and upkeep on the road.
+// The first 24 units of non-provision cargo travel at the ordinary rate.
+// Extra food/water are reserves, not commercial load; waiting in town is unchanged.
+export const cargoUnits = (inv: Inventory) => (inv.fuel ?? 0) + (inv.ammo ?? 0) + (inv.scrap ?? 0) + (inv.medicine ?? 0);
+export const travelSuppliesPerDay = (inv: Inventory) => 1 + Math.floor(Math.max(0, cargoUnits(inv) - 1) / 24);
+export const travelSupplyCost = (inv: Inventory, days: number) => travelSuppliesPerDay(inv) * days;
+
 // A journey reserves all rations at departure. Waiting uses the same rule.
 export function consumeRations(inv: Inventory, days: number, seed: number, tick: number): Inventory | null {
   if (!Number.isInteger(days) || days < 1 || rationCount(inv) < days) return null;
@@ -34,7 +41,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
   if (!road || !market) return null;
-  const cargo = consumeRations(player.inv, road.length, world.seed, world.tick);
+  const cargo = consumeRations(player.inv, travelSupplyCost(player.inv, road.length), world.seed, world.tick);
   if (!cargo) return null;
   const risk = estimatedRoadRisk(player, road);
   const cargoValue = inventoryValue(cargo, market);
@@ -68,7 +75,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
   if (!road || !market || !world.cityStates[target]) return null;
-  const inv = consumeRations(player.inv, road.length, world.seed, world.tick);
+  const inv = consumeRations(player.inv, travelSupplyCost(player.inv, road.length), world.seed, world.tick);
   if (!inv) return null;
   let guardPayment: Inventory = {};
   if (guarded) {
@@ -89,8 +96,8 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     const prices = getAllPrices(market);
     // Variable loss size from the same seeded encounter; escorts limit damage.
     const raid = !!activeRaid(world, road);
-    const severity = guarded ? (raid ? .20 : .10) + .20 * roll.next()
-      : raid ? .45 + .40 * roll.next() : .30 + .30 * roll.next();
+    const severity = guarded ? (raid ? .10 : .08) + .20 * roll.next()
+      : raid ? .60 + .35 * roll.next() : .30 + .30 * roll.next();
     const targetValue = Math.floor(inventoryValue(inv, market) * severity);
     const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
     let stolenValue = 0;

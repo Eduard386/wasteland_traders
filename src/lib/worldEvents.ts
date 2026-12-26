@@ -1,10 +1,10 @@
 import { createRNG } from './random.ts';
-import { decayTraffic, raidPressure, raidSpawnChance, weightedChoice } from './roadActivity.ts';
+import { decayTraffic, raidRouteWeight, raidSpawnChance, weightedChoice } from './roadActivity.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
 import { advanceHarvest } from './harvest.ts';
 import { advanceFires } from './fire.ts';
-import { activePatrol } from './roadThreat.ts';
+import { activePatrol, activeRaid } from './roadThreat.ts';
 import { publishMarketRumors } from './marketRumors.ts';
 import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
@@ -67,15 +67,15 @@ function createWashout(world: World): WashoutEvent | undefined {
 }
 
 function createRaid(world: World): RaidEvent | undefined {
-  const open = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road));
+  const open = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
   if (!open.length) return undefined;
   const rng = createRNG(world.seed, world.tick, 'event:raiders');
-  const road = weightedChoice(rng, open, r => .25 + raidPressure(world,r));
+  const road = weightedChoice(rng, open, r => raidRouteWeight(world,r));
   if (!road) return undefined;
   return {
     id: `raiders:${world.tick}:${[road.from, road.to].sort().join(':')}`,
     kind: 'raiders', from: road.from, to: road.to,
-    startsAt: world.tick, endsAt: world.tick + rng.int(3, 7)
+    startsAt: world.tick, endsAt: world.tick + rng.int(4, 8)
   };
 }
 
@@ -115,11 +115,11 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
   // The reduction applies to NPCs and players before any broadcast is heard.
   for (const raid of events.filter((e): e is RaidEvent => e.kind === 'raiders' && e.endsAt === tick)) {
     const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);
-    if (rng.bool(.55)) events.push({ kind: 'patrol', id: `patrol:${raid.id}`,
-      from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(2, 5) });
+    if (rng.bool(.75)) events.push({ kind: 'patrol', id: `patrol:${raid.id}`,
+      from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(3, 7) });
   }
-  if (!events.some(event => event.kind === 'raiders') &&
-      createRNG(world.seed, tick, 'event:spawn:raiders').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road))))) {
+  if (events.filter(event => event.kind === 'raiders' && event.endsAt > tick).length < 2 &&
+      createRNG(world.seed, tick, 'event:spawn:raiders').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road) && !activeRaid(nextWorld, road))))) {
     const raid = createRaid(nextWorld);
     if (raid) events.push(raid);
   }
