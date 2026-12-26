@@ -189,3 +189,30 @@ broadcast sightings (55.2%); at Rust Town 2,569 of 4,717 incident departures
 were locally available (54.5%). The simulation also generated 130 ranger
 patrols and 379 patrol road-days. Actual observations still require the
 player to intercept while within range. All 55 rule tests pass.
+
+## Iteration 12 — warehouse fires and irreversible inventory loss
+
+A seeded ignition affects a real shared warehouse (food and medicine,
+or fuel and ammunition), destroying 50–75% of its reserves immediately
+(rounded up). A fire consumes 4–6 actual water units over subsequent
+days; an uncovered requirement leaves the warehouse burning and removes
+25% of the remaining affected stock each day. There is no predetermined
+end date, automatic restoration, or second random damage roll. Fire demand
+changes water quotes and NPC freight orders. The affected city suspends
+new exports of burning goods. The local market shows actual losses and
+outstanding water demand, with a smoke-toned background; distant players
+learn only by intercepting local onset/containment broadcasts.
+
+A fire can interact with drought, washouts, sickness and workshop failures:
+less water means longer fires, destroyed medicine can worsen illness,
+and interruptions to freight can compound shortages. Player barter and NPC
+deliveries contribute to containment through the same stock system.
+
+Simulation (50 seeds × 60 days in each mode, without a player): connected
+worlds had 228 fires, 223 contained, 261 burning city-days, 3,049 units
+destroyed and 1,221 water used. Isolated worlds had 169 fires, 141 contained,
+999 burning city-days, 3,902 units destroyed and 784 water used. The
+different incident counts reflect the one-active-fire limit, not a change
+in ignition probability. All 62 rule tests pass. Parameters are provisional;
+dedicated fire artwork and sound are deferred. Next: a favorable cause
+that creates productive capacity and trade opportunities instead of free wealth.

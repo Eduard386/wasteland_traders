@@ -105,3 +105,8 @@
 .city-sickness-severe { background-color: #8c9c87; }
 .clinic-news { display: flex; flex-direction: column; gap: 3px; color: #e5e8cc; border-color: #a6b981; background: #222c20f2; }
 .clinic-news.world-news-ended { color: #c1dbba; border-color: #789b72; }
+
+/* Smoke and ember tones change the actual affected location, not remote cities. */
+.city-fire { background-blend-mode: multiply; background-color: #b78c72; }
+.fire-news { display: flex; flex-direction: column; gap: 3px; border-color: #d88b55; color: #ffdfbd; background: #392219f2; }
+.fire-news.world-news-ended { color: #c1dbba; border-color: #789b72; background: #18231aef; }

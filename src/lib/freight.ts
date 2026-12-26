@@ -1,6 +1,7 @@
 import { getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { activeEpidemic, transmitAtArrival } from './epidemic.ts';
+import { activeFire } from './fire.ts';
 import { activeBreakdown } from './industry.ts';
 import { roadRisk, freightRisk } from './roadThreat.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
@@ -141,17 +142,18 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
     let best: { destination: string; good: GoodId; quantity: number; score: number; route: Route } | undefined;
     const offlineGood = activeBreakdown(world, origin)?.good;
     for (const good of GOOD_IDS) {
-      if (good === offlineGood) continue; // retain local reserves during the outage
+      if (good === offlineGood || activeFire(world, origin)?.goods.includes(good)) continue; // retain local reserves during the outage
       if (dailyProduction(origin, good) <= dailyDemand(origin, good)) continue;
       const available = sourceStock[good] - EXPORT_RESERVE_DAYS * dailyDemand(origin, good)
-        - (good === 'scrap' ? originState.repairParts ?? 0 : good === 'medicine' ? 2 * (originState.clinicDemand ?? 0) : 0);
+        - (good === 'scrap' ? originState.repairParts ?? 0 : good === 'medicine' ? 2 * (originState.clinicDemand ?? 0) : good === 'water' ? originState.fireWater ?? 0 : 0);
       if (available <= 0) continue;
       for (const destination of ids) {
         if (destination === origin) continue;
         const demand = dailyDemand(destination, good);
         const repairDemand = good === 'scrap' ? cityStates[destination].repairParts ?? 0 : 0;
         const clinicReserve = good === 'medicine' ? 3 * (cityStates[destination].clinicDemand ?? 0) : 0;
-        const deficit = TARGET_RESERVE_DAYS * demand + repairDemand + clinicReserve
+        const fireDemand = good === 'water' ? cityStates[destination].fireWater ?? 0 : 0;
+        const deficit = TARGET_RESERVE_DAYS * demand + repairDemand + clinicReserve + fireDemand
           - stockOf(cityStates[destination])[good] - (incoming.get(key(destination, good)) ?? 0);
         if (deficit <= 0) continue;
         const path = route(origin, destination);

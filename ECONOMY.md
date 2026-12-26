@@ -85,3 +85,16 @@ exporter retains two extra clinic days (four units). Other goods still
 use ordinary stock pricing, except existing workshop repair demand.
 Trade and deliveries enter the same warehouses and can fund treatment on
 a following day. No stock is created by the event or its recovery.
+
+## Emergency water demand and warehouse loss
+
+Fire destroys actual warehouse stock rather than imposing a price multiplier.
+The city's outstanding containment water is subtracted from available water
+for pricing (as with repair parts), added to freight destination targets and
+retained by water exporters. Fire updates occur before industry, clinic,
+normal production and freight; actual water supplied by barter or a caravan
+is available on the next day. A fire does not interrupt unrelated exports,
+but affected goods cannot be newly dispatched until containment. Existing
+caravans continue following their normal routes. Fire can compound existing
+drought or epidemic scarcity. Water spent and goods destroyed are never
+refunded. Price quotes preserve stock-boundary symmetry.

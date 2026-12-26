@@ -6,8 +6,9 @@ import { getRoad } from '../lib/graph';
 import { rationCount } from '../lib/travel';
 import { GOOD_IDS, ECONOMIES, stockOf } from '../lib/markets';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
-import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport } from '../lib/radio';
+import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport, lastFireReport } from '../lib/radio';
 import FieldDesk from './FieldDesk';
+import { activeFire } from '../lib/fire';
 import { activeEpidemic } from '../lib/epidemic';
 import { activeBreakdown } from '../lib/industry';
 import './MapScreen.css';
@@ -131,7 +132,11 @@ const MapScreen = () => {
             const outbreakReport = lastEpidemicReport(player, city.id);
             const knownOutbreak = city.id === player.cityId ? activeEpidemic(world, city.id) :
               outbreakReport?.kind === 'epidemic' && outbreakReport.change === 'started' ? outbreakReport : undefined;
+            const fireReport = lastFireReport(player, city.id);
+            const knownFire = city.id === player.cityId ? activeFire(world, city.id) :
+              fireReport?.kind === 'fire' && fireReport.change === 'started' ? fireReport : undefined;
             const eventLabels = [
+              knownFire ? `Fire${city.id !== player.cityId ? ` · D${fireReport?.day}` : ''}` : null,
               knownOutbreak ? `Sickness${city.id !== player.cityId ? ` · D${outbreakReport?.day}` : ''}` : null,
               drought ? city.id === player.cityId ? 'Drought' : `Drought · D${droughtReport?.day}` : null,
               knownFailure ? `${GOODS[knownFailure.good]} halted${city.id !== player.cityId ? ` · D${failureReport?.day}` : ''}` : null,

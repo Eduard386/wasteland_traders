@@ -32,19 +32,19 @@ export function dailyProduction(cityId: string, good: GoodId): number {
 
 // Price is in the old game's barter units. Relative supply, not a random
 // tier roll, determines price. A quote is evaluated for each unit traded.
-export function stockPrice(cityId: string, good: GoodId, count: number, repairParts = 0, clinicDemand = 0): 1 | 2 | 4 {
+export function stockPrice(cityId: string, good: GoodId, count: number, repairParts = 0, clinicDemand = 0, fireWater = 0): 1 | 2 | 4 {
   const demand = dailyDemand(cityId, good) + (good === 'medicine' ? clinicDemand : 0);
   // Repair parts compete with ordinary demand; they are NOT phantom goods.
   // Price counts stock remaining after the outstanding one-time requirement.
-  const available = good === 'scrap' ? Math.max(0, count - repairParts) : count;
+  const available = Math.max(0, count - (good === 'scrap' ? repairParts : good === 'water' ? fireWater : 0));
   return available <= 3 * demand ? 4 : available >= 10 * demand ? 1 : 2;
 }
 
-export function marketFromStock(cityId: string, stock: Stock, repairParts = 0, clinicDemand = 0): CityMarket {
+export function marketFromStock(cityId: string, stock: Stock, repairParts = 0, clinicDemand = 0, fireWater = 0): CityMarket {
   return {
     mode: 'STOCK',
-    cheap: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts, clinicDemand) === 1),
-    exp: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts, clinicDemand) === 4),
+    cheap: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts, clinicDemand, fireWater) === 1),
+    exp: GOOD_IDS.filter(good => stockPrice(cityId, good, stock[good], repairParts, clinicDemand, fireWater) === 4),
   };
 }
 
@@ -72,9 +72,9 @@ export function stockOf(state: CityState): Stock {
   });
 }
 
-export function withStock(state: CityState, stock: Stock, tick = state.updatedAtTick, repairParts = state.repairParts ?? 0, clinicDemand = state.clinicDemand ?? 0): CityState {
-  return { cityId: state.cityId, stock, market: marketFromStock(state.cityId, stock, repairParts, clinicDemand),
-    updatedAtTick: tick, ...(repairParts > 0 ? { repairParts } : {}), ...(clinicDemand > 0 ? { clinicDemand } : {}) };
+export function withStock(state: CityState, stock: Stock, tick = state.updatedAtTick, repairParts = state.repairParts ?? 0, clinicDemand = state.clinicDemand ?? 0, fireWater = state.fireWater ?? 0): CityState {
+  return { cityId: state.cityId, stock, market: marketFromStock(state.cityId, stock, repairParts, clinicDemand, fireWater),
+    updatedAtTick: tick, ...(repairParts > 0 ? { repairParts } : {}), ...(clinicDemand > 0 ? { clinicDemand } : {}), ...(fireWater > 0 ? { fireWater } : {}) };
 }
 
 export function ensureEconomy(world: World): World {
@@ -83,8 +83,10 @@ export function ensureEconomy(world: World): World {
     const failure = world.events?.find(e => e.kind === 'breakdown' && e.cityId === city.id && e.endsAt === null);
     const repairParts = failure?.kind === 'breakdown' ? failure.remainingParts : 0;
     const clinicDemand = world.events?.some(e => e.kind === 'epidemic' && e.cityId === city.id && e.endsAt === null) ? CLINIC_DEMAND : 0;
+    const fire = world.events?.find(e => e.kind === 'fire' && e.cityId === city.id && e.endsAt === null);
+    const fireWater = fire?.kind === 'fire' ? fire.remainingWater : 0;
     const existing = state ?? initialCityState(city.id, world.seed, world.tick);
-    return [city.id, withStock(existing, stockOf(existing), existing.updatedAtTick, repairParts, clinicDemand)];
+    return [city.id, withStock(existing, stockOf(existing), existing.updatedAtTick, repairParts, clinicDemand, fireWater)];
   }));
   return { ...world, cityStates };
 }
@@ -119,7 +121,7 @@ export function dailyStockUpdate(state: CityState, tick: number, drought: boolea
 export function quoteItem(state: CityState, good: GoodId, count: number, side: 'buy' | 'sell'): number {
   const stock = stockOf(state)[good];
   let value = 0;
-  for (let i = 0; i < count; i++) value += stockPrice(state.cityId, good, side === 'buy' ? stock - i : stock + i + 1, state.repairParts ?? 0, state.clinicDemand ?? 0);
+  for (let i = 0; i < count; i++) value += stockPrice(state.cityId, good, side === 'buy' ? stock - i : stock + i + 1, state.repairParts ?? 0, state.clinicDemand ?? 0, state.fireWater ?? 0);
   return value;
 }
 

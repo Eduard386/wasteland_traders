@@ -7,6 +7,7 @@ import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { knownCaravans } from '../lib/radio';
 import FieldDesk from './FieldDesk';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
+import { activeFire, endedFire } from '../lib/fire';
 import { activeBreakdown, endedBreakdown } from '../lib/industry';
 import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
@@ -162,6 +163,9 @@ const CityScreen = () => {
   const outbreak = activeEpidemic(world, currentCity.id);
   const reliefFromSickness = endedEpidemic(world, currentCity.id);
 
+  const fire = activeFire(world, currentCity.id);
+  const fireRelief = endedFire(world, currentCity.id);
+
   const giveValue = tradeValue(giveItems, 'sell');
   const takeValue = tradeValue(takeItems, 'buy');
 
@@ -193,7 +197,7 @@ const CityScreen = () => {
     >
       {/* Фон города */}
       <div
-        className={`city-background ${outbreak ? "city-sickness" : ""} ${outbreak && outbreak.severity >= 4 ? "city-sickness-severe" : ""}`}
+        className={`city-background ${outbreak ? "city-sickness" : ""} ${outbreak && outbreak.severity >= 4 ? "city-sickness-severe" : ""} ${fire ? "city-fire" : ""}`}
         style={{
           backgroundImage: `url(${getCityImage(currentCity.id)})`
         }}
@@ -246,6 +250,14 @@ const CityScreen = () => {
             <strong>{outbreak ? `Clinic overwhelmed · ${outbreak.severity >= 4 ? 'Severe outbreak' : 'Outbreak'}` : 'Clinic quiet again'}</strong>
             <span>{outbreak ? 'Shutters are closed. Workers are absent; local output is reduced.' : 'Workers are returning. Empty shelves will take time to refill.'}</span>
             {outbreak && <span>Clinic needs Medicine ×2 each day · {outbreak.startsAt === world.tick ? 'New cases reported' : `Last treatment: ${outbreak.treatedToday}/2 supplied`} · Stock: {stock?.medicine ?? 0}. Traders can supply the clinic through barter.</span>}
+          </div>}
+
+          {(fire || fireRelief) && <div className={`world-news fire-news ${fireRelief ? 'world-news-ended' : ''}`} role="status">
+            <strong>{fire ? 'Warehouse burning' : 'Fire extinguished'} · {(fire ?? fireRelief)!.goods.map(g => GOODS[g]).join(', ')}</strong>
+            <span>Destroyed: {(fire ?? fireRelief)!.goods.map(g => `${GOODS[g]} ×${(fire ?? fireRelief)!.destroyed[g] ?? 0}`).join(', ')}.</span>
+            <span>{fire
+              ? `Fire crews need Water ×${fire.remainingWater} more · Stock: ${stock?.water ?? 0}. Until contained, supplies keep burning and exports stop. Sell water here to help.`
+              : 'The fire is out, but lost supplies must be replaced through production and imports.'}</span>
           </div>}
 
           {/* Market Goods (Top Row) */}

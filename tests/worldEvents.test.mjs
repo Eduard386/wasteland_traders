@@ -6,6 +6,7 @@ import {
   activeDrought, endedDrought, advanceWorld, initializeEvents,
   activeWashout, endedWashout, isRoadClosed,
 } from '../src/lib/worldEvents.ts';
+import { advanceFires } from '../src/lib/fire.ts';
 import { activeEpidemic } from '../src/lib/epidemic.ts';
 import { resolveTrip, quoteGuards } from '../src/lib/travel.ts';
 
@@ -44,13 +45,14 @@ test('initial cause is reproducible, local, persists, and ends without magically
     const saved = JSON.stringify(world);
     while (world.tick < event.endsAt) {
       assert.deepEqual(activeDrought(world), event);
-      const before = world.cityStates[event.cityId];
+
       const next = advanceWorld(world);
       assert.equal(next.tick, world.tick + 1);
       assert.deepEqual(next, advanceWorld(JSON.parse(JSON.stringify(world))));
       // Concurrent epidemics also reduce local production. Verify the combined
       // drought and labour effects rather than assuming independent stock rolls.
-      const expected = dailyStockUpdate(before, next.tick, next.tick < event.endsAt, undefined, activeEpidemic(next, event.cityId)?.severity);
+      const afterFire = advanceFires({...world, tick: next.tick, events: world.events.filter(e => e.endsAt === null || e.endsAt >= next.tick)}).cityStates[event.cityId];
+      const expected = dailyStockUpdate(afterFire, next.tick, next.tick < event.endsAt, undefined, activeEpidemic(next, event.cityId)?.severity);
       for (const good of ['water', 'food']) assert.equal(next.cityStates[event.cityId].stock[good], expected.stock[good]);
       world = next;
     }
@@ -76,7 +78,8 @@ test('expiry restores normal production, not lost reserves', () => {
   const event = activeDrought(eventWorld);
   const expiring = { ...eventWorld, tick: event.endsAt - 1 };
   const next = advanceWorld(expiring);
-  const expected = dailyStockUpdate(expiring.cityStates[event.cityId], next.tick, false, undefined, activeEpidemic(next, event.cityId)?.severity);
+  const afterFire = advanceFires({...expiring, tick: next.tick, events: expiring.events.filter(e => e.endsAt === null || e.endsAt >= next.tick)}).cityStates[event.cityId];
+  const expected = dailyStockUpdate(afterFire, next.tick, false, undefined, activeEpidemic(next, event.cityId)?.severity);
   for (const good of ['water', 'food']) assert.equal(next.cityStates[event.cityId].stock[good], expected.stock[good]);
   assert.equal(activeDrought(next), undefined);
 });

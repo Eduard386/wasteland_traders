@@ -1,6 +1,7 @@
 import { createRNG } from './random.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
+import { advanceFires } from './fire.ts';
 import { activePatrol } from './roadThreat.ts';
 import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
@@ -119,7 +120,7 @@ export function advanceWorld(world: World): World {
     if (raid) events.push(raid);
   }
   nextWorld.washoutIntroduced = true;
-  nextWorld = advanceEpidemics(advanceIndustry(nextWorld));
+  nextWorld = advanceEpidemics(advanceIndustry(advanceFires(nextWorld)));
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
   }

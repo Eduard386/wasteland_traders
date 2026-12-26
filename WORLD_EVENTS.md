@@ -179,3 +179,25 @@ risk is 55% of its normal value (both directions, freight and solo trader).
 Withdrawal restores baseline danger without refunding lost cargo. Both
 the patrol and its withdrawal create local broadcast reports; until received,
 player estimates can lag behind actual conditions. No guarantee of safety.
+
+## Warehouse fire: destructive shock and resource-dependent containment
+
+On an eligible day a seeded 8% roll may ignite one warehouse in the world.
+Candidates have at least one unit in either the food/medicine or fuel/ammo
+warehouse. One seeded 50–75% loss rate applies to both stored goods,
+rounded up to whole units. The ignition creates a 4–6 unit one-time water
+requirement proportional to the rate. Starting the following day, available
+water contributes to containment before workshop/clinic use and ordinary
+production. If the outstanding requirement is not fully met, 25% (rounded up)
+of each affected stored good burns that day. Once it is met, burning stops.
+No additional random roll determines loss or containment. Recovery never
+returns destroyed goods; existing production, trade and imports rebuild stock.
+
+Burning goods cannot be newly exported; other trades and production still
+operate. Emergency water demand affects prices and freight. Drought and
+road closures can prolong fires; lost medicine and water can compound an
+epidemic's treatment shortage. One fire at a time is an initial balance limit.
+The city notice displays accumulated losses and remaining water, while
+neighboring towns can intercept dated onset and extinction reports describing
+affected goods but not precise inventories, water requirements, or end dates.
+The map relies on these observations for distant fires.

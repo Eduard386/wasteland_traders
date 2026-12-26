@@ -24,7 +24,9 @@ export function publishRadio(world: World): World {
           ? { ...timing, kind: event.kind, change, cityId: event.cityId, good: event.good, partsRequired: event.partsRequired }
           : event.kind === 'epidemic'
             ? { ...timing, kind: event.kind, change, cityId: event.cityId, ...(event.sourceCityId ? { sourceCityId: event.sourceCityId } : {}) }
-            : { ...timing, kind: event.kind, change, from: event.from, to: event.to };
+            : event.kind === 'fire'
+              ? { ...timing, kind: event.kind, change, cityId: event.cityId, goods: [...event.goods] }
+              : { ...timing, kind: event.kind, change, from: event.from, to: event.to };
       reports.set(id, report);
     }
   }
@@ -104,6 +106,11 @@ export function lastEpidemicReport(player: Player, cityId: string) {
     .sort((a,b) => b.day - a.day)[0];
 }
 
+export function lastFireReport(player: Player, cityId: string) {
+  return (player.reports ?? []).filter(r => r.kind === 'fire' && r.cityId === cityId)
+    .sort((a,b) => b.day - a.day)[0];
+}
+
 export function lastWashoutReport(player: Player, road: Pick<Road, 'from' | 'to'>) {
   return (player.reports ?? []).filter(r => r.kind === 'washout' && sameRoad(r,road))
     .sort((a,b) => b.day - a.day || Number(b.source === 'inspection') - Number(a.source === 'inspection'))[0];
@@ -143,6 +150,9 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'epidemic') return r.change === 'started'
     ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic is overflowing. Medicine is urgently needed; workshops are short of hands.${r.sourceCityId ? ` Cases followed the arrival of a convoy.` : ''}` }
     : { title: `Clinic quiet again · ${name(r.cityId)}`, detail: 'The outbreak has subsided. Workers are returning; depleted warehouses still need to recover.' };
+  if (r.kind === 'fire') return r.change === 'started'
+    ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `${r.goods.map(g => GOODS[g]).join(' and ')} stocks are burning. Water is urgently needed. Local exports of affected goods have stopped.` }
+    : { title: `Fire extinguished · ${name(r.cityId)}`, detail: 'The flames are out. Destroyed supplies are gone; production and imports must rebuild reserves.' };
   const road = `${name(r.from)} — ${name(r.to)}`;
   if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,
     detail: `Reported cargo: ${GOODS[r.good]}. Quantity and arrival are unconfirmed.` };

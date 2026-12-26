@@ -12,8 +12,8 @@ if (![seeds, days].every(n => Number.isSafeInteger(n) && n > 0)) {
 }
 const { cities, roads } = createWorldGraph();
 const counts = {
-  freight: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0 },
-  isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0 },
+  freight: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0, fires: 0, extinguished: 0, burningDays: 0, burnedUnits: 0, fireWaterUsed: 0, burningAtEnd: 0 },
+  isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0, fires: 0, extinguished: 0, burningDays: 0, burnedUnits: 0, fireWaterUsed: 0, burningAtEnd: 0 },
 };
 for (let seed = 0; seed < seeds; seed++) {
   for (const mode of ['freight', 'isolated']) {
@@ -21,6 +21,7 @@ for (let seed = 0; seed < seeds; seed++) {
     let world = initializeEvents({ seed, tick: 0, cities, roads: mode === 'freight' ? roads : [], cityStates: {} }, cities[0].id);
     for (let day = 0; day < days; day++) {
       const previous = world.events?.find(e => e.kind === 'breakdown');
+      const previousFire = world.events?.find(e => e.kind === 'fire');
       world = advanceWorld(world);
       const failure = world.events?.find(e => e.kind === 'breakdown');
       if (failure) {
@@ -42,11 +43,20 @@ for (let seed = 0; seed < seeds; seed++) {
           if (event.startsAt < world.tick && event.treatedToday < 2) metrics.untreatedDays++;
         }
       }
+      const fire = world.events.find(e => e.kind === 'fire');
+      if (fire) {
+        const prior = previousFire?.id === fire.id ? previousFire : undefined;
+        if (fire.startsAt === world.tick) metrics.fires++;
+        if (fire.endsAt === world.tick) metrics.extinguished++;
+        else metrics.burningDays++;
+        for (const good of fire.goods) metrics.burnedUnits += (fire.destroyed[good] ?? 0) - (prior?.destroyed[good] ?? 0);
+        metrics.fireWaterUsed += (prior?.remainingWater ?? fire.waterRequired) - fire.remainingWater;
+      }
       for (const state of Object.values(world.cityStates)) for (const good of GOOD_IDS) {
         const quantity = state.stock[good];
         metrics.slots++;
         if (quantity === 0) metrics.empty++;
-        const price = stockPrice(state.cityId, good, quantity, state.repairParts ?? 0, state.clinicDemand ?? 0);
+        const price = stockPrice(state.cityId, good, quantity, state.repairParts ?? 0, state.clinicDemand ?? 0, state.fireWater ?? 0);
         if (price === 4) metrics.dear++;
         if (price === 1) metrics.cheap++;
       }
@@ -54,6 +64,7 @@ for (let seed = 0; seed < seeds; seed++) {
       metrics.lostUnits += world.freightLosses.filter(l => l.tick === world.tick).reduce((sum,l) => sum + l.quantity, 0);
       metrics.delayedCaravanDays += world.caravans.filter(c => caravanDelayed(world, c, r => isRoadClosed(world, r))).length;
     }
+    if (world.events?.some(e => e.kind === 'fire' && e.endsAt === null)) metrics.burningAtEnd++;
     metrics.affectedAtEnd += world.events?.filter(e => e.kind === 'epidemic' && e.endsAt === null).length ?? 0;
     if (world.events?.some(e => e.kind === 'breakdown' && e.endsAt === null)) metrics.unrepairedAtEnd++;
   }

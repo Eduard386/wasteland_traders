@@ -41,6 +41,7 @@ export interface CityState {
   stock?: Stock; // absent only in legacy saves
   repairParts?: number; // outstanding one-off scrap demand, derived from active breakdown
   clinicDemand?: number; // additional medicine units needed per day during an outbreak
+  fireWater?: number; // outstanding water needed to contain a warehouse fire
   // Legacy price-overlay field, discarded during migration.
   baseMarket?: CityMarket;
 }
@@ -110,7 +111,18 @@ export interface EpidemicEvent {
   treatedToday: number;
   sourceCityId?: string;
 }
-export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | PatrolEvent | BreakdownEvent | EpidemicEvent;
+export interface FireEvent {
+  id: string;
+  kind: 'fire';
+  cityId: string;
+  startsAt: number;
+  endsAt: number | null;
+  goods: GoodId[];
+  waterRequired: number;
+  remainingWater: number;
+  destroyed: Inventory;
+}
+export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | PatrolEvent | BreakdownEvent | EpidemicEvent | FireEvent;
 
 // Cargo exists independently of city inventories until it is delivered.
 export interface Caravan {
@@ -165,6 +177,7 @@ interface RadioObservation {
 export type RadioReport =
   | (RadioObservation & { kind: 'breakdown'; change: 'started' | 'ended'; cityId: string; good: GoodId; partsRequired: number })
   | (RadioObservation & { kind: 'epidemic'; change: 'started' | 'ended'; cityId: string; sourceCityId?: string })
+  | (RadioObservation & { kind: 'fire'; change: 'started' | 'ended'; cityId: string; goods: GoodId[] })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string })
   | CaravanSighting
