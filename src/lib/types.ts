@@ -182,6 +182,15 @@ interface RadioObservation {
   availableAt: number;
   source?: 'inspection'; // direct local observation, rather than intercepted broadcast
 }
+// Coarse market observation; intentionally no quantities, quotes or forecasts.
+export type MarketCondition = 'scarce' | 'abundant' | 'adequate';
+export interface MarketRumor extends RadioObservation {
+  kind: 'market';
+  cityId: string;
+  good: GoodId;
+  condition: MarketCondition;
+  previous?: MarketCondition;
+}
 export type RadioReport =
   | (RadioObservation & { kind: 'breakdown'; change: 'started' | 'ended'; cityId: string; good: GoodId; partsRequired: number })
   | (RadioObservation & { kind: 'epidemic'; change: 'started' | 'ended'; cityId: string; sourceCityId?: string })
@@ -190,6 +199,7 @@ export type RadioReport =
   | (RadioObservation & { kind: 'harvest'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string })
   | CaravanSighting
+  | MarketRumor
   | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId });
 export interface CaravanSighting extends RadioObservation {
   kind: 'caravan';

@@ -20,9 +20,9 @@ function fixture(tick = 3) {
 test('new game has genuine day zero broadcasts; no future expiry or duplicate broadcast', () => {
   const { world } = fixture(0);
   const initial = initializeEvents({ ...world, events: [] }, world.cities[0].id);
-  const events = initial.radioReports.filter(r=>r.kind!=='caravan');
+  const events = initial.radioReports.filter(r=>r.kind!=='caravan' && r.kind!=='market');
   assert.equal(events.length, 2);
-  assert.ok(initial.radioReports.every(r => r.day === 0 && r.availableAt === 0 && (r.kind === 'caravan' || r.change === 'started')));
+  assert.ok(initial.radioReports.every(r => r.day === 0 && r.availableAt === 0 && (r.kind === 'caravan' || r.kind === 'market' || r.change === 'started')));
   assert.ok(initial.radioReports.every(r => !Object.hasOwn(r, 'endsAt')));
   assert.deepEqual(publishRadio(initial), initial);
   assert.deepEqual(expandWorld(initial), initial);

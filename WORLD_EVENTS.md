@@ -216,3 +216,16 @@ extra yield. Thus a positive cause may yield nothing; an adverse cause
 still has its ordinary destructive effect. On expiry the production
 opportunity disappears, not the food previously produced. Radio reports
 announce both ends of the window, scoped to the listener's local geography.
+
+## Market rumors: observed consequences, not new world events
+
+Merchant broadcasts sample actual city inventories after daily freight.
+Reports contain the affected good, a qualitative condition and observation
+day; changes from a previous reported shortage or surplus may generate
+an easing announcement. No independent random price movement, fictional
+cargo, or hidden expiry is introduced. Broadcast timing and coverage are
+seeded and selective. A received rumor remains a historical observation
+even if intervening deliveries, trade or events have already changed the
+market. One-day delay and a four-day observation age limit govern new
+reception and map display; older received reports stay in the archive.
+Previous discovery does not grant live remote knowledge.

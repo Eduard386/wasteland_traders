@@ -4,6 +4,7 @@ import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
 import { advanceHarvest } from './harvest.ts';
 import { advanceFires } from './fire.ts';
 import { activePatrol } from './roadThreat.ts';
+import { publishMarketRumors } from './marketRumors.ts';
 import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
@@ -86,7 +87,7 @@ export function initializeEvents(world: World, startingCityId?: string): World {
     ...initial, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
     washoutIntroduced: true, caravans: [], deliveries: [], freightLosses: [], radioReports: [],
   };
-  return publishRadio(advanceFreight(started, road => isRoadClosed(started, road)));
+  return publishRadio(publishMarketRumors(advanceFreight(started, road => isRoadClosed(started, road))));
 }
 
 export function advanceWorld(world: World, options: { harvest?: boolean } = {}): World {
@@ -126,5 +127,5 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
   }
   if (options.harvest !== false) nextWorld = advanceHarvest(nextWorld);
-  return publishRadio(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)));
+  return publishRadio(publishMarketRumors(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road))));
 }

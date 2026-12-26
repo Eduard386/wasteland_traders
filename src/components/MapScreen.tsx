@@ -7,6 +7,7 @@ import { rationCount } from '../lib/travel';
 import { GOOD_IDS, ECONOMIES, stockOf } from '../lib/markets';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
 import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport, lastFireReport, lastHarvestReport } from '../lib/radio';
+import { knownMarketRumors, marketRumorLabel } from '../lib/marketRumors';
 import FieldDesk from './FieldDesk';
 import { activeHarvest } from '../lib/harvest';
 import { activeFire } from '../lib/fire';
@@ -54,6 +55,7 @@ const MapScreen = () => {
   const listed = filter ? caravans.filter(c => c.from === filter.from && c.to === filter.to) : caravans;
   const recentLosses = (player.reports ?? []).filter(l => l.kind === 'freight_loss' && touchesCity(l, player.cityId) && (!filter || l.from === filter.from && l.to === filter.to));
   const routeIntel = route ? latestThreatReport(player, route) : undefined;
+  const selectedRumors = selected && selected.id !== player.cityId ? knownMarketRumors(world, player, selected.id) : [];
   const inbound = selected ? caravans.filter(caravan => caravan.to === selected.id) : [];
 
   return (
@@ -152,6 +154,7 @@ const MapScreen = () => {
             const neighboring = !!directRoad && !blocked;
             const isCurrent = city.id === player.cityId;
             const isSelected = city.id === selectedCityId;
+            const rumors = isCurrent ? [] : knownMarketRumors(world, player, city.id);
             const prices = [
               ...(market?.cheap ?? []).map((id: GoodId) => ({ id, price: 1 })),
               ...(market?.exp ?? []).map((id: GoodId) => ({ id, price: 4 })),
@@ -169,7 +172,12 @@ const MapScreen = () => {
                 </span>
                 <span className="map-city-label">{city.name}</span>
                 <span className="map-goods">
-                  {!isCurrent && (ECONOMIES[city.id]?.produces ?? []).map(id => <span key={id} className="map-good specialty" title={`Typically produces ${GOODS[id]}; current stock and price unknown`}><img src={getGoodImage(id)} alt={GOODS[id]}/></span>)}
+                  {!isCurrent && rumors.slice(0,2).map(r => (
+                    <span key={r.id} className={`map-good market-rumor rumor-${r.condition}`} title={`${GOODS[r.good]}: ${marketRumorLabel(r)} reported D${r.day}; current stock and price unknown`}>
+                      <img src={getGoodImage(r.good)} alt={GOODS[r.good]} /><span>{r.condition === 'scarce' ? '!' : r.condition === 'abundant' ? '+' : '~'}<small>D{r.day}</small></span>
+                    </span>
+                  ))}
+                  {!isCurrent && !rumors.length && (ECONOMIES[city.id]?.produces ?? []).map(id => <span key={id} className="map-good specialty" title={`Typically produces ${GOODS[id]}; current stock and price unknown`}><img src={getGoodImage(id)} alt={GOODS[id]}/></span>)}
                   {prices.map(({ id, price }) => (
                     <span key={id} className={`map-good ${price === 1 ? 'cheap' : 'expensive'}`}
                       title={`${GOODS[id]}: ${stock?.[id] ?? 0} in stock · buy value ${price}`}>
@@ -209,6 +217,15 @@ const MapScreen = () => {
               </span>}
               {closureReport?.kind === 'washout' && closureReport.change === 'ended' && <span className="map-inbound">Passage reported open · Day {closureReport.day}</span>}
               {route && !closed && !canTravel && <span className="map-warning">Not enough rations for this road</span>}
+              {selected.id !== player.cityId && <div className="map-market-intel">
+                <span className="map-market-specialty">Usually produces: {(ECONOMIES[selected.id]?.produces ?? []).map(g => GOODS[g]).join(', ') || 'Unknown'}</span>
+                {selectedRumors.length ? <div className="map-market-rumors">
+                  {selectedRumors.map(r => <span key={r.id} className={`route-rumor rumor-${r.condition}`} title={`Observed Day ${r.day}; not a live quotation`}>
+                    <img src={getGoodImage(r.good)} alt="" />{GOODS[r.good]} · {marketRumorLabel(r)} · D{r.day}
+                  </span>)}
+                </div> : <span>No recent market reports.</span>}
+                {selectedRumors.length > 0 && <span>Reported conditions, not live prices or guaranteed stock.</span>}
+              </div>}
               {inbound.length > 0 && <span className="map-inbound">Reported en route: {[...new Set(inbound.map(c => GOODS[c.good]))].join(', ')} · Arrival unknown</span>}
             </>
           ) : <span>Select a settlement to inspect its route.</span>}

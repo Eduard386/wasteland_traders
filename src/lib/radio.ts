@@ -1,6 +1,7 @@
 import { GOODS, type CaravanSighting, type Player, type RadioReport, type Road, type World } from './types.ts';
 import { createRNG } from './random.ts';
 import { getRoad } from './graph.ts';
+import { latestMarketRumors, freshMarketRumor, marketRumorLabel } from './marketRumors.ts';
 import { patrolledRisk, raisedRaidRisk } from './roadThreat.ts';
 
 const RETENTION_DAYS = 14;
@@ -73,7 +74,10 @@ export function knownCaravans(world: Pick<World, 'tick' | 'roads'>, player: Play
 
 export function unreadReports(world: World, player: Player): RadioReport[] {
   const heard = new Set((player.reports ?? []).map(r => r.id));
-  return (world.radioReports ?? []).filter(r => r.availableAt <= world.tick && !heard.has(r.id) && inRadioRange(world, player.cityId, r) && (r.kind !== 'caravan' || freshSighting(world, r)));
+  const broadcasts = (world.radioReports ?? []).filter(r => r.availableAt <= world.tick);
+  const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
+  return broadcasts.filter(r => !heard.has(r.id) && inRadioRange(world, player.cityId, r) &&
+    (r.kind !== 'caravan' || freshSighting(world, r)) && (r.kind !== 'market' || latestMarket.has(r.id)));
 }
 
 export function receiveReports(world: World, player: Player): Player {
@@ -158,6 +162,13 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'harvest') return r.change === 'started'
     ? { title: `Good growing conditions · ${name(r.cityId)}`, detail: 'Farmers expect an unusually good food harvest if water, labour and warehouses hold out. Traders are watching the market; supply and prices are not guaranteed.' }
     : { title: `Harvest season ends · ${name(r.cityId)}`, detail: 'The extra growing window has closed. Ordinary production resumes; remaining food stays in storage or in transit.' };
+  if (r.kind === 'market') return {
+    title: `${marketRumorLabel(r)} · ${GOODS[r.good]} · ${name(r.cityId)}`,
+    detail: `${r.condition === 'scarce' ? 'Traders reported tight supplies and strong local need.'
+      : r.condition === 'abundant' ? 'Merchants reported plentiful supplies.'
+      : r.previous === 'scarce' ? 'Local traders reported that the previous shortage had eased.'
+      : 'The reported surplus has diminished.'} Conditions may have changed since this observation; current prices and quantities are unknown.`,
+  };
   if (r.kind === 'fire') return r.change === 'started'
     ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `${r.goods.map(g => GOODS[g]).join(' and ')} stocks are burning. Water is urgently needed. Local exports of affected goods have stopped.` }
     : { title: `Fire extinguished · ${name(r.cityId)}`, detail: 'The flames are out. Destroyed supplies are gone; production and imports must rebuild reserves.' };

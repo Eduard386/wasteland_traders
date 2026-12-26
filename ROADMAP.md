@@ -249,3 +249,41 @@ Next: make distant reports more useful for route and trade decisions without
 disclosing live stock or granting guaranteed profits; continue atmospheric
 city/event artwork and sound, persistent city uniqueness and player-strategy
 simulations.
+
+## Iteration 14 — selective, dated merchant intelligence
+
+Market observations refer to actual reserves after production, emergencies,
+and physical freight. Low supply relative to local demand creates a
+shortage signal; high supply creates a surplus signal. Outstanding repair
+parts/fire water and clinic demand count as commitments. The qualitative
+thresholds are deliberately broader than quote tiers: no current number,
+price, cargo size, guaranteed profit, or future end date is reported.
+
+Each city can announce at most one good every two days; a seeded 70%
+eligible-day broadcast chance and selection among equally important
+candidates keep information incomplete. Changes in conditions (including
+shortage/surplus easing) take priority, then new extremes, then reminders
+after five days. Reception is local or one direct road away, normally
+one day after the observation. New game day-zero observations are available
+immediately. Unheard market reports older than four days and superseded
+observations are not offered for fresh reception. Held history remains
+in the bounded radio archive. Reloading, trading or listening cannot
+resample the market. Physical simulation does not depend on the broadcasts.
+
+On the map a distant city's existing goods row shows up to two recently
+heard market signals with a good icon and observation date; selecting it
+shows all fresh signals and its ordinary specialty. Older information
+disappears from the map, not from the radio archive.
+
+Simulation: 50 seeds × 60 elapsed days, including Day 0, gave 9,971 genuine
+reports (2,211 shortage, 6,407 surplus, 1,353 easing). None were incorrect
+at observation; 927/9,813 (9.45%) changed within one day and 1,642/9,492
+(17.30%) differed three days later. A continuously listening Rust Town
+player could receive 6,138 market reports over 3,050 town-days, about 2.0
+daily, at most five in a single reception. No player trading in this
+simulation; actual play can produce additional divergence. Reproduce with
+`node scripts/simulate-market-rumors.mjs 50 60`. All 76 rule tests pass.
+
+Next: make the settlements more recognizable and atmospheric through
+distinct local environments and sound; continue player-strategy simulations
+and economic balancing.

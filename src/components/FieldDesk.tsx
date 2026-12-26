@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { reportDescription, unreadReports } from '../lib/radio';
+import { freshMarketRumor } from '../lib/marketRumors';
 import './FieldDesk.css';
 
 type Tab = 'journal' | 'radio';
@@ -56,14 +57,14 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
                 <h3>{entry.title}</h3><p>{entry.detail}</p>
               </article>) : <p className="field-empty">No recorded entries yet. Your next trade or journey will be written here.</p>
           ) : <>
-            <p className="radio-note">Only this settlement, neighboring settlements and directly connected roads are in radio range. Reports are dated observations, not live tracking.</p>
+            <p className="radio-note">Only this settlement, neighboring settlements and directly connected roads are in radio range. Reports are dated observations, not live tracking. Market reports may be outdated; only recent intercepted trade signals appear on the map.</p>
             {inCity && pending > 0 && <button type="button" className="field-btn radio-pending" onClick={interceptRadio}>Receive {pending} new transmissions</button>}
             {!inCity && pending > 0 && <p className="radio-note">Return to a settlement to receive new transmissions.</p>}
             {(player.reports ?? []).length ? [...(player.reports ?? [])].reverse().map(r => {
               const { title, detail } = reportDescription(world, r);
               return <article key={r.id} className="field-entry radio-entry">
                 <div className="entry-date">{r.source === 'inspection' ? 'ROAD CHECK' : 'OBSERVED'} DAY {r.day} · {world.tick - r.day === 0 ? 'TODAY' : `${world.tick - r.day} DAY(S) AGO`}</div>
-                <h3>{title}</h3><p>{detail}</p>
+                <h3>{title}</h3><p>{detail}</p>{r.kind === 'market' && !freshMarketRumor(world.tick, r) && <span className="entry-date">OLD REPORT · CURRENT CONDITIONS UNKNOWN</span>}
               </article>;
             }) : <p className="field-empty">No intercepted reports. Listen for broadcasts in a settlement.</p>}
           </>}

@@ -110,3 +110,15 @@ Prices respond solely to resulting real reserves. No special export
 rule or scripted price move applies; competing shipments and player
 trades come out of the same stock. An optional harvest-disabled control
 in the daily engine is used by the paired simulation, not a player setting.
+
+## Qualitative market information
+
+A daily merchant observation uses goods available after essential
+one-off commitments, compared with local ordinary demand (including
+clinic demand for medicine). At most four days of demand indicates
+scarcity; at least eight days indicates abundance; intermediate values
+are adequate. These categories overlap the real price tiers and cannot
+be used as a live quote. A previously broadcast extreme can be followed
+by its easing. No report changes inventories, freight orders, quote
+formulas, travel risk or random event streams; it only changes player
+knowledge upon local reception.

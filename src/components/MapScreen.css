@@ -153,3 +153,16 @@
 .map-good.specialty { border-color: #9a8a63; background: #211e16db; }
 
 .map-harvest-label { color: #cce9a4; }
+
+/* Dated qualitative merchant signals, never remote live inventory. */
+.market-rumor { gap: 3px; min-height: 24px; padding: 2px 4px; }
+.market-rumor > span { display: flex; flex-direction: column; line-height: 1; align-items: center; gap: 2px; }
+.market-rumor small { color: #eadcc0; font: 600 9px/1 system-ui,sans-serif; }
+.rumor-scarce { color: #ffb2a0; border-color: #bf7160; background: #36231eea; }
+.rumor-abundant { color: #bae4a1; border-color: #799b64; background: #273020ea; }
+.rumor-adequate { color: #ded5ae; border-color: #9a8a63; background: #2e2a20ea; }
+.map-market-intel { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #d9cdb7; }
+.map-market-specialty { color: #ecdfbe; }
+.map-market-rumors { display: flex; flex-wrap: wrap; gap: 4px; }
+.route-rumor { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid; border-radius: 4px; font-weight: 600; }
+.route-rumor img { width: 19px; height: 19px; object-fit: contain; }
