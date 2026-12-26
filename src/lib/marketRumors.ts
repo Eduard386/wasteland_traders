@@ -1,6 +1,6 @@
 // Dated local merchant observations. This module has no effect on economy,
 // travel risk, freight or world-event RNG streams.
-import { dailyDemand, GOOD_IDS, stockOf } from './markets.ts';
+import { GOOD_IDS, quoteItem } from './markets.ts';
 import { createRNG } from './random.ts';
 import type { CityState, GoodId, MarketCondition, MarketRumor, Player, RadioReport, World } from './types.ts';
 
@@ -9,14 +9,13 @@ const REPEAT_AFTER = 5;
 const REPORT_CHANCE = .70;
 export const MARKET_RUMOR_MAX_AGE = 4;
 
-// Deliberately broader than price tiers (3 and 10 days of demand).
-// Either report can correspond to multiple actual price tiers even on
-// observation day, and market conditions continue changing independently.
+// Use exactly the displayed market's next buy quote, with no reserved
+// player draft goods. Red (cheap) = surplus, green (expensive) = shortage.
+// A sold-out good also has a shortage quote. The observation is historical,
+// not a promise that the same price will be available on arrival.
 export function marketCondition(state: CityState, good: GoodId): MarketCondition {
-  const demand = dailyDemand(state.cityId, good) + (good === 'medicine' ? state.clinicDemand ?? 0 : 0);
-  const committed = good === 'water' ? state.fireWater ?? 0 : good === 'scrap' ? state.repairParts ?? 0 : 0;
-  const available = Math.max(0, stockOf(state)[good] - committed);
-  return available <= 4 * demand ? 'scarce' : available >= 8 * demand ? 'abundant' : 'adequate';
+  const price = quoteItem(state, good, 1, 'buy');
+  return price === 4 ? 'scarce' : price === 1 ? 'abundant' : 'adequate';
 }
 
 const key = (r: MarketRumor) => `${r.cityId}:${r.good}`;
@@ -51,9 +50,10 @@ export function marketRumorLabel(r: MarketRumor): string {
 
 // Sample AFTER stock changes and freight on a real daily step (or day zero).
 // Do not use on reload, radio listening, map opening, or individual barter.
-// At most one report per town per two days; prioritize changes, then new
-// signals, then occasional reminders. An independent seed roll selects
-// whether a broadcast is made. No made-up stock changes or false observations.
+// A city broadcasts at most once per two days. Prioritize changes, then new
+// signals, then occasional reminders. If both a shortage and a surplus are
+// newsworthy, include one of each rather than letting plentiful goods crowd
+// out shortages. Never add a second report merely as a reminder.
 export function publishMarketRumors(world: World): World {
   const reports = world.radioReports ?? [];
   const previous = latestMarketRumors(reports);
@@ -74,14 +74,23 @@ export function publishMarketRumors(world: World): World {
       return priority > 0 ? [{good, condition, prior, priority}] : [];
     });
     if (!candidates.length) continue;
-    const priority = Math.max(...candidates.map(c => c.priority));
-    const chosen = rng.choice(candidates.filter(c => c.priority === priority));
-    additions.push({
-      kind: 'market', id: `market:${world.tick}:${city.id}:${chosen.good}`, cityId: city.id,
-      good: chosen.good, condition: chosen.condition, day: world.tick,
-      availableAt: world.tick,
-      ...(chosen.prior && chosen.prior.condition !== chosen.condition ? { previous: chosen.prior.condition } : {}),
-    });
+    const pick = (pool: typeof candidates) => {
+      const priority = Math.max(...pool.map(c => c.priority));
+      return rng.choice(pool.filter(c => c.priority === priority));
+    };
+    const first = pick(candidates);
+    const other = candidates.filter(c => c.priority >= 2 &&
+      c.condition !== 'adequate' && c.condition !== first.condition);
+    // Do not turn a reminder or an easing into a batch of routine reports.
+    const second = first.condition !== 'adequate' && first.priority >= 2 && other.length ? pick(other) : undefined;
+    for (const chosen of second ? [first, second] : [first]) {
+      additions.push({
+        kind: 'market', id: `market:${world.tick}:${city.id}:${chosen.good}`, cityId: city.id,
+        good: chosen.good, condition: chosen.condition, day: world.tick,
+        availableAt: world.tick,
+        ...(chosen.prior && chosen.prior.condition !== chosen.condition ? { previous: chosen.prior.condition } : {}),
+      });
+    }
   }
   return additions.length ? { ...world, radioReports: [...reports,...additions] } : world;
 }

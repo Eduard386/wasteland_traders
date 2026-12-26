@@ -30,41 +30,57 @@ function firstObservation(world) {
 const listener={cityId:source,inv:{}};
 const reportFor=(w,city,good)=>w.radioReports.filter(r=>r.kind==='market' && r.cityId===city && r.good===good).sort((a,b)=>b.day-a.day)[0];
 
-test('merchant categories reflect actual stock pressure, not exact price tiers',()=>{
+test('merchant categories match red and green market prices exactly, including commitments',()=>{
   const base=fixture().cityStates[source];
   const state=n=>withStock(base,{...base.stock,water:n});
-  assert.equal(marketCondition(state(2),'water'),'scarce');
-  assert.equal(marketCondition(state(4),'water'),'scarce');
-  assert.notEqual(quoteItem(state(2),'water',1,'buy'),quoteItem(state(4),'water',1,'buy'));
-  assert.equal(marketCondition(state(8),'water'),'abundant');
-  assert.equal(marketCondition(state(12),'water'),'abundant');
-  assert.notEqual(quoteItem(state(8),'water',1,'buy'),quoteItem(state(12),'water',1,'buy'));
-  assert.equal(marketCondition(state(6),'water'),'adequate');
-  assert.equal(marketCondition(withStock(base,{...base.stock,water:8},1,0,0,5),'water'),'scarce');
-  assert.equal(marketCondition(withStock(base,{...base.stock,medicine:9},1,0,2),'medicine'),'scarce');
+  for (const [n,condition] of [[0,'scarce'],[3,'scarce'],[4,'adequate'],[9,'adequate'],[10,'abundant'],[24,'abundant']]) {
+    assert.equal(marketCondition(state(n),'water'),condition);
+  }
+  for(const city of Object.values(fixture().cityStates)) {
+    for(const good of GOOD_IDS) for(let n=0;n<=24;n++) {
+      for (const [repair,clinic,fire] of [[0,0,0],[5,2,5]]) {
+        const st=withStock(city,{...city.stock,[good]:n},1,repair,clinic,fire);
+        const price=quoteItem(st,good,1,'buy');
+        assert.equal(marketCondition(st,good),price===1?'abundant':price===4?'scarce':'adequate');
+      }
+    }
+  }
 });
 
-test('one genuine seeded report per city per two days, same day cannot reroll',()=>{
+test('new shortage and surplus can share one seeded city broadcast; no normal price report',()=>{
   let seen=0,missed=0;
   for(let seed=0;seed<100;seed++){
-    const base=stock(stock(fixture(1,seed),target,'food',1),target,'ammo',24);
+    const base=stock(stock(stock(fixture(1,seed),target,'food',1),target,'ammo',24),target,'scrap',8);
     const before=JSON.stringify(base);
     const w=publishMarketRumors(base);
     const reports=w.radioReports.filter(r=>r.kind==='market');
-    assert.ok(reports.length<=1);
+    assert.ok(reports.length<=2);
     assert.deepEqual(w,publishMarketRumors(JSON.parse(before)));
     assert.deepEqual(publishMarketRumors(w),w);
     assert.equal(JSON.stringify(base),before);
     assert.deepEqual(w.cityStates,base.cityStates);
     if(!reports.length) { missed++; continue; }
     seen++;
-    const r=reports[0];
-    assert.equal(r.condition,marketCondition(base.cityStates[r.cityId],r.good));
-    assert.equal(r.availableAt,r.day);
-    assert.deepEqual(Object.keys(r).sort(),['availableAt','cityId','condition','day','good','id','kind']);
-    assert.equal(publishMarketRumors({...w,tick:2}).radioReports.length,1);
+    assert.deepEqual(reports.map(r=>[r.good,r.condition]).sort(),[['ammo','abundant'],['food','scarce']]);
+    for(const r of reports) {
+      assert.equal(r.condition,marketCondition(base.cityStates[r.cityId],r.good));
+      assert.equal(r.availableAt,r.day);
+      assert.deepEqual(Object.keys(r).sort(),['availableAt','cityId','condition','day','good','id','kind']);
+    }
+    assert.equal(publishMarketRumors({...w,tick:2}).radioReports.length,2);
   }
   assert.ok(seen>30 && missed>10);
+});
+
+test('routine reminders are limited to one good and normal stocks do not create reports',()=>{
+  const base=fixture();
+  assert.deepEqual(publishMarketRumors(base),base);
+  let w=firstObservation(stock(stock(base,target,'food',1),target,'ammo',24));
+  for(let day=2;day<18;day++) {
+    const prev=w.radioReports.length;
+    w=publishMarketRumors({...w,tick:day});
+    assert.ok(w.radioReports.length-prev<=1);
+  }
 });
 
 test('same-day market intelligence is geographically limited and changes only when intercepted',()=>{

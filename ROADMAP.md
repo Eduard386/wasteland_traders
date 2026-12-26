@@ -519,3 +519,24 @@ equipment are the operating capital model.
 Next: redesign the single desk layout according to the player's upcoming
 brief. Delayed radio delivery, spoken reports and dynamic scene variants
 remain in the backlog; no new screens in this iteration.
+
+
+## Iteration 25 — physical planning table and exact merchant price signals
+
+The merchant's observation is now classified by the same next-unit market
+buy quote as the colored goods: price 1 (red) is abundant, price 4 (green,
+including sold-out stock) is scarce, price 2 is adequate. Recovery notices
+remain valid as changes from an earlier extreme. The two-day city cooldown,
+seeded broadcast chance, and occasional reminder rule remain. A newsworthy
+shortage and surplus may be reported together; no second routine reminder.
+Observations are dated and are not continuously updated after player barter.
+
+The main planning surface is one natural wood tabletop with a parchment
+world map across the left and center and the journal lying over its blank
+left half. On desktop the journal spans 10% to 90% of the screen height;
+the uncovered right portion holds all eight aerial settlement drawings,
+thirteen roads, the personal map tokens and route controls. Selecting a
+settlement highlights its drawing and original route. The city market
+remains immediately accessible at the right. On tablets trade flows below
+the planning surface and on narrow phones the journal sits above the map
+to avoid blocking interactive roads. No topology, travel or barter changes.

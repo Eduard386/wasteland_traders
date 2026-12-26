@@ -5,7 +5,7 @@ import { GOODS, type City, type GoodId, type Road } from '../lib/types';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards } from '../lib/travel';
 import { ECONOMIES } from '../lib/markets';
-import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
+import { getGoodImage } from '../utils/assets';
 import { estimatedRoadRisk } from '../lib/radio';
 import { dayLabel } from '../lib/reportDates';
 import { MAP_NOTE_KINDS, roadKey, type MapNoteKind } from '../lib/mapNotes';
@@ -15,12 +15,16 @@ type Point = Pick<City, 'x' | 'y'>;
 type PickedNote = { kind: MapNoteKind; roadId?: string };
 type RoadDrawing = { road: Road; id: string; points: Point[]; label: string };
 type DragState = { note: PickedNote; x: number; y: number; moved: boolean };
+const TOWN_ART: Record<string, number> = {
+  rust_town: 0, dusty_oasis: 1, salt_flats: 2, iron_wells: 3,
+  cinder_crossing: 4, bottle_cap_canyon: 5, metal_hill: 6, ash_depot: 7,
+};
 const NOTE_LABELS: Record<MapNoteKind, string> = {
   raiders: 'Raiders', rangers: 'Rangers', washout: 'Washout', caravan: 'Caravan',
 };
 
-// Rotate the existing terrain and graph together; geography and topology
-// remain identical, only the presentation orientation changes.
+// The sheet reserves its left side for the notebook. Coordinates below
+// refer only to the uncovered graph area; topology remains unchanged.
 const portraitPoint = (city: Point): Point => ({ x: 1 - city.y, y: city.x });
 function roadPoints(from: Point, to: Point, road: Road): Point[] {
   const dx = to.x - from.x, dy = to.y - from.y;
@@ -141,7 +145,6 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     <div className="map-screen" onKeyDown={e => { if (e.key === 'Escape') { setPicked(null); clearDrag(); } }}>
       <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map">
         <div ref={canvasRef} className={`world-map ${picked || ghost ? 'placing-note' : ''}`}>
-          <div className="map-terrain" style={{ backgroundImage: `url(${getWorldMap()})` }} aria-hidden="true" />
           <svg className="map-roads" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
             {drawings.map(({road, id, points, label}) => {
               const isNear = road.from === player.cityId || road.to === player.cityId;
@@ -161,6 +164,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             const neighboring = !!getRoad(player.cityId, city.id, world.roads);
             const isCurrent = city.id === player.cityId;
             const isSelected = city.id === selectedCityId;
+            const art = TOWN_ART[city.id];
             return (
               <button type="button" key={city.id}
                 className={`map-city ${isCurrent ? 'current' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
@@ -168,9 +172,10 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
                 onClick={() => selectCity(city.id)}
                 aria-label={city.name + (isCurrent ? ', current city' : neighboring ? ', direct road' : '')}
                 aria-pressed={isSelected}>
-                <span className={`map-marker ${hasCityArtwork(city.id) ? '' : 'new-settlement'}`}>
-                  {hasCityArtwork(city.id) ? <img src={getCityIcon(city.id)} alt="" /> :
-                    <><img src={getCityImage(city.id)} alt="" /><span className="map-initials">{city.name.split(' ').map(word => word[0]).join('')}</span></>}
+                <span className="map-marker" aria-hidden="true">
+                  {art !== undefined ?
+                    <span className="town-drawing" style={{backgroundPosition: `${(art % 4) * 100 / 3}% ${art < 4 ? 0 : 100}%`}} /> :
+                    <span className="map-initials">{city.name.split(' ').map(word => word[0]).join('')}</span>}
                 </span>
                 <span className="map-city-label">{city.name}</span>
                 <span className="map-goods">

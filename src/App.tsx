@@ -27,10 +27,12 @@ function App() {
       <AmbientAudio>
         {atDesk ? (
           <main className="game-desk">
-            <FieldDesk key={world.tick} />
-            <section className="game-scene map-pane" aria-label="World map">
-              <MapScreen pendingTrade={pendingTrade} />
-            </section>
+            <div className="planning-desk">
+              <section className="game-scene map-pane" aria-label="World map">
+                <MapScreen pendingTrade={pendingTrade} />
+              </section>
+              <FieldDesk key={world.tick} />
+            </div>
             <section className="game-scene barter-pane" aria-label="City barter" inert={currentScreen === 'guards'}>
               <CityScreen onDraftChange={setPendingTrade} />
             </section>
