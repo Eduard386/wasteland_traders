@@ -9,6 +9,7 @@ import { consumeRations, rationCount, resolveTrip } from '../lib/travel.ts';
 import { rememberPassage } from '../lib/radio.ts';
 import { addJournal, manifest, migrateJournal, receiveJournalRadio, recordReport } from '../lib/journal.ts';
 import { expandWorld } from '../lib/migration.ts';
+import { normalizeMapNotes, placeMapNote, removeMapNote, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
 interface GameState {
   // Состояние
@@ -16,6 +17,7 @@ interface GameState {
   player: Player;
   currentScreen: 'city' | 'map' | 'guards' | 'travel' | 'robbed';
   selectedCityId: string | null;
+  mapNotes: MapNote[];
   isRobbed: boolean;
   robbedItems: Partial<Record<GoodId, number>>;
 
@@ -28,6 +30,8 @@ interface GameState {
   executeTrade: (give: Record<GoodId, number>, take: Record<GoodId, number>) => boolean;
   setScreen: (screen: 'city' | 'map' | 'guards' | 'travel' | 'robbed') => void;
   setSelectedCity: (cityId: string | null) => void;
+  placeNote: (kind: MapNoteKind, target: string, source?: string) => void;
+  removeNote: (kind: MapNoteKind, roadId: string) => void;
   checkPassage: (toCityId: string) => boolean;
   startTravel: (toCityId: string, guarded?: boolean) => boolean;
   completeTravel: () => void;
@@ -52,6 +56,7 @@ export const useGameStore = create<GameState>()(
       },
       currentScreen: 'city',
       selectedCityId: null,
+      mapNotes: [],
       isRobbed: false,
       robbedItems: {},
 
@@ -98,6 +103,7 @@ export const useGameStore = create<GameState>()(
           }),
           currentScreen: 'city',
           selectedCityId: null,
+          mapNotes: [],
           isRobbed: false,
           robbedItems: {}
         });
@@ -217,11 +223,21 @@ export const useGameStore = create<GameState>()(
         set(screen === 'city' ? { currentScreen: screen, player: receiveJournalRadio(world, player) } : { currentScreen: screen });
       },
       setSelectedCity: (cityId) => set({ selectedCityId: cityId }),
+      placeNote: (kind, target, source) => {
+        const { world, mapNotes } = get();
+        const notes = placeMapNote(mapNotes, world.roads, world.tick, kind, target, source);
+        if (notes !== mapNotes) set({ mapNotes: notes });
+      },
+      removeNote: (kind, roadId) => {
+        const { mapNotes } = get();
+        const notes = removeMapNote(mapNotes, kind, roadId);
+        if (notes !== mapNotes) set({ mapNotes: notes });
+      },
 
       // Check only this adjacent road at departure, without consuming rations.
       checkPassage: (toCityId) => {
         const { world, player, currentScreen } = get();
-        if (currentScreen !== 'map' && currentScreen !== 'guards') return false;
+        if (currentScreen !== 'city' && currentScreen !== 'map' && currentScreen !== 'guards') return false;
         const road = getRoad(player.cityId, toCityId, world.roads);
         if (!road) return false;
         const closed = isRoadClosed(world, road);
@@ -237,7 +253,7 @@ export const useGameStore = create<GameState>()(
       // Reloading or duplicate animation callbacks cannot reroll the outcome.
       startTravel: (toCityId, guarded = false) => {
         const { world, currentScreen } = get();
-        if (currentScreen !== (guarded ? 'guards' : 'map')) return false;
+        if (guarded ? currentScreen !== 'guards' : currentScreen !== 'city' && currentScreen !== 'map') return false;
         if (!get().checkPassage(toCityId)) return false;
         const result = resolveTrip(world, get().player, toCityId, guarded);
         if (!result) return false;
@@ -271,6 +287,7 @@ export const useGameStore = create<GameState>()(
       partialize: (state) => ({
         world: state.world,
         player: state.player,
+        mapNotes: state.mapNotes,
         currentScreen: state.currentScreen === 'travel' || state.currentScreen === 'robbed'
           ? state.currentScreen : 'city',
         isRobbed: state.isRobbed,
@@ -281,7 +298,7 @@ export const useGameStore = create<GameState>()(
         const world = expandWorld(saved?.world ?? current.world);
         const currentScreen = saved?.currentScreen ?? current.currentScreen;
         const player = migrateJournal(world, saved?.player ?? current.player);
-        return { ...current, ...saved, world, player: currentScreen === 'city' && world.cities.length
+        return { ...current, ...saved, world, mapNotes: normalizeMapNotes(saved?.mapNotes, world.roads, world.tick), player: currentScreen === 'city' && world.cities.length
           ? receiveJournalRadio(world, player) : player };
       }
     }

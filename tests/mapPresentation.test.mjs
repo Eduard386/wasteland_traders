@@ -26,7 +26,9 @@ test('the map displays permanent settlement specialties, not journal news or car
     const snapshot = useGameStore.getInitialState();
     Object.assign(snapshot, { world, player: { cityId: from, inv: { food: 3 }, reports }, selectedCityId: to });
     const html = renderToStaticMarkup(createElement(MapScreen));
-    assert.doesNotMatch(html, /map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
+    assert.match(html, /class="map-note-tray"/);
+    assert.equal((html.match(/class="palette-token /g) ?? []).length, 4);
+    assert.doesNotMatch(html, /data-note-road=|Return to City|map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
     for (const city of graph.cities) {
       const label = city.name + (city.id === from ? ', current city' : city.neighbors.includes(from) ? ', direct road' : '');
       const cityButton = html.split(`aria-label="${label}"`)[1]?.split('</button>')[0];
@@ -43,9 +45,17 @@ test('the map displays permanent settlement specialties, not journal news or car
     assert.match(noSupplies, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, reports: [...reports, { id: 'closure', kind: 'washout', from, to, day: 4, availableAt: 4, change: 'started' }] };
     const blocked = renderToStaticMarkup(createElement(MapScreen));
-    assert.match(blocked, /road-closed-marker/);
+    assert.doesNotMatch(blocked, /road-closed-marker|data-note-road=/);
     assert.match(blocked, /Check passage/);
     assert.match(blocked, /class="btn guard-btn" disabled/);
+    snapshot.mapNotes = [{ roadId: [from, to].sort().join(':'), kind: 'rangers', markedAt: 1 }];
+    const marked = renderToStaticMarkup(createElement(MapScreen));
+    assert.match(marked, /data-note-kind="rangers"/);
+    assert.match(marked, /marked Day 2/);
+    assert.match(marked, /opacity:0.61/);
+    assert.match(marked, /Check passage/); // A misleading note cannot open a blocked road.
+    assert.doesNotMatch(marked, /data-note-kind="washout"/);
+
   } finally {
     await vite.close();
   }

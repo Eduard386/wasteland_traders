@@ -459,3 +459,22 @@ Travel still consumes one Food or Water per day, shown in plain terms when a
 route is selected rather than as a separate Rations counter. Simulation,
 radio reception, caravan movements, and saved observations are unchanged.
 Journal entries start with a dash and wrapped lines align with the entry text.
+
+## Iteration 23 — journal, map and barter on one desk
+
+The main scene is now three permanent panels: the notebook, the full portrait
+world graph, and the current settlement's barter. The existing terrain and
+coordinates rotate together; road connectivity, costs and time are unchanged.
+The selected route's details and escort offer live below the map. A pending
+barter must be executed or cleared before departure. On smaller viewports
+the same panels flow down the page; travel, robbery and bankruptcy retain
+their full-screen transitions.
+
+Four reusable personal tokens (raiders, rangers, washout, caravan) can be
+dragged onto any road or selected and placed with a click/tap. A placed token
+can be relocated, removed via the tray, or returned by dragging. Their marking
+dates are saved, and older markings fade without being erased automatically.
+Tokens are the player's own interpretation of the notebook: they do not
+reveal, validate or alter true events, danger, route closure, freight or
+economy. No automatic placement or relocation, even when the real situation
+changes. A new game starts with an empty map.

@@ -109,3 +109,18 @@
 .harvest-news { display: flex; flex-direction: column; gap: 3px; border-color: #8caa65; color: #e5eec7; background: #242e1cf2; }
 
 .city-landmark { margin: 4px 0 0; font-size: 13px; color: #ebddbd; text-shadow: 0 1px 4px #000; }
+
+/* Keep the six resource types usable in the narrower permanent trade pane. */
+.city-overlay {
+  --item-size: clamp(44px, calc((100cqw - 80px) / 6), 96px);
+  padding: clamp(8px, 1.7cqw, 18px);
+  gap: clamp(7px, 1.6cqw, 13px);
+}
+.city-header .city-name { font-size: clamp(1.35rem, 5.5cqw, 2.2rem); }
+.city-screen .trade-zones { gap: 8px; }
+.city-screen .items-row { gap: 5px; }
+.city-screen .clear-trade {
+  border: 0; background: #282016b3; color: #f6dfbc;
+  padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: .8rem;
+}
+.city-screen .clear-trade:hover, .city-screen .clear-trade:focus-visible { background: #413222; }

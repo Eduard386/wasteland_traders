@@ -33,11 +33,10 @@ body {
   flex-direction: column;
 }
 
-/* The notebook and location are one continuous workspace. Each pane owns
-   its scrolling; neither can push the other off the viewport. */
+/* Three continuous panes: information, planning, and trade. */
 .game-desk {
   display: grid;
-  grid-template-columns: clamp(280px, 31vw, 460px) minmax(0, 1fr);
+  grid-template-columns: minmax(230px, 27fr) minmax(330px, 35fr) minmax(340px, 38fr);
   width: 100%; height: 100dvh; overflow: hidden;
   background: #211a13;
 }
@@ -45,11 +44,24 @@ body {
   min-width: 0; min-height: 0; position: relative; overflow: hidden;
   container-type: inline-size;
 }
-@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
+.map-pane { border-right: 1px solid #826647; }
+.barter-pane[inert] { opacity: .7; }
+/* Smaller devices keep one continuous page instead of introducing tabs. */
+@media (max-width: 960px) {
+  .game-desk {
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    grid-template-rows: minmax(660px, 85dvh) auto;
+    height: auto; min-height: 100dvh; overflow: visible;
+  }
+  .barter-pane { grid-column: 1 / -1; min-height: 580px; }
+}
+@media (max-width: 620px) {
   .game-desk {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 35fr) minmax(0, 65fr);
+    grid-template-rows: clamp(245px, 38dvh, 360px) minmax(650px, 95dvh) auto;
   }
+  .map-pane { border-right: 0; }
+  .barter-pane { grid-column: auto; min-height: 560px; }
 }
 
 /* Кнопки */

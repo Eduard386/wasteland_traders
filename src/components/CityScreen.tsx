@@ -6,7 +6,6 @@ import { GOODS, type GoodId } from '../lib/types';
 import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { knownCaravans } from '../lib/radio';
-import { displayDay } from '../lib/reportDates';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
 import { activeHarvest, endedHarvest } from '../lib/harvest';
 import { activeFire, endedFire } from '../lib/fire';
@@ -16,12 +15,17 @@ import { getCityImage } from '../utils/assets';
 import './GoodItem.css';
 import './CityScreen.css';
 
-const CityScreen = () => {
-  const { world, player, doTick, setScreen, executeTrade, proposeTrade } = useGameStore();
+const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => void }) => {
+  const { world, player, doTick, executeTrade, proposeTrade } = useGameStore();
   const sound = useContext(AmbienceContext);
   const [giveItems, setGiveItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
   const [takeItems, setTakeItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
   const [opacity, setOpacity] = useState(0);
+  const hasDraft = Object.keys(giveItems).length > 0 || Object.keys(takeItems).length > 0;
+  useEffect(() => {
+    onDraftChange?.(hasDraft);
+    return () => onDraftChange?.(false);
+  }, [hasDraft, onDraftChange]);
 
   useEffect(() => {
     // Fade in за 1 секунду
@@ -210,15 +214,9 @@ const CityScreen = () => {
         <div className="city-overlay">
           {/* Заголовок города */}
           <div className="city-header">
-            <h1 className="city-name">{currentCity.name} (Day: {displayDay(world.tick)})</h1>
+            <h1 className="city-name">{currentCity.name}</h1>
             <p className="city-landmark">{SETTLEMENTS[currentCity.id]?.landmark}</p>
             <div className="header-buttons">
-              <button
-                className="btn action-btn"
-                onClick={() => setScreen('map')}
-              >
-                Map
-              </button>
               <button
                 className={`btn action-btn ${!hasResources ? 'disabled' : ''}`}
                 disabled={!hasResources}
@@ -309,6 +307,10 @@ const CityScreen = () => {
             >
               Barter
             </button>
+            {hasDraft && <button type="button" className="clear-trade" onClick={() => {
+              setGiveItems({} as Record<GoodId, number>);
+              setTakeItems({} as Record<GoodId, number>);
+            }}>Clear offer</button>}
             {feedback && <span className="trade-feedback" aria-live="polite">{feedback}</span>}
           </div>
 
