@@ -310,3 +310,22 @@ The initial audio assets are short crossfaded MP3 loops. More site-specific
 sounds, radio static, and dynamic event-specific artwork can be added in
 later iterations. The original source images and private audio generation
 working files are not shipped.
+
+## Iteration 16 — notebook journal and readable report dates
+
+Replaced the four original settlement backgrounds and portraits with
+new, distinct WebP artwork aligned with their resource specializations.
+All eight settlements now use the same optimized asset format.
+
+Map markers and selected-market intelligence show an observation's age
+(Today, Yesterday, n days ago) rather than cryptic D0/D1 labels. The
+original observation day remains available in detailed views and tooltips;
+the zero-based simulation clock and the actual availability/delay rules
+are unchanged.
+
+The travel journal is a ruled paper notebook with a fixed header and
+scrolling content. Notes are grouped by day, most recent day first, with
+the actions in their original chronological sequence inside each day.
+The separate radio archive retains individual observed dates, and the
+journal's existing 300-entry retention target now keeps entire retained
+days rather than cutting off an arbitrary entry midway through a day.

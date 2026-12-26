@@ -8,6 +8,7 @@ import { GOOD_IDS, ECONOMIES, stockOf } from '../lib/markets';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
 import { estimatedRoadRisk, lastDroughtReport, latestThreatReport, lastWashoutReport, knownCaravans, touchesCity, lastBreakdownReport, lastEpidemicReport, lastFireReport, lastHarvestReport } from '../lib/radio';
 import { knownMarketRumors, marketRumorLabel } from '../lib/marketRumors';
+import { observationAge, observationDate } from '../lib/reportDates';
 import FieldDesk from './FieldDesk';
 import { activeHarvest } from '../lib/harvest';
 import { activeFire } from '../lib/fire';
@@ -102,16 +103,17 @@ const MapScreen = () => {
                   // A dated sighting at a fixed midpoint, not real movement.
                   const point = {x: from.x + dx * .5, y: from.y + dy * .5};
                   const variety = Math.max(...directions.map(group => new Set(group.cargo.map(c => c.good)).size));
-                  const manifestWidth = Math.min(162, Math.max(90, variety * 50 + 12));
+                  const manifestWidth = Math.min(162, Math.max(126, variety * 50 + 12));
                   const laneGap = Math.min((manifestWidth / 2 + 8) / Math.max(.001, Math.abs(nx)),
                     (variety > 2 ? 49 : 35) / Math.max(.001, Math.abs(ny)));
                   const offset = directions.length > 1 ? (index === 0 ? -laneGap : laneGap) : washed || threatened || patrolled ? -33 : 0;
-                  const label = `${cityName(start)} → ${cityName(end)}: ${[...new Set(cargo.map(c => GOODS[c.good]))].join(', ')} · reported D${Math.max(...cargo.map(c => c.day))}`;
+                  const observed = Math.max(...cargo.map(c => c.day));
+                  const label = `${cityName(start)} → ${cityName(end)}: ${[...new Set(cargo.map(c => GOODS[c.good]))].join(', ')} · observed ${observationDate(world.tick, observed)}`;
                   return <button type="button" key={start} className="map-freight-marker"
                     style={{left: `calc(${point.x*100}% + ${nx*offset}px)`, top: `calc(${point.y*100}% + ${ny*offset}px)`}}
                     title={label} aria-label={label}
                     onClick={() => { setFilter({from: start, to: end}); setLedger(true); }}>
-                    <span className="freight-direction">{initials(start)} <b>→</b> {initials(end)} · D{Math.max(...cargo.map(c => c.day))}</span>
+                    <span className="freight-direction">{initials(start)} <b>→</b> {initials(end)} · {observationAge(world.tick, observed)}</span>
                     <span className="freight-cargo">
                       {GOOD_IDS.map(good => {
                         return cargo.some(c => c.good === good) ? <span key={good}><img src={getGoodImage(good)} alt={GOODS[good]}/></span> : null;
@@ -142,11 +144,11 @@ const MapScreen = () => {
             const knownHarvest = city.id === player.cityId ? activeHarvest(world, city.id) :
               harvestReport?.kind === 'harvest' && harvestReport.change === 'started' ? harvestReport : undefined;
             const eventLabels = [
-              knownHarvest ? `Harvest${city.id !== player.cityId ? ` · D${harvestReport?.day}` : ''}` : null,
-              knownFire ? `Fire${city.id !== player.cityId ? ` · D${fireReport?.day}` : ''}` : null,
-              knownOutbreak ? `Sickness${city.id !== player.cityId ? ` · D${outbreakReport?.day}` : ''}` : null,
-              drought ? city.id === player.cityId ? 'Drought' : `Drought · D${droughtReport?.day}` : null,
-              knownFailure ? `${GOODS[knownFailure.good]} halted${city.id !== player.cityId ? ` · D${failureReport?.day}` : ''}` : null,
+              knownHarvest ? `Harvest${city.id !== player.cityId ? ` · ${observationAge(world.tick, harvestReport?.day)}` : ''}` : null,
+              knownFire ? `Fire${city.id !== player.cityId ? ` · ${observationAge(world.tick, fireReport?.day)}` : ''}` : null,
+              knownOutbreak ? `Sickness${city.id !== player.cityId ? ` · ${observationAge(world.tick, outbreakReport?.day)}` : ''}` : null,
+              drought ? city.id === player.cityId ? 'Drought' : `Drought · ${observationAge(world.tick, droughtReport?.day)}` : null,
+              knownFailure ? `${GOODS[knownFailure.good]} halted${city.id !== player.cityId ? ` · ${observationAge(world.tick, failureReport?.day)}` : ''}` : null,
             ].filter(Boolean);
             const directRoad = getRoad(player.cityId, city.id, world.roads);
             const blockingReport = directRoad ? lastWashoutReport(player, directRoad) : undefined;
@@ -173,8 +175,8 @@ const MapScreen = () => {
                 <span className="map-city-label">{city.name}</span>
                 <span className="map-goods">
                   {!isCurrent && rumors.slice(0,2).map(r => (
-                    <span key={r.id} className={`map-good market-rumor rumor-${r.condition}`} title={`${GOODS[r.good]}: ${marketRumorLabel(r)} reported D${r.day}; current stock and price unknown`}>
-                      <img src={getGoodImage(r.good)} alt={GOODS[r.good]} /><span>{r.condition === 'scarce' ? '!' : r.condition === 'abundant' ? '+' : '~'}<small>D{r.day}</small></span>
+                    <span key={r.id} className={`map-good market-rumor rumor-${r.condition}`} title={`${GOODS[r.good]}: ${marketRumorLabel(r)} observed ${observationDate(world.tick, r.day)}; current stock and price unknown`}>
+                      <img src={getGoodImage(r.good)} alt={GOODS[r.good]} /><span>{r.condition === 'scarce' ? '!' : r.condition === 'abundant' ? '+' : '~'}<small>{observationAge(world.tick, r.day)}</small></span>
                     </span>
                   ))}
                   {!isCurrent && !rumors.length && (ECONOMIES[city.id]?.produces ?? []).map(id => <span key={id} className="map-good specialty" title={`Typically produces ${GOODS[id]}; current stock and price unknown`}><img src={getGoodImage(id)} alt={GOODS[id]}/></span>)}
@@ -199,7 +201,7 @@ const MapScreen = () => {
           <img src={getGoodImage(c.good)} alt=""/>
           <div><strong>{GOODS[c.good]}</strong>
             <span>{cityName(c.from)} → {cityName(c.to)}</span>
-            <small>Observed Day {c.day} · Quantity, current position and arrival unknown</small>
+            <small>Observed {observationDate(world.tick, c.day)} · Quantity, current position and arrival unknown</small>
           </div>
         </div>)}
         {recentLosses.length > 0 && <div className="ledger-losses"><strong>Road watch — losses</strong>{recentLosses.slice(-8).reverse().map(l => l.kind === 'freight_loss' && <p key={l.id}>Day {l.day} · {cityName(l.from)} → {cityName(l.to)} · {GOODS[l.good]} convoy attacked; losses unknown</p>)}</div>}
@@ -220,8 +222,8 @@ const MapScreen = () => {
               {selected.id !== player.cityId && <div className="map-market-intel">
                 <span className="map-market-specialty">Usually produces: {(ECONOMIES[selected.id]?.produces ?? []).map(g => GOODS[g]).join(', ') || 'Unknown'}</span>
                 {selectedRumors.length ? <div className="map-market-rumors">
-                  {selectedRumors.map(r => <span key={r.id} className={`route-rumor rumor-${r.condition}`} title={`Observed Day ${r.day}; not a live quotation`}>
-                    <img src={getGoodImage(r.good)} alt="" />{GOODS[r.good]} · {marketRumorLabel(r)} · D{r.day}
+                  {selectedRumors.map(r => <span key={r.id} className={`route-rumor rumor-${r.condition}`} title={`Observed ${observationDate(world.tick, r.day)}; not a live quotation`}>
+                    <img src={getGoodImage(r.good)} alt="" />{GOODS[r.good]} · {marketRumorLabel(r)} · {observationAge(world.tick, r.day)}
                   </span>)}
                 </div> : <span>No recent market reports.</span>}
                 {selectedRumors.length > 0 && <span>Reported conditions, not live prices or guaranteed stock.</span>}

@@ -39,8 +39,8 @@ test('fire is audible only in the affected settlement while active, with no secr
   }
 });
 
-test('four additional settlements now have real city scenes and map icons', () => {
-  for (const id of ['iron_wells','ash_depot','salt_flats','cinder_crossing']) {
+test('all eight settlements have individual WebP city scenes and map icons', () => {
+  for (const id of Object.keys(ECONOMIES)) {
     assert.ok(existsSync(new URL(`../public/assets/cities/${id}.webp`, import.meta.url)));
     assert.ok(existsSync(new URL(`../public/assets/city_icons/icon_${id}.webp`, import.meta.url)));
   }

@@ -14,15 +14,15 @@ export const getGoodImage = (goodId: string): string => {
   return getAssetPath(`goods/${goodId}.png`);
 };
 
-const originalCityArt = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon'];
-const newCityArt = ['iron_wells', 'ash_depot', 'salt_flats', 'cinder_crossing'];
-export const hasCityArtwork = (cityId: string) => originalCityArt.includes(cityId) || newCityArt.includes(cityId);
+const cityArt = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon',
+  'iron_wells', 'ash_depot', 'salt_flats', 'cinder_crossing'];
+export const hasCityArtwork = (cityId: string) => cityArt.includes(cityId);
 
 export const getCityImage = (cityId: string): string =>
-  getAssetPath(`cities/${cityId}.${newCityArt.includes(cityId) ? 'webp?v=v3' : 'png?v=v2'}`);
+  getAssetPath(`cities/${cityId}.webp?v=v4`);
 
 export const getCityIcon = (cityId: string): string =>
-  getAssetPath(`city_icons/icon_${cityId}.${newCityArt.includes(cityId) ? 'webp?v=v3' : 'png?v=v2'}`);
+  getAssetPath(`city_icons/icon_${cityId}.webp?v=v4`);
 
 export const getWorldMap = (): string => {
   const version = 'v2';

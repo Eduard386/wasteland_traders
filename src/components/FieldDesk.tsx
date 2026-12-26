@@ -2,6 +2,8 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { reportDescription, unreadReports } from '../lib/radio';
 import { freshMarketRumor } from '../lib/marketRumors';
+import { journalDays } from '../lib/journal';
+import { observationDate } from '../lib/reportDates';
 import { AmbienceContext } from '../context/ambience';
 import './FieldDesk.css';
 
@@ -12,6 +14,8 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
   const [tab, setTab] = useState<Tab>('journal');
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const entries = useRef<HTMLElement>(null);
+  const days = journalDays(player.journal ?? []);
   const pending = unreadReports(world, player).length;
   const sound = useContext(AmbienceContext);
 
@@ -20,6 +24,10 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
     if (open && el && !el.open) el.showModal();
     if (!open && el?.open) el.close();
   }, [open]);
+
+  useEffect(() => {
+    if (open) entries.current?.scrollTo({ top: 0 });
+  }, [open, tab]);
 
   const openJournal = () => { setTab('journal'); setOpen(true); };
   const openRadio = () => {
@@ -40,7 +48,7 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
       </button>
       <button type="button" className="field-btn journal-btn" aria-haspopup="dialog" onClick={openJournal}>Journal</button>
     </div>
-    <dialog ref={dialog} className="field-dialog" aria-label={tab === 'journal' ? 'Travel journal' : 'Radio intercepts'}
+    <dialog ref={dialog} className={`field-dialog ${tab === 'journal' ? 'journal-dialog' : ''}`} aria-label={tab === 'journal' ? 'Travel journal' : 'Radio intercepts'}
       onClose={() => setOpen(false)} onCancel={() => setOpen(false)}
       onClick={e => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="field-dialog-body">
@@ -55,21 +63,29 @@ export default function FieldDesk({ inCity }: { inCity: boolean }) {
           <button type="button" aria-pressed={tab === 'journal'} onClick={() => setTab('journal')}>Travel log</button>
           <button type="button" aria-pressed={tab === 'radio'} onClick={() => setTab('radio')}>Radio archive</button>
         </nav>
-        <section className="field-entries" aria-label={tab === 'journal' ? 'Journey entries' : 'Received transmissions'}>
+        <section ref={entries} className="field-entries" tabIndex={0} aria-label={tab === 'journal' ? 'Journey entries' : 'Received transmissions'}>
           {tab === 'journal' ? (
-            (player.journal ?? []).length ?
-              [...(player.journal ?? [])].reverse().map((entry, i) => <article key={i} className="field-entry">
-                <div className="entry-date">DAY {entry.day} · {entry.kind.toUpperCase()}</div>
-                <h3>{entry.title}</h3><p>{entry.detail}</p>
-              </article>) : <p className="field-empty">No recorded entries yet. Your next trade or journey will be written here.</p>
-          ) : <>
+            <div className="journal-sheet">
+              {days.length ? days.map(({ day, entries }) => (
+                <article key={day} className="journal-day" aria-label={`Day ${day}`}>
+                  <h3 className="journal-day-heading">Day {day}</h3>
+                  <ol className="journal-notes">
+                    {entries.map((entry, index) => (
+                      <li className="journal-note" key={index}>
+                        <strong>{entry.title}.</strong> {entry.detail}
+                      </li>
+                    ))}
+                  </ol>
+                </article>
+              )) : <p className="journal-empty">No recorded entries yet. Your next trade or journey will be written here.</p>}
+            </div>) : <>
             <p className="radio-note">Only this settlement, neighboring settlements and directly connected roads are in radio range. Reports are dated observations, not live tracking. Market reports may be outdated; only recent intercepted trade signals appear on the map.</p>
             {inCity && pending > 0 && <button type="button" className="field-btn radio-pending" onClick={interceptRadio}>Receive {pending} new transmissions</button>}
             {!inCity && pending > 0 && <p className="radio-note">Return to a settlement to receive new transmissions.</p>}
             {(player.reports ?? []).length ? [...(player.reports ?? [])].reverse().map(r => {
               const { title, detail } = reportDescription(world, r);
               return <article key={r.id} className="field-entry radio-entry">
-                <div className="entry-date">{r.source === 'inspection' ? 'ROAD CHECK' : 'OBSERVED'} DAY {r.day} · {world.tick - r.day === 0 ? 'TODAY' : `${world.tick - r.day} DAY(S) AGO`}</div>
+                <div className="entry-date">{r.source === 'inspection' ? 'Road check' : 'Observed'} · {observationDate(world.tick, r.day)}</div>
                 <h3>{title}</h3><p>{detail}</p>{r.kind === 'market' && !freshMarketRumor(world.tick, r) && <span className="entry-date">OLD REPORT · CURRENT CONDITIONS UNKNOWN</span>}
               </article>;
             }) : <p className="field-empty">No intercepted reports. Listen for broadcasts in a settlement.</p>}
