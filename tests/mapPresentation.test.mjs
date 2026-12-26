@@ -71,7 +71,7 @@ test('the map displays permanent settlement specialties, not journal news or car
     snapshot.trip={from,to,duration:1,departedAt:4,departureWorld:world,departureInventory:{food:3},departureReports:reports};
     const transit=renderToStaticMarkup(createElement(MapScreen));
     assert.match(transit,/class="journey-marker"/);
-    assert.match(transit,/Rust Town → Metal Hill/);
+    assert.match(transit,/Benton → Mill Creek/);
     assert.match(transit,/class="btn travel-btn" disabled/);
     assert.doesNotMatch(transit,/travel-screen/);
 

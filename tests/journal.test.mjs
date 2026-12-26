@@ -73,12 +73,12 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
   const world={...createWorldGraph(),tick:2};
   const base={id:'test',day:0,availableAt:1};
   for (const [report,expected] of [
-    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Merchants reported plentiful Medicine supplies in Bottle Cap Canyon.'],
-    [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Iron Wells. Harvests have failed.'],
-    [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Dusty Oasis to Bottle Cap Canyon.'],
-    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Metal Hill and Bottle Cap Canyon.'],
-    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'ended'},'The road between Metal Hill and Bottle Cap Canyon has reopened.'],
-    [{kind:'washout',source:'inspection',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Found flood damage blocking the road between Metal Hill and Bottle Cap Canyon.'],
+    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Merchants reported plentiful Medicine supplies in Fairview.'],
+    [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Wells. Harvests have failed.'],
+    [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Cottonwood to Fairview.'],
+    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Mill Creek and Fairview.'],
+    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'ended'},'The road between Mill Creek and Fairview has reopened.'],
+    [{kind:'washout',source:'inspection',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Found flood damage blocking the road between Mill Creek and Fairview.'],
   ]) {
     assert.equal(reportDescription(world,{...base,...report}).detail,expected);
   }
@@ -188,13 +188,13 @@ test('journal groups affected cities and road routes, ignores backdated radio en
   const entries=reports.map(report=>({day:4,cityId,kind:'radio',title:'',detail:'',report}));
   const before=structuredClone(entries);
   const groups=journalNewsGroups(world,entries,cityId);
-  assert.deepEqual(groups.map(g=>g.heading),['Salt Flats','Bottle Cap Canyon','Bottle Cap Canyon — Salt Flats']);
-  assert.deepEqual(groups[0].lines,['Merchants reported shortages of Water and Food in Salt Flats.']);
-  assert.deepEqual(groups[1].lines,['Merchants reported plentiful Scrap supplies in Bottle Cap Canyon.']);
+  assert.deepEqual(groups.map(g=>g.heading),['Alkali','Fairview','Fairview — Alkali']);
+  assert.deepEqual(groups[0].lines,['Merchants reported shortages of Water and Food in Alkali.']);
+  assert.deepEqual(groups[1].lines,['Merchants reported plentiful Scrap supplies in Fairview.']);
   assert.deepEqual(groups[2].lines,[
-    'Convoys carrying Fuel were attacked on the road between Salt Flats and Bottle Cap Canyon.',
-    'Caravans carrying Ammo and Fuel were spotted travelling from Salt Flats to Bottle Cap Canyon.',
-    'A caravan carrying Water was spotted travelling from Bottle Cap Canyon to Salt Flats.',
+    'Convoys carrying Fuel were attacked on the road between Alkali and Fairview.',
+    'Caravans carrying Ammo and Fuel were spotted travelling from Alkali to Fairview.',
+    'A caravan carrying Water was spotted travelling from Fairview to Alkali.',
   ]);
   assert.deepEqual(entries,before);
 });

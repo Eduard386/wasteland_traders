@@ -62,9 +62,9 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
         </div>
       </section>
       <nav className="journal-navigation" aria-label="Journal pages">
-        {index < pages.length - 1 && <button type="button" className="journal-back" onClick={onBack}>Back</button>}
+        {index < pages.length - 1 && <button type="button" className="journal-back" aria-label="Back" onClick={onBack}><span aria-hidden="true">←</span></button>}
         {footerControl}
-        {index > 0 && <button type="button" className="journal-next" onClick={onNext}>Next</button>}
+        {index > 0 && <button type="button" className="journal-next" aria-label="Next" onClick={onNext}><span aria-hidden="true">→</span></button>}
       </nav>
     </div>
   );

@@ -227,3 +227,45 @@ test('manual map notes persist, move, age and reset without altering world or pl
   store.getState().initializeGame(445);
   assert.deepEqual(store.getState().mapNotes, []);
 });
+
+test('old town names upgrade in an active saved trip and journal without changing its outcome', async () => {
+  const store = useGameStore;
+  store.getState().initializeGame(123);
+  const initial = store.getState();
+  store.setState({ player: { ...initial.player, inv: { food: 5, water: 5, ammo: 4 } } });
+  assert.equal(store.getState().startTravel('metal_hill'), true);
+  const saved = JSON.parse(memory.get('wasteland-traders-save'));
+  const state = saved.state;
+  const oldNames = {
+    rust_town:'Rust Town', metal_hill:'Metal Hill', iron_wells:'Iron Wells',
+    ash_depot:'Ash Depot', dusty_oasis:'Dusty Oasis', bottle_cap_canyon:'Bottle Cap Canyon',
+    salt_flats:'Salt Flats', cinder_crossing:'Cinder Crossing'
+  };
+  for (const world of [state.world,state.trip.departureWorld]) {
+    world.cities.forEach(city => { city.name = oldNames[city.id]; });
+  }
+  state.player.journalVersion = 2;
+  state.player.journal.push({
+    day:state.world.tick, cityId:'rust_town', kind:'travel',
+    title:'Rust Town → Metal Hill',
+    detail:'The road to Metal Hill was washed out. Returned to Rust Town after 1 day; travel supplies were spent.'
+  });
+  memory.set('wasteland-traders-save',JSON.stringify(saved));
+  await store.persist.rehydrate();
+  const updated = store.getState();
+  assert.deepEqual(updated.world.cities.map(c=>[c.id,c.name]), [
+    ['rust_town','Benton'],['metal_hill','Mill Creek'],['iron_wells','Wells'],
+    ['ash_depot','Hawthorne'],['dusty_oasis','Cottonwood'],['bottle_cap_canyon','Fairview'],
+    ['salt_flats','Alkali'],['cinder_crossing','Cedar Junction']
+  ]);
+  assert.deepEqual(updated.trip.departureWorld.cities,updated.world.cities);
+  assert.equal(updated.currentScreen,'travel');
+  assert.equal(updated.world.tick,state.world.tick);
+  assert.deepEqual(updated.world.cityStates,state.world.cityStates);
+  assert.deepEqual(updated.player.inv,state.player.inv);
+  assert.deepEqual(updated.trip.departureInventory,state.trip.departureInventory);
+  assert.equal(updated.player.journal.at(-1).title,'Benton → Mill Creek');
+  assert.match(updated.player.journal.at(-1).detail,/road to Mill Creek.*Returned to Benton/);
+  assert.deepEqual(updated.trip.departureWorld.cityStates,state.trip.departureWorld.cityStates);
+  assert.equal(updated.trip.departureWorld.tick,state.trip.departureWorld.tick);
+});

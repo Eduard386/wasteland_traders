@@ -119,8 +119,3 @@
 .city-header .city-name { font-size: clamp(1.35rem, 5.5cqw, 2.2rem); }
 .city-screen .trade-zones { gap: 8px; }
 .city-screen .items-row { gap: 5px; }
-.city-screen .clear-trade {
-  border: 0; background: #282016b3; color: #f6dfbc;
-  padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: .8rem;
-}
-.city-screen .clear-trade:hover, .city-screen .clear-trade:focus-visible { background: #413222; }

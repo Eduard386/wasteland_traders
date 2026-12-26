@@ -4,7 +4,7 @@ import { type World, type Player, type GoodId } from '../lib/types.ts';
 import { consumeRations, rationCount } from '../lib/travel.ts';
 import { receiveJournalRadio, migrateJournal } from '../lib/journal.ts';
 import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/playerRules.ts';
-import { getRoad } from '../lib/graph.ts';
+import { getRoad, refreshCityNames } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
 import { expandWorld } from '../lib/migration.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
@@ -185,7 +185,9 @@ export const useGameStore = create<GameState>()(
         const world = expandWorld(saved?.world ?? current.world);
         const currentScreen = saved?.currentScreen ?? current.currentScreen;
         const player = migrateJournal(world, saved?.player ?? current.player);
-        return { ...current, ...saved, world, trip: currentScreen === 'travel' ? saved?.trip ?? null : null, mapNotes: normalizeMapNotes(saved?.mapNotes, world.roads, world.tick), player: currentScreen === 'city' && world.cities.length
+        const trip = currentScreen === 'travel' ? saved?.trip ?? null : null;
+        const renamedTrip = trip ? { ...trip, departureWorld: { ...trip.departureWorld, cities: refreshCityNames(trip.departureWorld.cities) } } : null;
+        return { ...current, ...saved, world, trip: renamedTrip, mapNotes: normalizeMapNotes(saved?.mapNotes, world.roads, world.tick), player: currentScreen === 'city' && world.cities.length
           ? receiveJournalRadio(world, player) : player };
       }
     }

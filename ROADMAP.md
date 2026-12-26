@@ -579,3 +579,21 @@ current and selected settlements and the selected route remain distinct.
 Only the original thirteen graph edges are playable. The road layer shares
 the sheet's rotation; pointer-based note placement uses the SVG's screen
 transform to preserve accurate hit detection on the rotated, scrollable map.
+
+## Iteration 28 — quieter tabletop and natural place names
+
+The atlas tokens retain their physical glyphs without the extra rectangular
+palette tiles or browser focus rectangles. A focused city or token is
+identified by its own mark; the road target remains highlighted during a
+drag. The journal uses black left/right arrows with accessible Back/Next
+labels and the existing page-turn sound, worn paper and a rubbed cover.
+The barter pane no longer prompts for an empty offer or has a Clear offer
+button; individual goods in TAKE/GIVE remain removable by clicking.
+
+The eight place names are now Benton, Mill Creek, Wells, Hawthorne,
+Cottonwood, Fairview, Alkali and Cedar Junction, respectively replacing
+Rust Town, Metal Hill, Iron Wells, Ash Depot, Dusty Oasis, Bottle Cap
+Canyon, Salt Flats and Cinder Crossing. All map IDs, cities, specialization,
+roads, stock and event identities remain stable. Existing games update
+the displayed names and historical journal prose upon loading, including
+the departure snapshot of an unfinished trip.

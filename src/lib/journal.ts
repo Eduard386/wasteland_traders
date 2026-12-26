@@ -1,6 +1,7 @@
 import { GOODS, type Inventory, type GoodId, type JournalEntry, type MarketRumor, type Player, type RadioReport, type CaravanSighting, type World } from './types.ts';
 import { inRadioRange, latestThreatReport, lastWashoutReport, localReports, receiveReports, reportDescription } from './radio.ts';
 import { dayLabel } from './reportDates.ts';
+import { renameLegacyPlaceNames } from './graph.ts';
 
 export const cityName = (world: World, id: string) => world.cities.find(c => c.id === id)?.name ?? id;
 export const manifest = (inv: Inventory): string =>
@@ -184,7 +185,16 @@ export function noteText(entry: JournalEntry): string {
 // Old radio entries contain batch counts, while old reports retain reception
 // order (excluding direct road inspections). Match the retained suffix only.
 export function migrateJournal(world: World, player: Player): Player {
-  if (!world.cities.length || player.journalVersion === 2) return player;
+  if (!world.cities.length) return player;
+  // Older saves contain generated prose in addition to the stable IDs.
+  // Refresh it before any legacy location inference, including v2 journals.
+  const renamed = player.journal?.map(entry => {
+    const title = renameLegacyPlaceNames(entry.title);
+    const detail = renameLegacyPlaceNames(entry.detail);
+    return title === entry.title && detail === entry.detail ? entry : { ...entry, title, detail };
+  });
+  if (renamed?.some((entry, i) => entry !== player.journal?.[i])) player = { ...player, journal: renamed };
+  if (player.journalVersion === 2) return player;
   const original = player.journal ?? [];
   if (!original.length) {
     // Pre-journal save: only the current settlement/day is known.

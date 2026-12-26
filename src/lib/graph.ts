@@ -5,15 +5,39 @@ import type { City, Road } from './types.ts';
 // The rim has a long northern bypass and a southern supply corridor.
 // Two interior junctions connect the rim rather than forming a uniform grid.
 const settlements: Omit<City, 'neighbors'>[] = [
-  { id: 'rust_town', name: 'Rust Town', x: 0.12, y: 0.30 },
-  { id: 'metal_hill', name: 'Metal Hill', x: 0.39, y: 0.45 },
-  { id: 'iron_wells', name: 'Iron Wells', x: 0.59, y: 0.19 },
-  { id: 'ash_depot', name: 'Ash Depot', x: 0.86, y: 0.31 },
-  { id: 'dusty_oasis', name: 'Dusty Oasis', x: 0.16, y: 0.71 },
-  { id: 'bottle_cap_canyon', name: 'Bottle Cap Canyon', x: 0.39, y: 0.80 },
-  { id: 'salt_flats', name: 'Salt Flats', x: 0.66, y: 0.74 },
-  { id: 'cinder_crossing', name: 'Cinder Crossing', x: 0.86, y: 0.65 },
+  { id: 'rust_town', name: 'Benton', x: 0.12, y: 0.30 },
+  { id: 'metal_hill', name: 'Mill Creek', x: 0.39, y: 0.45 },
+  { id: 'iron_wells', name: 'Wells', x: 0.59, y: 0.19 },
+  { id: 'ash_depot', name: 'Hawthorne', x: 0.86, y: 0.31 },
+  { id: 'dusty_oasis', name: 'Cottonwood', x: 0.16, y: 0.71 },
+  { id: 'bottle_cap_canyon', name: 'Fairview', x: 0.39, y: 0.80 },
+  { id: 'salt_flats', name: 'Alkali', x: 0.66, y: 0.74 },
+  { id: 'cinder_crossing', name: 'Cedar Junction', x: 0.86, y: 0.65 },
 ];
+
+// The opaque IDs are permanent: names may change without invalidating a
+// market, journal entry, road note or saved journey.
+const legacyNames: Record<string, string> = {
+  rust_town: 'Rust Town', metal_hill: 'Metal Hill', iron_wells: 'Iron Wells',
+  ash_depot: 'Ash Depot', dusty_oasis: 'Dusty Oasis',
+  bottle_cap_canyon: 'Bottle Cap Canyon', salt_flats: 'Salt Flats',
+  cinder_crossing: 'Cinder Crossing',
+};
+
+export function renameLegacyPlaceNames(text: string): string {
+  return settlements.reduce((result, city) => result.replaceAll(legacyNames[city.id], city.name), text);
+}
+
+// A saved departure snapshot is historical game state, not a new world.
+// Refresh only its display names; do not advance or regenerate anything.
+export function refreshCityNames(cities: City[]): City[] {
+  const names = new Map(settlements.map(city => [city.id, city.name]));
+  const next = cities.map(city => {
+    const name = names.get(city.id);
+    return name && name !== city.name ? { ...city, name } : city;
+  });
+  return next.some((city, i) => city !== cities[i]) ? next : cities;
+}
 
 const routes: Road[] = [
   // Outer alternatives.

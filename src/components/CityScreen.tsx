@@ -187,9 +187,8 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
   const delivered = (world.deliveries ?? []).filter(d => d.cityId === currentCity.id);
   const goodsNamed = (items: {good: GoodId}[]) => [...new Set(items.map(c => GOODS[c.good]))].join(', ');
   const isValidTrade = proposeTrade(giveItems, takeItems);
-  const feedback = !Object.keys(giveItems).length || !Object.keys(takeItems).length
-    ? 'Choose goods to give and take.'
-    : !isValidTrade ? 'The trader won’t accept this offer.' : '';
+  const feedback = Object.keys(giveItems).length && Object.keys(takeItems).length && !isValidTrade
+    ? 'The trader won’t accept this offer.' : '';
 
   const handleTrade = () => {
     if (executeTrade(giveItems, takeItems)) {
@@ -312,10 +311,6 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
             >
               Barter
             </button>
-            {hasDraft && <button type="button" className="clear-trade" onClick={() => {
-              setGiveItems({} as Record<GoodId, number>);
-              setTakeItems({} as Record<GoodId, number>);
-            }}>Clear offer</button>}
             {feedback && <span className="trade-feedback" aria-live="polite">{feedback}</span>}
           </div>
 
