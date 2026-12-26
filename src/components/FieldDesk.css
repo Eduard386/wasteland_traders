@@ -1,3 +1,14 @@
+/* Alegreya: self-hosted Latin variable fonts, SIL OFL 1.1 (assets/fonts). */
+@font-face {
+  font-family: 'Alegreya';
+  src: url('/assets/fonts/alegreya-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya';
+  src: url('/assets/fonts/alegreya-latin-wght-italic.woff2') format('woff2');
+  font-weight: 400 900; font-style: italic; font-display: swap;
+}
 .field-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; }
 .field-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid #9a8159; border-radius: 5px; color: #ffebbd; background: #29261deb; font: 700 13px/1.2 system-ui,sans-serif; cursor: pointer; }
 .field-btn:hover, .field-btn:focus-visible { background: #4e4230; outline: 2px solid #e6cb90; outline-offset: 2px; }
@@ -13,12 +24,14 @@
   color: #352e27; background: #f3e4c0; color-scheme: light;
   box-shadow: 2px 3px 0 #d4c19e, 4px 6px 0 #b9a583, 0 18px 75px #0009;
   overflow: hidden; text-align: left; text-shadow: none;
-  font: 16px/1.5 Georgia, 'Times New Roman', serif;
+  font: 17px/1.5 'Alegreya', Georgia, serif;
 }
 .field-dialog::backdrop { background: #080705b8; backdrop-filter: blur(3px); }
 .journal-layout {
   --line: 29px;
   --margin: clamp(28px, 6vw, 48px);
+  --sheet-left: calc(var(--margin) + 14px);
+  --sheet-right: clamp(14px, 3vw, 26px);
   position: relative; display: flex; flex-direction: column;
   box-sizing: border-box; height: 100%; min-height: 0;
   background: linear-gradient(90deg, #e0cca5 0, #f6e8c8 13px, #f3e4c0 96%, #e5d3ae 100%);
@@ -40,16 +53,21 @@
 .field-entries:focus-visible { outline: 2px solid #b8a071; outline-offset: -2px; }
 .journal-sheet {
   box-sizing: border-box; min-height: 100%;
-  padding: calc(var(--line) * 2) clamp(14px, 3vw, 26px) var(--line) calc(var(--margin) + 14px);
+  padding: calc(var(--line) * 2) var(--sheet-right) var(--line) var(--sheet-left);
   background:
     linear-gradient(90deg, transparent calc(var(--margin) - 1px), #ad634d80 calc(var(--margin) - 1px), #ad634d80 var(--margin), transparent var(--margin)),
     repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), #8b9aa65c calc(var(--line) - 1px), #8b9aa65c var(--line));
-  font: 16px/var(--line) Georgia, 'Times New Roman', serif;
+  font: 18px/var(--line) 'Alegreya', Georgia, serif;
   overflow-wrap: anywhere;
 }
 .journal-day { margin: 0; }
-.journal-day-heading { margin: 0; font: italic 400 20px/var(--line) Georgia, serif; color: #693d2e; text-shadow: none; }
-.journal-group-heading { margin: 0; font: 700 16px/var(--line) Georgia, serif; color: #693d2e; }
+.journal-day .journal-day-heading {
+  margin: 0 calc(14px - var(--sheet-right)) var(--line) calc(14px - var(--sheet-left));
+  text-align: center; font: italic 500 23px/var(--line) 'Alegreya', Georgia, serif;
+  color: #693d2e; text-shadow: none;
+}
+.journal-group-heading { margin: 0; font: 700 18px/var(--line) 'Alegreya', Georgia, serif; color: #693d2e; text-shadow: none; }
+.journal-news-group + .journal-news-group { margin-top: var(--line); }
 .journal-news-group + .journal-notes:not(:empty) { margin-top: var(--line); }
 .journal-notes { list-style: none; margin: 0; padding: 0; }
 .journal-note { margin: 0; padding: 0; line-height: var(--line); }
@@ -61,7 +79,7 @@
 }
 .journal-navigation button {
   padding: 7px 10px; min-height: 40px; color: #693d2e; background: transparent;
-  font: italic 700 17px Georgia, serif; border: 0; border-radius: 3px;
+  font: italic 700 19px 'Alegreya', Georgia, serif; border: 0; border-radius: 3px;
   cursor: pointer; text-decoration: none;
 }
 .journal-back { grid-column: 1; justify-self: start; }
@@ -69,8 +87,9 @@
 
 @media (max-width: 480px) {
   .journal-layout { --margin: 23px; }
-  .journal-sheet { font-size: 15px; }
-  .journal-day-heading { font-size: 19px; }
+  .journal-sheet { font-size: 17px; }
+  .journal-day .journal-day-heading { font-size: 22px; }
+  .journal-group-heading { font-size: 17px; }
 }
 @media (max-height: 640px) and (min-width: 481px) {
   .field-dialog { height: 92dvh; }

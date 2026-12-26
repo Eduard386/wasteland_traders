@@ -91,13 +91,24 @@ test('outage interrupts downstream deliveries even when the producer still has r
 test('repair-specific demand orders additional scrap and still prevents barter round-trip profit', () => {
   const w = fixture();
   // Four units already in transit cover the normal market deficit. Repair
-  // demand still requires more and must generate a new shipment.
+  // demand still requires more, but the owner must wait for delivery.
   const convoy = { id:'inbound', origin:source, destination:target, good:'scrap', quantity:4,
     cityId:source, leg:{ to:target, length:2, remaining:2 } };
   const healthy = ensureEconomy({ ...w, events: [], caravans:[convoy] });
   const affected = { ...w, caravans:[convoy] };
-  assert.equal(advanceFreight(healthy, noClosure).caravans.filter(c => c.good === 'scrap').length, 1);
-  assert.equal(advanceFreight(affected, noClosure).caravans.filter(c => c.good === 'scrap').length, 2);
+  const healthyMoving=advanceFreight(healthy, noClosure);
+  const affectedMoving=advanceFreight(affected, noClosure);
+  assert.deepEqual(healthyMoving.caravans.filter(c => c.good === 'scrap').map(c=>c.id),['inbound']);
+  assert.deepEqual(affectedMoving.caravans.filter(c => c.good === 'scrap').map(c=>c.id),['inbound']);
+  const healthyArrived=advanceFreight({...healthyMoving,tick:1},noClosure);
+  const affectedArrived=advanceFreight({...affectedMoving,tick:1},noClosure);
+  assert.ok(healthyArrived.deliveries.some(d=>d.caravanId==='inbound'));
+  assert.ok(affectedArrived.deliveries.some(d=>d.caravanId==='inbound'));
+  assert.equal(healthyArrived.caravans.filter(c=>c.good==='scrap').length,0);
+  const nextShipment=affectedArrived.caravans.filter(c=>c.good==='scrap');
+  assert.equal(nextShipment.length,1);
+  assert.equal(nextShipment[0].origin,source);
+  assert.notEqual(nextShipment[0].id,'inbound');
   const state = withStock(affected.cityStates[target], { ...affected.cityStates[target].stock, scrap: 8 });
   assert.equal(quoteItem(state,'scrap',1,'buy'),4);
   assert.equal(stockPrice(target,'scrap',8),2);

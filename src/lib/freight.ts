@@ -8,7 +8,7 @@ import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, wi
 import { GOODS, type Caravan, type FreightDelivery, type FreightLoss, type GoodId, type Road, type World } from './types.ts';
 
 // Provisional parameters; balance can be tuned without changing causality.
-// One dispatch per exporting city per day, at most four units per caravan.
+// One outstanding caravan per exporting city, at most four units per caravan.
 export const MAX_CARGO = 4;
 const EXPORT_RESERVE_DAYS = 8;
 const TARGET_RESERVE_DAYS = 6;
@@ -135,8 +135,12 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
   const addIncoming = (c: Caravan) => incoming.set(key(c.destination, c.good), (incoming.get(key(c.destination, c.good)) ?? 0) + c.quantity);
   caravans.forEach(addIncoming);
 
+  // Ownership follows the original dispatch city, not the current junction.
+  // Existing multi-caravan saves drain naturally; never destroy their cargo.
+  const busyOrigins = new Set(caravans.map(caravan => caravan.origin));
   const ids = world.cities.map(city => city.id).sort();
   for (const origin of ids) {
+    if (busyOrigins.has(origin)) continue;
     const originState = cityStates[origin];
     const sourceStock = stockOf(originState);
     let best: { destination: string; good: GoodId; quantity: number; score: number; route: Route } | undefined;

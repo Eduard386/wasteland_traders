@@ -44,7 +44,10 @@ test('the notebook renders a single day and town heading, news then concise acti
     const controls=renderToStaticMarkup(createElement(FieldDesk));
     assert.doesNotMatch(controls,/Radio intercept/);
     assert.match(controls,/>Journal<\/button>/);
-    const news1=html.indexOf('Plentiful supplies: Medicine.');
+    player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId,good:'fuel',condition:'scarce'});
+    const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
+    assert.match(withShortage,/Merchants reported a shortage of Fuel in Bottle Cap Canyon/);
+    const news1=html.indexOf('Merchants reported plentiful Medicine supplies in Bottle Cap Canyon.');
     const news2=html.indexOf('Flood damage has blocked the road between Metal Hill and Bottle Cap Canyon.');
     assert.ok(news1>=0 && news1<news2 && news2<html.indexOf(barter));
     assert.match(html, /class="journal-group-heading">Bottle Cap Canyon<\/h4>/);

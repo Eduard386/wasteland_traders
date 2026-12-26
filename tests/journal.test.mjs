@@ -74,7 +74,7 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
   const base={id:'test',day:0,availableAt:1};
   for (const [report,expected] of [
     [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Merchants reported plentiful Medicine supplies in Bottle Cap Canyon.'],
-    [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Iron Wells. Harvests have failed. Food and water stocks are falling.'],
+    [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Iron Wells. Harvests have failed.'],
     [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Dusty Oasis to Bottle Cap Canyon.'],
     [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Metal Hill and Bottle Cap Canyon.'],
     [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'ended'},'The road between Metal Hill and Bottle Cap Canyon has reopened.'],
@@ -189,12 +189,12 @@ test('journal groups affected cities and road routes, ignores backdated radio en
   const before=structuredClone(entries);
   const groups=journalNewsGroups(world,entries,cityId);
   assert.deepEqual(groups.map(g=>g.heading),['Salt Flats','Bottle Cap Canyon','Bottle Cap Canyon — Salt Flats']);
-  assert.deepEqual(groups[0].lines,['Shortage: Water, Food.']);
-  assert.deepEqual(groups[1].lines,['Plentiful supplies: Scrap.']);
+  assert.deepEqual(groups[0].lines,['Merchants reported shortages of Water and Food in Salt Flats.']);
+  assert.deepEqual(groups[1].lines,['Merchants reported plentiful Scrap supplies in Bottle Cap Canyon.']);
   assert.deepEqual(groups[2].lines,[
-    'Convoy attacks reported; cargo: Fuel.',
-    'Caravan sightings (Salt Flats → Bottle Cap Canyon): Ammo, Fuel.',
-    'Caravan sightings (Bottle Cap Canyon → Salt Flats): Water.',
+    'Convoys carrying Fuel were attacked on the road between Salt Flats and Bottle Cap Canyon.',
+    'Caravans carrying Ammo and Fuel were spotted travelling from Salt Flats to Bottle Cap Canyon.',
+    'A caravan carrying Water was spotted travelling from Bottle Cap Canyon to Salt Flats.',
   ]);
   assert.deepEqual(entries,before);
 });

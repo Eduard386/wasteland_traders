@@ -127,6 +127,8 @@ test('100 seeded worlds conserve freight at each step, survive migration and nev
       assert.deepEqual(expandWorld(JSON.parse(JSON.stringify(world))), world);
       const cargo = world.caravans ?? [];
       assert.equal(new Set(cargo.map(c => c.id)).size, cargo.length);
+      assert.equal(new Set(cargo.map(c => c.origin)).size, cargo.length);
+      assert.ok(cargo.length <= cities.length);
       for (const c of cargo) {
         assert.ok(c.quantity > 0 && c.quantity <= MAX_CARGO && Number.isInteger(c.quantity));
         if (c.leg) assert.ok(c.leg.remaining > 0 && c.leg.remaining <= c.leg.length);
@@ -174,4 +176,97 @@ test('ambush destroys actual freight once per leg, with seeded evidence and no l
     assert.equal(later.freightLosses.filter(l => l.caravanId === first.id).length, losses.length);
   }
   assert.ok(matches > 25 && matches < 85);
+});
+
+test('a city cannot dispatch a second shipment until its own caravan has delivered all cargo', () => {
+  const initial = make([road(SOURCE, TARGET, 2), road(SOURCE, VIA, 3)], 0);
+  let world = step(initial);
+  const first = world.caravans.find(c => c.origin === SOURCE);
+  assert.ok(first);
+  assert.equal(first.destination, TARGET);
+  world = step(world);
+  assert.deepEqual(world.caravans.filter(c => c.origin === SOURCE).map(c => c.id), [first.id]);
+  assert.equal(stock(world, SOURCE), 16);
+  world = step(world);
+  assert.ok(world.deliveries.some(d => d.caravanId === first.id));
+  const replacement = world.caravans.filter(c => c.origin === SOURCE);
+  assert.equal(replacement.length, 1);
+  assert.notEqual(replacement[0].id, first.id);
+  assert.equal(stock(world, SOURCE), 12);
+  assert.equal(total(world, 'fuel'), total(initial, 'fuel'));
+});
+
+test('a stranded caravan keeps its owner busy even if a different route has demand', () => {
+  const initial = make([road(SOURCE, TARGET, 2), road(SOURCE, VIA, 1)], 0);
+  let world = step(initial);
+  const first = world.caravans.find(c => c.origin === SOURCE);
+  const via = world.cityStates[VIA];
+  world = {...world,cityStates:{...world.cityStates,[VIA]:withStock(via,{...via.stock,fuel:0})}};
+  const closed = r => r.to === TARGET;
+  world = step(world, closed);
+  assert.deepEqual(world.caravans.filter(c => c.origin === SOURCE).map(c=>c.id),[first.id]);
+  assert.equal(world.caravans.find(c=>c.id===first.id).leg.remaining,2);
+});
+
+test('full loss frees the origin slot but partial loss does not', () => {
+  let full=0, partial=0;
+  for (let seed=0;seed<100;seed++) {
+    const initial={...make([{...road(SOURCE,TARGET,3),risk:1}],0),seed};
+    const dispatched=step(initial);
+    const first=dispatched.caravans[0];
+    const w=step(dispatched);
+    const loss=w.freightLosses.find(l=>l.caravanId===first.id);
+    if (!loss) continue;
+    const owned=w.caravans.filter(c=>c.origin===SOURCE);
+    assert.equal(owned.length,1);
+    if (loss.quantity===first.quantity) {
+      full++;
+      assert.notEqual(owned[0].id,first.id);
+      assert.ok(owned[0].quantity>0);
+    } else {
+      partial++;
+      assert.equal(owned[0].id,first.id);
+      assert.equal(owned[0].quantity,first.quantity-loss.quantity);
+    }
+    assert.equal(total(w,'fuel')+loss.quantity,total(dispatched,'fuel'));
+  }
+  assert.ok(full>0 && partial>0);
+});
+
+test('legacy multiple shipments finish naturally without allowing new ones until the owner is free', () => {
+  const initial=make([road(SOURCE,TARGET,2),road(SOURCE,VIA,3)],0);
+  const firstWorld=step(initial);
+  const first=firstWorld.caravans[0];
+  const second={...first,id:'legacy-second',destination:VIA,leg:{...first.leg,to:VIA,length:3,remaining:3},quantity:2};
+  const start={...firstWorld,caravans:[first,second]};
+  let w=step(start);
+  assert.deepEqual(w.caravans.filter(c=>c.origin===SOURCE).map(c=>c.id),[first.id,second.id]);
+  w=step(w);
+  assert.deepEqual(w.caravans.filter(c=>c.origin===SOURCE).map(c=>c.id),[second.id]);
+  assert.ok(w.deliveries.some(d=>d.caravanId===first.id));
+  w=step(w);
+  assert.ok(w.deliveries.some(d=>d.caravanId===second.id));
+  const owned=w.caravans.filter(c=>c.origin===SOURCE);
+  assert.equal(owned.length,1);
+  assert.ok(owned[0].id!==first.id && owned[0].id!==second.id);
+});
+
+test('the owner remains busy while a partially unloaded caravan waits for warehouse space', () => {
+  const initial=make([road(SOURCE,TARGET,1),road(SOURCE,VIA,1)],0);
+  let w=step(initial);
+  const first=w.caravans[0];
+  const dest=w.cityStates[TARGET], via=w.cityStates[VIA];
+  w={...w,cityStates:{...w.cityStates,[TARGET]:withStock(dest,{...dest.stock,fuel:23}),[VIA]:withStock(via,{...via.stock,fuel:0})}};
+  w=step(w);
+  assert.equal(w.caravans.filter(c=>c.origin===SOURCE).length,1);
+  assert.equal(w.caravans.find(c=>c.id===first.id).quantity,3);
+  assert.equal(w.caravans.find(c=>c.id===first.id).cityId,TARGET);
+  const full=w.cityStates[TARGET];
+  w={...w,cityStates:{...w.cityStates,[TARGET]:withStock(full,{...full.stock,fuel:20})}};
+  w=step(w);
+  assert.ok(w.deliveries.some(d=>d.caravanId===first.id));
+  const owned=w.caravans.filter(c=>c.origin===SOURCE);
+  assert.equal(owned.length,1);
+  assert.notEqual(owned[0].id,first.id);
+  assert.equal(owned[0].destination,VIA);
 });

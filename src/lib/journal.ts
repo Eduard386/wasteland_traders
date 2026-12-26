@@ -1,4 +1,4 @@
-import { GOODS, type Inventory, type GoodId, type JournalEntry, type Player, type RadioReport, type World } from './types.ts';
+import { GOODS, type Inventory, type GoodId, type JournalEntry, type MarketRumor, type Player, type RadioReport, type CaravanSighting, type World } from './types.ts';
 import { inRadioRange, localReports, receiveReports, reportDescription } from './radio.ts';
 
 export const cityName = (world: World, id: string) => world.cities.find(c => c.id === id)?.name ?? id;
@@ -50,30 +50,56 @@ export function journalNewsGroups(world: World, entries: readonly JournalEntry[]
   return [...groups.entries()].sort(([,a], [,b]) => Number(a.road) - Number(b.road) ||
     Number(b.cityId === home) - Number(a.cityId === home) || a.heading.localeCompare(b.heading)).map(([key, group]) => {
     const lines: string[] = [];
-    const market = new Map<string, Set<string>>();
-    const sightings = new Map<string, Set<string>>();
-    const losses = new Set<string>();
+    const market = new Map<string, MarketRumor[]>();
+    const sightings = new Map<string, CaravanSighting[]>();
+    const losses: Extract<RadioReport, { kind: 'freight_loss' }>[] = [];
     for (const report of group.reports) {
       if (report.kind === 'market') {
-        const label = report.condition === 'scarce' ? 'Shortage' : report.condition === 'abundant' ? 'Plentiful supplies' :
-          report.previous === 'scarce' ? 'Shortage eased' : 'Surplus diminished';
-        const goods = market.get(label) ?? new Set<string>();
-        goods.add(GOODS[report.good]);
-        market.set(label, goods);
+        const condition = report.condition === 'adequate' ? `adequate:${report.previous}` : report.condition;
+        const reports = market.get(condition) ?? [];
+        reports.push(report);
+        market.set(condition, reports);
       } else if (report.kind === 'caravan') {
-        const direction = `${cityName(world, report.from)} → ${cityName(world, report.to)}`;
-        const goods = sightings.get(direction) ?? new Set<string>();
-        goods.add(GOODS[report.good]);
-        sightings.set(direction, goods);
+        const direction = `${report.from}:${report.to}`;
+        const reports = sightings.get(direction) ?? [];
+        reports.push(report);
+        sightings.set(direction, reports);
       } else if (report.kind === 'freight_loss') {
-        losses.add(GOODS[report.good]);
+        losses.push(report);
       } else {
         lines.push(reportDescription(world, report).detail);
       }
     }
-    if (losses.size) lines.push(`Convoy attacks reported; cargo: ${[...losses].join(', ')}.`);
-    for (const [label, goods] of market) lines.push(`${label}: ${[...goods].join(', ')}.`);
-    for (const [direction, goods] of sightings) lines.push(`Caravan sightings (${direction}): ${[...goods].join(', ')}.`);
+    const goodsList = (reports: {good: GoodId}[]) =>
+      new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
+        .format([...new Set(reports.map(report => GOODS[report.good]))]);
+    if (losses.length === 1) lines.push(reportDescription(world, losses[0]).detail);
+    else if (losses.length > 1) {
+      const { from, to } = losses[0];
+      lines.push(`Convoys carrying ${goodsList(losses)} were attacked on the road between ${cityName(world, from)} and ${cityName(world, to)}.`);
+    }
+    for (const reports of market.values()) {
+      const first = reports[0];
+      if (reports.length === 1) {
+        lines.push(reportDescription(world, first).detail);
+        continue;
+      }
+      const goods = goodsList(reports);
+      const city = cityName(world, first.cityId);
+      lines.push(first.condition === 'scarce'
+        ? `Merchants reported shortages of ${goods} in ${city}.`
+        : first.condition === 'abundant'
+          ? `Merchants reported plentiful supplies of ${goods} in ${city}.`
+          : first.previous === 'scarce'
+            ? `Merchants reported that shortages of ${goods} in ${city} had eased.`
+            : `Merchants reported that surpluses of ${goods} in ${city} had diminished.`);
+    }
+    for (const reports of sightings.values()) {
+      const first = reports[0];
+      lines.push(reports.length === 1
+        ? reportDescription(world, first).detail
+        : `Caravans carrying ${goodsList(reports)} were spotted travelling from ${cityName(world, first.from)} to ${cityName(world, first.to)}.`);
+    }
     return { key, heading: group.heading, lines };
   });
 }

@@ -157,7 +157,7 @@ export function estimatedRoadRisk(player: Player, road: Road): number {
 export function reportDescription(world: World, r: RadioReport): { title: string; detail: string } {
   const name = (id: string) => world.cities.find(c => c.id === id)?.name ?? id;
   if (r.kind === 'drought') return r.change === 'started'
-    ? { title: `Drought · ${name(r.cityId)}`, detail: `The wells are running dry in ${name(r.cityId)}. Harvests have failed. Food and water stocks are falling.` }
+    ? { title: `Drought · ${name(r.cityId)}`, detail: `The wells are running dry in ${name(r.cityId)}. Harvests have failed.` }
     : { title: `Rain returns · ${name(r.cityId)}`, detail: `Rain has returned to ${name(r.cityId)}. Production can recover, but the warehouses will take time to refill.` };
   if (r.kind === 'breakdown') return r.change === 'started'
     ? { title: `Workshop failure · ${name(r.cityId)}`, detail: `${GOODS[r.good]} production has stopped in ${name(r.cityId)}. Mechanics need Scrap ×${r.partsRequired} for replacement parts.` }

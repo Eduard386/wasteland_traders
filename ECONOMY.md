@@ -38,9 +38,15 @@ their current leg, unload at their destination (as much as will fit), or
 select their next open leg at a junction. A newly dispatched caravan first
 advances on the following day. New games also dispatch at day zero.
 
-Each exporting city can dispatch one single-good caravan per day, carrying
-up to four units from stock above an eight-day local reserve. It prioritizes
-cities below six days of local demand, counting outstanding shipments and
+Each exporting city can have at most one outstanding single-good caravan,
+carrying up to four units from stock above an eight-day local reserve.
+A city may dispatch a replacement as soon as its last caravan has delivered
+all cargo or lost it completely, provided the usual stock and demand checks
+pass. A delayed, partially unloaded, or partially robbed caravan still
+occupies the originating city's slot. Older saves with several in-flight
+shipments from a city retain their cargo and drain naturally before any
+new dispatch from that city. Dispatches prioritize cities below six days
+of local demand, counting outstanding shipments and
 favoring shorter routes. This is a simplified supply-contract system, not
 autonomous NPC wallets or profit-maximizing traders. Goods in transit cannot
 be bought in either city. All warehouse-to-caravan transfers conserve units.
