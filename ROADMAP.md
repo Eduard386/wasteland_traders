@@ -6,19 +6,19 @@ causal uncertainty, asymmetric destruction/recovery, coherent rules over UI poli
 | Workstream | Status |
 | --- | --- |
 | 1. Random generator fixes | Done: full scope keys and reproducible regression tests |
-| 2. Game time and state transitions | In progress: one daily update; travel/robbery committed atomically before animations; save migration |
-| 3. Economy based on actual supply, demand and stocks | In progress: finite city stocks, specialization, daily production and consumption, marginal barter pricing and NPC freight over the road network; next balance and emergent shortages |
+| 2. Game time and state transitions | Done: daily update, paid failed journeys, atomic travel/robbery and save migration |
+| 3. Economy based on actual supply, demand and stocks | Implemented: stocks, prices, stale freight contracts, physical logistics expenses and provisions; balance remains iterative |
 | 4. Random causes with lawful consequences | In progress: drought reduces stocks and production; road washout blocks travel and delays freight; raiders raise the shared road hazard; workshop failures suppress production, cause repair demand and disrupt exports |
 | 5. Asymmetry of creation and destruction | In progress: sudden drought losses, slow replenishment and delayed supply chains; resource-dependent repairs; next resilience and positive production events |
-| 6. Travel, robbery and guards | In progress: route length consumes rations and advances time, route risk applies, payment cannot consume reserved rations; escorts reduce but never eliminate road risk; fees use base danger, cargo and distance; escort loss reduction uses actual danger |
-| 7. Mass game simulation and balance analysis | In progress: seeded economy and freight checks; automated player strategies and survival metrics remain |
+| 6. Travel, robbery and guards | Implemented: failed journeys also spend time, provisions and agreed guard fees; no free closure discovery; guards reduce but never eliminate danger |
+| 7. Mass game simulation and balance analysis | Implemented: 3,000 seeded player parties, cautious/aggressive/random, and economic audit; repeat after changes |
 | 8. Remaining defects and technical debt | Ongoing: trade validation and overlapping inventory fixed; link sharing, additional defects and manual playtests remain |
-| 9. Settlement identity | Planned: distinct settlement artwork, production, residents and environmental details |
+| 9. Settlement identity | Core done: unique artwork, names, specialties; state-specific scene variants pending |
 | 10. Radio, rumours and uncertainty | In progress: dated automatic local bulletins and archive, player knowledge separate from simulation (short real-time radio delay planned); local radio range, incomplete caravan sightings, dated closures/reopenings and ranger patrols implemented; next richer information sources |
-| 11. Travel journal | In progress: persistent day-by-day trades, rest, trips, raids and intercepts; open from city and map |
+| 11. Travel journal | Done: persistent notebook, local dated news, player notes and manual map tokens |
 | 12. Dynamic environment | Planned: city conditions driven by events and stock levels; distinct visuals for prosperity, shortages and disasters |
-| 13. Sound atmosphere | Planned: original settlement/road ambience, effects and optional spoken radio; sound controls and mute |
-| 14. Causal event catalogue and cascades | In progress: industrial failure, resource-dependent repair, epidemic and ranger patrol implemented; next fire, good harvest and rebuilding; secondary pressure derives from demand, freight frequency, risk and resource scarcity rather than another arbitrary roll |
+| 13. Sound atmosphere | Base done: opt-in ambience and tactile effects; richer location sounds and optional spoken radio pending |
+| 14. Causal event catalogue and cascades | Implemented: drought, washout, epidemic, breakdown, fire, harvest, raiders and patrols; recent traffic and cargo value drive raid pressure, low scrap weights breakdown exposure |
 
 ## World topology
 
@@ -375,18 +375,18 @@ Direct road checks are worded as first-hand observations, not broadcasts.
 - [ ] Add individual click-to-play spoken radio transmissions to notebook
   entries (with atmospheric radio static, no music); retain readable text
   and never autoplay spoken messages.
-- [ ] Remove the red blocked-road marker and all advance UI disclosure of
+- [x] Remove the red blocked-road marker and all advance UI disclosure of
   actual or previously reported road closure on the world map. The player
   should remember the report or consult the journal; road-reopening news
   remains important.
-- [ ] Replace the cost-free gate check and rejected departure with a failed
+- [x] Replace the cost-free gate check and rejected departure with a failed
   journey when the road is actually blocked: consume travel rations and
   advance days, then return the player to the departure city. Define the
   time/ration cost, guard payment and events along the failed trip
   consistently; persist the outcome and write a short first-hand note.
   Do not let hiring guards, route inspection, or disabled controls reveal
   closure for free. NPC freight still follows physical road availability.
-- [ ] Regression-test blocked/cleared routes, stale or missing news, failed
+- [x] Regression-test blocked/cleared routes, stale or missing news, failed
   travel, rations and elapsed days, reload, and repeated callbacks.
 
 ## Iteration 19 — one page per day
@@ -478,3 +478,44 @@ Tokens are the player's own interpretation of the notebook: they do not
 reveal, validate or alter true events, danger, route closure, freight or
 economy. No automatic placement or relocation, even when the real situation
 changes. A new game starts with an empty map.
+
+
+## Iteration 24 — paid uncertainty, strategy balance and autonomous freight
+
+A proposed road crossing and guard quote no longer inspect actual closure.
+Reserve all route provisions and pay an accepted escort before departing.
+For any washout encountered before the arrival day, spend the originally
+quoted number of days and return to the origin with no refund, even if the
+road reopens during that attempt. The usual single encounter roll still
+applies. Record the actual observation day; disclose the failed attempt in
+the arrival notebook. Relevant late closure/reopening reports are dated,
+rather than displayed automatically on the map. Travel and its consequences
+remain committed before animation, including reloads.
+
+The player and simulation now use the same pure start, exchange, rest,
+bankruptcy and trip functions. See [BALANCE.md](BALANCE.md) for the seeded
+3,000-party benchmark and the 80-world economic comparison, policy limits
+and the parameters adjusted from the preceding iteration.
+
+Recent actual cargo-bearing movements increase hidden corridor activity
+which decays by 25% per day. Raid onset chance and the choice of an eligible
+road depend on recent traffic and cargo value, not player markers or public
+radio reception. Active ranger patrols exclude roads from new raid selection.
+Scarce maintenance scrap makes workshop failures more likely at the affected
+industrial site; stored combustible stock and critically low water weight
+fire location. Weather remains an external seeded shock.
+
+Each city still owns at most one active convoy. Persistent outfit profiles
+choose routes with different risk tolerance; stale orders, stale local road
+watch and physical delivery delay can produce mistaken contracts. Convoys
+pay actual warehouse food/water logistics supplies and optional ammunition
+escort expense at dispatch. A completely lost shipment disables that outfit
+until it can fund a replacement using two real scrap units above maintenance
+and local reserves. Statistics and cargo survive saves. Queued cargo may
+be redirected after four waiting days. No autonomous NPC wallet or monetary
+profit system has been introduced; city warehouse sponsorship and finite
+equipment are the operating capital model.
+
+Next: redesign the single desk layout according to the player's upcoming
+brief. Delayed radio delivery, spoken reports and dynamic scene variants
+remain in the backlog; no new screens in this iteration.

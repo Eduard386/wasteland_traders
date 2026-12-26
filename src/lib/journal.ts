@@ -1,5 +1,5 @@
 import { GOODS, type Inventory, type GoodId, type JournalEntry, type MarketRumor, type Player, type RadioReport, type CaravanSighting, type World } from './types.ts';
-import { inRadioRange, latestThreatReport, localReports, receiveReports, reportDescription } from './radio.ts';
+import { inRadioRange, latestThreatReport, lastWashoutReport, localReports, receiveReports, reportDescription } from './radio.ts';
 import { dayLabel } from './reportDates.ts';
 
 export const cityName = (world: World, id: string) => world.cities.find(c => c.id === id)?.name ?? id;
@@ -16,7 +16,7 @@ export function addJournal(player: Player, entry: JournalEntry): Player {
 // A dated road-threat observation can remain valuable when first heard a
 // day or two later. Keep its source date separate from the notebook day.
 function isRoadThreat(report: RadioReport): boolean {
-  return report.kind === 'raiders' || report.kind === 'patrol';
+  return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout';
 }
 
 function journalReportText(world: World, report: RadioReport, receptionDay: number): string {
@@ -44,12 +44,13 @@ export function receiveJournalRadio(world: World, player: Player): Player {
   const journalPlayer = { ...player, reports: journalReports };
   for (const road of world.roads) {
     if (road.from !== player.cityId && road.to !== player.cityId) continue;
-    const latest = latestThreatReport(localPlayer, road);
-    if (!latest || (latest.kind !== 'raiders' && latest.kind !== 'patrol') ||
-        latest.day >= world.tick || recorded.has(latest.id)) continue;
-    const previous = latestThreatReport(journalPlayer, road);
-    if (latest.change === 'started' ||
-        (previous?.kind === latest.kind && previous.change === 'started')) bulletin.push(latest);
+    for (const latest of [latestThreatReport(localPlayer, road), lastWashoutReport(localPlayer, road)]) {
+      if (!latest || (latest.kind !== 'raiders' && latest.kind !== 'patrol' && latest.kind !== 'washout') ||
+          latest.day >= world.tick || recorded.has(latest.id)) continue;
+      const previous = latest.kind === 'washout' ? lastWashoutReport(journalPlayer, road) : latestThreatReport(journalPlayer, road);
+      if (latest.change === 'started' ||
+          (previous?.kind === latest.kind && previous.change === 'started')) bulletin.push(latest);
+    }
   }
   return bulletin.reduce((next, report) => recordReport(world, next, report), receiveReports(world, player));
 }
@@ -166,7 +167,10 @@ export function notebookPages(world: Pick<World, 'tick'>, player: Player): Noteb
 
 export function noteText(entry: JournalEntry): string {
   if (entry.kind === 'start') return '';
-  if (entry.kind === 'travel') return entry.detail.match(/Ambushed; lost .*\.$/)?.[0] ?? '';
+  if (entry.kind === 'travel') {
+    if (entry.detail.startsWith('The road to ') && entry.detail.includes(' was washed out.')) return entry.detail;
+    return entry.detail.match(/Ambushed; lost .*\.$/)?.[0] ?? '';
+  }
   if (entry.kind === 'wait') return 'Rested for a day.';
   if (entry.kind === 'radio') return entry.report ? entry.detail : '';
   if (entry.kind === 'barter') {

@@ -60,6 +60,11 @@ test('the notebook renders a single day and town heading, news then concise acti
       assert.ok(notes.every(note => note[1].startsWith('<span aria-hidden="true">—</span><span>')));
     }
     assert.doesNotMatch(html, /class="field-close"/);
+    const failedDetail='The road to Metal Hill was washed out. Returned to Bottle Cap Canyon after 1 day; travel supplies and escort payment were spent.';
+    const failed=renderToStaticMarkup(createElement(TravelNotebook,{world,player:{...player,journal:[...player.journal,
+      {day:2,cityId,kind:'travel',title:'',detail:failedDetail}
+    ]}}));
+    assert.match(failed,/The road to Metal Hill was washed out.*escort payment were spent/);
 
   } finally {
     await vite.close();

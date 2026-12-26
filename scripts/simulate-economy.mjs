@@ -15,6 +15,10 @@ const counts = {
   freight: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0, fires: 0, extinguished: 0, burningDays: 0, burnedUnits: 0, fireWaterUsed: 0, burningAtEnd: 0 },
   isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0, fires: 0, extinguished: 0, burningDays: 0, burnedUnits: 0, fireWaterUsed: 0, burningAtEnd: 0 },
 };
+for(const metrics of Object.values(counts))Object.assign(metrics,{
+  raidStarts:0,washoutStarts:0,droughtStarts:0,harvestStarts:0,convoyDays:0,operatingGoods:0,replacementScrap:0,
+  outfitsDisabledDays:0,launches:0,failedContracts:0,cartReplacements:0,remainingDisabledOutfits:0,
+});
 for (let seed = 0; seed < seeds; seed++) {
   for (const mode of ['freight', 'isolated']) {
     const metrics = counts[mode];
@@ -23,6 +27,16 @@ for (let seed = 0; seed < seeds; seed++) {
       const previous = world.events?.find(e => e.kind === 'breakdown');
       const previousFire = world.events?.find(e => e.kind === 'fire');
       world = advanceWorld(world);
+      for(const e of world.events??[])if(e.startsAt===world.tick){
+        if(e.kind==='raiders')metrics.raidStarts++;
+        if(e.kind==='washout')metrics.washoutStarts++;
+        if(e.kind==='drought')metrics.droughtStarts++;
+        if(e.kind==='harvest')metrics.harvestStarts++;
+      }
+      metrics.convoyDays+=world.caravans?.length??0;
+      metrics.operatingGoods+=(world.freightExpenses??[]).filter(e=>e.reason!=='replacement').reduce((n,e)=>n+e.quantity,0);
+      metrics.replacementScrap+=(world.freightExpenses??[]).filter(e=>e.reason==='replacement').reduce((n,e)=>n+e.quantity,0);
+      metrics.outfitsDisabledDays+=Object.values(world.freightOutfits??{}).filter(o=>o.replacementNeeded).length;
       const failure = world.events?.find(e => e.kind === 'breakdown');
       if (failure) {
         if (failure.startsAt === world.tick) metrics.breakdowns++;
@@ -63,6 +77,11 @@ for (let seed = 0; seed < seeds; seed++) {
       metrics.deliveredUnits += world.deliveries.reduce((sum, d) => sum + d.quantity, 0);
       metrics.lostUnits += world.freightLosses.filter(l => l.tick === world.tick).reduce((sum,l) => sum + l.quantity, 0);
       metrics.delayedCaravanDays += world.caravans.filter(c => caravanDelayed(world, c, r => isRoadClosed(world, r))).length;
+    }
+    for(const outfit of Object.values(world.freightOutfits??{})){
+      metrics.launches+=outfit.launches;metrics.failedContracts+=outfit.failedContracts;
+      metrics.cartReplacements+=outfit.generation-1;
+      if(outfit.replacementNeeded)metrics.remainingDisabledOutfits++;
     }
     if (world.events?.some(e => e.kind === 'fire' && e.endsAt === null)) metrics.burningAtEnd++;
     metrics.affectedAtEnd += world.events?.filter(e => e.kind === 'epidemic' && e.endsAt === null).length ?? 0;

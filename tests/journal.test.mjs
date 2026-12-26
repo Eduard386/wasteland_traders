@@ -240,3 +240,17 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   assert.equal(report.day, 5);
   assert.match(journalNewsGroups(world, [report], from)[0].lines[0], /^Rangers defeated/);
 });
+
+test('a closure experienced on the journey and a later reopening are both available in the notebook',async()=>{
+  const {receiveJournalRadio,journalNewsGroups}=await import('../src/lib/journal.ts');
+  const {createWorldGraph}=await import('../src/lib/graph.ts');
+  const graph=createWorldGraph(),from='rust_town',to='metal_hill';
+  const closed={id:'inspection',kind:'washout',source:'inspection',change:'started',from,to,day:1,availableAt:1};
+  const opened={id:'opened',kind:'washout',change:'ended',from,to,day:2,availableAt:2};
+  const player={cityId:from,inv:{food:4},reports:[closed],journal:[{day:3,cityId:from,kind:'travel',title:'',detail:'Turned back.',report:closed}]};
+  const world={...graph,seed:4,tick:3,cityStates:{},radioReports:[opened]};
+  const received=receiveJournalRadio(world,player);
+  assert.ok(received.journal.some(e=>e.report?.id==='opened'&&e.day===3));
+  assert.ok(journalNewsGroups(world,received.journal,from).some(g=>g.lines.some(l=>l.includes('has reopened'))));
+  assert.deepEqual(receiveJournalRadio(world,received),received);
+});

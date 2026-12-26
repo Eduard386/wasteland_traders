@@ -243,3 +243,34 @@ market. Observations are available the same day; a four-day observation age
 limit governs new reception and map display. Older received reports stay
 in the archive.
 Previous discovery does not grant live remote knowledge.
+
+
+## Iteration 24 — causal exposure and failed journeys (supersedes gate checks)
+
+Previous descriptions of free road inspection or map-reported closure
+markers are historical. The player is not warned automatically about
+actual or previously reported washouts when selecting a road or negotiating
+an escort. A committed attempt consumes the scheduled road length in days
+and rations and any upfront escort fee. If a closure affects any departure
+day before arrival, return to the originating settlement; reopening during
+transit does not reverse the failed attempt. First-hand news records the
+actual observation date and the notebook records the return and cost.
+Late, relevant closure or reopening announcements may be recorded explicitly
+with their actual dates. Freight still waits physically at blocked edges.
+
+The real activity of both players and freight accumulates per undirected
+road on actual departure / first open movement. Daily memory decay (25%)
+causes unused routes to lose attractiveness. The new raid spawn chance is
+4.5% plus 1.4 percentage points per maximum eligible corridor pressure
+(trips + half the square root of cargo value, capped at 12; maximum 22%).
+A raid chooses a road weighted by recent pressure plus a small background
+weight; no patrol or closed road is eligible. Actual risk increases only
+when a raid occurs. The player learns it through the same local reports,
+not hidden live activity. Ordinary road hazards were reduced; an active
+raid still raises probability and conditional loss substantially.
+
+Drought and washout recurrence are 16% and 12% on eligible days after the
+initial conditions; workshop failure 11%, fire 6%. Lack of scrap weights
+the location of failure, while warehouse contents and dry conditions weight
+fire selection. Epidemics and favorable harvest retain their existing
+causal treatment and capacity rules. No event fabricates a price change.

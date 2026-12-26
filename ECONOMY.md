@@ -15,11 +15,11 @@ markets are mapped to quantities consistent with their saved price tiers.
 - Stock <= 3 days of local demand: value 4.
 - Stock >= 10 days of local demand: value 1.
 - Otherwise: value 2.
-- The market displays actual stock remaining and the next unit's price.
+- The market displays actual stock remaining and qualitative price contours; numeric quotes are internal.
 - Each unit is priced at its own inventory boundary. Buying from stock n
   costs the same as selling that unit back into stock n-1. This prevents
   buy/sell round-trip profit even when a transaction crosses price tiers.
-- Both sides' total value is visible before committing. No change is
+- Both sides' total value is validated internally; only acceptance is visible. No change is
   credited for overpayment, consistent with the existing barter rules.
 - Barter transfers real units atomically. No arbitrary four-unit daily
   cap remains; actual stock and storage capacity constrain transactions.
@@ -52,13 +52,12 @@ autonomous NPC wallets or profit-maximizing traders. Goods in transit cannot
 be bought in either city. All warehouse-to-caravan transfers conserve units.
 
 Road length determines travel time. A washed-out leg pauses progress until
-repairs. Departures and next legs use the shortest currently open path, so
-detours take real extra time. Cargo which does not fit the destination
+repairs. Departures and next legs use a currently open path with differing risk tolerance (see iteration 24 below); detours take real extra time. Cargo which does not fit the destination
 warehouse waits there until space is available. NPC caravans face one ambush roll per leg on the first open travel day;
-with basic escorts their probability is 55% of the solo-trader road risk.
+with escorts their probability is 55% of the solo-trader road risk; unescorted outfits face 85%.
 An ambush removes 50–100% of the shipment (integer-rounded), with loss
-reports retained for three days. NPC operating costs and freight trading by
-players are not implemented. Freight, losses and delivery reports survive
+reports retained for three days. Freight operating costs are paid in physical resources at departure (see below);
+freight trading by players is not implemented. Freight, losses and delivery reports survive
 save/load; legacy worlds acquire freight during the next day.
 
 Iteration 11 replaces omniscient manifests with intercepted local sightings.
@@ -128,3 +127,36 @@ be used as a live quote. A previously broadcast extreme can be followed
 by its easing. No report changes inventories, freight orders, quote
 formulas, travel risk or random event streams; it only changes player
 knowledge upon local reception.
+
+
+## Iteration 24 — imperfect city-owned freight businesses
+
+Every originating settlement has one persistent outfit. Its seeded
+cautious/balanced/reckless route preference is stable; cautious planners
+penalize perceived danger more than reckless planners. Knowledge of road
+threats is local and one day old, independent of the player's radio archive;
+the physical closure network remains known to freight dispatchers. These
+outfits are not omniscient about remote inventory. Yesterday's orders specify
+unfilled quantities; in-flight cargo and today's physical deliveries reduce
+those orders, but changes from consumption, barter or new crises can render
+the forecasts stale. A shipment may reach a full warehouse and waits;
+after four queued days it can redirect to another stale order or return home.
+
+At dispatch, purchase one actual food or water unit per two planned travel
+days (rounded up) from the originating warehouse above its two-day local
+reserve, honoring outstanding firefighting demand. The prepaid cost is an
+abstract logistics expense (not a player travel ration); delays and subsequent
+detours do not charge again. Cautious or balanced outfits can spend one
+ammunition unit on escort protection only above a two-day local reserve.
+All expenses are recorded separately from cargo and loss. A wholly lost
+shipment is treated as loss of the cart: the outfit cannot dispatch until
+its city can pay two scrap units above the ordinary two-day and repair
+reserves, plus satisfy ordinary dispatch constraints. A replacement
+increments its generation; partial losses do not create equipment.
+No second caravan can launch while old cargo remains in flight.
+
+This is an intentionally intermediate economic model: city-sponsored
+freight, real warehouse operating resources, permanent losses and
+equipment-dependent insolvency, not independent traders with personal
+barter portfolios or fictitious currency. Interruption and failed contract
+counts are auditable; cargo is never destroyed just to clear a city slot.

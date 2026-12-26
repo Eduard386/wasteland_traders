@@ -6,7 +6,7 @@ import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards } from '../lib/travel';
 import { ECONOMIES } from '../lib/markets';
 import { getCityIcon, getCityImage, getGoodImage, getWorldMap, hasCityArtwork } from '../utils/assets';
-import { estimatedRoadRisk, lastWashoutReport } from '../lib/radio';
+import { estimatedRoadRisk } from '../lib/radio';
 import { dayLabel } from '../lib/reportDates';
 import { MAP_NOTE_KINDS, roadKey, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
@@ -51,7 +51,7 @@ function NoteGlyph({ kind }: { kind: MapNoteKind }) {
 }
 
 function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
-  const { world, player, currentScreen, setScreen, startTravel, checkPassage, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote } = useGameStore();
+  const { world, player, currentScreen, setScreen, startTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote } = useGameStore();
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
@@ -129,9 +129,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   });
   const selected = world.cities.find(city => city.id === selectedCityId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
-  const closureReport = route ? lastWashoutReport(player, route) : undefined;
-  const closed = closureReport?.kind === 'washout' && closureReport.change === 'started';
-  const canTravel = !!route && !closed && rationCount(player.inv) >= route.length;
+  const canTravel = !!route && rationCount(player.inv) >= route.length;
   const escortOpen = currentScreen === 'guards';
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
   const selectCity = (id: string) => {
@@ -226,11 +224,10 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         <div className="map-route-info" aria-live="polite">
           {selected ? <>
             <strong>{selected.name}</strong>
-            {closed ? <span className="map-warning">Closure reported {dayLabel(closureReport?.day)} — check passage.</span> :
-              route ? <span>{route.length} {route.length === 1 ? 'day' : 'days'} · 1 Food or Water per day · {Math.round(estimatedRoadRisk(player, route)*100)}% estimated ambush risk</span> :
+            {route ? <span>{route.length} {route.length === 1 ? 'day' : 'days'} · 1 Food or Water per day · {Math.round(estimatedRoadRisk(player, route)*100)}% estimated ambush risk</span> :
               <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
-            {route && !closed && !canTravel && <span className="map-warning">Not enough Food or Water for this road</span>}
-            {route && pendingTrade && !closed && <span className="map-warning">Finish or clear your barter before departure.</span>}
+            {route && !canTravel && <span className="map-warning">Not enough Food or Water for this road</span>}
+            {route && pendingTrade && <span className="map-warning">Finish or clear your barter before departure.</span>}
           </> : <span>Select a settlement to inspect its route.</span>}
         </div>
         {escortOpen ? <div className="escort-offer">
@@ -239,7 +236,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             <div className="escort-payment">
               {Object.entries(quote.items).map(([id,count]) => <span key={id}><img src={getGoodImage(id)} alt={GOODS[id as GoodId]} /> ×{count}</span>)}
             </div>
-          </> : <span>Not enough cargo to pay for an escort, or passage is closed.</span>}
+          </> : <span>Not enough cargo to pay for an escort.</span>}
           <div className="map-actions">
             <button type="button" className="btn guard-btn" onClick={() => setScreen('city')}>Decline</button>
             <button type="button" className="btn travel-btn" disabled={!quote || pendingTrade} onClick={() => {
@@ -247,9 +244,9 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             }}>Agree &amp; travel</button>
           </div>
         </div> : <div className="map-actions">
-          <button type="button" className="btn guard-btn" disabled={!canTravel || pendingTrade} onClick={() => selected && checkPassage(selected.id) && setScreen('guards')}>Hire Guards</button>
-          <button type="button" className="btn travel-btn" disabled={!route || (!closed && (!canTravel || pendingTrade))} onClick={() => selected && (closed ? checkPassage(selected.id) : startTravel(selected.id))}>
-            {closed ? 'Check passage' : `Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`}
+          <button type="button" className="btn guard-btn" disabled={!canTravel || pendingTrade} onClick={() => selected && setScreen('guards')}>Hire Guards</button>
+          <button type="button" className="btn travel-btn" disabled={!canTravel || pendingTrade} onClick={() => selected && startTravel(selected.id)}>
+            {`Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`}
           </button>
         </div>}
       </section>

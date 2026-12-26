@@ -1,9 +1,10 @@
 import { getRoad } from './graph.ts';
 import { estimatedRoadRisk } from './radio.ts';
-import { roadRisk, guardedRisk } from './roadThreat.ts';
+import { roadRisk, guardedRisk, activeRaid } from './roadThreat.ts';
 import { createRNG } from './random.ts';
+import { recordTraffic } from './roadActivity.ts';
 import { advanceWorld, isRoadClosed } from './worldEvents.ts';
-import { getAllPrices, inventoryValue } from './values.ts';
+import { getAllPrices, inventoryValue, guardCost } from './values.ts';
 import { GOODS, type GoodId, type Inventory, type Player, type World } from './types.ts';
 
 export const rationCount = (inv: Inventory) => (inv.water ?? 0) + (inv.food ?? 0);
@@ -32,12 +33,12 @@ export interface GuardQuote { items: Inventory; value: number; risk: number; ung
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
-  if (!road || !market || isRoadClosed(world, road)) return null;
+  if (!road || !market) return null;
   const cargo = consumeRations(player.inv, road.length, world.seed, world.tick);
   if (!cargo) return null;
   const risk = estimatedRoadRisk(player, road);
   const cargoValue = inventoryValue(cargo, market);
-  const cost = Math.ceil(road.length * .5 + road.risk * 3 + cargoValue * .08);
+  const cost = guardCost(cargoValue, road.length, road.risk);
   if (cargoValue < cost) return null;
   const prices = getAllPrices(market);
   const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
@@ -59,19 +60,21 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   return { items, value, risk: guardedRisk(risk), unguardedRisk: risk };
 }
 
-export interface TripResult { world: World; player: Player; stolenItems: Inventory; ambushed: boolean }
+export interface TripResult { world: World; player: Player; stolenItems: Inventory; ambushed: boolean; blockedOn?: number; guardPayment: Inventory }
 
-// Risk is per journey, not per day; every outcome advances the same number
-// of days. Guards reduce probability and conditional losses, never guarantee safety.
+// Risk is per attempt, not per day; every outcome advances the same scheduled
+// days. Guards reduce probability and conditional losses, never guarantee safety.
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId]?.market;
-  if (!road || !market || !world.cityStates[target] || isRoadClosed(world, road)) return null;
+  if (!road || !market || !world.cityStates[target]) return null;
   const inv = consumeRations(player.inv, road.length, world.seed, world.tick);
   if (!inv) return null;
+  let guardPayment: Inventory = {};
   if (guarded) {
     const quote = quoteGuards(world, player, target);
     if (!quote) return null;
+    guardPayment = quote.items;
     for (const [good, count] of Object.entries(quote.items) as [GoodId, number][]) {
       inv[good] = (inv[good] ?? 0) - count;
       if (!inv[good]) delete inv[good];
@@ -85,7 +88,9 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   if (ambushed) {
     const prices = getAllPrices(market);
     // Variable loss size from the same seeded encounter; escorts limit damage.
-    const severity = guarded ? .20 + .20 * roll.next() : .45 + .40 * roll.next();
+    const raid = !!activeRaid(world, road);
+    const severity = guarded ? (raid ? .20 : .10) + .20 * roll.next()
+      : raid ? .45 + .40 * roll.next() : .30 + .30 * roll.next();
     const targetValue = Math.floor(inventoryValue(inv, market) * severity);
     const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
     let stolenValue = 0;
@@ -106,11 +111,18 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
       if (!inv[good]) delete inv[good];
     }
   }
-  let nextWorld = world;
-  for (let day = 0; day < road.length; day++) nextWorld = advanceWorld(nextWorld);
+  // An attempted route consumes its full planned duration and provisions.
+  // A washout encountered before arrival forces a return; a reopening
+  // during the same attempt does not teleport the party to its destination.
+  let nextWorld = recordTraffic(world, road, inventoryValue(inv, market) + inventoryValue(stolenItems, market));
+  let blockedOn: number | undefined;
+  for (let day = 0; day < road.length; day++) {
+    if (blockedOn === undefined && isRoadClosed(nextWorld, road)) blockedOn = nextWorld.tick;
+    nextWorld = advanceWorld(nextWorld);
+  }
   return {
     world: nextWorld,
-    player: { ...player, cityId: target, inv, tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: target } },
-    stolenItems, ambushed,
+    player: { ...player, cityId: blockedOn === undefined ? target : player.cityId, inv, tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: blockedOn === undefined ? target : player.cityId } },
+    stolenItems, ambushed, blockedOn, guardPayment,
   };
 }

@@ -3,10 +3,11 @@ import test from 'node:test';
 import { createWorldGraph, getRoad } from '../src/lib/graph.ts';
 import { expandWorld } from '../src/lib/migration.ts';
 import { stockOf } from '../src/lib/markets.ts';
-import { getAllPrices } from '../src/lib/values.ts';
+import { getAllPrices, inventoryValue } from '../src/lib/values.ts';
 import { consumeRations, rationCount, quoteGuards, resolveTrip } from '../src/lib/travel.ts';
 import { roadRisk, guardedRisk } from '../src/lib/roadThreat.ts';
 import { advanceWorld } from '../src/lib/worldEvents.ts';
+import { recordTraffic } from '../src/lib/roadActivity.ts';
 
 function makeWorld(seed = 7) {
   const { cities, roads } = createWorldGraph();
@@ -82,7 +83,7 @@ test('every route spends its length in rations and elapsed days', () => {
       assert.equal(result.world.tick, road.length);
       assert.equal(rationCount(result.player.inv), 10 - road.length);
       assert.equal(result.player.inv.scrap, 5);
-      let expected = safe;
+      let expected = recordTraffic(safe,road,inventoryValue(result.player.inv,safe.cityStates[from].market));
       for (let i = 0; i < road.length; i++) expected = advanceWorld(expected);
       assert.deepEqual(result.world, expected);
       assert.equal(resolveTrip(safe, { ...player, inv: { water: road.length - 1 } }, to), null);
@@ -132,4 +133,36 @@ test('raider presence raises the same road hazard in either direction and ends o
   assert.equal(guardedRisk(roadRisk(active, road)), roadRisk(active, road) * .4);
   assert.equal(roadRisk({ ...active, tick: 5 }, road), road.risk);
   assert.equal(roadRisk({ ...active, tick: 1 }, road), road.risk);
+});
+
+test('hidden and reported closures never change escort quotes; failed trips spend supplies and fees', () => {
+  const world = makeWorld(3);
+  const road = world.roads[0];
+  const player = {cityId:road.from,inv:{food:10,ammo:12},reports:[]};
+  const safe = {...world,roads:world.roads.map(r=>({...r,risk:0}))};
+  const blocked = {...safe,events:[{kind:'washout',id:'flood',from:road.from,to:road.to,startsAt:0,endsAt:1}]};
+  const quote = quoteGuards(safe,player,road.to);
+  assert.ok(quote);
+  assert.deepEqual(quoteGuards(blocked,player,road.to),quote);
+  const result=resolveTrip(blocked,player,road.to,true);
+  assert.equal(result.blockedOn,0);
+  assert.equal(result.player.cityId,road.from);
+  assert.equal(result.world.tick,road.length);
+  assert.deepEqual(result.guardPayment,quote.items);
+  for (const good of ['food','ammo']) {
+    assert.equal((result.player.inv[good]??0)+(quote.items[good]??0)+(good==='food'?road.length:0),player.inv[good]);
+  }
+  assert.deepEqual(resolveTrip(blocked,player,road.to,true),result);
+  assert.equal(resolveTrip(blocked,{...player,inv:{food:road.length-1}},road.to),null);
+});
+
+test('a closure encountered on a later day also forces a return, reopening cannot undo it', () => {
+  const world=makeWorld(9), road=world.roads[0];
+  const w={...world,roads:world.roads.map(r=>({...r,risk:0})),events:[
+    {kind:'washout',id:'future',from:road.from,to:road.to,startsAt:1,endsAt:2}
+  ]};
+  const trip=resolveTrip(w,{cityId:road.from,inv:{food:10}},road.to);
+  assert.equal(trip.blockedOn,1);
+  assert.equal(trip.player.cityId,road.from);
+  assert.equal(trip.world.tick,road.length);
 });

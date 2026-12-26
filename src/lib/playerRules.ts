@@ -1,0 +1,90 @@
+import { createWorldGraph, getRoad } from './graph.ts';
+import { createRNG } from './random.ts';
+import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
+import { advanceWorld, initializeEvents } from './worldEvents.ts';
+import { consumeRations, rationCount, resolveTrip } from './travel.ts';
+import { rememberPassage } from './radio.ts';
+import { addJournal, cityName, manifest, receiveJournalRadio, recordReport } from './journal.ts';
+import { GOODS, type Inventory, type GoodId, type Player, type World } from './types.ts';
+
+export function newGame(seed: number): { world: World; player: Player } {
+  const { cities, roads } = createWorldGraph();
+  const cityStates = Object.fromEntries(cities.map(city => [city.id, initialCityState(city.id, seed, 0)]));
+  const rng = createRNG(seed, 0, 'inventory');
+  const inv: Inventory = { water: 3, food: 3 };
+  for (let i = 0; i < 2; i++) {
+    const good = rng.choice(['fuel', 'ammo', 'scrap', 'medicine'] as const);
+    inv[good] = (inv[good] ?? 0) + rng.int(4, 7);
+  }
+  const cityId = cities[0].id;
+  const world = initializeEvents({ seed, tick: 0, cities, roads, cityStates }, cityId);
+  const player = receiveJournalRadio(world, { cityId, inv, reports: [], journalVersion: 2,
+    journal: [{ day: 0, cityId, kind: 'start', title: '', detail: '' }],
+    tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: cityId } });
+  return { world, player };
+}
+
+export function isBankrupt(world: World, player: Player): boolean {
+  const inv = player.inv;
+  if (rationCount(inv) > 0) return false;
+  const city = world.cityStates[player.cityId];
+  if (!city) return !Object.values(inv).some(count => count > 0);
+  const stock = stockOf(city);
+  const cheapest = Math.min(...(['water', 'food'] as const).filter(g => stock[g] > 0).map(g => quoteItem(city, g, 1, 'buy')));
+  const available = GOOD_IDS.reduce((sum, good) =>
+    sum + quoteItem(city, good, Math.min(inv[good] ?? 0, WAREHOUSE_CAPACITY - stock[good]), 'sell'), 0);
+  return available < cheapest;
+}
+
+export function canTrade(world: World, player: Player, give: Inventory, take: Inventory): boolean {
+  const city = world.cityStates[player.cityId];
+  if (!city) return false;
+  const stock = stockOf(city);
+  const valid = (items: Inventory) => Object.entries(items).every(([good, count]) =>
+    Object.hasOwn(GOODS, good) && Number.isSafeInteger(count) && count > 0);
+  if (!Object.keys(give).length || !Object.keys(take).length || !valid(give) || !valid(take)) return false;
+  for (const [good, count] of Object.entries(give) as [GoodId, number][]) {
+    if (count > (player.inv[good] ?? 0) || count + stock[good] > WAREHOUSE_CAPACITY || take[good]) return false;
+  }
+  for (const [good, count] of Object.entries(take) as [GoodId, number][]) if (count > stock[good]) return false;
+  return quoteBasket(city, give, 'sell') >= quoteBasket(city, take, 'buy');
+}
+
+export function barter(world: World, player: Player, give: Inventory, take: Inventory) {
+  if (!canTrade(world, player, give, take)) return null;
+  const inv = { ...player.inv };
+  for (const good of GOOD_IDS) {
+    const count = (inv[good] ?? 0) - (give[good] ?? 0) + (take[good] ?? 0);
+    if (count) inv[good] = count; else delete inv[good];
+  }
+  return { world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: exchangeStock(world.cityStates[player.cityId], give, take) } },
+    player: addJournal({ ...player, inv }, { day: world.tick, kind: 'barter', title: '', detail: `Exchanged ${manifest(give)} for ${manifest(take)}.` }) };
+}
+
+export function rest(world: World, player: Player) {
+  const inv = consumeRations(player.inv, 1, world.seed, world.tick);
+  if (!inv) return null;
+  const next = advanceWorld(world);
+  return { world: next, player: receiveJournalRadio(next, addJournal({ ...player, inv,
+    tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: player.cityId } },
+    { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
+}
+
+// Shared by the actual game and headless strategies. Commit before animation;
+// radio reception happens when the player arrives, not during transit.
+export function journey(world: World, player: Player, target: string, guarded = false) {
+  const result = resolveTrip(world, player, target, guarded);
+  const road = getRoad(player.cityId, target, world.roads);
+  if (!result || !road) return null;
+  const failed = result.blockedOn !== undefined;
+  const observed = rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed);
+  // A first-hand closure is recorded as a travel outcome, even if the
+  // observation day was in transit. A successful crossing updates stale intel.
+  const latest = observed !== result.player ? observed.reports?.at(-1) : undefined;
+  const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
+  const detail = [
+    failed ? `The road to ${cityName(world, target)} was washed out. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
+    result.ambushed ? `Ambushed; lost ${manifest(result.stolenItems)}.` : '',
+  ].filter(Boolean).join(' ');
+  return { ...result, player: addJournal(informed, { day: result.world.tick, kind: 'travel', title: '', detail, ...(failed && latest ? { report: latest } : {}) }) };
+}

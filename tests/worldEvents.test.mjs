@@ -102,10 +102,14 @@ test('washout is deterministic and closes a single edge until it reopens', () =>
       assert.equal(world.roads.filter(r => isRoadClosed(world, r)).length, 1);
       assert.equal(isRoadClosed(world, { from: road.to, to: road.from }), true);
       const player = { cityId: road.from, inv: { water: 20, ammo: 20 } };
-      assert.equal(resolveTrip(world, player, road.to), null);
-      assert.equal(resolveTrip(world, player, road.to, true), null);
-      assert.equal(quoteGuards(world, player, road.to), null);
-      assert.equal(resolveTrip(world, { ...player, cityId: road.to }, road.from), null);
+      for (const guarded of [false,true]) {
+        const result = resolveTrip(world, player, road.to, guarded);
+        assert.equal(result.blockedOn,world.tick);
+        assert.equal(result.player.cityId,road.from);
+        assert.equal(result.world.tick,world.tick+road.length);
+      }
+      assert.ok(quoteGuards(world, player, road.to));
+      assert.equal(resolveTrip(world, { ...player, cityId: road.to }, road.from).player.cityId,road.to);
       const alternate = world.roads.find(r => !isRoadClosed(world, r) && (r.from === road.from || r.to === road.from));
       assert.ok(alternate);
       const nextCity = alternate.from === road.from ? alternate.to : alternate.from;

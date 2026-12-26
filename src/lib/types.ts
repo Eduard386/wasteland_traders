@@ -142,8 +142,24 @@ export interface Caravan {
   good: GoodId;
   quantity: number;
   cityId: string; // last settlement reached, or start of current leg
+  escorted?: boolean; // legacy convoys retain basic escort
+  waitingDays?: number; // days queued at a full destination
   leg?: { to: string; length: number; remaining: number; exposure?: number; departedAt?: number };
 }
+
+// City-owned freight businesses have physical equipment. Destruction leaves
+// an outfit without a cart until its city can fund replacement from stock.
+export interface FreightOutfit {
+  generation: number;
+  launches: number;
+  delivered: number;
+  lost: number;
+  failedContracts: number;
+  replacementNeeded: boolean;
+  insolventSince?: number;
+}
+export interface FreightOrder { cityId: string; good: GoodId; quantity: number }
+export interface FreightExpense { origin: string; good: GoodId; quantity: number; reason: 'provisions' | 'escort' | 'replacement' }
 
 export interface FreightDelivery {
   caravanId: string;
@@ -174,6 +190,10 @@ export interface World {
   radioReports?: RadioReport[]; // bounded broadcast queue
   freightLosses?: FreightLoss[]; // recent reports, not cargo in storage
   deliveries?: FreightDelivery[]; // accepted at warehouses during current day
+  freightOutfits?: Record<string, FreightOutfit>;
+  freightOrders?: { day: number; orders: FreightOrder[] };
+  freightExpenses?: FreightExpense[]; // actual resources spent this day
+  roadActivity?: Record<string, { trips: number; cargoValue: number }>; // recent physical movements
   washoutIntroduced?: boolean; // legacy saves get first road event on next day
 }
 

@@ -3,48 +3,74 @@ import { createRNG } from './random.ts';
 import { activeEpidemic, transmitAtArrival } from './epidemic.ts';
 import { activeFire } from './fire.ts';
 import { activeBreakdown } from './industry.ts';
-import { roadRisk, freightRisk } from './roadThreat.ts';
-import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
-import { GOODS, type Caravan, type FreightDelivery, type FreightLoss, type GoodId, type Road, type World } from './types.ts';
+import { roadRisk, freightRisk, raisedRaidRisk, patrolledRisk } from './roadThreat.ts';
+import { recordTraffic } from './roadActivity.ts';
+import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, withStock, quoteItem } from './markets.ts';
+import { GOODS, type Caravan, type FreightDelivery, type FreightLoss, type FreightOrder, type FreightOutfit, type FreightExpense, type GoodId, type Road, type World } from './types.ts';
 
-// Provisional parameters; balance can be tuned without changing causality.
-// One outstanding caravan per exporting city, at most four units per caravan.
 export const MAX_CARGO = 4;
 const EXPORT_RESERVE_DAYS = 8;
 const TARGET_RESERVE_DAYS = 6;
+const REPLACEMENT_SCRAP = 2;
 type RoadClosed = (road: Road) => boolean;
-interface Route { days: number; first: { to: string; length: number } }
+interface Route { days: number; cost: number; risk: number; first: { to: string; length: number } }
+export type FreightStyle = 'cautious'|'balanced'|'reckless';
+export function freightStyle(seed: number, origin: string): FreightStyle {
+  return createRNG(seed,0,`outfit:${origin}`).choice(['cautious','balanced','reckless'] as const);
+}
+const emptyOutfit = (): FreightOutfit => ({generation:1,launches:0,delivered:0,lost:0,failedContracts:0,replacementNeeded:false});
 
-// Dijkstra over currently passable roads; tie-breaking is deterministic by
-// city ID and edge order. Recomputed only when a caravan reaches a settlement.
+// Real orders describe yesterday's deficit, not live stocks. On the first
+// dispatch of a fresh/legacy world only, take a snapshot of today's demand.
+export function freightOrders(world: World): FreightOrder[] {
+  return world.cities.flatMap(city => GOOD_IDS.flatMap(good => {
+    const state=world.cityStates[city.id], demand=dailyDemand(city.id,good);
+    const additional=good==='scrap'?state.repairParts??0:good==='medicine'?3*(state.clinicDemand??0):good==='water'?state.fireWater??0:0;
+    const quantity=Math.max(0,TARGET_RESERVE_DAYS*demand+additional-stockOf(state)[good]);
+    return quantity?[{cityId:city.id,good,quantity}]:[];
+  }));
+}
+
+// Physical closures are shared with freight dispatchers. Danger, however,
+// is inferred from the local radio archive and ordinary road risk. Different
+// outfits can rationally choose different paths or make costly mistakes.
 function routeFinder(world: World, closed: RoadClosed) {
-  const ids = world.cities.map(city => city.id).sort();
-  const roads = world.roads.filter(road => !closed(road));
-  const cache = new Map<string, Map<string, Route>>();
-  return (from: string, to: string): Route | undefined => {
-    if (!cache.has(from)) {
-      const routes = new Map<string, Route>();
-      const pending = new Set(ids);
-      const distances = new Map([[from, 0]]);
-      while (pending.size) {
-        const next = [...pending].reduce((best, id) =>
-          (distances.get(id) ?? Infinity) < (distances.get(best) ?? Infinity) ? id : best);
-        const days = distances.get(next);
-        if (days === undefined) break;
+  const ids=world.cities.map(city=>city.id).sort(), roads=world.roads.filter(road=>!closed(road));
+  const cache=new Map<string,Map<string,Route>>();
+  return (from:string,to:string,style:FreightStyle):Route|undefined=>{
+    const key=`${from}:${style}`;
+    if(!cache.has(key)){
+      const routes=new Map<string,Route>(),pending=new Set(ids), distances=new Map([[from,0]]);
+      const riskWeight=style==='cautious'?9:style==='balanced'?3:0;
+      const estimates=new Map(roads.map(r=>{
+        // Freight dispatchers have their own yesterday's local road watch,
+        // independent of the player's public radio publication/archive.
+        const local=r.from===from||r.to===from;
+        const yesterday=local?(world.events??[]).find(e=>
+          (e.kind==='raiders'||e.kind==='patrol')&&e.startsAt<world.tick&&e.endsAt>=world.tick&&
+          ((e.from===r.from&&e.to===r.to)||(e.from===r.to&&e.to===r.from))):undefined;
+        return [r,yesterday?.kind==='raiders'?raisedRaidRisk(r.risk):yesterday?.kind==='patrol'?patrolledRisk(r.risk):r.risk];
+      }));
+      while(pending.size){
+        const next=[...pending].reduce((best,id)=>(distances.get(id)??Infinity)<(distances.get(best)??Infinity)?id:best);
+        const cost=distances.get(next);if(cost===undefined)break;
         pending.delete(next);
-        for (const road of roads) {
-          const neighbor = road.from === next ? road.to : road.to === next ? road.from : undefined;
-          if (!neighbor || !pending.has(neighbor)) continue;
-          const candidate = days + road.length;
-          if (candidate >= (distances.get(neighbor) ?? Infinity)) continue;
-          const first = next === from ? { to: neighbor, length: road.length } : routes.get(next)!.first;
-          distances.set(neighbor, candidate);
-          routes.set(neighbor, { days: candidate, first });
+        for(const road of roads){
+          const neighbor=road.from===next?road.to:road.to===next?road.from:undefined;
+          if(!neighbor||!pending.has(neighbor))continue;
+          const risk=estimates.get(road)!;
+          const candidate=cost+road.length+riskWeight*risk;
+          if(candidate>=(distances.get(neighbor)??Infinity))continue;
+          const prior=routes.get(next);
+          const first=next===from?{to:neighbor,length:road.length}:prior!.first;
+          distances.set(neighbor,candidate);
+          routes.set(neighbor,{days:(prior?.days??0)+road.length,cost:candidate,
+            risk:1-(1-(prior?.risk??0))*(1-risk),first});
         }
       }
-      cache.set(from, routes);
+      cache.set(key,routes);
     }
-    return cache.get(from)?.get(to);
+    return cache.get(key)?.get(to);
   };
 }
 
@@ -60,125 +86,160 @@ export function cargoSummary(cargo: Pick<Caravan, 'good' | 'quantity'>[]): strin
   return GOOD_IDS.filter(good => totals.has(good)).map(good => `${GOODS[good]} ×${totals.get(good)}`).join(', ');
 }
 
-// Advance one day's freight after the local production/consumption step.
-// The operation is pure: each unit remains at a warehouse, in a caravan, or is recorded as lost.
-// A blocked leg freezes in place; at junctions a fresh open route is chosen.
-// At the destination, cargo which cannot fit remains queued, not destroyed.
+// Pure daily freight step. Every cargo unit stays in stock or a convoy, or
+// is explicitly lost/spent. No NPC currency or teleporting stock.
 export function advanceFreight(world: World, closed: RoadClosed): World {
   let cityStates = { ...world.cityStates };
-  let events = world.events;
-  const epidemicWorld = () => ({ ...world, events, cityStates });
-  const exposureAt = (cityId: string) => activeEpidemic(epidemicWorld(), cityId)?.severity;
-  const legFor = (cityId: string, first: Route['first']) => {
-    const exposure = exposureAt(cityId);
-    return { ...first, remaining: first.length, departedAt: world.tick, ...(exposure ? { exposure } : {}) };
+  let events = world.events, activityWorld=world;
+  const outfits=Object.fromEntries(world.cities.map(city=>[city.id,{...(world.freightOutfits?.[city.id]??emptyOutfit())}]));
+  const expenses:FreightExpense[]=[];
+  const expense=(origin:string,good:GoodId,quantity:number,reason:FreightExpense['reason'])=>{
+    if(quantity<=0)return;
+    const state=cityStates[origin],stock=stockOf(state);
+    cityStates[origin]=withStock(state,{...stock,[good]:stock[good]-quantity});
+    expenses.push({origin,good,quantity,reason});
   };
-  const caravans: Caravan[] = [];
-  const deliveries: FreightDelivery[] = [];
-  const freightLosses: FreightLoss[] = (world.freightLosses ?? []).filter(loss => loss.tick >= world.tick - 2);
-  const route = routeFinder(world, closed);
+  const epidemicWorld = () => ({ ...world, events, cityStates });
+  const legFor = (cityId: string, first: Route['first']) => {
+    const exposure=activeEpidemic(epidemicWorld(),cityId)?.severity;
+    return {...first,remaining:first.length,departedAt:world.tick,...(exposure?{exposure}:{})};
+  };
+  const caravans: Caravan[] = [],deliveries: FreightDelivery[] = [];
+  const freightLosses: FreightLoss[] = (world.freightLosses ?? []).filter(loss=>loss.tick>=world.tick-2);
+  const route=routeFinder(world,closed);
+  // Snapshot from the preceding freight step is intentionally stale, even
+  // when a player has since supplied the destination.
+  const orders=world.freightOrders?.orders??freightOrders(world);
 
-  for (const original of world.caravans ?? []) {
-    const caravan: Caravan = { ...original, leg: original.leg && { ...original.leg } };
-    if (caravan.leg) {
-      if (caravanDelayed(world, caravan, closed)) {
-        caravans.push(caravan);
-        continue;
-      }
-      // One hazard roll on the first day of each leg, never on a closure
-      // delay or on subsequent days of the same leg.
-      if (caravan.leg.remaining === caravan.leg.length) {
-        const road = getRoad(caravan.cityId, caravan.leg.to, world.roads);
-        if (road) {
-          const rng = createRNG(world.seed, world.tick, `freight:ambush:${caravan.id}:${caravan.cityId}:${caravan.leg.to}`);
-          if (rng.bool(freightRisk(roadRisk(world, road)))) {
-            const quantity = rng.int(Math.ceil(caravan.quantity / 2), caravan.quantity + 1);
-            freightLosses.push({ caravanId: caravan.id, from: caravan.cityId, to: caravan.leg.to,
-              destination: caravan.destination, good: caravan.good, quantity, tick: world.tick });
-            caravan.quantity -= quantity;
-            if (!caravan.quantity) continue;
+  for(const original of world.caravans??[]){
+    const caravan:Caravan={...original,leg:original.leg&&{...original.leg}};
+    const owner=outfits[caravan.origin]??(outfits[caravan.origin]=emptyOutfit());
+    const style=freightStyle(world.seed,caravan.origin);
+    if(caravan.leg){
+      if(caravanDelayed(world,caravan,closed)){caravans.push(caravan);continue;}
+      if(caravan.leg.remaining===caravan.leg.length){
+        const road=getRoad(caravan.cityId,caravan.leg.to,world.roads);
+        if(road){
+          const value=quoteItem(cityStates[caravan.cityId],caravan.good,caravan.quantity,'sell');
+          activityWorld=recordTraffic(activityWorld,road,value);
+          const rng=createRNG(world.seed,world.tick,`freight:ambush:${caravan.id}:${caravan.cityId}:${caravan.leg.to}`);
+          const risk=caravan.escorted===false?roadRisk(world,road)*.85:freightRisk(roadRisk(world,road));
+          if(rng.bool(risk)){
+            const quantity=rng.int(Math.ceil(caravan.quantity/2),caravan.quantity+1);
+            freightLosses.push({caravanId:caravan.id,from:caravan.cityId,to:caravan.leg.to,destination:caravan.destination,
+              good:caravan.good,quantity,tick:world.tick});
+            caravan.quantity-=quantity;owner.lost+=quantity;
+            if(!caravan.quantity){
+              owner.failedContracts++;owner.replacementNeeded=true;
+              owner.insolventSince=world.tick;
+              continue;
+            }
           }
         }
       }
       caravan.leg.remaining--;
-      if (caravan.leg.remaining > 0) {
+      if(caravan.leg.remaining>0){caravans.push(caravan);continue;}
+      const arrived=transmitAtArrival(epidemicWorld(),caravan.id,caravan.cityId,caravan.leg.to,caravan.leg.exposure);
+      events=arrived.events;cityStates=arrived.cityStates;
+      caravan.cityId=caravan.leg.to;delete caravan.leg;
+    }
+    if(caravan.cityId===caravan.destination){
+      const state=cityStates[caravan.destination],stock=stockOf(state);
+      const quantity=Math.min(caravan.quantity,WAREHOUSE_CAPACITY-stock[caravan.good]);
+      if(quantity>0){
+        cityStates[caravan.destination]=withStock(state,{...stock,[caravan.good]:stock[caravan.good]+quantity});
+        deliveries.push({caravanId:caravan.id,cityId:caravan.destination,good:caravan.good,quantity});
+        caravan.quantity-=quantity;owner.delivered+=quantity;
+        caravan.waitingDays=0;
+      }
+      if(caravan.quantity>0){
+        caravan.waitingDays=(caravan.waitingDays??0)+1;
+        // A mistaken contract can tie up the business. After a long queue,
+        // go home or seek another dated order rather than wait forever.
+        if(caravan.waitingDays>=4){
+          const alternatives=orders.filter(o=>o.good===caravan.good&&o.cityId!==caravan.cityId&&o.quantity>0)
+            .map(o=>({o,path:route(caravan.cityId,o.cityId,style)})).filter(o=>o.path)
+            .sort((a,b)=>a.path!.cost-b.path!.cost);
+          const target=alternatives[0]?.o.cityId??caravan.origin;
+          const path=route(caravan.cityId,target,style);
+          if(path&&target!==caravan.cityId){
+            owner.failedContracts++;caravan.destination=target;caravan.leg=legFor(caravan.cityId,path.first);caravan.waitingDays=0;
+          }
+        }
         caravans.push(caravan);
-        continue;
       }
-      const arrived = transmitAtArrival(epidemicWorld(), caravan.id, caravan.cityId, caravan.leg.to, caravan.leg.exposure);
-      events = arrived.events;
-      cityStates = arrived.cityStates;
-      caravan.cityId = caravan.leg.to;
-      delete caravan.leg;
-    }
-    if (caravan.cityId === caravan.destination) {
-      const state = cityStates[caravan.destination];
-      const stock = stockOf(state);
-      const quantity = Math.min(caravan.quantity, WAREHOUSE_CAPACITY - stock[caravan.good]);
-      if (quantity > 0) {
-        cityStates[caravan.destination] = withStock(state, { ...stock, [caravan.good]: stock[caravan.good] + quantity });
-        deliveries.push({ caravanId: caravan.id, cityId: caravan.destination, good: caravan.good, quantity });
-        caravan.quantity -= quantity;
-      }
-      if (caravan.quantity > 0) caravans.push(caravan);
-    } else {
-      const next = route(caravan.cityId, caravan.destination);
-      if (next) caravan.leg = legFor(caravan.cityId, next.first);
+    }else{
+      const next=route(caravan.cityId,caravan.destination,style);
+      if(next)caravan.leg=legFor(caravan.cityId,next.first);
       caravans.push(caravan);
     }
   }
 
-  // Outstanding orders count against demand, preventing infinite shipments
-  // to a city while its road is closed or its warehouse is full.
-  const incoming = new Map<string, number>();
-  const key = (cityId: string, good: GoodId) => `${cityId}:${good}`;
-  const addIncoming = (c: Caravan) => incoming.set(key(c.destination, c.good), (incoming.get(key(c.destination, c.good)) ?? 0) + c.quantity);
+  const incoming=new Map<string,number>(),key=(cityId:string,good:GoodId)=>`${cityId}:${good}`;
+  const addIncoming=(c:Caravan)=>incoming.set(key(c.destination,c.good),(incoming.get(key(c.destination,c.good))??0)+c.quantity);
   caravans.forEach(addIncoming);
-
-  // Ownership follows the original dispatch city, not the current junction.
-  // Existing multi-caravan saves drain naturally; never destroy their cargo.
-  const busyOrigins = new Set(caravans.map(caravan => caravan.origin));
-  const ids = world.cities.map(city => city.id).sort();
-  for (const origin of ids) {
-    if (busyOrigins.has(origin)) continue;
-    const originState = cityStates[origin];
-    const sourceStock = stockOf(originState);
-    let best: { destination: string; good: GoodId; quantity: number; score: number; route: Route } | undefined;
-    const offlineGood = activeBreakdown(world, origin)?.good;
-    for (const good of GOOD_IDS) {
-      if (good === offlineGood || activeFire(world, origin)?.goods.includes(good)) continue; // retain local reserves during the outage
-      if (dailyProduction(origin, good) <= dailyDemand(origin, good)) continue;
-      const available = sourceStock[good] - EXPORT_RESERVE_DAYS * dailyDemand(origin, good)
-        - (good === 'scrap' ? originState.repairParts ?? 0 : good === 'medicine' ? 2 * (originState.clinicDemand ?? 0) : good === 'water' ? originState.fireWater ?? 0 : 0);
-      if (available <= 0) continue;
-      for (const destination of ids) {
-        if (destination === origin) continue;
-        const demand = dailyDemand(destination, good);
-        const repairDemand = good === 'scrap' ? cityStates[destination].repairParts ?? 0 : 0;
-        const clinicReserve = good === 'medicine' ? 3 * (cityStates[destination].clinicDemand ?? 0) : 0;
-        const fireDemand = good === 'water' ? cityStates[destination].fireWater ?? 0 : 0;
-        const deficit = TARGET_RESERVE_DAYS * demand + repairDemand + clinicReserve + fireDemand
-          - stockOf(cityStates[destination])[good] - (incoming.get(key(destination, good)) ?? 0);
-        if (deficit <= 0) continue;
-        const path = route(origin, destination);
-        if (!path) continue;
-        const quantity = Math.min(MAX_CARGO, available, deficit);
-        // Shortage relative to daily use comes first, travel cost second.
-        // A small shipment isn't sent when a larger equally useful one exists.
-        const score = (deficit / demand + quantity / MAX_CARGO) / (1 + .2 * (path.days - 1));
-        if (!best || score > best.score) best = { destination, good, quantity, score, route: path };
+  const busyOrigins=new Set(caravans.map(caravan=>caravan.origin));
+  const ids=world.cities.map(city=>city.id).sort();
+  for(const origin of ids){
+    if(busyOrigins.has(origin))continue;
+    const owner=outfits[origin],style=freightStyle(world.seed,origin);
+    const sourceStock=stockOf(cityStates[origin]);
+    // An outfit whose cart was lost can operate again only after the city
+    // funds physical replacement from available scrap above its own reserve.
+    if(owner.replacementNeeded&&sourceStock.scrap<REPLACEMENT_SCRAP+2*dailyDemand(origin,'scrap')+(cityStates[origin].repairParts??0))continue;
+    let best:{destination:string;good:GoodId;quantity:number;score:number;route:Route;provisions:number}|undefined;
+    const offlineGood=activeBreakdown(world,origin)?.good;
+    const rng=createRNG(world.seed,world.tick,`freight:dispatch:${origin}`);
+    for(const good of GOOD_IDS){
+      if(good===offlineGood||activeFire(world,origin)?.goods.includes(good))continue;
+      if(dailyProduction(origin,good)<=dailyDemand(origin,good))continue;
+      const source=cityStates[origin];
+      const available=sourceStock[good]-EXPORT_RESERVE_DAYS*dailyDemand(origin,good)
+        -(good==='scrap'?(source.repairParts??0)+(owner.replacementNeeded?REPLACEMENT_SCRAP:0):good==='medicine'?2*(source.clinicDemand??0):good==='water'?source.fireWater??0:0);
+      if(available<=0)continue;
+      for(const order of orders){
+        if(order.good!==good||order.cityId===origin)continue;
+        const destination=order.cityId,demand=dailyDemand(destination,good);
+        const deliveredToday=deliveries.filter(d=>d.cityId===destination&&d.good===good).reduce((n,d)=>n+d.quantity,0);
+        const deficit=order.quantity-(incoming.get(key(destination,good))??0)-deliveredToday;
+        if(deficit<=0)continue;
+        const path=route(origin,destination,style);if(!path)continue;
+        // Provision the trip from actual surplus food/water. One unit
+        // supports two NPC travel days (abstract convoy logistics scale).
+        const provisions=Math.ceil(path.days/2);
+        const freeFood=Math.max(0,sourceStock.food-2*dailyDemand(origin,'food'));
+        const freeWater=Math.max(0,sourceStock.water-2*dailyDemand(origin,'water')-(source.fireWater??0));
+        const quantity=Math.min(MAX_CARGO,available,deficit);
+        if(freeFood+freeWater-(good==='food'||good==='water'?quantity:0)<provisions)continue;
+        const score=(deficit/demand+quantity/MAX_CARGO)/(1+.2*(path.days-1)+(style==='cautious'?path.risk*2:style==='balanced'?path.risk*.6:0))
+          *(style==='reckless'?.75+.5*rng.next():1);
+        if(!best||score>best.score)best={destination,good,quantity,score,route:path,provisions};
       }
     }
-    if (best) {
-      const { destination, good, quantity, route: path } = best;
-      cityStates[origin] = withStock(originState, { ...sourceStock, [good]: sourceStock[good] - quantity });
-      const caravan: Caravan = {
-        id: `freight:${world.tick}:${origin}`, origin, destination, good, quantity, cityId: origin,
-        leg: legFor(origin, path.first),
-      };
-      caravans.push(caravan);
-      addIncoming(caravan);
+    if(best){
+      const {destination,good,quantity,route:path,provisions}=best;
+      if(owner.replacementNeeded){
+        expense(origin,'scrap',REPLACEMENT_SCRAP,'replacement');
+        owner.generation++;owner.replacementNeeded=false;delete owner.insolventSince;
+      }
+      const source=cityStates[origin],stock=stockOf(source);
+      cityStates[origin]=withStock(source,{...stock,[good]:stock[good]-quantity});
+      let remaining=provisions;
+      // Buy logistics supplies from the city before departure, remaining
+      // stocks and emergency water commitments constrain the purchase.
+      for(const g of ['food','water'] as const){
+        const state=cityStates[origin],s=stockOf(state);
+        const use=Math.min(remaining,Math.max(0,s[g]-2*dailyDemand(origin,g)-(g==='water'?state.fireWater??0:0)));
+        expense(origin,g,use,'provisions');remaining-=use;
+      }
+      const current=cityStates[origin],s=stockOf(current);
+      const escorted=style!=='reckless'&&path.risk>=(style==='cautious'?.10:.25)&&s.ammo>2*dailyDemand(origin,'ammo');
+      if(escorted)expense(origin,'ammo',1,'escort');
+      const caravan:Caravan={id:`freight:${world.tick}:${origin}`,origin,destination,good,quantity,cityId:origin,
+        leg:legFor(origin,path.first),escorted};
+      owner.launches++;caravans.push(caravan);addIncoming(caravan);
     }
   }
-  return { ...world, ...(events ? { events } : {}), cityStates, caravans, deliveries, freightLosses };
+  const next={...activityWorld,...(events?{events}:{}),cityStates,caravans,deliveries,freightLosses,freightOutfits:outfits,freightExpenses:expenses};
+  return {...next,freightOrders:{day:world.tick,orders:freightOrders(next)}};
 }

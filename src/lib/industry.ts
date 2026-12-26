@@ -1,9 +1,10 @@
 import { createRNG } from './random.ts';
+import { weightedChoice } from './roadActivity.ts';
 import { dailyDemand, ECONOMIES, stockOf, withStock } from './markets.ts';
 import type { BreakdownEvent, GoodId, World } from './types.ts';
 
 const INDUSTRIAL_GOODS: readonly GoodId[] = ['fuel', 'ammo', 'scrap', 'medicine'];
-const BREAKDOWN_CHANCE = .15;
+const BREAKDOWN_CHANCE = .11;
 const SCRAP_RESERVE_DAYS = 2;
 
 export function activeBreakdown(world: World, cityId?: string): BreakdownEvent | undefined {
@@ -22,7 +23,12 @@ function createBreakdown(world: World): BreakdownEvent | undefined {
     .filter(good => INDUSTRIAL_GOODS.includes(good)).map(good => ({ cityId: c.id, good })));
   if (!candidates.length) return undefined;
   const rng = createRNG(world.seed, world.tick, 'event:breakdown');
-  const { cityId, good } = rng.choice(candidates);
+  // Busy industrial workshops lacking maintenance material are more exposed.
+  const chosen = weightedChoice(rng, candidates, candidate => {
+    const stock = stockOf(world.cityStates[candidate.cityId]);
+    return 1 + Math.max(0, 5 * dailyDemand(candidate.cityId,'scrap') - stock.scrap) / 3;
+  })!;
+  const { cityId, good } = chosen;
   const partsRequired = rng.int(4, 8);
   return { kind: 'breakdown', id: `breakdown:${world.tick}:${cityId}:${good}`,
     cityId, good, startsAt: world.tick, endsAt: null, partsRequired,

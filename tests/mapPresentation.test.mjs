@@ -46,14 +46,18 @@ test('the map displays permanent settlement specialties, not journal news or car
     snapshot.player = { ...snapshot.player, reports: [...reports, { id: 'closure', kind: 'washout', from, to, day: 4, availableAt: 4, change: 'started' }] };
     const blocked = renderToStaticMarkup(createElement(MapScreen));
     assert.doesNotMatch(blocked, /road-closed-marker|data-note-road=/);
-    assert.match(blocked, /Check passage/);
+    assert.doesNotMatch(blocked, /Check passage|Closure reported/);
+    assert.match(blocked, /Travel \(1 day\)/);
     assert.match(blocked, /class="btn guard-btn" disabled/);
+    snapshot.player = { ...snapshot.player, inv: { food: 3 } };
+    const supplied = renderToStaticMarkup(createElement(MapScreen));
+    assert.doesNotMatch(supplied, /class="btn (guard|travel)-btn" disabled/);
     snapshot.mapNotes = [{ roadId: [from, to].sort().join(':'), kind: 'rangers', markedAt: 1 }];
     const marked = renderToStaticMarkup(createElement(MapScreen));
     assert.match(marked, /data-note-kind="rangers"/);
     assert.match(marked, /marked Day 2/);
     assert.match(marked, /opacity:0.61/);
-    assert.match(marked, /Check passage/); // A misleading note cannot open a blocked road.
+    assert.doesNotMatch(marked, /Check passage|Closure reported/); // No automatic disclosure.
     assert.doesNotMatch(marked, /data-note-kind="washout"/);
 
   } finally {

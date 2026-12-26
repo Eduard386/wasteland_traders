@@ -78,7 +78,8 @@ test('physical new food attracts NPC freight only when a usable road exists',()=
   assert.ok(shipment);
   assert.equal(shipment.destination,target);
   assert.equal(shipment.quantity,2);
-  assert.equal(totalFood(w),totalFood(abundant));
+  const spentFood=w.freightExpenses.filter(e=>e.good==='food').reduce((n,e)=>n+e.quantity,0);
+  assert.equal(totalFood(w)+spentFood,totalFood(abundant));
   assert.equal(advanceFreight(abundant,()=>true).caravans.length,0);
   w=advanceFreight({...w,tick:2},()=>true);
   assert.equal(w.cityStates[target].stock.food,0);
@@ -86,7 +87,7 @@ test('physical new food attracts NPC freight only when a usable road exists',()=
   w=advanceFreight({...w,tick:3},open);
   w=advanceFreight({...w,tick:4},open);
   assert.equal(w.cityStates[target].stock.food,2);
-  assert.equal(totalFood(w),totalFood(abundant));
+  assert.equal(totalFood(w)+spentFood+w.freightExpenses.filter(e=>e.good==='food').reduce((n,e)=>n+e.quantity,0),totalFood(abundant));
 });
 
 test('harvest closing preserves the actual surplus and does not disclose the future end',()=>{

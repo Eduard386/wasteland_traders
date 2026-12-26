@@ -32,7 +32,9 @@ test('dispatch removes actual stock, arrival takes the road length, freight cons
   assert.equal(first.leg.remaining, 2);
   assert.equal(stock(world, SOURCE), 16);
   assert.equal(stock(world, TARGET), 4);
+  const expenses = [...world.freightExpenses];
   world = step(world);
+  expenses.push(...world.freightExpenses);
   assert.equal(world.caravans.find(c => c.id === first.id).leg.remaining, 1);
   assert.equal(stock(world, TARGET), 4);
   world = step(world);
@@ -40,7 +42,8 @@ test('dispatch removes actual stock, arrival takes the road length, freight cons
   assert.equal(stock(world, TARGET), 8);
   assert.deepEqual(world.deliveries.find(d => d.caravanId === first.id),
     { caravanId: first.id, cityId: TARGET, good: 'fuel', quantity: 4 });
-  for (const good of GOOD_IDS) assert.equal(total(world, good), total(start, good));
+  expenses.push(...world.freightExpenses);
+  for (const good of GOOD_IDS) assert.equal(total(world, good)+expenses.filter(e=>e.good===good).reduce((n,e)=>n+e.quantity,0), total(start, good));
   assert.equal(stock(start, SOURCE), 20);
 });
 
@@ -136,7 +139,8 @@ test('100 seeded worlds conserve freight at each step, survive migration and nev
       const freightOnly = advanceFreight({ ...world, tick: world.tick + 1 }, r => isRoadClosed(world, r));
       for (const good of GOOD_IDS) {
         const lost = freightOnly.freightLosses.filter(l => l.tick === freightOnly.tick && l.good === good).reduce((sum,l) => sum + l.quantity, 0);
-        assert.equal(total(freightOnly, good) + lost, total(world, good));
+        const spent=freightOnly.freightExpenses.filter(e=>e.good===good).reduce((n,e)=>n+e.quantity,0);
+        assert.equal(total(freightOnly, good) + lost + spent, total(world, good));
       }
       for (const state of Object.values(freightOnly.cityStates)) {
         for (const good of GOOD_IDS) assert.ok(state.stock[good] >= 0 && state.stock[good] <= WAREHOUSE_CAPACITY);
@@ -269,4 +273,62 @@ test('the owner remains busy while a partially unloaded caravan waits for wareho
   assert.equal(owned.length,1);
   assert.notEqual(owned[0].id,first.id);
   assert.equal(owned[0].destination,VIA);
+});
+
+test('freight outfits fund provisions and escorts from real reserves and can choose different routes', async () => {
+  const {freightStyle}=await import('../src/lib/freight.ts');
+  const roads=[{...road(SOURCE,TARGET,1),risk:.9},road(SOURCE,VIA,1),road(VIA,TARGET,1)];
+  const seeds=Object.fromEntries(['cautious','reckless'].map(style=>[style,Array.from({length:100},(_,i)=>i).find(seed=>freightStyle(seed,SOURCE)===style)]));
+  const cautious=step({...make(roads,0),seed:seeds.cautious});
+  const reckless=step({...make(roads,0),seed:seeds.reckless});
+  assert.equal(cautious.caravans.find(c=>c.origin===SOURCE).leg.to,VIA);
+  assert.equal(reckless.caravans.find(c=>c.origin===SOURCE).leg.to,TARGET);
+  assert.ok(cautious.freightExpenses.some(e=>e.origin===SOURCE&&e.reason==='provisions'));
+  assert.ok(reckless.freightExpenses.some(e=>e.origin===SOURCE&&e.reason==='provisions'));
+  assert.equal(reckless.caravans.find(c=>c.origin===SOURCE).escorted,false);
+});
+
+test('a city can lose its transport business and cannot invent replacement stock',()=>{
+  let wreck;
+  for(let seed=0;seed<100;seed++){
+    let w=step({...make([{...road(SOURCE,TARGET,1),risk:1}],0),seed});
+    const id=w.caravans[0].id;
+    const state=w.cityStates[SOURCE];
+    w={...w,cityStates:{...w.cityStates,[SOURCE]:withStock(state,{...state.stock,scrap:0})}};
+    const next=step(w);
+    if(next.freightLosses.some(l=>l.caravanId===id&&l.quantity===w.caravans[0].quantity)){wreck=next;break;}
+  }
+  assert.ok(wreck);
+  assert.equal(wreck.freightOutfits[SOURCE].replacementNeeded,true);
+  assert.equal(wreck.freightOutfits[SOURCE].failedContracts,1);
+  assert.equal(wreck.caravans.some(c=>c.origin===SOURCE),false);
+  const idle=step(wreck);
+  assert.equal(idle.caravans.some(c=>c.origin===SOURCE),false);
+  assert.equal(idle.freightOutfits[SOURCE].generation,1);
+  const state=idle.cityStates[SOURCE];
+  const rebuilt=step({...idle,cityStates:{...idle.cityStates,[SOURCE]:withStock(state,{...state.stock,scrap:10})}});
+  assert.equal(rebuilt.freightOutfits[SOURCE].generation,2);
+  assert.equal(rebuilt.freightOutfits[SOURCE].replacementNeeded,false);
+  assert.equal(rebuilt.freightExpenses.find(e=>e.reason==='replacement').quantity,2);
+  const deliveredScrap=rebuilt.deliveries.filter(d=>d.cityId===SOURCE&&d.good==='scrap').reduce((n,d)=>n+d.quantity,0);
+  const dispatchedScrap=rebuilt.caravans.filter(c=>c.origin===SOURCE&&c.good==='scrap').reduce((n,c)=>n+c.quantity,0);
+  assert.equal(rebuilt.cityStates[SOURCE].stock.scrap,10-2+deliveredScrap-dispatchedScrap);
+  assert.equal(rebuilt.caravans.filter(c=>c.origin===SOURCE).length,1);
+});
+
+test('stale contracts can send a caravan to a city that has already been supplied',async()=>{
+  const {freightOrders}=await import('../src/lib/freight.ts');
+  const start=make([road(SOURCE,TARGET,1)],0);
+  const state=start.cityStates[TARGET];
+  const supplied={...start,freightOrders:{day:0,orders:freightOrders(start)},
+    cityStates:{...start.cityStates,[TARGET]:withStock(state,{...state.stock,fuel:24})}};
+  let w=step(supplied);
+  const first=w.caravans.find(c=>c.origin===SOURCE);
+  assert.ok(first);
+  w=step(w);
+  assert.equal(w.deliveries.length,0);
+  assert.equal(w.caravans.find(c=>c.id===first.id).waitingDays,1);
+  for(let day=0;day<3;day++)w=step(w);
+  assert.equal(w.freightOutfits[SOURCE].failedContracts,1);
+  assert.equal(w.caravans.find(c=>c.id===first.id).destination,SOURCE);
 });

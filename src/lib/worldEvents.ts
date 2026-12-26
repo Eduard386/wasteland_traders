@@ -1,4 +1,5 @@
 import { createRNG } from './random.ts';
+import { decayTraffic, raidPressure, raidSpawnChance, weightedChoice } from './roadActivity.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
 import { advanceHarvest } from './harvest.ts';
@@ -69,7 +70,8 @@ function createRaid(world: World): RaidEvent | undefined {
   const open = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road));
   if (!open.length) return undefined;
   const rng = createRNG(world.seed, world.tick, 'event:raiders');
-  const road = rng.choice(open);
+  const road = weightedChoice(rng, open, r => .25 + raidPressure(world,r));
+  if (!road) return undefined;
   return {
     id: `raiders:${world.tick}:${[road.from, road.to].sort().join(':')}`,
     kind: 'raiders', from: road.from, to: road.to,
@@ -92,12 +94,12 @@ export function initializeEvents(world: World, startingCityId?: string): World {
 
 export function advanceWorld(world: World, options: { harvest?: boolean } = {}): World {
   const tick = world.tick + 1;
-  let nextWorld = { ...ensureEconomy(world), tick };
+  let nextWorld = decayTraffic({ ...ensureEconomy(world), tick });
   // Keep ended events for one day so the player sees a closing report.
   const events = (world.events ?? []).filter(event => event.endsAt === null || event.endsAt >= tick);
   nextWorld.events = events;
   if (!events.some(event => event.kind === 'drought') &&
-      (world.events === undefined || createRNG(world.seed, tick, 'event:spawn').bool(0.25))) {
+      (world.events === undefined || createRNG(world.seed, tick, 'event:spawn').bool(0.16))) {
     const drought = createDrought(nextWorld);
     if (drought) {
       events.push(drought);
@@ -105,7 +107,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     }
   }
   if (!events.some(event => event.kind === 'washout') &&
-      (!world.washoutIntroduced || createRNG(world.seed, tick, 'event:spawn:washout').bool(0.18))) {
+      (!world.washoutIntroduced || createRNG(world.seed, tick, 'event:spawn:washout').bool(0.12))) {
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
   }
@@ -117,7 +119,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
       from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(2, 5) });
   }
   if (!events.some(event => event.kind === 'raiders') &&
-      createRNG(world.seed, tick, 'event:spawn:raiders').bool(.16)) {
+      createRNG(world.seed, tick, 'event:spawn:raiders').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road))))) {
     const raid = createRaid(nextWorld);
     if (raid) events.push(raid);
   }

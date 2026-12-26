@@ -143,26 +143,30 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   assert.equal(reset.journal.length,reset.reports.length+1);
 });
 
-test('an unheard road closure is only discovered by checking the direct route; blocked departure spends nothing', () => {
+test('a washed-out journey costs time and supplies, returns home and survives reload', async () => {
   const store=useGameStore;
   store.getState().initializeGame(123);
   const {world,player}=store.getState();
   const road=world.roads.find(r=>r.from===player.cityId);
   const events=[{kind:'washout',id:'test',from:road.from,to:road.to,startsAt:0,endsAt:1}];
-  store.setState({world:{...world,events},player:{...player,inv:{food:6},reports:[]},currentScreen:'map'});
-  assert.equal(store.getState().startTravel(road.to),false);
+  store.setState({world:{...world,events,roads:world.roads.map(r=>({...r,risk:0}))},player:{...player,inv:{food:6},reports:[]},currentScreen:'city'});
+  assert.equal(store.getState().startTravel(road.to),true);
   const after=store.getState();
-  assert.equal(after.world.tick,0);
-  assert.deepEqual(after.player.inv,{food:6});
-  assert.equal(after.currentScreen,'map');
+  assert.equal(after.world.tick,road.length);
+  assert.deepEqual(after.player.inv,{food:6-road.length});
+  assert.equal(after.player.cityId,player.cityId);
+  assert.equal(after.currentScreen,'travel');
   assert.equal(after.player.reports.at(-1).source,'inspection');
   assert.equal(after.player.reports.at(-1).change,'started');
-  assert.equal(store.getState().checkPassage(road.to),false);
-  assert.equal(store.getState().player.reports.length,1);
-  store.setState({world:{...after.world,tick:1}});
-  assert.equal(store.getState().checkPassage(road.to),true);
-  assert.equal(store.getState().player.reports.at(-1).change,'ended');
-  assert.equal(store.getState().world.tick,1);
+  assert.match(after.player.journal.at(-1).detail,/washed out.*Returned/);
+  assert.equal(store.getState().startTravel(road.to),false);
+  await store.persist.rehydrate();
+  assert.equal(store.getState().world.tick,road.length);
+  assert.equal(store.getState().player.cityId,player.cityId);
+  store.getState().completeTravel();
+  store.getState().completeTravel();
+  assert.equal(store.getState().world.tick,road.length);
+  assert.equal(store.getState().currentScreen,'city');
 });
 
 test('manual map notes persist, move, age and reset without altering world or player', async () => {
