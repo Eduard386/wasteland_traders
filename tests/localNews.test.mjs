@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { publishRadio } from '../src/lib/broadcasts.ts';
-import { notebookItems } from '../src/lib/notebook.ts';
+import { notebookItems, notebookPages } from '../src/lib/notebook.ts';
 import { receiveJournalRadio } from '../src/lib/journal.ts';
 
 const graph = createWorldGraph();
@@ -12,7 +12,10 @@ const remote = graph.cities.find(c => c.id !== cityId && !c.neighbors.includes(c
 const playerAt = cityId => ({cityId,inv:{},journal:[],reports:[]});
 const outbreak = (id, cityId) => ({id,kind:'epidemic',cityId,startsAt:1,endsAt:null,severity:4,treatedToday:1});
 const base = { ...graph, seed:5,tick:4,cityStates:{} };
-const groups = (world, player, day=world.tick) => notebookItems(world,player.journal.filter(e=>e.day===day),player.cityId);
+const groups = (world, player, day=world.tick) => {
+  const page = notebookPages(world,player).find(page=>page.day===day);
+  return page ? notebookItems(world,page.entries,page.cityId) : [];
+};
 const lines = (world, player, day=world.tick) => groups(world,player,day).map(item=>item.text);
 
 test('ongoing local incidents are observed on arrival; neighboring radio is dated and no remote details leak', () => {
@@ -20,12 +23,14 @@ test('ongoing local incidents are observed on arrival; neighboring radio is date
   const world = publishRadio({...base,events});
   const observed = receiveJournalRadio(world,playerAt(cityId));
   const news = groups(world,observed);
-  assert.equal(news.length,2);
-  assert.equal(news[0].key,'report:near:started');
-  assert.match(news[0].text,/^Report from Day 2: The clinic in .* Medicine is urgently needed/);
-  assert.doesNotMatch(news[0].text,/×2|1\/2|severe/);
-  assert.equal(news[1].key,'report:local:started');
-  assert.match(news[1].text,/Medicine ×2 each day.*Last treatment: 1\/2 supplied/);
+  assert.equal(news.length,1);
+  assert.equal(news[0].key,'report:local:started');
+  assert.match(news[0].text,/Medicine ×2 each day.*Last treatment: 1\/2 supplied/);
+  const archive = groups(world,observed,1);
+  assert.equal(archive.length,1);
+  assert.equal(archive[0].key,'report:near:started');
+  assert.match(archive[0].text,/^Report from Day 2: The clinic in .* Medicine is urgently needed/);
+  assert.doesNotMatch(archive[0].text,/×2|1\/2|severe/);
   assert.equal(receiveJournalRadio(world,observed),observed);
   // A new day updates local conditions without reannouncing the earlier radio bulletin.
   const tomorrow = publishRadio({...world,tick:5,events:events.map(e=>({...e,treatedToday:2}))});
@@ -72,6 +77,7 @@ test('late neighbor recovery does not resurrect an outbreak that has already end
   const earlier = publishRadio({...world,tick:2,radioReports:[],events:[outbreak('near',neighbor)]});
   const known = receiveJournalRadio(earlier,playerAt(cityId));
   const recovered = receiveJournalRadio(world,known);
-  assert.equal(lines(world,recovered).length,1);
-  assert.match(lines(world,recovered)[0],/^Report from Day 4: The outbreak in .* has subsided/);
+  assert.equal(lines(world,recovered).length,0);
+  assert.equal(lines(world,recovered,3).length,1);
+  assert.match(lines(world,recovered,3)[0],/^Report from Day 4: The outbreak in .* has subsided/);
 });

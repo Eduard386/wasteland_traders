@@ -8,7 +8,7 @@ import { deskView } from '../lib/tripPresentation';
 import { roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
 import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
-import { annotationMinHeight, layoutPencilNotes } from '../lib/pencilMapNotes';
+import { annotationMinHeight, layoutPencilNotes, MAP_WRITE_MS } from '../lib/pencilMapNotes';
 import { AmbienceContext } from '../context/ambience';
 import RoadNoteMenu from './RoadNoteMenu';
 import PencilNotes from './PencilNotes';
@@ -21,10 +21,15 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const traveling = !!trip;
   const sound = useContext(AmbienceContext);
   const [erasing, setErasing] = useState<{note:MapNote;position:number}[]>([]);
+  const [writing, setWriting] = useState<ReadonlySet<string>>(() => new Set());
+  const writingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const eraseTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
-    const timers = eraseTimers.current;
-    return () => { timers.forEach(clearTimeout); timers.clear(); };
+    const timers = eraseTimers.current, pencilTimers = writingTimers.current;
+    return () => {
+      timers.forEach(clearTimeout); timers.clear();
+      pencilTimers.forEach(clearTimeout); pencilTimers.clear();
+    };
   }, []);
   const selectedId = trip?.to ?? selectedCityId;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -74,7 +79,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     if(!menuRoad||traveling)return;
     const roadId = menuRoad.id;
     const key = `${roadId}:${kind}`;
-    if (eraseTimers.current.has(key)) return;
+    if (eraseTimers.current.has(key) || writingTimers.current.has(key)) return;
     if (mapNotes.some(note=>note.roadId===roadId&&note.kind===kind)) {
       const note = mapNotes.find(note=>note.roadId===roadId&&note.kind===kind);
       if (note) {
@@ -90,6 +95,16 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
       removeNote(kind,roadId);
       sound.playEffect('map-eraser');
     } else {
+      // Animate only a new user-authored mark, not restored or existing notes.
+      setWriting(previous => new Set([...previous, key]));
+      writingTimers.current.set(key, setTimeout(() => {
+        writingTimers.current.delete(key);
+        setWriting(previous => {
+          const next = new Set(previous);
+          next.delete(key);
+          return next;
+        });
+      }, MAP_WRITE_MS));
       placeNote(kind,roadId);
       sound.playEffect('map-pencil');
     }
@@ -166,7 +181,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
               </button>
             );
           })}
-          <PencilNotes notes={pencilNotes.filter(pencil=>!isErasing(pencil.note))} erasing={pencilNotes.filter(pencil=>isErasing(pencil.note))} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
+          <PencilNotes writing={writing} notes={pencilNotes.filter(pencil=>!isErasing(pencil.note))} erasing={pencilNotes.filter(pencil=>isErasing(pencil.note))} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
           {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={completeTravel} />}
         </div>
       </div>
@@ -204,7 +219,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         </div>}
       </section>
       {!traveling&&menu&&menuRoad&&<RoadNoteMenu label={menuRoad.label} x={menu.x} y={menu.y}
-        kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} erasingKinds={erasing.filter(pencil=>pencil.note.roadId===menuRoad.id).map(pencil=>pencil.note.kind)} onToggle={toggleNote} onClose={closeMenu}/>}
+        kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} erasingKinds={erasing.filter(pencil=>pencil.note.roadId===menuRoad.id).map(pencil=>pencil.note.kind)} writingKinds={mapNotes.filter(note=>note.roadId===menuRoad.id && writing.has(`${note.roadId}:${note.kind}`)).map(note=>note.kind)} onToggle={toggleNote} onClose={closeMenu}/>}
     </div>
   );
 }

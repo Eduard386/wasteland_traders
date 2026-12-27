@@ -3,8 +3,15 @@ import { portraitPoint, segmentDistance, type Point, type RoadDrawing } from './
 import type { City } from './types.ts';
 
 export const NOTE_LABELS: Record<MapNoteKind, string> = {
-  raiders: 'Raiders', rangers: 'Rangers', washout: 'Blocked road', caravan: 'Caravan',
+  raiders: 'Danger!', rangers: 'Rangers', washout: 'Blocked road', caravan: 'Caravan',
 };
+// Match the decoded 1.55-second map-pencil recording: write the label,
+// then finish the shaft and arrowhead without a change in layout.
+export const MAP_WRITE_MS = 1550;
+export const MAP_LABEL_MS = 1100;
+export const MAP_SHAFT_MS = 300;
+export const mapLetterDelay = (index: number, count: number) =>
+  index * MAP_LABEL_MS / Math.max(1, count);
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface PencilNote {
   note: MapNote;

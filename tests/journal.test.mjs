@@ -273,3 +273,33 @@ test('headless knowledge excludes received but unprinted reports', async () => {
   assert.deepEqual(notebookKnowledge(player).reports,[seen]);
   assert.deepEqual(player.reports,[hidden,seen]);
 });
+
+
+test('late received road and city broadcasts open on their historical dates, never on today’s page', async () => {
+  const { notebookItems } = await import('../src/lib/notebook.ts');
+  const { createWorldGraph } = await import('../src/lib/graph.ts');
+  const graph = createWorldGraph();
+  const { from, to } = graph.roads[0];
+  const world = {...graph,tick:8};
+  const late = {id:'late',kind:'patrol',change:'started',from,to,day:5,availableAt:5};
+  const near = {id:'near',kind:'drought',change:'started',cityId:to,day:6,availableAt:6};
+  const today = {id:'today',kind:'raiders',change:'started',from,to,day:8,availableAt:8};
+  const local = {id:'local',kind:'drought',change:'started',cityId:from,day:3,availableAt:3};
+  const entries = [
+    {...entry(2,'first visit'),cityId:to},
+    ...[late,near,today].map(report=>({day:8,kind:'radio',cityId:from,title:'',detail:'',report})),
+    {day:8,kind:'radio',cityId:from,title:'',detail:'Fresh firsthand observation.',report:local,localObservation:true},
+  ];
+  const player={cityId:from,inv:{},journal:entries};
+  const snapshot=structuredClone(player);
+  const pages=notebookPages(world,player);
+  assert.deepEqual(pages.map(p=>[p.day,p.cityId]),[[8,from],[6,undefined],[5,undefined],[2,to]]);
+  const ids = page=>notebookItems(world,page.entries,page.cityId).map(item=>item.key);
+  assert.deepEqual(ids(pages[0]),['report:today','report:local']);
+  assert.deepEqual(ids(pages[1]),['report:near']);
+  assert.deepEqual(ids(pages[2]),['report:late']);
+  assert.deepEqual(player,snapshot);
+  // A precomputed future arrival must not leak a late report into yesterday.
+  const inTransit = notebookPages({...world,tick:7},player);
+  assert.deepEqual(inTransit.map(p=>p.day),[7,2]);
+});

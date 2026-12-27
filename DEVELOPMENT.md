@@ -32,12 +32,14 @@ The game has no server and makes no network requests for simulation data.
   handle the offer; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
   `mapGeometry` and `JourneyMarker` handle marking and travel. Pencil notes
   are player-authored, with collision-aware label placement; click a road
-  to add or erase one of the four note types. Erasure removes the saved mark
+  to add or erase one of the four note types. New marks reveal their label
+  letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
   immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useWritingSound` follows the actual typed letters and punctuation pauses.
   `useRadioPlayback` plays AI-recorded English voice snippets with band-limited
-  speech and recorded receiver squelch/interference, without a duplicate transcript. Dates of late reports are
+  speech and recorded receiver squelch/interference, without a duplicate transcript. Late broadcasts appear only on their original historical page; firsthand
+  observations stay on their actual observation day. Dates of late reports are
   spoken from a composable number bank. Radio playback is independent of
   ambient audio and sound effects. After road names or report wording change,
   record new timed phrase takes and pack with `python3 scripts/pack-radio-bank.py <manifest.json>`

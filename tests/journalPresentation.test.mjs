@@ -70,7 +70,12 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(html,/radio-message|radio-transcript|radio-date|>Text<|Report from Day/);
     const datedPlayer=recordReport(world,player,{id:'late-patrol',day:0,availableAt:0,kind:'patrol',from:'metal_hill',to:cityId,change:'ended'});
     const dated=renderToStaticMarkup(createElement(TravelNotebook,{world,player:datedPlayer}));
-    assert.equal((dated.match(/class="radio-track"/g)??[]).length,3);
+    assert.equal((dated.match(/class="radio-track"/g)??[]).length,2);
+    const archived=renderToStaticMarkup(createElement(TravelNotebook,{world,player:datedPlayer,pageIndex:2,
+      arrivals:{0:Date.now()}}));
+    assert.match(archived,/Day 1\. <strong>Benton<\/strong>\./);
+    assert.equal((archived.match(/class="radio-track"/g)??[]).length,1);
+    assert.doesNotMatch(archived,/Report from Day 1|Rangers have stopped|radio-transcript|radio-message/);
     assert.doesNotMatch(dated,/Report from Day 1|Rangers have stopped|radio-transcript|radio-message/);
     const waiting=renderToStaticMarkup(createElement(TravelNotebook,{world,player,arrivals:{2:Date.now()}}));
     assert.match(waiting,/Day 3/);
@@ -78,7 +83,8 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     for (const pageHtml of [html, middle, withShortage]) {
       const notes = [...pageHtml.matchAll(/<li class="journal-note">(.*?)<\/li>/g)];
       assert.ok(notes.length > 0);
-      assert.ok(notes.every(note => note[1].startsWith('<span aria-hidden="true">—</span><span>')));
+      assert.ok(notes.every(note => !note[1].startsWith('—') && !note[1].includes('<span aria-hidden="true">—</span>')));
+      assert.doesNotMatch(pageHtml, /<span aria-hidden="true">—<\/span>/);
     }
     assert.doesNotMatch(html, /class="field-close"/);
     const oldHarvest={day:2,cityId,kind:'radio',title:'',detail:'Farmers in Fairview expect a good harvest if water, labour and storage hold out; it is not guaranteed.',

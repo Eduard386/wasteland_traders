@@ -39,15 +39,29 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
   return [...items.filter(item => item.kind === 'radio'), ...items.filter(item => item.kind === 'text')];
 }
 
+// An intercepted historical broadcast belongs to the day it describes, not
+// the reception day. First-hand observations describe what's happening now.
+export function notebookPageDay(entry: JournalEntry): number {
+  const report = entry.report;
+  if (entry.kind === 'radio' && report && !entry.localObservation &&
+      report.day < entry.day && (isRoadThreat(report) || isCityCrisisReport(report))) {
+    return report.day;
+  }
+  return entry.day;
+}
+
 export function journalDays(entries: readonly JournalEntry[]) {
   const days = new Map<number, JournalEntry[]>();
   for (const entry of entries) {
-    const group = days.get(entry.day) ?? [];
+    const day = notebookPageDay(entry);
+    const group = days.get(day) ?? [];
     group.push(entry);
-    days.set(entry.day, group);
+    days.set(day, group);
   }
   return Array.from(days, ([day, entries]) => ({
-    day, entries, cityId: entries.find(e => e.cityId)?.cityId,
+    // A late broadcast must not invent a visit to its reception city on
+    // an earlier day. Only entries actually recorded that day establish it.
+    day, entries, cityId: entries.find(e => e.day === day && e.cityId)?.cityId,
   })).sort((a, b) => b.day - a.day);
 }
 
@@ -55,10 +69,12 @@ export type NotebookPage =
   { kind: 'day'; day: number; cityId?: string; entries: JournalEntry[] };
 
 // Always begin on today's page, even on a day with no news.
-// Skip days with no notes (e.g. days in transit), and never assign dates to
-// observations whose reception time could not be recovered.
+// Skip days with no notes, including empty transit days. A previously heard
+// late broadcast may create an archive page without an invented city visit.
 export function notebookPages(world: Pick<World, 'tick'>, player: Player): NotebookPage[] {
-  const days = journalDays(player.journal ?? []).filter(group => group.day <= world.tick);
+  // During the trip animation, the visible world is still at departure.
+  // Filter by actual reception time before relocating late broadcasts.
+  const days = journalDays((player.journal ?? []).filter(entry => entry.day <= world.tick));
   if (days[0]?.day !== world.tick) {
     days.unshift({ day: world.tick, cityId: player.cityId, entries: [] });
   } else {

@@ -38,10 +38,10 @@ These numbers are tuning parameters, not displayed in the game.
    an incident road. NPC sighting gives direction and type, not quantity.
 3. Notebook records routine news only on its observation day; a relevant
    previously unheard road threat or neighboring ongoing crisis can be noted
-   later with its original date, never as a current omniscient report.
+   later on the original dated archive page, never on the current page.
    Superseded starts are not caught up. First-hand city crisis observations
    contain actual treatment/repair/containment details at reception.
-4. Each reception day has a flat chronological list within two channels:
+4. Each observation day has a flat chronological list within two channels:
    road warnings, raids on freight, patrols and washout/reopening reports
    arrive as playable radio recordings before ordinary written news. There
    are no headings by city or road. Ordinary reports are written letter by
@@ -53,9 +53,10 @@ These numbers are tuning parameters, not displayed in the game.
    report is spoken in the audio itself. An intentional click can play a track
    even when background sounds are muted. A failed track can be retried.
    Current-town ordinary market rumors are omitted; the player can inspect
-   actual card counts. Old pages remain snapshots with their original
-   reveal schedule, including after a reload. Days spent travelling are not
-   filled with invented news.
+   actual card counts. Historical pages show recorded entries in full and can
+   receive late broadcasts on their original dates. An archive page for a day
+   spent travelling has no invented city visit. Only today reveals entries on
+   the timed reception schedule.
 
 Market broadcasts sample genuine stock-quote categories after world update:
 shortage, abundance and easing. A city samples at most once per two days,

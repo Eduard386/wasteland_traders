@@ -188,3 +188,32 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   const license=await readFile(new URL('../public/assets/fonts/Caveat-OFL.txt',import.meta.url),'utf8');
   assert.match(license,/SIL OPEN FONT LICENSE/);
 });
+
+
+test('new map notes write one letter at a time, then draw the arrow; restored notes are already complete', async () => {
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try {
+    const {default:PencilNotes}=await vite.ssrLoadModule('/src/components/PencilNotes.tsx');
+    const {MAP_WRITE_MS,MAP_LABEL_MS,MAP_SHAFT_MS,mapLetterDelay,NOTE_LABELS}=await vite.ssrLoadModule('/src/lib/pencilMapNotes.ts');
+    assert.equal(NOTE_LABELS.raiders,'Danger!');
+    assert.equal(MAP_WRITE_MS,1550);
+    assert.ok(MAP_LABEL_MS+MAP_SHAFT_MS<MAP_WRITE_MS);
+    const note={roadId:'a:b',kind:'raiders',markedAt:0};
+    const pencil={note,label:NOTE_LABELS.raiders,bounds:{x:10,y:20,w:70,h:25},fontSize:21,textWidth:60,shaft:'M 5 10 Q 7 8 15 20',head:'M 10 10 L 15 20 L 20 10'};
+    const props={notes:[pencil],erasing:[],width:400,height:500,day:0,roadLabels:new Map([['a:b','A — B']])};
+    const animated=renderToStaticMarkup(createElement(PencilNotes,{...props,writing:new Set(['a:b:raiders'])}));
+    assert.match(animated,/class="pencil-note is-writing"/);
+    const letters=[...animated.matchAll(/class="pencil-letter"[^>]*>(.*?)<\/tspan>/g)].map(match=>match[1]).join('');
+    assert.equal(letters,'Danger!');
+    assert.equal(mapLetterDelay(0,7),0);
+    assert.ok(mapLetterDelay(6,7)>mapLetterDelay(5,7));
+    assert.ok(mapLetterDelay(6,7)<MAP_LABEL_MS);
+    assert.match(animated,/class="pencil-line"[^>]*pathLength="1"/);
+    const complete=renderToStaticMarkup(createElement(PencilNotes,props));
+    assert.match(complete,/>Danger!<\/text>/);
+    assert.doesNotMatch(complete,/is-writing|pencil-letter/);
+    const erased=renderToStaticMarkup(createElement(PencilNotes,{...props,notes:[],erasing:[pencil],writing:new Set(['a:b:raiders'])}));
+    assert.match(erased,/is-erasing/);
+    assert.doesNotMatch(erased,/is-writing|pencil-letter/);
+  }finally{await vite.close();}
+});

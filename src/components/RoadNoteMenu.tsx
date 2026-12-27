@@ -9,10 +9,11 @@ interface Props {
   y: number;
   kinds: readonly MapNoteKind[];
   erasingKinds: readonly MapNoteKind[];
+  writingKinds: readonly MapNoteKind[];
   onToggle: (kind: MapNoteKind) => void;
   onClose: () => void;
 }
-export default function RoadNoteMenu({ label, x, y, kinds, erasingKinds, onToggle, onClose }: Props) {
+export default function RoadNoteMenu({ label, x, y, kinds, erasingKinds, writingKinds, onToggle, onClose }: Props) {
   const ref=useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.querySelector('button')?.focus({preventScroll:true});
@@ -36,7 +37,7 @@ export default function RoadNoteMenu({ label, x, y, kinds, erasingKinds, onToggl
   return createPortal(
     <div ref={ref} className="road-note-menu" role="dialog" aria-label={`Notes for ${label}`} style={{left,top}}>
       <p>{label}</p>
-      {MAP_NOTE_KINDS.map(kind=><button key={kind} type="button" aria-pressed={kinds.includes(kind)} disabled={erasingKinds.includes(kind)} onClick={()=>onToggle(kind)}>
+      {MAP_NOTE_KINDS.map(kind=><button key={kind} type="button" aria-pressed={kinds.includes(kind)} disabled={erasingKinds.includes(kind) || writingKinds.includes(kind)} onClick={()=>onToggle(kind)}>
         <span>{NOTE_LABELS[kind]}</span><span aria-hidden="true">{kinds.includes(kind)?'✓':''}</span>
       </button>)}
     </div>,document.body);

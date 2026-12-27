@@ -28,7 +28,6 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
   const label = !radio.available ? 'Radio recording unavailable' : playing ? 'Stop radio recording' : failed ? 'Retry radio recording' : 'Play radio recording';
   return (
     <li className="journal-note journal-radio">
-      <span aria-hidden="true">—</span>
       <div className="radio-track">
         <button className={`radio-play${failed ? ' radio-failed' : ''}`} type="button" disabled={!radio.canPlay}
           aria-label={label} title={label} onClick={() => radio.toggle(item.key, item.text)}>
@@ -51,7 +50,9 @@ export default function TravelNotebook({ world, player, arrivals, radioBlocked =
   const entries = useRef<HTMLElement>(null);
   const followLatest = useRef(true);
   const items = useMemo(() => notebookItems(world, page.entries, page.cityId), [world, page]);
-  const timeline = useMemo(() => notebookTimeline(items, arrivals?.[page.day] ?? -Infinity), [items, arrivals, page.day]);
+  // Historical pages are available in full, even if the player left before
+  // the last note finished writing. Only today has a live reception clock.
+  const timeline = useMemo(() => notebookTimeline(items, index === 0 ? arrivals?.[page.day] ?? -Infinity : -Infinity), [items, arrivals, page.day, index]);
   const lastEnd = timeline.at(-1)?.endsAt ?? -Infinity;
   const [now, setNow] = useState(Date.now);
   const revealed = revealedNotes(timeline, now);
@@ -98,7 +99,7 @@ export default function TravelNotebook({ world, player, arrivals, radioBlocked =
             <ul className="journal-notes" key={page.day}>
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />
-                : <li className="journal-note" key={item.key}><span aria-hidden="true">—</span><span>{item.text}</span></li>)}
+                : <li className="journal-note" key={item.key}>{item.text}</li>)}
             </ul>
           </article>
         </div>
