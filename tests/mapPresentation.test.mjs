@@ -38,20 +38,22 @@ test('the map highlights the current city without exposing specialties, journal 
       const cityButton = html.split(`aria-label="${label}"`)[1]?.split('</button>')[0];
       assert.ok(cityButton, city.name);
       assert.doesNotMatch(cityButton, /<img|Typically produces|map-good/);
-      assert.equal(cityButton.includes('You are here'),city.id===from);
+      assert.equal(/I(?:&#x27;|')m here/.test(cityButton),city.id===from);
       assert.equal(cityButton.includes('aria-current="location"'),city.id===from);
+      assert.equal(cityButton.includes('class="map-here-arrow"'),city.id===from);
     }
-    assert.equal((html.match(/You are here/g)??[]).length,1);
+    assert.equal((html.match(/I(?:&#x27;|')m here/g)??[]).length,1);
     assert.match(html,/class="map-city current /);
     assert.match(html,/class="map-city neighbor selected"/);
     assert.doesNotMatch(html,/Typically produces|map-good/);
-    assert.match(html, /1 Food or Water per day/);
+    assert.doesNotMatch(html, /Food or Water per day|map-route-info|Select a settlement to inspect its route|faction-legend|You are here/);
+    assert.doesNotMatch(html, /<strong>Mill Creek<\/strong>/);
     assert.doesNotMatch(html, /estimated ambush risk|Estimated risk/i);
     assert.match(html, /Travel \(1 day\)/);
     assert.doesNotMatch(html, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, inv: { food: 1, medicine: 38 } };
     const loaded = renderToStaticMarkup(createElement(MapScreen));
-    assert.match(loaded, /2 Food or Water per day/);
+    assert.doesNotMatch(loaded, /Food or Water per day/);
     assert.match(loaded, /need 2/);
     assert.match(loaded, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, inv: {} };
@@ -83,8 +85,9 @@ test('the map highlights the current city without exposing specialties, journal 
     const transit=renderToStaticMarkup(createElement(MapScreen));
     assert.match(transit,/class="journey-marker"/);
     assert.match(transit,/aria-label="Benton, departure city"/);
-    assert.doesNotMatch(transit,/You are here|aria-current="location"/);
-    assert.match(transit,/Benton → Mill Creek/);
+    assert.doesNotMatch(transit,/I(?:&#x27;|')m here|aria-current="location"/);
+    assert.doesNotMatch(transit,/Benton → Mill Creek|Food or Water per day/);
+    assert.match(transit,/Travelling…/);
     assert.match(transit,/class="btn travel-btn" disabled/);
     assert.doesNotMatch(transit,/travel-screen/);
     snapshot.trip=null;
@@ -92,7 +95,8 @@ test('the map highlights the current city without exposing specialties, journal 
     snapshot.selectedCityId=null;
     const arrived=renderToStaticMarkup(createElement(MapScreen));
     assert.match(arrived,/aria-label="Mill Creek, current city" aria-current="location"/);
-    assert.equal((arrived.match(/You are here/g)??[]).length,1);
+    assert.equal((arrived.match(/I(?:&#x27;|')m here/g)??[]).length,1);
+    assert.doesNotMatch(arrived,/Select a settlement to inspect its route|map-route-info|map-warning/);
 
   } finally {
     await vite.close();
@@ -194,6 +198,9 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   assert.match(journalCss,/\.journal-sheet \{[\s\S]*?font: 24px\/var\(--line\) 'Caveat'/);
   assert.match(journalCss,/\.journal-day \.journal-day-heading \{[\s\S]*?font: 600 29px\/var\(--line\) 'Caveat'/);
   assert.match(mapCss,/\.pencil-label \{[^}]*font-family: 'Caveat'/);
+  assert.match(mapCss,/\.map-city-label \{[^}]*font: 600[^}]*'Caveat'/);
+  assert.match(mapCss,/\.map-here \{[^}]*font: 900[^}]*'Caveat'/);
+  assert.match(mapCss,/\.map-here-arrow \{[^}]*stroke-width: 2\.8/);
   assert.doesNotMatch(journalCss,/Alegreya/);
 });
 
@@ -247,7 +254,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.equal((neutral.match(/class="map-marker"/g)??[]).length,12);
     assert.match(neutral,/data-faction="north" data-relation="trusted"/);
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
-    assert.match(neutral,/aria-label="Faction territories and relations"/);
+    assert.doesNotMatch(neutral,/aria-label="Faction territories and relations"|faction-legend|map-route-info|Select a settlement to inspect its route/);
     assert.match(neutral,/Delivery requests/);
     assert.equal((neutral.match(/>Accept delivery<\/button>/g)??[]).length,2);
     assert.doesNotMatch(neutral,/Other requests|more-contracts/);

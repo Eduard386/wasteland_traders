@@ -67,10 +67,11 @@
 .map-city.selected { z-index: 3; }
 .map-city-label, .map-here { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .map-city-label {
-  top: calc(50% + 12px); font: 600 clamp(11px, 3.2cqw, 15px)/1.1 Arial, sans-serif;
+  top: calc(50% + 12px); font: 600 clamp(18px, 5.4cqw, 24px)/1.1 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  font-synthesis: weight;
   color: #383f38; text-shadow: 1px 0 2px #f5f1df, -1px 0 2px #f5f1df, 0 1px 2px #f5f1df, 0 -1px 2px #f5f1df;
 }
-.map-city.selected .map-city-label { color: #953a20; font-weight: 800; }
+.map-city.selected .map-city-label { color: #953a20; font-weight: 700; }
 /* A single unmistakable location mark, distinct from an orange destination.
    Keep the mark even when the player clicks or hovers their own city. */
 .map-city.current { z-index: 4; }
@@ -87,13 +88,23 @@
   box-shadow: 0 0 0 3px #245b49, 0 0 0 5px #e8e3cb, 0 0 0 7px #245b49;
 }
 .map-city.current .map-city-label {
-  top: calc(50% + 18px); color: #194b3b; font-weight: 800;
+  top: calc(50% + 18px); color: #194b3b; font-weight: 700;
 }
+/* The location is a handwritten reminder on paper, not a UI badge. */
 .map-here {
-  bottom: calc(50% + 19px); padding: 3px 6px;
-  border-radius: 3px; background: #245b49; color: #fff4db;
-  font: 700 clamp(10px, 2.5cqw, 12px)/1.2 Arial, sans-serif;
-  box-shadow: 0 1px 2px #233c3166;
+  bottom: calc(50% + 10px); width: 116px; height: 40px;
+  color: #28251f; pointer-events: none;
+  font: 900 clamp(23px, 6.2cqw, 29px)/.9 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  font-synthesis: weight;
+}
+.map-here-label {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%) rotate(-3deg);
+  -webkit-text-stroke: .35px currentColor; text-shadow: 0 1px 2px #e8e3cb;
+}
+.map-here-arrow {
+  position: absolute; width: 38px; height: 24px; top: 19px; left: calc(50% - 19px);
+  overflow: visible; fill: none; stroke: currentColor;
+  stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
 }
 
 /* Graphite markings are annotation only; they never intercept road clicks. */
@@ -119,9 +130,7 @@
   flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px;
   background: #e9e7d84d; border-top: 1px solid #78817480; color: #39443d; z-index: 6;
 }
-.map-route-info { display: flex; flex-direction: column; gap: 3px; font-size: 12px; min-height: 20px; }
-.map-route-info strong { font-size: 14px; color: #303d34; }
-.map-warning { color: #8a261c; }
+.map-warning { color: #8a261c; font-size: 12px; }
 .map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .map-actions .btn {
   flex: 1 1 auto; border: 1px solid #c4a67555; color: #fff; background: #31514b;
@@ -183,7 +192,8 @@
 .map-city[data-faction] .map-marker {
   width: 15px; height: 15px; background: var(--faction-marker); border-color: var(--faction-ink);
 }
-.map-city[data-faction] .map-city-label { color: var(--faction-ink); font-weight: 800; }
+.map-city[data-faction] .map-city-label { color: var(--faction-ink); font-weight: 600; }
+.map-city.current[data-faction] .map-city-label { font-weight: 700; }
 .map-city[data-relation="hostile"] .map-marker { background: #b25045; border-color: var(--faction-ink); }
 .map-city[data-relation="hostile"] .map-city-label { color: #942c24; }
 .map-city.current[data-faction] .map-marker {
@@ -191,13 +201,4 @@
   box-shadow: 0 0 0 3px var(--faction-ink),0 0 0 5px #e8e3cb;
 }
 .map-city.current[data-relation="hostile"] .map-marker { background: #b25045; box-shadow: 0 0 0 3px #942c24,0 0 0 5px #e8e3cb; }
-.map-city.current[data-faction] .map-here { background: var(--faction-ink); }
-.map-city.current[data-relation="hostile"] .map-here { background: #942c24; }
 .map-road.frontier:not(.selected) { stroke: #d3a66e; stroke-dasharray: 5 3; }
-.faction-legend { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding-bottom:4px; border-bottom:1px solid #78817455; }
-.faction-status { display:grid; grid-template-columns:12px 1fr; column-gap:5px; align-items:center; color:var(--faction-ink); font-size:11px; line-height:1.2; }
-.faction-status i { width:12px; height:12px; background:var(--faction-marker); border:1.5px solid var(--faction-ink); border-radius:50%; }
-.faction-status small { grid-column:2; font-size:10px; color:#525b51; }
-.faction-status b { font-weight:800; }
-.faction-status[data-relation="hostile"] small { color:#942c24; font-weight:700; }
-.faction-status[data-relation="hostile"] i { background:#b25045; }

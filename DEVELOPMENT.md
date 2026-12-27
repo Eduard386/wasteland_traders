@@ -34,8 +34,11 @@ The game has no server and makes no network requests for simulation data.
   handle the offer. Each commodity has one photographic card face and
   retains its deterministic individual tilt; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
   `mapGeometry` and `JourneyMarker` handle marking and travel. Twelve towns
-  occupy an irregular north/south layout on the narrow vertical atlas; faction colors convey
-  ownership and hostility. `ContractDesk` handles delivery slips on today’s
+  occupy an irregular north/south layout on the narrow vertical atlas; handwritten
+  town names and marker colors convey ownership and hostility without a faction
+  summary. A bold handwritten "I'm here" arrow indicates the current town; the
+  road-note layout reserves this space above each town. Travel duration is
+  shown only on the Travel button, with actionable warnings when necessary. `ContractDesk` handles delivery slips on today’s
   notebook page; `CampaignDialog` renders conquest or exile. Pencil notes
   are player-authored, with collision-aware label placement; click a road
   to add or erase one of the four note types. New marks reveal their label

@@ -50,8 +50,11 @@ function labelStart(rect: Rect,target: Point): Point {
 
 function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cities: readonly City[], width: number, height: number, fontSize: number): PencilNote[] | null {
   const obstacles: Rect[]=cities.map(city=>{
-    const p=xy(portraitPoint(city),width,height),w=Math.max(78,city.name.length*7.5+12);
-    return {x:p.x-w/2,y:p.y-31,w,h:69};
+    const p=xy(portraitPoint(city),width,height),w=Math.max(116,city.name.length*9+12);
+    // Leave space above every town for the moving "I'm here" handwriting.
+    // Keeping these reserves static prevents existing road notes shifting
+    // when the player travels to another settlement.
+    return {x:p.x-w/2,y:p.y-52,w,h:94};
   });
   const roadSegments=drawings.flatMap(d=>d.points.slice(1).map((p,i)=>[xy(d.points[i],width,height),xy(p,width,height)] as const));
   const result: PencilNote[]=[];

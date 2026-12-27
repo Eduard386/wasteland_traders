@@ -14,6 +14,10 @@ function assertNoOverlap(result,width,height){
   for(const [i,note] of result.entries()){
     assert.ok(note.bounds.x>=0&&note.bounds.y>=0&&note.bounds.x+note.bounds.w<=width&&note.bounds.y+note.bounds.h<=height);
     assert.ok(!result.slice(i+1).some(other=>rectanglesOverlap(note.bounds,other.bounds)),note.label);
+    for(const city of graph.cities){
+      const p=portraitPoint(city);
+      assert.ok(!rectanglesOverlap(note.bounds,{x:p.x*width-58,y:p.y*height-52,w:116,h:52}),`location label: ${city.name}`);
+    }
     assert.ok(note.shaft.includes(' Q ')&&note.head.includes(' L '));
     const drawing=drawings.find(d=>d.id===note.note.roadId);
     assert.ok(distanceToRoad(note.target,drawing,width,height)<3);

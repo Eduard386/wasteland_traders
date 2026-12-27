@@ -1,9 +1,9 @@
-import { canEnter, factionOf, FACTIONS, FACTION_NAMES, relation, ownsCount, sameFaction } from '../lib/war';
+import { canEnter, factionOf, FACTION_NAMES, relation, sameFaction } from '../lib/war';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type GoodId } from '../lib/types';
 import { getRoad } from '../lib/graph';
-import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
+import { rationCount, quoteGuards, travelSupplyCost } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
 import { deskView } from '../lib/tripPresentation';
 import { roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes';
@@ -131,6 +131,14 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const refused = !!selected && !canEnter(world,player,selected.id);
   const canTravel = !!route && !refused && rationCount(player.inv) >= travelSupplyCost(player.inv, route.length);
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
+  // Do not duplicate the selected town or its journey length in the footer.
+  // Only actionable blockers retain a visible warning.
+  const routeWarning = traveling ? null : refused ? 'Hostile faction — entry denied.' :
+    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, route.length)})` :
+    route && pendingTrade ? 'Finish or clear your barter before departure.' : null;
+  const travelLabel = traveling ? trip?.encounter?.phase === 'paused' ? 'Stopped…' :
+    trip?.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning…' : 'Travelling…' :
+    `Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`;
   const selectCity = (id: string) => {
     if (traveling) return;
     if (escortOpen) setEscortOpen(false);
@@ -182,7 +190,12 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
                 aria-pressed={isSelected}>
                 <span className="map-marker" aria-hidden="true" />
                 <span className="map-city-label">{city.name}</span>
-                {isHere && <span className="map-here" aria-hidden="true">You are here</span>}
+                {isHere && <span className="map-here" aria-hidden="true">
+                  <span className="map-here-label">I'm here</span>
+                  <svg className="map-here-arrow" viewBox="0 0 38 24" aria-hidden="true">
+                    <path d="M 33 2 Q 22 7 19 21 M 12 13 L 19 21 L 27 13" />
+                  </svg>
+                </span>}
               </button>
             );
           })}
@@ -191,24 +204,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         </div>
       </div>
       <section className="map-footer">
-        {world.war && <div className="faction-legend" aria-label="Faction territories and relations">
-          {FACTIONS.map(f=><div key={f} className="faction-status" data-faction={f} data-relation={relation(player,f)}>
-            <i aria-hidden="true"/><span>{FACTION_NAMES[f]} <b>{ownsCount(world,f)}</b></span><small>{relation(player,f)==='hostile'?'Hostile':relation(player,f)==='trusted'?'Allied':'Neutral'}</small>
-          </div>)}
-        </div>}
-        <div className="map-route-info" aria-live="polite">
-          {traveling && trip ? <>
-            <strong>{current?.name} → {selected?.name}</strong>
-            <span>{trip.encounter?.phase === 'paused' ? 'Stopped on the road' : trip.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning' : 'Travelling'} · {trip.duration} {trip.duration === 1 ? 'day' : 'days'}</span>
-          </> : selected ? <>
-            <strong>{selected.name}</strong>
-            {route ? <span>{route.length} {route.length === 1 ? 'day' : 'days'} · {travelSuppliesPerDay(player.inv)} Food or Water per day</span> :
-              <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
-            {refused && <span className="map-warning">Hostile faction — entry denied.</span>}
-            {route && !canTravel && !refused && <span className="map-warning">Not enough Food or Water for this road (need {travelSupplyCost(player.inv, route.length)})</span>}
-            {route && pendingTrade && <span className="map-warning">Finish or clear your barter before departure.</span>}
-          </> : <span>Select a settlement to inspect its route.</span>}
-        </div>
+        {routeWarning && <div className="map-warning" role="status">{routeWarning}</div>}
         {escortOpen ? <div className="escort-offer">
           {quote ? <>
             <span>Escort payment</span>
@@ -224,8 +220,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           </div>
         </div> : <div className="map-actions">
           <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>
-          <button type="button" className="btn travel-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && startTravel(selected.id)}>
-            {traveling ? 'Travelling…' : `Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`}
+          <button type="button" className="btn travel-btn" title={!traveling && selected && !route && selected.id !== player.cityId ? "No direct road from your city" : undefined} disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && startTravel(selected.id)}>
+            {travelLabel}
           </button>
         </div>}
       </section>
