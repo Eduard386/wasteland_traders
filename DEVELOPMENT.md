@@ -29,8 +29,10 @@ The game has no server and makes no network requests for simulation data.
   A journey updates real state exactly once before its animation; dismissal
   and completion only reveal the precomputed outcome and receive arrival news.
 - `App.tsx`: tabletop composition and modal layer. `BarterPanel` + `useTradeDraft`
-  handle the offer; `MapScreen` + `useMapFigures`, `mapGeometry`, `JourneyMarker`
-  handle marking and travel. `FieldDesk` and `TravelNotebook` present notes.
+  handle the offer; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
+  `mapGeometry` and `JourneyMarker` handle marking and travel. Pencil notes
+  are player-authored, with collision-aware label placement; click a road
+  to add or erase one of the four note types. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useRadioPlayback` plays bundled English voice snippets with Web Audio
   radio static, with a readable transcript if sound is unavailable. After
@@ -57,6 +59,6 @@ The Node test suite exercises deterministic economy/event rules, conservation,
 reception locality, journal history, guard payments, route closure and return,
 phase persistence and map-note interactions. It does not replace browser
 interaction and visual/audio checks. Review tabletop layout at desktop and
-narrow widths, card clicks, figure move by click/drag, escape/close dialogs,
+narrow widths, card clicks, road hover, note menu add/erase, multiple annotations, escape/close dialogs,
 travel marker pause/resume and audio activation. Run the seeded balance
 benchmark after changing physical rules; use a separate holdout seed range.

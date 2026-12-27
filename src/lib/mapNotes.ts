@@ -22,14 +22,10 @@ export function normalizeMapNotes(value: unknown, roads: Road[], tick: number): 
 }
 
 export function placeMapNote(notes: MapNote[], roads: Road[], tick: number,
-  kind: MapNoteKind, target: string, source?: string): MapNote[] {
+  kind: MapNoteKind, target: string): MapNote[] {
   if (!isMapNoteKind(kind) || !roads.some(road => roadKey(road) === target)) return notes;
-  const original = source ? notes.find(note => note.kind === kind && note.roadId === source) : undefined;
-  if (source && !original) return notes;
-  if (source === target) return notes;
-  // Moving an existing token is a correction, not fresh information.
-  return [...notes.filter(note => note.kind !== kind || (note.roadId !== source && note.roadId !== target)),
-    { roadId: target, kind, markedAt: original?.markedAt ?? tick }];
+  return [...notes.filter(note => note.kind !== kind || note.roadId !== target),
+    { roadId: target, kind, markedAt: tick }];
 }
 
 export function removeMapNote(notes: MapNote[], kind: MapNoteKind, roadId: string): MapNote[] {

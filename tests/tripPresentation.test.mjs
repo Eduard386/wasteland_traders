@@ -42,3 +42,8 @@ test('departure notebook and inventory remain visible until committed arrival is
   assert.equal(notebookPages(arrival,player)[0].day,7);
   assert.deepEqual(deskView(arrival,player,null),{world:arrival,player});
 });
+
+test('travel presentation is gently slower without changing world days',async()=>{
+  const {journeyAnimationDuration}=await import('../src/lib/tripPresentation.ts');
+  assert.deepEqual([1,2,3].map(journeyAnimationDuration),[2400,3500,4600]);
+});

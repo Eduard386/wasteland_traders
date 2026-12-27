@@ -61,5 +61,5 @@ shortage, abundance and easing. A city samples at most once per two days,
 normally with a 70% chance; transitions outrank reminders, and simultaneous
 opposite extremes may both appear. No price, exact quantity or forecast is
 published. The public player map shows no generated event markers; only
-manually placed figurines, which do not affect the simulation. The physical
+manually drawn pencil annotations, which do not affect the simulation. The physical
 simulation can change before a report is heard.

@@ -25,14 +25,10 @@ test('the map highlights the current city without exposing specialties, journal 
     const snapshot = useGameStore.getInitialState();
     Object.assign(snapshot, { world, player: { cityId: from, inv: { food: 3 }, reports }, selectedCityId: to });
     const html = renderToStaticMarkup(createElement(MapScreen));
-    assert.match(html, /class="map-note-tray"/);
-    assert.equal((html.match(/class="palette-token /g) ?? []).length, 4);
-    assert.equal((html.match(/class="note-figure"/g) ?? []).length, 4);
-    for (const kind of ['raiders','rangers','washout','caravan']) {
-      assert.ok(html.includes(`map_figures/${kind}.webp`));
-    }
+    assert.doesNotMatch(html, /map-note-tray|palette-token|note-figure|map_figures/);
     assert.doesNotMatch(html, /note-instructions|Choose a road for|Drag or select|>Remove<|>Cancel</);
-    assert.match(html, /class="road-hit"[^>]*role="button" aria-label="Place note on/);
+    assert.match(html, /class="road-hit"[^>]*role="button" aria-label="Mark road/);
+    assert.equal((html.match(/aria-haspopup="dialog"/g)??[]).length,graph.roads.length);
     assert.equal((html.match(/class="map-marker"/g) ?? []).length, graph.cities.length);
     assert.equal((html.match(/class="map-road-outline"/g) ?? []).length, graph.roads.length);
     assert.doesNotMatch(html, /town-drawing|map-initials|settlements\.webp/);
@@ -74,10 +70,13 @@ test('the map highlights the current city without exposing specialties, journal 
     snapshot.mapNotes = [{ roadId: [from, to].sort().join(':'), kind: 'rangers', markedAt: 1 }];
     const marked = renderToStaticMarkup(createElement(MapScreen));
     assert.match(marked, /data-note-kind="rangers"/);
-    assert.equal((marked.match(/class="note-figure"/g) ?? []).length, 5);
+    assert.equal((marked.match(/class="pencil-note"/g) ?? []).length, 1);
+    assert.match(marked,/class="pencil-head"/);
+    assert.match(marked,/class="pencil-label"[^>]*>Rangers<\/text>/);
+    assert.doesNotMatch(marked,/note-figure|map_figures/);
     assert.doesNotMatch(marked, /note-instructions|>Remove<|>Cancel</);
     assert.match(marked, /marked Day 2/);
-    assert.match(marked, /opacity:0.61/);
+    assert.match(marked, /opacity:0.76/);
     assert.doesNotMatch(marked, /Check passage|Closure reported/); // No automatic disclosure.
     assert.doesNotMatch(marked, /data-note-kind="washout"/);
     snapshot.trip={from,to,duration:1,departedAt:4,departureWorld:world,departureInventory:{food:3},departureReports:reports};
@@ -182,16 +181,10 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
   }finally{await vite.close();}
 });
 
-test('each personal note has its own transparent WebP miniature', async () => {
-  const figures = [];
-  for (const kind of ['raiders','rangers','washout','caravan']) {
-    const bytes = await readFile(new URL(`../public/assets/map_figures/${kind}.webp`, import.meta.url));
-    assert.ok(bytes.length > 1000);
-    assert.equal(bytes.subarray(8,12).toString(),'WEBP');
-    // WebP extended header flags include alpha; transparent edges are required.
-    assert.equal(bytes.subarray(12,16).toString(),'VP8X');
-    assert.ok(bytes[20] & 0x10);
-    figures.push(bytes.toString('base64'));
-  }
-  assert.equal(new Set(figures).size,4);
+test('the self-hosted handwriting face and license are shipped', async()=>{
+  const font=await readFile(new URL('../public/assets/fonts/caveat-latin-regular.woff',import.meta.url));
+  assert.ok(font.length>1000);
+  assert.equal(font.subarray(0,4).toString(),'wOFF');
+  const license=await readFile(new URL('../public/assets/fonts/Caveat-OFL.txt',import.meta.url),'utf8');
+  assert.match(license,/SIL OPEN FONT LICENSE/);
 });

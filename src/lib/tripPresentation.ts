@@ -30,6 +30,9 @@ export function deskView(world: World, player: Player, trip?: TripPresentation |
   };
 }
 
+// Real seconds only: the world still advances by the route's game days.
+export const journeyAnimationDuration = (days: number) => 1300 + 1100 * days;
+
 export type MapPoint = { x: number; y: number };
 
 // Follow the original road's vertices (in either direction), including a

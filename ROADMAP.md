@@ -12,7 +12,7 @@ uncertainty rather than additional screens or cosmetic complexity.
    BALANCE.md). Actual human play and dynamic reserve/escort policies remain
    to be tested.
 2. **P0 — Browser regression coverage.** Automate card exchange, invalid
-   offers, figure drag/click placement, two-way travel, interruption and
+   offers, road-hover and note menu add/erase, two-way travel, interruption and
    reload at encounter, bankruptcy/new game, and narrow tabletop layouts.
 3. **P1 — Meaningful long-term progression.** Decide on a finite trader expedition versus endless survival. The 15–20
    elapsed-day diagnostic in BALANCE.md suggests a playable initial target
@@ -33,6 +33,6 @@ uncertainty rather than additional screens or cosmetic complexity.
 Deterministic day progression, physical stock and marginal quotes,
 city-owned freight, equipment loss/replacement, shared road hazards,
 resource-dependent world events and recovery, dated local news, handwritten
-notebook, manual figurines, card barter, animated travel and central dialogs.
+notebook, manual pencil map annotations, card barter, animated travel and central dialogs.
 Current state/market/information/UI separation and rule tests are documented
 in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.

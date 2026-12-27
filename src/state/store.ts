@@ -24,7 +24,7 @@ interface GameState extends SavedGame {
   executeTrade: (give: Inventory, take: Inventory) => boolean;
   setEscortOpen: (open: boolean) => void;
   setSelectedCity: (cityId: string | null) => void;
-  placeNote: (kind: MapNoteKind, target: string, source?: string) => void;
+  placeNote: (kind: MapNoteKind, target: string) => void;
   removeNote: (kind: MapNoteKind, roadId: string) => void;
   startTravel: (toCityId: string, guarded?: boolean) => boolean;
   pauseEncounter: () => void;
@@ -80,10 +80,10 @@ export const useGameStore = create<GameState>()(
       setSelectedCity: (cityId) => {
         if (canPlan(get())) set({ selectedCityId: cityId, escortOpen: false });
       },
-      placeNote: (kind, target, source) => {
+      placeNote: (kind, target) => {
         const state = get();
         if (!canPlan(state)) return;
-        const notes = placeMapNote(state.mapNotes, state.world.roads, state.world.tick, kind, target, source);
+        const notes = placeMapNote(state.mapNotes, state.world.roads, state.world.tick, kind, target);
         if (notes !== state.mapNotes) set({ mapNotes: notes });
       },
       removeNote: (kind, roadId) => {

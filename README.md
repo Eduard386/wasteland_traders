@@ -2,7 +2,7 @@
 
 A single-player post-nuclear barter and survival game played on a wooden table.
 The atlas, notebook and market are always present. Trade physical goods, read
-local handwritten news, listen to delayed road broadcasts, mark roads with figurines, and choose when to travel or hire escorts.
+local handwritten news, listen to delayed road broadcasts, annotate roads with handwritten pencil arrows, and choose when to travel or hire escorts.
 There are no visible prices, risk percentages, live NPC positions or remote
 inventory counts.
 

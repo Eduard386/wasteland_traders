@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { journeyPosition, type TripPresentation } from '../lib/tripPresentation';
+import { journeyAnimationDuration, journeyPosition, type TripPresentation } from '../lib/tripPresentation';
 import type { RoadDrawing } from '../lib/mapGeometry';
 
 export default function JourneyMarker({drawing, trip, onMidpoint, onComplete}: {drawing: RoadDrawing; trip: TripPresentation; onMidpoint: () => void; onComplete: () => void}) {
@@ -14,7 +14,7 @@ export default function JourneyMarker({drawing, trip, onMidpoint, onComplete}: {
       const timer = setTimeout(finished, 250);
       return () => clearTimeout(timer);
     }
-    const duration = (1000 + 900 * trip.duration) * (to-from);
+    const duration = journeyAnimationDuration(trip.duration) * (to-from);
     let frame = 0;
     const start = performance.now();
     const animate = (now: number) => {

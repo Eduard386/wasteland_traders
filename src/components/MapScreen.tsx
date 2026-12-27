@@ -1,23 +1,17 @@
-import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type GoodId } from '../lib/types';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
-import { getAssetPath } from '../utils/assets';
 import { deskView } from '../lib/tripPresentation';
-import { dayLabel } from '../lib/reportDates';
-import { MAP_NOTE_KINDS, roadKey, type MapNoteKind } from '../lib/mapNotes';
+import { roadKey, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
 import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
-import { useMapFigures, NOTE_LABELS } from '../hooks/useMapFigures';
+import { annotationMinHeight, layoutPencilNotes } from '../lib/pencilMapNotes';
+import RoadNoteMenu from './RoadNoteMenu';
+import PencilNotes from './PencilNotes';
 import JourneyMarker from './JourneyMarker';
-
-function NoteFigure({ kind }: { kind: MapNoteKind }) {
-  return <img className="note-figure" src={getAssetPath(`map_figures/${kind}.webp`)}
-    alt="" aria-hidden="true" draggable={false} />;
-}
 
 function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const state = useGameStore();
@@ -28,7 +22,19 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const roadsRef = useRef<SVGSVGElement>(null);
-  const trayRef = useRef<HTMLDivElement>(null);
+  const [canvasSize,setCanvasSize] = useState({width:450,height:700});
+  const [menu,setMenu] = useState<{roadId:string;x:number;y:number}|null>(null);
+  const closeMenu=useCallback(()=>setMenu(null),[]);
+  useEffect(()=>{
+    const canvas=canvasRef.current;
+    if(!canvas)return;
+    const measure=()=>setCanvasSize({width:canvas.clientWidth,height:canvas.clientHeight});
+    measure();
+    const resize=new ResizeObserver(measure);
+    resize.observe(canvas);
+    return ()=>resize.disconnect();
+  },[]);
+  useEffect(()=>{if(traveling)closeMenu();},[traveling,closeMenu]);
   const current = world.cities.find(c => c.id === player.cityId);
   const currentX = current && 1-current.y, currentY = current?.x;
   useEffect(() => {
@@ -38,10 +44,23 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
       top: currentY * canvas.clientHeight - pane.clientHeight / 2 });
   }, [currentX, currentY]);
 
-  const drawings: RoadDrawing[] = world.roads.flatMap(road => {
+  const drawings: RoadDrawing[] = useMemo(()=>world.roads.flatMap(road => {
     const from = world.cities.find(c => c.id === road.from), to = world.cities.find(c => c.id === road.to);
     return from && to ? [{ road, id: roadKey(road), points: roadPoints(portraitPoint(from), portraitPoint(to), road), label: `${from.name} — ${to.name}` }] : [];
-  });
+  }),[world.roads,world.cities]);
+  const pencilNotes=useMemo(()=>layoutPencilNotes(drawings,mapNotes,world.cities,canvasSize.width,canvasSize.height),
+    [drawings,mapNotes,world.cities,canvasSize]);
+  const roadLabels=useMemo(()=>new Map(drawings.map(d=>[d.id,d.label])),[drawings]);
+  const menuRoad=menu&&drawings.find(d=>d.id===menu.roadId);
+  const toggleNote=(kind:MapNoteKind)=>{
+    if(!menuRoad||traveling)return;
+    if(mapNotes.some(note=>note.roadId===menuRoad.id&&note.kind===kind))removeNote(kind,menuRoad.id);
+    else placeNote(kind,menuRoad.id);
+    closeMenu();
+  };
+  const openMenu=(roadId:string,x:number,y:number)=>{
+    if(!traveling)setMenu(previous=>previous?.roadId===roadId?null:{roadId,x,y});
+  };
   useEffect(() => {
     if (traveling && window.matchMedia('(max-width: 980px)').matches) {
       scrollRef.current?.scrollIntoView({block:'center', inline:'nearest'});
@@ -54,8 +73,6 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
       else if (trip.encounter?.phase !== 'paused') completeTravel();
     }
   }, [traveling, trip, tripDrawing, completeTravel, pauseEncounter]);
-  const { picked, setPicked, ghost, dropRoad, clearDrag, put, tokenEvents } =
-    useMapFigures({ drawings, canvasRef, scrollRef, roadsRef, trayRef, placeNote, removeNote });
   const selected = world.cities.find(city => city.id === selectedId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const canTravel = !!route && rationCount(player.inv) >= travelSupplyCost(player.inv, route.length);
@@ -63,26 +80,32 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const selectCity = (id: string) => {
     if (traveling) return;
     if (escortOpen) setEscortOpen(false);
-    setPicked(null);
+    closeMenu();
     setSelectedCity(id);
   };
 
   return (
-    <div className="map-screen" onKeyDown={e => { if (e.key === 'Escape') { setPicked(null); clearDrag(); } }}>
-      <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map">
-        <div ref={canvasRef} className={`world-map ${!traveling && picked ? 'placing-note' : ''}`}
-          onClick={e => { if (e.target === e.currentTarget || e.target === roadsRef.current) setPicked(null); }}>
-          <svg ref={roadsRef} className="map-roads" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
+    <div className="map-screen">
+      <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map" onScroll={closeMenu}>
+        <div ref={canvasRef} className="world-map" style={{minHeight:annotationMinHeight(mapNotes.length)}}
+          onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
+          <svg ref={roadsRef} className={`map-roads${traveling?' travelling':''}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
             {drawings.map(({road, id, points, label}) => {
               const isNear = road.from === player.cityId || road.to === player.cityId;
               const path = roadPath(points);
-              return <g key={id}>
+              return <g key={id} className={`road-group${menu?.roadId===id?' menu-open':''}`}>
                 <path d={path} className="map-road-outline" vectorEffect="non-scaling-stroke" aria-hidden="true" />
-                <path d={path} className={`map-road ${isNear ? 'nearby' : ''} ${route === road ? 'selected' : ''} ${dropRoad === id ? 'drop-target' : ''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
+                <path d={path} className={`map-road ${isNear ? 'nearby' : ''} ${route === road ? 'selected' : ''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
                 <path d={path} className="road-hit" vectorEffect="non-scaling-stroke" data-road-id={id}
-                  tabIndex={picked && !traveling ? 0 : -1} role="button" aria-label={`Place note on ${label}`}
-                  onClick={() => !traveling && picked && put(picked, id)}
-                  onKeyDown={e => { if (!traveling && picked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); put(picked, id); } }} />
+                  tabIndex={traveling ? -1 : 0} role="button" aria-label={`Mark road ${label}`} aria-haspopup="dialog" aria-expanded={menu?.roadId===id}
+                  onClick={e=>openMenu(id,e.clientX,e.clientY)}
+                  onKeyDown={e=>{
+                    if(!traveling&&(e.key==='Enter'||e.key===' ')){
+                      e.preventDefault();
+                      const rect=e.currentTarget.getBoundingClientRect();
+                      openMenu(id,rect.x+rect.width/2,rect.y+rect.height/2);
+                    }
+                  }} />
               </g>;
             })}
           </svg>
@@ -106,36 +129,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
               </button>
             );
           })}
-          {drawings.map(({id, points, label}) => {
-            const notes = mapNotes.filter(note => note.roadId === id);
-            if (!notes.length) return null;
-            return <div key={id} className="road-notes" style={{left: `${points[2].x*100}%`, top: `${points[2].y*100}%`}}>
-              {notes.map(note => {
-                const age = Math.max(0, world.tick-note.markedAt);
-                const active = picked?.kind === note.kind && picked.roadId === id;
-                const description = `${NOTE_LABELS[note.kind]} · ${label} · marked ${dayLabel(note.markedAt)}`;
-                return <button type="button" key={note.kind} data-note-road={id} data-note-kind={note.kind}
-                  className={`map-token placed-token token-${note.kind} ${active ? 'picked' : ''} ${ghost?.kind === note.kind && ghost.roadId === id ? 'drag-source' : ''}`}
-                  style={{ opacity: active ? 1 : Math.max(.48, 1-age*.13) }}
-                  aria-label={description} aria-pressed={active} disabled={traveling}
-                  {...tokenEvents({kind: note.kind, roadId: id})}>
-                  <NoteFigure kind={note.kind} />
-                </button>;
-              })}
-            </div>;
-          })}
+          <PencilNotes notes={pencilNotes} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
           {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={completeTravel} />}
-        </div>
-      </div>
-      <div ref={trayRef} className="map-note-tray" aria-label="Personal map notes">
-        <div className="token-palette">
-          {MAP_NOTE_KINDS.map(kind => <button type="button" key={kind}
-            disabled={traveling} className={`palette-token token-${kind} ${picked?.kind === kind && !picked.roadId ? 'picked' : ''} ${ghost?.kind === kind && !ghost.roadId ? 'drag-source' : ''}`}
-            aria-label={`Add ${NOTE_LABELS[kind]} note`} aria-pressed={picked?.kind === kind && !picked.roadId}
-            {...tokenEvents({kind})}>
-            <span className="map-token"><NoteFigure kind={kind} /></span>
-            <span>{NOTE_LABELS[kind]}</span>
-          </button>)}
         </div>
       </div>
       <section className="map-footer">
@@ -171,7 +166,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           </button>
         </div>}
       </section>
-      {!traveling && ghost && createPortal(<div className={`map-token drag-token token-${ghost.kind}`} style={{left: ghost.x, top: ghost.y}} aria-hidden="true"><NoteFigure kind={ghost.kind}/></div>, document.body)}
+      {!traveling&&menu&&menuRoad&&<RoadNoteMenu label={menuRoad.label} x={menu.x} y={menu.y}
+        kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} onToggle={toggleNote} onClose={closeMenu}/>}
     </div>
   );
 }

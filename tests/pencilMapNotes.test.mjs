@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createWorldGraph } from '../src/lib/graph.ts';
+import { MAP_NOTE_KINDS, roadKey } from '../src/lib/mapNotes.ts';
+import { portraitPoint, roadPoints } from '../src/lib/mapGeometry.ts';
+import { annotationMinHeight, layoutPencilNotes, rectanglesOverlap, distanceToRoad } from '../src/lib/pencilMapNotes.ts';
+const graph=createWorldGraph();
+const drawings=graph.roads.map(road=>{
+  const from=graph.cities.find(c=>c.id===road.from),to=graph.cities.find(c=>c.id===road.to);
+  return {road,id:roadKey(road),points:roadPoints(portraitPoint(from),portraitPoint(to),road),label:`${from.name} — ${to.name}`};
+});
+const notesFor=drawing=>MAP_NOTE_KINDS.map(kind=>({roadId:drawing.id,kind,markedAt:0}));
+function assertNoOverlap(result,width,height){
+  for(const [i,note] of result.entries()){
+    assert.ok(note.bounds.x>=0&&note.bounds.y>=0&&note.bounds.x+note.bounds.w<=width&&note.bounds.y+note.bounds.h<=height);
+    assert.ok(!result.slice(i+1).some(other=>rectanglesOverlap(note.bounds,other.bounds)),note.label);
+    assert.ok(note.shaft.includes(' Q ')&&note.head.includes(' L '));
+    const drawing=drawings.find(d=>d.id===note.note.roadId);
+    assert.ok(distanceToRoad(note.target,drawing,width,height)<3);
+    assert.ok(Math.hypot(note.target.x-drawing.points[2].x*width,note.target.y-drawing.points[2].y*height)<=13);
+  }
+}
+test('four distinct handwritten entries on every individual road fan toward its midpoint without overlapping labels',()=>{
+  for(const drawing of drawings){
+    const notes=notesFor(drawing);
+    const result=layoutPencilNotes(drawings,notes,graph.cities,315,550);
+    assert.equal(result.length,4);
+    assert.equal(new Set(result.map(n=>`${n.target.x}:${n.target.y}`)).size,4);
+    assertNoOverlap(result,315,550);
+  }
+});
+test('all 52 personal annotations fit on narrow and wide scrollable maps, with deterministic placement',()=>{
+  const notes=drawings.flatMap(notesFor),height=annotationMinHeight(notes.length);
+  for(const width of [315,450,650]){
+    const result=layoutPencilNotes(drawings,notes,graph.cities,width,height);
+    assert.equal(result.length,52);
+    assertNoOverlap(result,width,height);
+    assert.deepEqual(layoutPencilNotes(drawings,notes,graph.cities,width,height),result);
+  }
+});

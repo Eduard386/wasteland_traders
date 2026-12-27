@@ -195,7 +195,7 @@ test('a washed-out journey costs time and supplies, returns home and survives re
   assert.equal(gamePhase(store.getState()), 'planning');
 });
 
-test('manual map notes persist, move, age and reset without altering world or player', async () => {
+test('manual map notes persist, add independently, erase, age and reset without altering world or player', async () => {
   const { roadKey } = await import('../src/lib/mapNotes.ts');
   const store = useGameStore;
   store.getState().initializeGame(444);
@@ -210,18 +210,19 @@ test('manual map notes persist, move, age and reset without altering world or pl
   assert.equal(store.getState().player, before.player);
   store.getState().placeNote('caravan', a);
   store.getState().placeNote('raiders', b);
-  store.getState().placeNote('rangers', b, a);
+  store.getState().placeNote('rangers', b);
   assert.ok(store.getState().mapNotes.some(n => n.kind === 'rangers' && n.roadId === b));
+  assert.ok(store.getState().mapNotes.some(n => n.kind === 'rangers' && n.roadId === a));
+  store.getState().removeNote('rangers', a);
   assert.ok(!store.getState().mapNotes.some(n => n.kind === 'rangers' && n.roadId === a));
   const saved = JSON.parse(memory.get(SAVE_KEY)).state;
   assert.deepEqual(saved.mapNotes, store.getState().mapNotes);
   await store.persist.rehydrate();
   assert.deepEqual(store.getState().mapNotes, saved.mapNotes);
   assert.equal(store.getState().doTick(), true);
-  store.getState().placeNote('rangers', a, b);
-  assert.equal(store.getState().mapNotes.find(n => n.kind === 'rangers').markedAt, 0);
+  assert.equal(store.getState().mapNotes.find(n => n.kind === 'rangers' && n.roadId === b).markedAt, 0);
   store.getState().placeNote('rangers', a);
-  assert.equal(store.getState().mapNotes.find(n => n.kind === 'rangers').markedAt, 1);
+  assert.equal(store.getState().mapNotes.find(n => n.kind === 'rangers' && n.roadId === a).markedAt, 1);
   store.getState().removeNote('raiders', b);
   assert.ok(!store.getState().mapNotes.some(n => n.kind === 'raiders'));
   const marked = store.getState().mapNotes;

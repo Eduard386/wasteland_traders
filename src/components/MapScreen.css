@@ -1,3 +1,8 @@
+/* Caveat: SIL Open Font License, self-hosted (assets/fonts/Caveat-OFL.txt). */
+@font-face {
+  font-family: 'Caveat'; src: url('/assets/fonts/caveat-latin-regular.woff') format('woff');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
 /* A worn printed road-atlas sheet under the notebook. The cartography
    shares the paper's rotation; the controls remain comfortably upright. */
 .map-screen {
@@ -34,11 +39,13 @@
 }
 .map-road.nearby { stroke: #ebbd7a; opacity: 1; }
 .map-road.selected { stroke: #b44926; stroke-width: 5; opacity: 1; }
-.map-road.drop-target { stroke: #c67515; stroke-width: 6; opacity: 1; }
-.road-hit { fill: none; stroke: transparent; stroke-width: 26; pointer-events: none; }
+/* Hover or keyboard focus highlights the actual printed road, not a box. */
+.road-hit { fill: none; stroke: transparent; stroke-width: 20; pointer-events: stroke; cursor: pointer; }
 .road-hit:focus { outline: none; }
-.placing-note .road-hit { pointer-events: stroke; cursor: crosshair; }
-.placing-note .road-hit:hover, .road-hit:focus-visible { stroke: #ae762f69; outline: none; }
+.map-roads.travelling .road-hit { pointer-events: none; cursor: default; }
+.road-group:has(.road-hit:hover) .map-road,
+.road-group:has(.road-hit:focus-visible) .map-road,
+.road-group.menu-open .map-road { stroke: #bd7634; stroke-width: 5; opacity: 1; }
 /* Settlements are printed cartographic points, not illustrated town pins.
    The invisible button remains large enough for a finger or mouse. */
 .map-city {
@@ -94,61 +101,22 @@
   box-shadow: 0 1px 2px #233c3166;
 }
 
-/* Small painted resin figures sit on the actual printed atlas, without
-   the former colored square token backgrounds. All pieces share one scale. */
-.map-token {
-  display: block; position: relative; flex: 0 0 auto; width: 60px; height: 60px; padding: 0;
-  background: transparent; border: 0; border-radius: 0;
-  box-shadow: none; appearance: none;
+/* Graphite markings are annotation only; they never intercept road clicks. */
+.pencil-notes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+.pencil-line, .pencil-head { fill: none; stroke: #28251f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pencil-ghost { opacity: .28; stroke-width: .8; }
+.pencil-label { fill: #25221d; font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive; font-weight: 400; }
+.road-note-menu {
+  position: fixed; z-index: 10000; width: 196px; padding: 5px 7px;
+  color: #332c23; background: #e9dec0; border: 1px solid #8d8066; border-radius: 3px;
+  box-shadow: 2px 5px 10px #21170f70; font: 14px/1.25 system-ui, sans-serif;
 }
-.note-figure {
-  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
-  max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom;
-  pointer-events: none; user-select: none;
-  filter: drop-shadow(1px 2px 1.5px #30271e65);
-  transition: filter .14s ease, transform .14s ease;
-}
-.road-notes {
-  position: absolute; z-index: 5; transform: translate(-50%, -50%);
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; max-width: 89px;
-  width: max-content; pointer-events: none;
-}
-.placed-token {
-  width: 43px; height: 43px; cursor: grab;
-  pointer-events: auto; touch-action: none;
-}
-.placed-token:active, .palette-token:active { cursor: grabbing; }
-.map-note-tray {
-  flex: 0 0 auto; border-top: 1px solid #78817470; padding: 6px 5px 4px;
-  background: transparent;
-}
-.token-palette {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
-}
-.palette-token {
-  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  background: none; border: 0; color: #3c453b;
-  padding: 3px 2px; font: 700 12px/1.15 'Alegreya', Georgia, serif;
-  cursor: grab; touch-action: none; user-select: none;
-}
-.palette-token .map-token { pointer-events: none; }
-.palette-token:focus, .placed-token:focus { outline: none; }
-.palette-token:not(:disabled):hover .note-figure, .placed-token:not(:disabled):hover .note-figure {
-  transform: translateY(-2px);
-  filter: drop-shadow(1px 3px 2px #30271e80);
-}
-.palette-token.picked .note-figure, .placed-token.picked .note-figure,
-.palette-token:focus-visible .note-figure, .placed-token:focus-visible .note-figure {
-  transform: translateY(-3px);
-  filter: drop-shadow(0 0 2px #fff6c9) drop-shadow(0 0 2px #9d6c34) drop-shadow(1px 3px 2px #30271e80);
-}
-.drag-source .note-figure { opacity: .3; }
-.drag-token {
-  position: fixed; z-index: 10000; transform: translate(-50%, -50%);
-  pointer-events: none; width: 58px; height: 58px;
-}
-.drag-token .note-figure { filter: drop-shadow(2px 4px 2px #30271e70); }
-
+.road-note-menu p { font-size: 12px; padding: 4px 7px 6px; color: #665443; border-bottom: 1px solid #a5967955; }
+.road-note-menu button { display: flex; justify-content: space-between; align-items: center; width: 100%;
+  text-align: left; padding: 7px; min-height: 31px; border: 0; border-radius: 2px; background: transparent;
+  color: inherit; font: inherit; cursor: pointer; }
+.road-note-menu button:hover, .road-note-menu button:focus-visible { outline: none; background: #ad936b36; }
+.road-note-menu button[aria-pressed="true"] { font-weight: 650; }
 .map-footer {
   flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px;
   background: #e9e7d84d; border-top: 1px solid #78817480; color: #39443d; z-index: 6;
@@ -169,9 +137,6 @@
 .escort-payment span { display: flex; align-items: center; background: #ddbf8b; border-radius: 4px; padding: 3px 5px; }
 .escort-payment img { width: 30px; height: 49px; object-fit: contain; }
 @media (max-width: 620px) {
-  .map-token { width: 46px; height: 46px; }
-  .placed-token { width: 36px; height: 36px; }
-  .road-notes { max-width: 74px; }
   .map-actions .btn { font-size: 12px; padding: 8px 5px; }
 }
 
@@ -190,4 +155,4 @@
   box-shadow: 0 0 0 2px #662e18, 0 0 9px #e4a238;
   pointer-events: none;
 }
-.map-city:disabled, .palette-token:disabled, .placed-token:disabled { cursor: default; }
+.map-city:disabled { cursor: default; }
