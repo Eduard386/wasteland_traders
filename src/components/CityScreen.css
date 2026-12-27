@@ -1,5 +1,6 @@
 /* The goods and offer areas sit directly on the shared wooden table.
-   Normal document flow keeps the exchange button usable in all layouts. */
+   Balanced outer tracks center the exchange area without positioning overlays;
+   large notices or wrapped goods grow the layout and remain scrollable. */
 .city-screen {
   width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
   position: relative; color: #fff4df; background: transparent;
@@ -7,9 +8,14 @@
 }
 .city-content {
   --item-size: clamp(64px, min(11vmin, 11cqw), 112px);
-  flex: 1; min-height: 100%; width: 100%; padding: clamp(10px, 2vmin, 26px);
-  display: flex; flex-direction: column; align-items: center;
+  min-height: 100%; width: 100%; padding: clamp(10px, 2vmin, 26px);
+  display: grid; grid-template-rows: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  min-width: 0; justify-items: center; align-items: start;
   gap: clamp(8px, 1.6vmin, 19px);
+}
+.city-market-area, .city-exchange-area {
+  width: 100%; min-width: 0; display: flex; flex-direction: column;
+  align-items: center; gap: inherit;
 }
 .city-screen .action-btn { background: #31514b; color: white; padding: 9px 17px; }
 .city-screen .action-btn:disabled { background: #555; cursor: not-allowed; }
@@ -59,8 +65,7 @@
   background: #32251bc7; color: #d0b693; border-color: #967854;
   box-shadow: 0 1px 3px #140b0780; cursor: not-allowed; opacity: .65;
 }
-.city-screen .trade-feedback { font-size: .85rem; color: #f6dfbc; text-shadow: 0 1px 3px #000; }
-.city-screen .inventory-section { position: static; flex-shrink: 0; padding-bottom: 10px; }
+.city-screen .inventory-section { align-self: end; padding-bottom: 10px; }
 .world-news {
   width: fit-content; max-width: min(850px, 100%);
   margin: 0 auto; padding: 6px 12px; border: 1px solid #c79d51;
@@ -109,3 +114,8 @@
 }
 .city-screen .trade-zones { gap: 8px; }
 .city-screen .items-row { gap: 5px; }
+
+/* On stacked screens the trade desk still has its own top, center and bottom. */
+@media (max-width: 980px) {
+  .city-content { min-height: 560px; }
+}

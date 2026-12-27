@@ -664,3 +664,12 @@ visible text, with its accessible name and validation preserved. A
 successful exchange plays the original click and the spoken "Deal!"
 together from a single preloaded effect. Invalid offers produce no
 confirmation; item-selection sounds and the main sound toggle remain.
+
+## Iteration 35 — three trading zones
+
+The market sits at the top, both offer trays and the handshake are grouped
+in the middle, and the player inventory sits at the bottom of the table.
+The exchange stays in normal flow so crowded offers and local event notices
+can expand and scroll instead of overlapping. An invalid offer is indicated
+by the disabled handshake alone, without a rejection sentence. Existing
+goods, valuation contours and audio are unchanged.

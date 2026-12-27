@@ -27,3 +27,29 @@ test('goods show quantities and qualitative contours, never numeric quote labels
     await vite.close();
   }
 });
+
+test('the tabletop groups the market, exchange and inventory and hides rejection copy', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
+  try {
+    const { default: CityScreen } = await vite.ssrLoadModule('/src/components/CityScreen.tsx');
+    const { useGameStore } = await vite.ssrLoadModule('/src/state/store.ts');
+    const { newGame } = await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const { world, player } = newGame(1);
+    Object.assign(useGameStore.getInitialState(), { world, player });
+    const html = renderToStaticMarkup(createElement(CityScreen));
+    const top = html.indexOf('class="city-market-area"');
+    const middle = html.indexOf('class="city-exchange-area"');
+    const bottom = html.indexOf('class="inventory-section"');
+    assert.ok(top >= 0 && top < middle && middle < bottom);
+    assert.match(html.slice(top, middle), />Market Goods<\/h3>/);
+    const exchange = html.slice(middle, bottom);
+    assert.match(exchange, />TAKE<\/h3>/);
+    assert.match(exchange, />GIVE<\/h3>/);
+    assert.match(exchange, /aria-label="Barter" disabled=""/);
+    assert.match(exchange, /class="handshake-icon"/);
+    assert.match(html.slice(bottom), />Your Goods<\/h3>/);
+    assert.doesNotMatch(html, /trade-feedback|The trader won.t accept this offer/);
+  } finally {
+    await vite.close();
+  }
+});
