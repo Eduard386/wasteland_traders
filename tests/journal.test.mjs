@@ -123,7 +123,7 @@ test('a long-running crisis remains available and is not reannounced as active a
   assert.equal(heard.reports[0].id,'long:started');
   assert.equal(heard.journal.length,1);
   assert.equal(heard.journal[0].localObservation,true);
-  assert.match(heard.journal[0].detail,/Mechanics still need Scrap ×3/);
+  assert.match(heard.journal[0].detail,/Mechanics still need Spare Parts ×3/);
   const ended=publishRadio({...world,events:[{...event,endsAt:20}]});
   assert.deepEqual(receiveJournalRadio(ended,player).journal.map(e=>e.report.id),['long:ended']);
 });
@@ -154,7 +154,7 @@ test('flat notebook prioritizes road broadcasts, preserves order within each cha
     ['report:m2','text'],['report:m5','text'],['report:c1','text'],['report:c2','text'],['report:c3','text'],['report:c4','text'],
   ]);
   assert.match(groups[0].text,/convoy carrying Fuel was attacked/);
-  assert.equal(groups[2].text,'Fairview has ample Scrap.');
+  assert.equal(groups[2].text,'Fairview has ample Spare Parts.');
   assert.equal(groups[4].text,'A caravan carrying Ammo was spotted travelling from Alkali to Fairview.');
   assert.equal(groups[6].text,'A caravan carrying Water was spotted travelling from Fairview to Alkali.');
   assert.deepEqual(entries,before);

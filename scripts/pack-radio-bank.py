@@ -54,7 +54,7 @@ for take in json.loads(Path(sys.argv[1]).read_text()):
         clips.extend((clip, silence))
         cursor += len(clip)+len(silence)
         print(f"{phrase}: {left+start/RATE:.2f}–{left+end/RATE:.2f}s, {len(clip)/RATE:.2f}s")
-outfile = ROOT/'public/assets/notebook/radio-voice-neural.mp3'
+outfile = ROOT/'public/assets/notebook/radio-voice-neural-v2.mp3'
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(RATE),'-ac','1','-i','-',
                 '-codec:a','libmp3lame','-b:a','48k',str(outfile)],
                input=np.concatenate(clips).astype('<f4').tobytes(),check=True)

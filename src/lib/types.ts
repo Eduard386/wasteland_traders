@@ -6,7 +6,7 @@ export const GOODS: Record<GoodId, string> = {
   food: "Food",
   fuel: "Fuel",
   ammo: "Ammo",
-  scrap: "Scrap",
+  scrap: "Spare Parts",
   medicine: "Medicine",
 };
 

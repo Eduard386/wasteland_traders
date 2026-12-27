@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { cardAppearance } from '../src/lib/cardAppearance.ts';
 
 test('photographic goods show exact quantities and bounded stacks without price cues', async () => {
@@ -14,7 +14,7 @@ test('photographic goods show exact quantities and bounded stacks without price 
       const html = renderToStaticMarkup(createElement(GoodItem, { goodId: 'food', count, onClick: () => {} }));
       assert.match(html, new RegExp(`title="Food: ${count} available"`));
       assert.match(html, new RegExp(`class="good-count">${count}</span>`));
-      assert.match(html, /goods\/cards\/food-[123]\.webp/);
+      assert.match(html, /goods\/cards\/food\.webp/);
       assert.equal((html.match(/class="good-card-layer"/g) ?? []).length, layers);
       assert.equal((html.match(/class="good-card-face"/g) ?? []).length, 1);
       assert.equal((html.match(/--card-angle:-?\d+(?:\.\d+)?deg/g) ?? []).length, layers + 1);
@@ -31,7 +31,8 @@ test('photographic goods show exact quantities and bounded stacks without price 
     assert.doesNotMatch(disabled, /good-card-layer/);
     for (const goodId of ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine']) {
       const html = renderToStaticMarkup(createElement(GoodItem, { goodId, count: 2, onClick: () => {} }));
-      assert.match(html, new RegExp(`goods/cards/${goodId}-[123]\\.webp`));
+      if (goodId === 'scrap') assert.match(html, /title="Spare Parts: 2 available"/);
+      assert.match(html, new RegExp(`goods/cards/${goodId === 'scrap' ? 'spare-parts' : goodId}\\.webp`));
     }
   } finally {
     await vite.close();
@@ -80,19 +81,18 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
   }
 });
 
-test('all eighteen distinct unlabeled card images exist and appearances are stable, varied and tilted', async () => {
+test('exactly six distinct unlabeled card images exist and individual tilts remain stable and varied', async () => {
   const images = [];
   const signs = new Set();
   for (const goodId of ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine']) {
-    for (let variant = 1; variant <= 3; variant++) {
-      const bytes = await readFile(new URL(`../public/assets/goods/cards/${goodId}-${variant}.webp`, import.meta.url));
-      assert.ok(bytes.length > 1000);
-      assert.equal(bytes.subarray(8,12).toString(),'WEBP');
-      images.push(bytes.toString('base64'));
-    }
+    const file = goodId === 'scrap' ? 'spare-parts' : goodId;
+    const bytes = await readFile(new URL(`../public/assets/goods/cards/${file}.webp`, import.meta.url));
+    assert.ok(bytes.length > 1000);
+    assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+    images.push(bytes.toString('base64'));
     for (const pile of ['market:Benton','market:Fairview','inventory']) {
       const appearances = Array.from({length: 9}, (_, unit) => cardAppearance(goodId, pile, unit));
-      assert.equal(new Set(appearances.slice(0,3).map(card=>card.variant)).size,3);
+      assert.ok(new Set(appearances.map(card=>card.angle)).size > 1);
       appearances.forEach((card, unit) => {
         assert.deepEqual(cardAppearance(goodId,pile,unit),card);
         assert.ok(Math.abs(card.angle) >= 1.2 && Math.abs(card.angle) <= 4);
@@ -100,7 +100,8 @@ test('all eighteen distinct unlabeled card images exist and appearances are stab
       });
     }
   }
-  assert.equal(new Set(images).size,18);
+  assert.equal(new Set(images).size,6);
+  assert.deepEqual((await readdir(new URL('../public/assets/goods/cards/', import.meta.url))).sort(), ['ammo.webp','food.webp','fuel.webp','medicine.webp','spare-parts.webp','water.webp']);
   assert.deepEqual([...signs].sort(),[-1,1]);
 });
 

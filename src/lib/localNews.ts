@@ -45,7 +45,7 @@ export function localCityNews(world: World, cityId: string): { report: CityCrisi
       case 'breakdown':
         detail = ended ? `The machinery is working again; ${GOODS[event.good]} production is resuming.`
           : `${GOODS[event.good]} production has stopped. ${event.remainingParts > 0
-            ? `Mechanics still need Scrap ×${event.remainingParts} for repairs.`
+            ? `Mechanics still need ${GOODS.scrap} ×${event.remainingParts} for repairs.`
             : 'Replacement parts are installed. Mechanics are rebuilding the machinery.'}`;
         break;
       case 'epidemic':

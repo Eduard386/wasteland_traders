@@ -88,7 +88,7 @@ test('bundled voice bank covers every road, direction, incident variant, good an
   assert.deepEqual(radioDayWords('101'),['one','hundred','one']);
   assert.deepEqual(radioDayWords('100042'),['one','hundred','thousand','forty','two']);
   assert.ok(radioDayWords('9007199254740991').every(part=>RADIO_VOICE_BANK[part]?.[1]>0));
-  const mp3=await stat(new URL('../public/assets/notebook/radio-voice-neural.mp3',import.meta.url));
+  const mp3=await stat(new URL('../public/assets/notebook/radio-voice-neural-v2.mp3',import.meta.url));
   assert.ok(mp3.size>100_000);
   for (const asset of ['radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
     assert.ok((await stat(new URL('../public/assets/notebook/'+asset,import.meta.url))).size>1000,asset);

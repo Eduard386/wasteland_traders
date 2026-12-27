@@ -208,116 +208,116 @@ export const RADIO_VOICE_BANK: Readonly<Record<string, readonly [number, number]
     69.25,
     3.54
   ],
-  "A convoy carrying Scrap was attacked on the road": [
+  "A convoy carrying Spare Parts was attacked on the road": [
     72.89,
-    3.41
+    4.18
   ],
   "A convoy carrying Medicine was attacked on the road": [
-    76.4,
+    77.17,
     3.4
   ],
   "between Benton and Wells": [
-    79.9,
+    80.67,
     1.99
   ],
   "between Wells and Benton": [
-    79.9,
+    80.67,
     1.99
   ],
   "between Wells and Hawthorne": [
-    81.99,
+    82.76,
     2.02
   ],
   "between Hawthorne and Wells": [
-    81.99,
+    82.76,
     2.02
   ],
   "between Hawthorne and Cedar Junction": [
-    84.11,
+    84.88,
     2.33
   ],
   "between Cedar Junction and Hawthorne": [
-    84.11,
+    84.88,
     2.33
   ],
   "between Cedar Junction and Alkali": [
-    86.54,
+    87.31,
     2.61
   ],
   "between Alkali and Cedar Junction": [
-    86.54,
+    87.31,
     2.61
   ],
   "between Alkali and Fairview": [
-    89.25,
+    90.02,
     2.15
   ],
   "between Fairview and Alkali": [
-    89.25,
+    90.02,
     2.15
   ],
   "between Fairview and Cottonwood": [
-    91.5,
+    92.27,
     2.31
   ],
   "between Cottonwood and Fairview": [
-    91.5,
+    92.27,
     2.31
   ],
   "between Cottonwood and Benton": [
-    93.91,
+    94.68,
     2.24
   ],
   "between Benton and Cottonwood": [
-    93.91,
+    94.68,
     2.24
   ],
   "between Benton and Mill Creek": [
-    96.25,
+    97.02,
     2.06
   ],
   "between Mill Creek and Benton": [
-    96.25,
+    97.02,
     2.06
   ],
   "between Mill Creek and Fairview": [
-    98.41,
+    99.18,
     2.07
   ],
   "between Fairview and Mill Creek": [
-    98.41,
+    99.18,
     2.07
   ],
   "between Mill Creek and Wells": [
-    100.58,
+    101.35,
     2.06
   ],
   "between Wells and Mill Creek": [
-    100.58,
+    101.35,
     2.06
   ],
   "between Mill Creek and Alkali": [
-    102.74,
+    103.51,
     2.33
   ],
   "between Alkali and Mill Creek": [
-    102.74,
+    103.51,
     2.33
   ],
   "between Benton and Fairview": [
-    105.17,
+    105.94,
     1.94
   ],
   "between Fairview and Benton": [
-    105.17,
+    105.94,
     1.94
   ],
   "between Wells and Cedar Junction": [
-    107.21,
+    107.98,
     2.23
   ],
   "between Cedar Junction and Wells": [
-    107.21,
+    107.98,
     2.23
   ]
 };

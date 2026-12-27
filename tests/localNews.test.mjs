@@ -55,7 +55,7 @@ test('local snapshots cover all city incidents, replace same-day generic radio a
   const observation = receiveJournalRadio(world,initial);
   const news = lines(world,observation);
   assert.equal(news.length,5);
-  for (const expected of [/New cases reported/, /Scrap ×3/, /Food ×7.*Water ×4/, /Harvests have failed/, /Drought prevents the extra harvest/]) {
+  for (const expected of [/New cases reported/, /Spare Parts ×3/, /Food ×7.*Water ×4/, /Harvests have failed/, /Drought prevents the extra harvest/]) {
     assert.ok(news.some(line=>expected.test(line)),String(expected));
   }
   const generic = observation.journal.map(e=>({...e,localObservation:undefined,detail:'Generic report'}));

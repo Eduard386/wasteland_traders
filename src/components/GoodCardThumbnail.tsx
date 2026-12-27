@@ -8,6 +8,6 @@ export default function GoodCardThumbnail({ goodId, pile, count, alt = '' }: {
   alt?: string;
 }) {
   const card = cardAppearance(goodId, pile, Math.max(0, count - 1));
-  return <img className="good-card-thumbnail" src={getGoodCard(goodId, card.variant)}
+  return <img className="good-card-thumbnail" src={getGoodCard(goodId)}
     alt={alt} draggable={false} style={{ transform: `rotate(${card.angle}deg)`, borderRadius: '4%', border: '1px solid #b6a18a', objectFit: 'cover' }} />;
 }

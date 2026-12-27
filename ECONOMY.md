@@ -1,6 +1,6 @@
 # Economy
 
-Six goods: Water, Food, Fuel, Ammo, Scrap, Medicine. Each town has a finite
+Six goods: Water, Food, Fuel, Ammo, Spare Parts, Medicine. Each town has a finite
 warehouse of 24 units per good. Stock is the source of truth for trading,
 freight, crises, and rumors. Normal local production and demand are one unit
 per day; a specialty produces three and an import need consumes two. Normal
@@ -8,11 +8,11 @@ self-sufficient goods recover depleted reserves gradually.
 
 | Settlement | Special production | Main import need |
 |---|---|---|
-| Benton | Scrap | Fuel |
-| Mill Creek | Scrap, Ammo | Food |
+| Benton | Spare Parts | Fuel |
+| Mill Creek | Spare Parts, Ammo | Food |
 | Wells | Water | Ammo |
 | Hawthorne | Fuel | Medicine |
-| Cottonwood | Water, Food | Scrap |
+| Cottonwood | Water, Food | Spare Parts |
 | Fairview | Food, Medicine | Fuel |
 | Alkali | Fuel | Water |
 | Cedar Junction | Ammo, Medicine | Food |

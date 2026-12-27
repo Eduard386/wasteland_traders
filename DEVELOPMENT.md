@@ -29,7 +29,8 @@ The game has no server and makes no network requests for simulation data.
   A journey updates real state exactly once before its animation; dismissal
   and completion only reveal the precomputed outcome and receive arrival news.
 - `App.tsx`: tabletop composition and modal layer. `BarterPanel` + `useTradeDraft`
-  handle the offer; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
+  handle the offer. Each commodity has one photographic card face and
+  retains its deterministic individual tilt; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
   `mapGeometry` and `JourneyMarker` handle marking and travel. Pencil notes
   are player-authored, with collision-aware label placement; click a road
   to add or erase one of the four note types. New marks reveal their label
@@ -51,7 +52,9 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The save namespace can be changed when
+Only the current schema is supported. The v4 namespace resets older entries
+with the obsolete Scrap display name. The internal commodity key remains
+`scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
 must not reroll an encounter, duplicate payment, progress time, or rewrite
 historical observations. Current save includes the departure snapshot while

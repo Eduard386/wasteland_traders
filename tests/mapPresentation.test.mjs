@@ -109,8 +109,8 @@ test('the encounter overlay lists stolen goods, or reports a successful escort',
     assert.match(robbed,/aria-label="Close encounter"/);
     assert.match(robbed,/Ammo<\/span><strong>×2/);
     assert.match(robbed,/Food<\/span><strong>×1/);
-    assert.match(robbed,/goods\/cards\/ammo-[123]\.webp/);
-    assert.match(robbed,/goods\/cards\/food-[123]\.webp/);
+    assert.match(robbed,/goods\/cards\/ammo\.webp/);
+    assert.match(robbed,/goods\/cards\/food\.webp/);
     assert.doesNotMatch(robbed,/goods\/[^/]+\.png/);
     const guarded=renderToStaticMarkup(createElement(RoadEncounterDialog,{guarded:true,stolenItems:{},onDismiss:()=>{}}));
     assert.match(guarded,/Attack repelled!/);
@@ -156,7 +156,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',escortOpen:false});
     const html=renderToStaticMarkup(createElement(App));
     assert.match(html,/journal-day-heading">Day 1\. <strong>Benton<\/strong>\./);
-    assert.equal((html.match(/Scrapyards among the rusted ruins/g)??[]).length,1);
+    assert.equal((html.match(/Spare parts yards among the rusted ruins/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
     assert.match(html,/Wait \(1 water or 1 food\)/);
     assert.match(html,/aria-pressed="true" aria-label="Game sound"[^>]*>Sound on<\/button>/);
@@ -196,6 +196,8 @@ test('new map notes write one letter at a time, then draw the arrow; restored no
     const {default:PencilNotes}=await vite.ssrLoadModule('/src/components/PencilNotes.tsx');
     const {MAP_WRITE_MS,MAP_LABEL_MS,MAP_SHAFT_MS,mapLetterDelay,NOTE_LABELS}=await vite.ssrLoadModule('/src/lib/pencilMapNotes.ts');
     assert.equal(NOTE_LABELS.raiders,'Danger!');
+    const css = await (await import('node:fs/promises')).readFile(new URL('../src/components/MapScreen.css', import.meta.url), 'utf8');
+    assert.match(css, /\.pencil-note\[data-note-kind="raiders"\] \.pencil-label \{ fill: #a22b24; font-weight: 600; font-synthesis: weight; \}/);
     assert.equal(MAP_WRITE_MS,1550);
     assert.ok(MAP_LABEL_MS+MAP_SHAFT_MS<MAP_WRITE_MS);
     const note={roadId:'a:b',kind:'raiders',markedAt:0};

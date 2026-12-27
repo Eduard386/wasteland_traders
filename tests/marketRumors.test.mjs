@@ -208,6 +208,9 @@ test('market prose rotates by observation day, handles grouped goods and stays i
       assert.equal(reportDescription(world,{...report,day:day+3}).detail,expected);
     }
   }
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'scarce'}),'Spare Parts are scarce in Mill Creek.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'abundant'}),'Spare Parts are plentiful in Mill Creek.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'adequate',previous:'scarce'}),'The Spare Parts shortage has eased in Mill Creek.');
   assert.equal(marketReportDetail(world,{...initial,condition:'scarce'},['water','food','water']),'Water and Food are scarce in Mill Creek.');
   assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'scarce'},['water','food']),'The Water and Food shortages have eased in Mill Creek.');
   assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'abundant'},['water','food']),'The Water and Food surpluses have diminished in Mill Creek.');

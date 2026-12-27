@@ -2,5 +2,5 @@
 export const getAssetPath = (path: string): string =>
   `${import.meta.env.BASE_URL}assets/${path}`;
 
-export const getGoodCard = (goodId: string, variant = 1): string =>
-  getAssetPath(`goods/cards/${goodId}-${variant}.webp`);
+export const getGoodCard = (goodId: string): string =>
+  getAssetPath(`goods/cards/${goodId === 'scrap' ? 'spare-parts' : goodId}.webp`);

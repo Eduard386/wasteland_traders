@@ -53,7 +53,7 @@ export default function GoodItem({
           <img
             key={unit}
             className="good-card-layer"
-            src={getGoodCard(goodId, card.variant)}
+            src={getGoodCard(goodId)}
             alt=""
             aria-hidden="true"
             draggable={false}
@@ -62,7 +62,7 @@ export default function GoodItem({
         );
       })}
       <span className="good-card-face" style={{ '--card-angle': `${face.angle}deg` } as CSSProperties}>
-        <img className="good-card-art" src={getGoodCard(goodId, face.variant)} alt="" draggable={false} />
+        <img className="good-card-art" src={getGoodCard(goodId)} alt="" draggable={false} />
         <span className="good-count">{count}</span>
       </span>
     </button>

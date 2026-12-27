@@ -29,7 +29,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     ]};
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.doesNotMatch(html,/Rangers are patrolling the road between Mill Creek and Fairview|Flood damage has blocked the road between Mill Creek and Fairview/);
-    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Scrap are limited in Fairview/);
+    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Spare Parts are limited in Fairview/);
     assert.match(html, /Day 3\. <strong>Fairview<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
     assert.match(html, /<p class="journal-landmark">Sheltered farms and a canyon clinic, both dependent on fuel<\/p>/);
@@ -39,13 +39,13 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
     assert.match(middle,/Day 2\. <strong>Cottonwood<\/strong>\./);
-    assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs; pumps need scrap<\/p>/);
+    assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs; pumps need spare parts<\/p>/);
     assert.match(middle,/aria-label="Back"/);
     assert.match(middle,/aria-label="Next"><span aria-hidden="true">→<\/span>/);
     assert.doesNotMatch(middle,/Fairview|Benton|Cottonwood has ample Water/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
     assert.match(oldest,/Day 1\. <strong>Benton<\/strong>\./);
-    assert.match(oldest, /<p class="journal-landmark">Scrapyards among the rusted ruins, reliant on imported fuel<\/p>/);
+    assert.match(oldest, /<p class="journal-landmark">Spare parts yards among the rusted ruins, reliant on imported fuel<\/p>/);
     assert.match(oldest,/aria-label="Next"/);
     assert.doesNotMatch(oldest,/aria-label="Back"|Cottonwood|Fairview/);
     const first=renderToStaticMarkup(createElement(TravelNotebook,{world:{...world,tick:0},player:{cityId:'rust_town',inv:{},journal:[]}}));
@@ -64,7 +64,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     const news2=html.indexOf('class="radio-track"');
     assert.ok(news2>=0 && news2<news1);
     assert.ok(!html.includes(barter));
-    assert.doesNotMatch(oldest,/Exchanged Scrap|<li class="journal-note">/);
+    assert.doesNotMatch(oldest,/Exchanged Spare Parts|<li class="journal-note">/);
     assert.doesNotMatch(html, /journal-group-heading|journal-news-group/);
     assert.equal((html.match(/class="radio-track"/g)??[]).length,2);
     assert.doesNotMatch(html,/radio-message|radio-transcript|radio-date|>Text<|Report from Day/);

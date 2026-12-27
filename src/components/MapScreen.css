@@ -106,6 +106,7 @@
 .pencil-line, .pencil-head { fill: none; stroke: #28251f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pencil-ghost { opacity: .28; stroke-width: .8; }
 .pencil-label { fill: #25221d; font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive; font-weight: 400; white-space: pre; }
+.pencil-note[data-note-kind="raiders"] .pencil-label { fill: #a22b24; font-weight: 600; font-synthesis: weight; }
 .road-note-menu {
   position: fixed; z-index: 10000; width: 196px; padding: 5px 7px;
   color: #332c23; background: #e9dec0; border: 1px solid #8d8066; border-radius: 3px;
