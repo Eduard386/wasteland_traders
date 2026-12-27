@@ -4,6 +4,7 @@ import { cityName } from '../lib/newsText';
 import { notebookItems, notebookPages, type NotebookItem } from '../lib/notebook';
 import { notebookTimeline, revealedNotes } from '../lib/notebookTimeline';
 import { dayLabel } from '../lib/reportDates';
+import { radioDateLabel } from '../lib/radioVoice';
 import { SETTLEMENTS } from '../lib/ambience';
 import { useRadioPlayback, type RadioPlayback } from '../hooks/useRadioPlayback';
 
@@ -29,6 +30,7 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
     <li className="journal-note journal-radio">
       <span aria-hidden="true">—</span>
       <div>
+        {radioDateLabel(item.text) && <span className="radio-date">{radioDateLabel(item.text)}</span>}
         <div className="radio-track">
           <button className="radio-play" type="button" disabled={!radio.canPlay}
             aria-label={playing ? 'Stop radio recording' : 'Play radio recording'}

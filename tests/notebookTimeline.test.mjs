@@ -54,3 +54,36 @@ test('raiders, ranger arrivals and withdrawals, closures/reopenings and freight 
   assert.deepEqual(items.map(item=>item.kind),[...Array(7).fill('radio'),...Array(3).fill('text')]);
   assert.deepEqual(items.slice(0,7).map(item=>item.key),[...roads.map(report=>'report:'+report.id),'report:loss']);
 });
+
+test('bundled voice bank covers every road, direction, incident variant, good and late report date', async()=>{
+  const { createWorldGraph } = await import('../src/lib/graph.ts');
+  const { journalReportText } = await import('../src/lib/newsText.ts');
+  const { radioVoiceParts, radioDateLabel } = await import('../src/lib/radioVoice.ts');
+  const { RADIO_VOICE_BANK } = await import('../src/lib/radioVoiceBank.ts');
+  const { stat } = await import('node:fs/promises');
+  const world={...createWorldGraph(),tick:9};
+  for(const road of world.roads){
+    for(const {from,to} of [road,{from:road.to,to:road.from}]){
+      const variants=[
+        ...['started','ended'].flatMap(change=>[
+          {kind:'raiders',change},{kind:'patrol',change},{kind:'patrol',change,routine:true},
+          {kind:'washout',change},{kind:'washout',change,source:'inspection'},
+        ]),
+        ...['water','food','fuel','ammo','scrap','medicine'].map(good=>({kind:'freight_loss',good})),
+      ];
+      for(const variant of variants){
+        const report={...variant,id:'test',from,to,day:3,availableAt:3};
+        for(const day of [3,9]){
+          const message=journalReportText(world,report,day);
+          const parts=radioVoiceParts(message);
+          assert.ok(parts.length>=2,message);
+          assert.ok(parts.every(part=>RADIO_VOICE_BANK[part]?.[1]>0),message);
+          assert.equal(radioDateLabel(message),day===9?'Day 4':undefined);
+          if(day===9)assert.equal(parts[0],'Earlier report.');
+        }
+      }
+    }
+  }
+  const mp3=await stat(new URL('../public/assets/notebook/radio-voice.mp3',import.meta.url));
+  assert.ok(mp3.size>100_000);
+});

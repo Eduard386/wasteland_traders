@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { radioVoiceParts } from '../lib/radioVoice';
+import { RADIO_VOICE_BANK } from '../lib/radioVoiceBank';
 
 export interface RadioPlayback {
   available: boolean;
@@ -8,46 +10,44 @@ export interface RadioPlayback {
   toggle: (key: string, text: string) => void;
 }
 
-// Quiet band-limited radio noise, with irregular little bursts of interference.
-// Separate from speech so it works with the system's English synthesizer.
-function radioStatic(): () => void {
-  if (typeof AudioContext === 'undefined') return () => {};
-  let context: AudioContext | undefined;
-  try {
-    context = new AudioContext();
-    const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      const t = i / context.sampleRate;
-      const crackle = Math.sin(t * 27) > .94 || Math.sin(t * 43) > .98;
-      data[i] = (Math.random() * 2 - 1) * (crackle ? .7 : .12);
-    }
-    const noise = context.createBufferSource();
-    noise.buffer = buffer;
-    noise.loop = true;
-    const filter = context.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 1900;
-    filter.Q.value = .8;
-    const gain = context.createGain();
-    gain.gain.value = .13;
-    noise.connect(filter).connect(gain).connect(context.destination);
-    noise.start();
-    void context.resume().catch(() => {});
-    const audio = context;
-    return () => {
-      try { noise.stop(); } catch { /* already stopped */ }
-      void audio.close().catch(() => {});
-    };
-  } catch {
-    if (context) void context.close().catch(() => {});
-    return () => {};
+let bank: Promise<ArrayBuffer> | undefined;
+function loadBank() {
+  bank ??= fetch(`${import.meta.env.BASE_URL}assets/notebook/radio-voice.mp3`)
+    .then(response => {
+      if (!response.ok) throw new Error('Radio voice asset unavailable');
+      return response.arrayBuffer();
+    }).catch(error => {
+      bank = undefined;
+      throw error;
+    });
+  return bank;
+}
+
+// Band-limited, irregular interference plays continuously beneath the voice.
+function radioStatic(context: AudioContext, starts: number, ends: number) {
+  const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const t = i / context.sampleRate;
+    const crackle = Math.sin(t * 27) > .94 || Math.sin(t * 43) > .98;
+    data[i] = (Math.random() * 2 - 1) * (crackle ? .7 : .12);
   }
+  const noise = context.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+  const filter = context.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1900;
+  filter.Q.value = .8;
+  const gain = context.createGain();
+  gain.gain.value = .18;
+  noise.connect(filter).connect(gain).connect(context.destination);
+  noise.start(starts - .06);
+  noise.stop(ends);
 }
 
 export function useRadioPlayback(enabled: boolean, page: number, blocked: boolean): RadioPlayback {
-  const available = enabled && typeof window !== 'undefined' &&
-    'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  const available = enabled && typeof AudioContext !== 'undefined';
   const canPlay = available && !blocked;
   const [active, setActive] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -60,8 +60,6 @@ export function useRadioPlayback(enabled: boolean, page: number, blocked: boolea
     setActive(null);
   }, []);
 
-  // No overlapping radio messages, or playback carrying into a different page,
-  // travel/encounter, muted session or a new game.
   useEffect(() => {
     stop();
     return stop;
@@ -72,42 +70,51 @@ export function useRadioPlayback(enabled: boolean, page: number, blocked: boolea
     if (current.current?.key === key) { stop(); return; }
     stop();
     setFailed(null);
-    const synth = window.speechSynthesis;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = .93;
-    utterance.pitch = .85;
-    const english = synth.getVoices().filter(voice => /^en[-_]/i.test(voice.lang));
-    const voice = english.find(voice => voice.localService && /^en[-_]US/i.test(voice.lang)) ??
-      english.find(voice => voice.localService) ?? english[0];
-    if (voice) utterance.voice = voice;
-    let closeStatic = () => {};
+    const parts = radioVoiceParts(text);
+    const clips = parts.map(part => RADIO_VOICE_BANK[part]);
+    if (!clips.length || clips.some(clip => !clip)) { setFailed(key); return; }
+
+    let context: AudioContext;
+    try { context = new AudioContext(); }
+    catch { setFailed(key); return; }
     let timeout: ReturnType<typeof setTimeout>;
     const session = { key, dispose: () => {
       clearTimeout(timeout);
-      closeStatic();
-      utterance.onstart = utterance.onend = utterance.onerror = null;
-      synth.cancel();
+      void context.close().catch(() => {});
     } };
     const finish = (error = false) => {
       if (current.current !== session) return;
       if (error) setFailed(key);
       stop();
     };
-    utterance.onstart = () => {
-      if (current.current === session) {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => finish(true), Math.max(20_000, text.length * 180));
-      }
-    };
-    utterance.onend = () => finish();
-    utterance.onerror = () => finish(true);
     current.current = session;
     setActive(key);
-    // User gesture unlocks the audio context immediately.
-    closeStatic = radioStatic();
-    timeout = setTimeout(() => finish(true), 5_000);
-    try { synth.speak(utterance); } catch { finish(true); }
+    timeout = setTimeout(() => finish(true), 12_000);
+    // Resume during the actual user gesture, not after the network request.
+    void (async () => {
+      try {
+        await context.resume();
+        const bytes = await loadBank();
+        if (current.current !== session) return;
+        const audio = await context.decodeAudioData(bytes.slice(0));
+        if (current.current !== session) return;
+        clearTimeout(timeout);
+        let when = context.currentTime + .12;
+        const starts = when;
+        let last: AudioBufferSourceNode | undefined;
+        for (const [offset, duration] of clips) {
+          const source = context.createBufferSource();
+          source.buffer = audio;
+          source.connect(context.destination);
+          source.start(when, offset, duration);
+          when += duration + .045;
+          last = source;
+        }
+        radioStatic(context, starts, when);
+        if (last) last.onended = () => finish();
+        timeout = setTimeout(() => finish(true), (when - context.currentTime + 2) * 1000);
+      } catch { finish(true); }
+    })();
   }, [canPlay, stop]);
 
   return { available, canPlay, active, failed, toggle };

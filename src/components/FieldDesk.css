@@ -83,6 +83,7 @@
 }
 /* Radio recordings sit on the paper like compact tape strips. */
 .journal-radio { color: #47483a; }
+.radio-date { font: italic 400 13px/var(--line) "Alegreya", Georgia, serif; color: #665443; }
 .radio-track { display: flex; align-items: center; gap: 7px; min-height: var(--line); }
 .radio-play, .radio-transcript {
   border: 0; color: #4e4b34; background: transparent; cursor: pointer;

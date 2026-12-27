@@ -32,8 +32,11 @@ The game has no server and makes no network requests for simulation data.
   handle the offer; `MapScreen` + `useMapFigures`, `mapGeometry`, `JourneyMarker`
   handle marking and travel. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
-  `useRadioPlayback` uses browser English speech synthesis and Web Audio
-  radio static, with a readable transcript if sound is unavailable.
+  `useRadioPlayback` plays bundled English voice snippets with Web Audio
+  radio static, with a readable transcript if sound is unavailable. After
+  road names or report wording change, regenerate the voice bank with
+  `node scripts/generate-radio-bank.mjs` (FFmpeg with Flite and libmp3lame);
+  tests reject uncovered report variants.
 - `scripts/player-strategies.mjs`: headless strategy policies use shared legal
   actions, current market, public topology and recorded notebook observations.
   Their estimates are not hidden simulation state. Headless policies assume
