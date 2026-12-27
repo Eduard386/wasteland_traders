@@ -143,7 +143,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     if (traveling) return;
     if (escortOpen) setEscortOpen(false);
     closeMenu();
-    setSelectedCity(id);
+    setSelectedCity(id === player.cityId ? null : id);
   };
 
   return (
@@ -176,7 +176,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             const neighboring = !!getRoad(player.cityId, city.id, world.roads);
             const isCurrent = city.id === player.cityId;
             const isHere = isCurrent && !traveling;
-            const isSelected = city.id === selectedId;
+            const isSelected = !isHere && city.id === selectedId;
             const faction = factionOf(world,city.id);
             const standing = faction ? relation(player,faction) : undefined;
             return (

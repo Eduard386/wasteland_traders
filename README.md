@@ -6,7 +6,10 @@ local handwritten news, listen to delayed road broadcasts, annotate roads with h
 Twelve settlements belong to two rival factions. Their economies and frontier
 change through physical stock, freight and war. Accept delivery contracts for
 real goods, earn or lose trust independently with each side, and survive until
-one faction controls the entire atlas. Hostile settlements refuse entry.
+one faction controls the entire atlas. Finish as its trusted ally or survive as
+an independent trader; bankruptcy, exile or an enemy victory ends the run in defeat.
+The opening briefing explains these goals and the basic controls before play.
+Hostile settlements refuse entry; rangers patrol only within a faction.
 There are no visible prices, risk percentages, live NPC positions or remote
 inventory counts.
 
@@ -29,7 +32,7 @@ settlement on Day 1. The current version saves the active run in local storage,
 including a journey already resolved before its animation. Old versions'
 saves are deliberately unsupported; a schema/rules release can change
 `SAVE_KEY` to start fresh. Sound is on by default, subject to browser audio
-activation. Notebook notes start appearing after ten real seconds, with
+activation. Notebook notes start appearing ten real seconds after Begin journey or later arrivals, with
 radio recordings first and handwritten text following at paced intervals.
 Radio uses standalone, playable English voice recordings with static, including spoken dates for older reports. No text duplicates the tracks; playback is independent of the ambient sound toggle.
 

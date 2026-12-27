@@ -3,6 +3,7 @@ import { gamePhase, useGameStore } from './state/store';
 import BarterPanel from './components/BarterPanel';
 import MapScreen from './components/MapScreen';
 import CampaignDialog from './components/CampaignDialog';
+import BriefingDialog from './components/BriefingDialog';
 import BankruptcyDialog from './components/BankruptcyDialog';
 import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
@@ -22,7 +23,7 @@ function App() {
   return (
     <div className="app">
       <AmbientAudio>
-        <main className="game-desk" key={world.seed} inert={ended || phase === 'encounter'}>
+        <main className="game-desk" key={world.seed} inert={ended || phase === 'encounter' || phase === 'briefing'}>
           <div className="planning-desk">
             <section className="game-scene map-pane" aria-label="World map">
               <MapScreen pendingTrade={pendingTrade} />
@@ -33,6 +34,7 @@ function App() {
             <BarterPanel onDraftChange={setPendingTrade} />
           </section>
         </main>
+        {phase === 'briefing' && <BriefingDialog onBegin={state.beginCampaign} />}
         {encounter && <RoadEncounterDialog guarded={encounter.guarded} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}
         {(phase === 'finished' || phase === 'exiled') && <CampaignDialog world={world} player={state.player} exiled={phase === 'exiled'} onNewGame={() => { setPendingTrade(false); initializeGame(); }} />}
         {bankrupt && <BankruptcyDialog onNewGame={() => { setPendingTrade(false); initializeGame(); }} />}

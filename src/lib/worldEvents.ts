@@ -1,4 +1,4 @@
-import { advanceWar } from './war.ts';
+import { advanceWar, sameFaction } from './war.ts';
 import { refreshContracts } from './contracts.ts';
 import { createRNG } from './random.ts';
 import { activityKey, decayTraffic, raidPressure, raidRouteWeight, raidSpawnChance, weightedChoice } from './roadActivity.ts';
@@ -88,7 +88,7 @@ const patrolCount = (world: World) =>
   (world.events ?? []).filter(e => e.kind === 'patrol' && e.startsAt <= world.tick && e.endsAt > world.tick).length;
 
 function createRoutinePatrol(world: World, startingCityId?: string): PatrolEvent | undefined {
-  const eligible = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
+  const eligible = world.roads.filter(road => sameFaction(world, road.from, road.to) && !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
   const local = startingCityId ? eligible.filter(r => r.from === startingCityId || r.to === startingCityId) : [];
   const rng = createRNG(world.seed, world.tick, 'event:patrol:routine');
   const road = weightedChoice(rng, local.length ? local : eligible, r => 1 + Math.sqrt(raidPressure(world, r)));
@@ -133,30 +133,40 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
   }
-  // A ranger victory is a real, temporary favorable cause after a raid.
-  // The reduction applies to NPCs and players before any broadcast is heard.
-  for (const raid of events.filter((e): e is RaidEvent => e.kind === 'raiders' && e.endsAt === tick)) {
-    const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);
-    if (patrolCount(nextWorld) < MAX_PATROLS && !isRoadClosed(nextWorld, raid) && !activePatrol(nextWorld, raid) && !activeRaid(nextWorld, raid) && rng.bool(.9)) {
-      events.push({ kind: 'patrol', id: `patrol:${raid.id}`,
-        from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(4, 8) });
-    }
-  }
-  const patrolling = patrolCount(nextWorld);
-  if (patrolling < MAX_PATROLS && (patrolling === 0 || createRNG(world.seed, tick, 'event:spawn:patrol').bool(.42))) {
-    const patrol = createRoutinePatrol(nextWorld);
-    if (patrol) events.push(patrol);
-  }
-  if (events.filter(event => event.kind === 'raiders' && event.endsAt > tick).length < 2 &&
-      createRNG(world.seed, tick, 'event:spawn:raiders').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road) && !activeRaid(nextWorld, road))))) {
-    const raid = createRaid(nextWorld);
-    if (raid) events.push(raid);
-  }
   nextWorld = advanceEpidemics(advanceIndustry(advanceFires(nextWorld)));
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
   }
   if (options.harvest !== false) nextWorld = advanceHarvest(nextWorld);
   nextWorld = advanceWar(nextWorld, road => isRoadClosed(nextWorld, road));
+  const roadEvents = [...(nextWorld.events ?? [])];
+  nextWorld.events = roadEvents;
+  // The frontier can change today. Withdraw existing patrols immediately
+  // and let the normal end-of-event radio report announce their departure.
+  for (const [index, event] of roadEvents.entries()) {
+    if (event.kind === 'patrol' && event.endsAt > tick &&
+        !sameFaction(nextWorld, event.from, event.to)) {
+      roadEvents[index] = { ...event, endsAt: tick };
+    }
+  }
+  // A ranger victory is a real, temporary favorable cause after a raid.
+  // The reduction applies to NPCs and players before any broadcast is heard.
+  for (const raid of roadEvents.filter((e): e is RaidEvent => e.kind === 'raiders' && e.endsAt === tick)) {
+    const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);
+    if (sameFaction(nextWorld, raid.from, raid.to) && patrolCount(nextWorld) < MAX_PATROLS && !isRoadClosed(nextWorld, raid) && !activePatrol(nextWorld, raid) && !activeRaid(nextWorld, raid) && rng.bool(.9)) {
+      roadEvents.push({ kind: 'patrol', id: `patrol:${raid.id}`,
+        from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(4, 8) });
+    }
+  }
+  const patrolling = patrolCount(nextWorld);
+  if (patrolling < MAX_PATROLS && (patrolling === 0 || createRNG(world.seed, tick, 'event:spawn:patrol').bool(.42))) {
+    const patrol = createRoutinePatrol(nextWorld);
+    if (patrol) roadEvents.push(patrol);
+  }
+  if (roadEvents.filter(event => event.kind === 'raiders' && event.endsAt > tick).length < 2 &&
+      createRNG(world.seed, tick, 'event:spawn:raiders').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road) && !activeRaid(nextWorld, road))))) {
+    const raid = createRaid(nextWorld);
+    if (raid) roadEvents.push(raid);
+  }
   return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)))));
 }

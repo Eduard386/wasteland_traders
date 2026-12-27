@@ -10,8 +10,9 @@ node scripts/simulate-war.mjs 64 120 0
 node scripts/simulate-war.mjs 64 120 1000
 ```
 
-These independent diagnostics let the war and NPC economy run without player
-intervention. At 120 elapsed days:
+These baseline diagnostics predate the same-faction-only ranger patrol rule;
+repeat them before treating the numbers as current. They let the war and NPC
+economy run without player intervention. At 120 elapsed days:
 
 | Seeds | Northern wins | Southern wins | Still contested | Median completed elapsed days | Median captures / recaptures |
 |---|---:|---:|---:|---:|---:|

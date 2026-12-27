@@ -14,7 +14,7 @@ random streams between unrelated processes.
 | Drought | Destroys half of food/water reserves at onset; depresses production until expiry. Lost goods are not restored. |
 | Washout | Closes a road in both directions; freight is delayed and a player journey returns after spending time and supplies. |
 | Raiders | At most two active gangs; busy valuable corridors attract danger through decaying actual traffic. Active gangs raise baseline hazard. |
-| Rangers | Up to three patrols; routine patrols and patrols after gang departure. Patrolled road hazard is 15% of baseline and new gangs cannot occupy that road. |
+| Rangers | Up to three patrols; routine patrols and patrols after gang departure only on roads connecting settlements of the same faction. A capture that divides the two ends immediately withdraws the patrol, with a dated radio report. Patrolled road hazard is 15% of baseline and new gangs cannot occupy that road. |
 | Breakdown | Stops affected specialty output and new exports; consumes actual spare parts, then labour time. |
 | Epidemic | Medicine treatment reduces severity; untreated outbreaks worsen, suppress production and may spread on actual caravan arrival. |
 | Warehouse fire | Destroys real stock and suspends affected exports; containment requires actual water, otherwise continuing losses. |

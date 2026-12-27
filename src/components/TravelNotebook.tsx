@@ -14,6 +14,7 @@ interface NotebookProps {
   world: World;
   player: Player;
   arrivals?: Record<number, number>;
+  receptionPaused?: boolean;
   radioBlocked?: boolean;
   contractsLocked?: boolean;
   pageIndex?: number;
@@ -44,7 +45,7 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
   );
 }
 
-export default function TravelNotebook({ world, player, arrivals, radioBlocked = false, contractsLocked = false, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
+export default function TravelNotebook({ world, player, arrivals, receptionPaused = false, radioBlocked = false, contractsLocked = false, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = useMemo(() => notebookPages(world, player), [world, player]);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
@@ -54,7 +55,7 @@ export default function TravelNotebook({ world, player, arrivals, radioBlocked =
   const items = useMemo(() => notebookItems(world, page.entries, page.cityId), [world, page]);
   // Historical pages are available in full, even if the player left before
   // the last note finished writing. Only today has a live reception clock.
-  const timeline = useMemo(() => notebookTimeline(items, index === 0 ? arrivals?.[page.day] ?? -Infinity : -Infinity), [items, arrivals, page.day, index]);
+  const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? arrivals?.[page.day] ?? -Infinity : -Infinity), [items, arrivals, page.day, index, receptionPaused]);
   const lastEnd = timeline.at(-1)?.endsAt ?? -Infinity;
   const [now, setNow] = useState(Date.now);
   const revealed = revealedNotes(timeline, now);

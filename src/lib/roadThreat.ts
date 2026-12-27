@@ -1,3 +1,4 @@
+import { sameFaction } from './war.ts';
 import type { PatrolEvent, RaidEvent, Road, World } from './types.ts';
 
 export function activeRaid(world: World, road?: Pick<Road, 'from' | 'to'>): RaidEvent | undefined {
@@ -12,6 +13,7 @@ export function endedRaid(world: World): RaidEvent | undefined {
 }
 
 export function activePatrol(world: World, road: Pick<Road, 'from' | 'to'>): PatrolEvent | undefined {
+  if (!sameFaction(world, road.from, road.to)) return undefined;
   return world.events?.find((event): event is PatrolEvent =>
     event.kind === 'patrol' && event.startsAt <= world.tick && world.tick < event.endsAt &&
     (road.from === event.from && road.to === event.to || road.from === event.to && road.to === event.from));

@@ -201,6 +201,7 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   assert.match(mapCss,/\.map-city-label \{[^}]*font: 600[^}]*'Caveat'/);
   assert.match(mapCss,/\.map-here \{[^}]*font: 900[^}]*'Caveat'/);
   assert.match(mapCss,/\.map-here-arrow \{[^}]*stroke-width: 2\.8/);
+  assert.doesNotMatch(mapCss,/\.map-city\.current[^\{]*\.map-marker/);
   assert.doesNotMatch(journalCss,/Alegreya/);
 });
 
@@ -271,5 +272,29 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(won,/Northern Union prevails/);
     assert.match(won,/finished as a trusted ally/);
     assert.match(won,/>New Game<\/button>/);
+  }finally{await vite.close();}
+});
+
+test('a fresh campaign opens a central briefing with truthful rules and freezes the game desk', async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:App}=await vite.ssrLoadModule('/src/App.tsx');
+    const {useGameStore}=await vite.ssrLoadModule('/src/state/store.ts');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const snapshot=useGameStore.getInitialState();
+    Object.assign(snapshot,{...newGame(123),introPending:true,notebookArrivals:{}});
+    const briefing=renderToStaticMarkup(createElement(App));
+    assert.match(briefing,/class="game-desk" inert=""/);
+    assert.match(briefing,/<dialog class="game-dialog briefing-dialog"/);
+    assert.match(briefing,/Northern Union/);
+    assert.match(briefing,/Southern Alliance/);
+    assert.match(briefing,/controls all twelve towns/);
+    assert.match(briefing,/go bankrupt/);
+    assert.match(briefing,/stranded behind hostile gates/);
+    assert.match(briefing,/Begin journey/);
+    assert.doesNotMatch(briefing,/class="radio-track"/);
+    snapshot.introPending=false;
+    const started=renderToStaticMarkup(createElement(App));
+    assert.doesNotMatch(started,/briefing-dialog|class="game-desk" inert=""/);
   }finally{await vite.close();}
 });

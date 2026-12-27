@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { activityKey, roadActivity, recordTraffic, decayTraffic, raidSpawnChance, raidRouteWeight, weightedChoice } from '../src/lib/roadActivity.ts';
 import { createRNG } from '../src/lib/random.ts';
+import { sameFaction, initialWar } from '../src/lib/war.ts';
 import { advanceWorld } from '../src/lib/worldEvents.ts';
 import { simulatePlayer } from '../scripts/player-strategies.mjs';
 
@@ -116,6 +117,7 @@ test('routine patrols exist without raider victories, remain bounded, and leave 
       for(const patrol of patrols){
         const road=world.roads.find(r=>activityKey(r)===activityKey(patrol));
         assert.ok(road);
+        assert.ok(sameFaction(world,road.from,road.to));
         assert.equal(roadRisk(world,road),road.risk*.15);
         if(patrol.startsAt===world.tick){
           assert.equal(isRoadClosed(world,road),false);
@@ -143,4 +145,47 @@ test('a world without active road patrols gets a routine patrol on its next simu
   assert.ok(patrol);
   assert.equal(patrol.startsAt,21);
   assert.ok(next.radioReports.some(r=>r.kind==='patrol'&&r.routine&&r.change==='started'));
+});
+
+test('routine and post-raid patrols cannot operate across faction borders, but gangs can',async()=>{
+  const graph=createWorldGraph();
+  const {activePatrol,roadRisk}=await import('../src/lib/roadThreat.ts');
+  const frontier=graph.roads[0];
+  for(let seed=0;seed<40;seed++){
+    const base={...graph,seed,tick:5,cityStates:{}};
+    const war={...initialWar(base),nextBattleAt:100};
+    const world={...base,war,events:[{kind:'raiders',id:'border-raid',from:frontier.from,to:frontier.to,startsAt:1,endsAt:6}]};
+    assert.equal(sameFaction(world,frontier.from,frontier.to),false);
+    const next=advanceWorld(world);
+    assert.ok(next.events.filter(e=>e.kind==='patrol').every(e=>sameFaction(next,e.from,e.to)));
+    assert.ok(!next.radioReports.some(e=>e.kind==='patrol'&&e.change==='started'&&activityKey(e)===activityKey(frontier)));
+    const invalid={...world,events:[{kind:'patrol',id:'invalid',from:frontier.from,to:frontier.to,startsAt:1,endsAt:10}]};
+    assert.equal(activePatrol(invalid,frontier),undefined);
+    assert.equal(roadRisk(invalid,frontier),frontier.risk);
+    const withdrawn=advanceWorld(invalid);
+    assert.equal(withdrawn.events.find(e=>e.id==='invalid').endsAt,withdrawn.tick);
+    assert.ok(withdrawn.radioReports.some(e=>e.id==='invalid:ended'&&e.day===withdrawn.tick));
+  }
+});
+
+test('a real capture withdraws patrols from roads that become frontier roads on the same day',async()=>{
+  const {newGame}=await import('../src/lib/playerRules.ts');
+  let observed=false;
+  for(let seed=0;seed<80&&!observed;seed++){
+    const {world}=newGame(seed);
+    const base={...world,tick:3,war:{...world.war,nextBattleAt:4},events:world.roads.filter(r=>sameFaction(world,r.from,r.to)).map(r=>({
+      kind:'patrol',id:'fixture:'+activityKey(r),from:r.from,to:r.to,startsAt:1,endsAt:10,routine:true
+    }))};
+    const next=advanceWorld(base);
+    if(!next.war.lastBattle?.captured)continue;
+    const changed=base.events.filter(e=>!sameFaction(next,e.from,e.to));
+    assert.ok(changed.length>0);
+    for(const event of changed){
+      assert.equal(next.events.find(e=>e.id===event.id).endsAt,next.tick);
+      assert.ok(next.radioReports.some(r=>r.id===event.id+':ended'&&r.day===next.tick));
+    }
+    assert.ok(next.events.filter(e=>e.kind==='patrol'&&e.endsAt>next.tick).every(e=>sameFaction(next,e.from,e.to)));
+    observed=true;
+  }
+  assert.ok(observed,'fixture must exercise an actual city capture');
 });

@@ -25,8 +25,9 @@ The game has no server and makes no network requests for simulation data.
   `journal.ts`: immutable dated recordings; `notebook.ts`: flat presentation;
   `notebookTimeline.ts`: deterministic real-time reveal schedule.
 - `src/state/store.ts`: Zustand transaction/controller layer, persistent
-  world/player/personal map notes/committed trip/notebook arrival timestamps.
-  Phase derives from the trip, campaign result, exile or bankruptcy. Selection and escort dialog are ephemeral.
+  world/player/personal map notes/committed trip/notebook arrival timestamps/briefing state.
+  Phase derives from the trip, campaign result, exile, bankruptcy or opening briefing.
+  The briefing blocks actions and begins the first news clock on acknowledgement. Selection and escort dialog are ephemeral.
 - `src/lib/tripPresentation.ts`: frozen departure view and path geometry.
   A journey updates real state exactly once before its animation; dismissal
   and completion only reveal the precomputed outcome and receive arrival news.
@@ -36,10 +37,10 @@ The game has no server and makes no network requests for simulation data.
   `mapGeometry` and `JourneyMarker` handle marking and travel. Twelve towns
   occupy an irregular north/south layout on the narrow vertical atlas; handwritten
   town names and marker colors convey ownership and hostility without a faction
-  summary. A bold handwritten "I'm here" arrow indicates the current town; the
+  summary. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
   road-note layout reserves this space above each town. Travel duration is
   shown only on the Travel button, with actionable warnings when necessary. `ContractDesk` handles delivery slips on today’s
-  notebook page; `CampaignDialog` renders conquest or exile. Pencil notes
+  notebook page; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
   are player-authored, with collision-aware label placement; click a road
   to add or erase one of the four note types. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark

@@ -23,14 +23,19 @@
 .dialog-close:hover { color: #fff; background: #fff1; }
 .dialog-close:focus:not(:focus-visible) { outline: none; }
 .dialog-close:focus-visible { outline: 1px solid #e0c9a5; outline-offset: -4px; }
-.bankruptcy-dialog .new-game-btn {
+.game-dialog .new-game-btn {
   display: block; width: 100%; margin-top: 20px; padding: 12px 16px;
   border: 1px solid #b8a48870; border-radius: 4px;
   background: #39362b; color: #f4ecdb; font: 600 15px/1.35 system-ui, sans-serif;
   cursor: pointer;
 }
-.bankruptcy-dialog .new-game-btn:hover { background: #514b3b; }
-.bankruptcy-dialog .new-game-btn:focus-visible { outline: 1px solid #e0c9a5; outline-offset: 3px; }
+.game-dialog .new-game-btn:hover { background: #514b3b; }
+.game-dialog .new-game-btn:focus-visible { outline: 1px solid #e0c9a5; outline-offset: 3px; }
 .campaign-cargo { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:12px 0; }
 .campaign-cargo span { display:flex; align-items:center; gap:4px; }
 .campaign-cargo img { width:32px; height:50px; }
+
+.briefing-dialog { width: min(540px, calc(100vw - 28px)); }
+.briefing-dialog h3 { margin: 16px 0 4px; font-size: 16px; color: #f5e5ce; }
+.briefing-north { color: #91baff; }
+.briefing-south { color: #a3d890; }

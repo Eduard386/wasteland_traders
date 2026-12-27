@@ -56,7 +56,7 @@
   background: #e9e5d9; border: 2px solid #424741;
   box-shadow: 0 0 0 1px #e9e5d9;
 }
-.map-city.selected .map-marker, .map-city:hover .map-marker {
+.map-city.selected .map-marker, .map-city:not(.current):hover .map-marker {
   box-shadow: 0 0 0 3px #e6d4a7, 0 0 0 5px #ad5630;
   background: #ac542f; border-color: #fff3d3;
 }
@@ -72,24 +72,8 @@
   color: #383f38; text-shadow: 1px 0 2px #f5f1df, -1px 0 2px #f5f1df, 0 1px 2px #f5f1df, 0 -1px 2px #f5f1df;
 }
 .map-city.selected .map-city-label { color: #953a20; font-weight: 700; }
-/* A single unmistakable location mark, distinct from an orange destination.
-   Keep the mark even when the player clicks or hovers their own city. */
+/* The handwritten arrow alone marks the player's location. */
 .map-city.current { z-index: 4; }
-.map-city.current .map-marker {
-  width: 22px; height: 22px;
-  background: #245b49; border: 3px solid #f8f0d8;
-  box-shadow: 0 0 0 3px #245b49, 0 0 0 5px #e8e3cb;
-}
-.map-city.current .map-marker::after {
-  content: ''; position: absolute; inset: 4px; border-radius: 50%;
-  background: #f8f0d8;
-}
-.map-city.current:focus-visible .map-marker {
-  box-shadow: 0 0 0 3px #245b49, 0 0 0 5px #e8e3cb, 0 0 0 7px #245b49;
-}
-.map-city.current .map-city-label {
-  top: calc(50% + 18px); color: #194b3b; font-weight: 700;
-}
 /* The location is a handwritten reminder on paper, not a UI badge. */
 .map-here {
   bottom: calc(50% + 10px); width: 116px; height: 40px;
@@ -193,12 +177,6 @@
   width: 15px; height: 15px; background: var(--faction-marker); border-color: var(--faction-ink);
 }
 .map-city[data-faction] .map-city-label { color: var(--faction-ink); font-weight: 600; }
-.map-city.current[data-faction] .map-city-label { font-weight: 700; }
 .map-city[data-relation="hostile"] .map-marker { background: #b25045; border-color: var(--faction-ink); }
 .map-city[data-relation="hostile"] .map-city-label { color: #942c24; }
-.map-city.current[data-faction] .map-marker {
-  width: 22px; height: 22px; background: var(--faction-ink); border-color: #f8f0d8;
-  box-shadow: 0 0 0 3px var(--faction-ink),0 0 0 5px #e8e3cb;
-}
-.map-city.current[data-relation="hostile"] .map-marker { background: #b25045; box-shadow: 0 0 0 3px #942c24,0 0 0 5px #e8e3cb; }
 .map-road.frontier:not(.selected) { stroke: #d3a66e; stroke-dasharray: 5 3; }

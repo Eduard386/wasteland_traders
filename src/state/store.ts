@@ -10,13 +10,14 @@ import { getRoad } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
-export type GamePhase = 'planning' | 'travelling' | 'encounter' | 'bankrupt' | 'finished' | 'exiled';
+export type GamePhase = 'briefing' | 'planning' | 'travelling' | 'encounter' | 'bankrupt' | 'finished' | 'exiled';
 interface SavedGame {
   world: World;
   player: Player;
   mapNotes: MapNote[];
   trip: TripPresentation | null;
   notebookArrivals: Record<number, number>;
+  introPending: boolean;
 }
 interface GameState extends SavedGame {
   selectedCityId: string | null;
@@ -36,30 +37,36 @@ interface GameState extends SavedGame {
   dismissEncounter: () => void;
   completeTravel: () => void;
   initializeGame: (seed?: number) => void;
+  beginCampaign: () => void;
 }
 
-export function gamePhase({world, player, trip}: Pick<SavedGame,'world'|'player'|'trip'>): GamePhase {
+export function gamePhase({world, player, trip, introPending}: Pick<SavedGame,'world'|'player'|'trip'> & {introPending?: boolean}): GamePhase {
   if (trip) return trip.encounter?.phase === 'paused' ? 'encounter' : 'travelling';
   if(world.war?.winner)return 'finished';
   if(isExiled(world,player))return 'exiled';
-  return world.cities.length && isBankrupt(world, player) ? 'bankrupt' : 'planning';
+  return world.cities.length && isBankrupt(world, player) ? 'bankrupt' : introPending ? 'briefing' : 'planning';
 }
 const canPlan = (state: GameState) => gamePhase(state) === 'planning';
 const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v6';
+export const SAVE_KEY = 'wasteland-traders-save-v7';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       world: { seed: 0, tick: 0, cities: [], roads: [], cityStates: {} },
       player: { cityId: '', inv: {} },
-      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {},
+      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: false,
       initializeGame: (seed) => set({
         ...newGame(seed ?? Math.floor(Math.random() * 1000000)),
-        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: { 0: Date.now() },
+        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: true,
       }),
+      beginCampaign: () => {
+        const state = get();
+        if (gamePhase(state) !== 'briefing') return;
+        set({ introPending: false, notebookArrivals: { [state.world.tick]: Date.now() } });
+      },
       doTick: () => {
         const state = get();
         if (!canBarter(state)) return false;
@@ -152,13 +159,13 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: SAVE_KEY,
-      partialize: ({ world, player, mapNotes, trip, notebookArrivals }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals }),
+      partialize: ({ world, player, mapNotes, trip, notebookArrivals, introPending }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals, introPending }),
       merge: (persisted, current) => {
         const saved = persisted as SavedGame | undefined;
         if (!saved?.world?.cities.length || !saved.player || !saved.world.cityStates[saved.player.cityId]) return current;
         return { ...current,
           world: saved.world, player: saved.player, trip: saved.trip ?? null,
-          notebookArrivals: saved.notebookArrivals ?? {},
+          notebookArrivals: saved.notebookArrivals ?? {}, introPending: saved.introPending === true,
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),
           selectedCityId: null, escortOpen: false,
         };
