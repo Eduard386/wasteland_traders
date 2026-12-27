@@ -1,3 +1,4 @@
+import ContractDesk from './ContractDesk';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Player, World } from '../lib/types';
 import { cityName } from '../lib/newsText';
@@ -14,6 +15,7 @@ interface NotebookProps {
   player: Player;
   arrivals?: Record<number, number>;
   radioBlocked?: boolean;
+  contractsLocked?: boolean;
   pageIndex?: number;
   onBack?: () => void;
   onNext?: () => void;
@@ -42,7 +44,7 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
   );
 }
 
-export default function TravelNotebook({ world, player, arrivals, radioBlocked = false, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
+export default function TravelNotebook({ world, player, arrivals, radioBlocked = false, contractsLocked = false, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = useMemo(() => notebookPages(world, player), [world, player]);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
@@ -96,6 +98,7 @@ export default function TravelNotebook({ world, player, arrivals, radioBlocked =
           <article className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
             <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
             {landmark && <p className="journal-landmark">{landmark}</p>}
+            {index===0 && world.war && <ContractDesk world={world} player={player} locked={contractsLocked} />}
             <ul className="journal-notes" key={page.day}>
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />

@@ -1,3 +1,5 @@
+import { initialWar, canEnter } from './war.ts';
+import { settleContracts } from './contracts.ts';
 import { createWorldGraph, getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
@@ -21,8 +23,9 @@ export function newGame(seed: number): { world: World; player: Player } {
     inv[good] = (inv[good] ?? 0) + rng.int(4, 7);
   }
   const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
-  const world = initializeEvents({ seed, tick: 0, cities, roads, cityStates }, cityId);
-  const player = receiveJournalRadio(world, { cityId, inv, reports: [], 
+  const base = { seed, tick: 0, cities, roads, cityStates };
+  const world = initializeEvents({ ...base, war: initialWar(base) }, cityId);
+  const player = receiveJournalRadio(world, { cityId, inv, reports: [], reputation: { north: 0, south: 0 }, contracts: [], 
     journal: [{ day: 0, cityId, kind: 'start', title: '', detail: '' }] });
   return { world, player };
 }
@@ -30,6 +33,7 @@ export function newGame(seed: number): { world: World; player: Player } {
 export function isBankrupt(world: World, player: Player): boolean {
   const inv = player.inv;
   if (rationCount(inv) > 0) return false;
+  if (!canEnter(world, player, player.cityId)) return true;
   const city = world.cityStates[player.cityId];
   if (!city) return !Object.values(inv).some(count => count > 0);
   const stock = stockOf(city);
@@ -41,7 +45,7 @@ export function isBankrupt(world: World, player: Player): boolean {
 
 export function canTrade(world: World, player: Player, give: Inventory, take: Inventory): boolean {
   const city = world.cityStates[player.cityId];
-  if (!city) return false;
+  if (!city || world.war?.winner || !canEnter(world,player,player.cityId)) return false;
   const stock = stockOf(city);
   const valid = (items: Inventory) => Object.entries(items).every(([good, count]) =>
     Object.hasOwn(GOODS, good) && Number.isSafeInteger(count) && count > 0);
@@ -65,10 +69,12 @@ export function barter(world: World, player: Player, give: Inventory, take: Inve
 }
 
 export function rest(world: World, player: Player) {
+  if(world.war?.winner)return null;
   const inv = consumeRations(player.inv, 1, world.seed, world.tick);
   if (!inv) return null;
   const next = advanceWorld(world);
-  return { world: next, player: receiveJournalRadio(next, addJournal({ ...player, inv },
+  const settled=settleContracts(next,{...player,inv});
+  return { world: settled.world, player: receiveJournalRadio(settled.world, addJournal(settled.player,
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
 }
 
@@ -79,7 +85,7 @@ export function journey(world: World, player: Player, target: string, guarded = 
   const road = getRoad(player.cityId, target, world.roads);
   if (!result || !road) return null;
   const failed = result.blockedOn !== undefined;
-  const observed = result.returnedAfterAmbush ? result.player :
+  const observed = result.returnedAfterAmbush || result.denied ? result.player :
     rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed);
   // A first-hand closure is recorded as a travel outcome, even if the
   // observation day was in transit. A successful crossing updates stale intel.
@@ -87,8 +93,9 @@ export function journey(world: World, player: Player, target: string, guarded = 
   const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
   const detail = [
     failed ? `The road to ${cityName(world, target)} was washed out. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
+    result.denied ? `Entry denied in ${cityName(world,target)}. Returned to ${cityName(world,player.cityId)}.` : '',
     result.ambushed ? guarded
-      ? `Ambushed; guards repelled the raiders. No goods stolen. Arrived in ${cityName(world, target)}.`
+      ? `Ambushed; guards repelled the raiders. No goods stolen. ${result.denied?'Returned to':'Arrived in'} ${cityName(world, result.player.cityId)}.`
       : `Ambushed; lost ${manifest(result.stolenItems)}. ${result.returnedAfterAmbush ? 'Returned to' : 'Arrived in'} ${cityName(world, result.player.cityId)}.`
       : '',
   ].filter(Boolean).join(' ');

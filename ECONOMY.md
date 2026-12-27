@@ -14,8 +14,12 @@ self-sufficient goods recover depleted reserves gradually.
 | Hawthorne | Fuel | Medicine |
 | Cottonwood | Water, Food | Spare Parts |
 | Fairview | Food, Medicine | Fuel |
-| Alkali | Fuel | Water |
+| Alkali | Fuel, Ammo | Water |
 | Cedar Junction | Ammo, Medicine | Food |
+| Dunham | Fuel | Medicine |
+| Marlow | Ammo | Water |
+| Brookfield | Food, Water | Fuel |
+| Garrison | Spare Parts, Medicine | Food |
 
 The player learns the settlement identity from the notebook, not a live
 specialty overlay.
@@ -42,7 +46,8 @@ cost, robbery damage and traffic pressure, not for settling barter.
 
 Every city may have one active freight caravan. It carries real goods out of
 its source stock, pays provisions/escort/replacement resources and follows
-actual routes. It can wait, be delayed, lose cargo or fail a contract.
+actual routes entirely within its current faction. A newly hostile leg is
+turned back; a disconnected caravan can return or retarget. It can wait, be delayed, lose cargo or fail a contract.
 A destroyed outfit cannot relaunch until its city can afford replacement.
 Orders use outstanding demand, available reserves and shipments. NPCs do not
 receive free resources or remote market UI advantages, but their logistics
@@ -57,5 +62,39 @@ count. It cannot spend provisions reserved for the trip. The physical hazard
 or learned intelligence never changes the quote. A washout spends supplies
 and any agreed escort fee even when the trader returns.
 
-Bankruptcy occurs when the trader has no provisions and cannot barter for one
-locally. There is no artificial turn limit or implemented victory target.
+## Contracts, reputation and war
+
+The Northern Union initially controls Benton, Mill Creek, Cottonwood, Fairview,
+Dunham and Marlow; the Southern Alliance controls Wells, Hawthorne, Alkali,
+Cedar Junction, Brookfield and Garrison. Both produce all six goods. No neutral
+territory exists; the trader starts independently in a random town with both
+reputations at zero.
+
+A neighboring settlement can post a request for 3–5 units of a genuinely
+needed good when its local specialty surplus can cover the payment. Requests
+expire, may be ignored without penalty, and at most two can be accepted at once.
+Acceptance sets physical reward goods aside. The trader has six game days to
+arrive and deliver the goods into the actual warehouse (capacity applies).
+Delivery pays the reserved goods. The requester gains 10 reputation, or 12
+for a frontline Fuel/Ammo delivery (which costs 5 reputation with its rival).
+Failure or abandonment costs 18 with the requester. If the destination falls
+before the deadline, the order is voided without penalty. Unused escrow returns
+to the warehouse up to its capacity; overflow is discarded. There are no cash
+rewards or fictional strength points.
+
+Each reputation is independent, bounded −100…100. At +30 a faction treats
+the trader as an ally; at −30 or below, as hostile. Hostile gates prevent entry,
+barter and new orders. A trader already inside hostile territory may leave
+for an accessible neighbor; if stranded without a safe adjacent town, the
+campaign ends in exile. Both factions can trust or hate the same trader.
+A hostile reputation cannot currently be repaired through closed gates.
+
+From elapsed day four, factions alternate attack initiatives every two days.
+An open frontier road, sufficient physical goods in the source and nearby
+allied warehouses, and relative readiness determine whether a battle is
+possible and its outcome. Attacks consume the six goods, defenses consume
+available supplies, and captured towns keep their remaining warehouse stock
+and production. Recent captures have a four-day grace period from recapture.
+The campaign ends when one faction owns all twelve towns; the result reflects
+the trader's relationship with the winner. Bankruptcy remains possible when
+no provisions can be acquired. There is no artificial turn limit.

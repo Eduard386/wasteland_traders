@@ -1,3 +1,5 @@
+import { acceptContract, cancelContract, deliverContract } from '../lib/contracts.ts';
+import { isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { World, Player, Inventory } from '../lib/types.ts';
@@ -8,7 +10,7 @@ import { getRoad } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
-export type GamePhase = 'planning' | 'travelling' | 'encounter' | 'bankrupt';
+export type GamePhase = 'planning' | 'travelling' | 'encounter' | 'bankrupt' | 'finished' | 'exiled';
 interface SavedGame {
   world: World;
   player: Player;
@@ -20,6 +22,9 @@ interface GameState extends SavedGame {
   selectedCityId: string | null;
   escortOpen: boolean;
   doTick: () => boolean;
+  acceptOrder: (id: string) => boolean;
+  deliverOrder: (id: string) => boolean;
+  cancelOrder: (id: string) => boolean;
   proposeTrade: (give: Inventory, take: Inventory) => boolean;
   executeTrade: (give: Inventory, take: Inventory) => boolean;
   setEscortOpen: (open: boolean) => void;
@@ -35,6 +40,8 @@ interface GameState extends SavedGame {
 
 export function gamePhase({world, player, trip}: Pick<SavedGame,'world'|'player'|'trip'>): GamePhase {
   if (trip) return trip.encounter?.phase === 'paused' ? 'encounter' : 'travelling';
+  if(world.war?.winner)return 'finished';
+  if(isExiled(world,player))return 'exiled';
   return world.cities.length && isBankrupt(world, player) ? 'bankrupt' : 'planning';
 }
 const canPlan = (state: GameState) => gamePhase(state) === 'planning';
@@ -42,7 +49,7 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v4';
+export const SAVE_KEY = 'wasteland-traders-save-v5';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -60,6 +67,21 @@ export const useGameStore = create<GameState>()(
         if (!next) return false;
         set({ ...next, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
         return true;
+      },
+      acceptOrder: (id) => {
+        const state=get(); if(!canBarter(state))return false;
+        const next=acceptContract(state.world,state.player,id);
+        if(!next)return false; set(next); return true;
+      },
+      deliverOrder: (id) => {
+        const state=get(); if(!canBarter(state))return false;
+        const next=deliverContract(state.world,state.player,id);
+        if(!next)return false; set(next); return true;
+      },
+      cancelOrder: (id) => {
+        const state=get(); if(!canBarter(state))return false;
+        const next=cancelContract(state.world,state.player,id);
+        if(!next)return false; set(next); return true;
       },
       proposeTrade: (give, take) => {
         const state = get();
@@ -102,11 +124,12 @@ export const useGameStore = create<GameState>()(
         const trip: TripPresentation = {
           from: player.cityId, to: toCityId, duration: road.length, departedAt: world.tick,
           ...(result.blockedOn !== undefined ? { blockedOn: result.blockedOn } : {}),
+          ...(result.denied ? { denied: true } : {}),
           ...(result.ambushed ? { encounter: {
-            guarded, returned: result.returnedAfterAmbush,
+            guarded, returned: result.returnedAfterAmbush || !!result.denied,
             phase: 'approaching', stolenItems: result.stolenItems,
           } } : {}),
-          departureWorld: world, departureInventory: player.inv, departureReports: player.reports,
+          departureWorld: world, departureInventory: player.inv, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
         set({ world: result.world, player: result.player, trip, selectedCityId: null, escortOpen: false });

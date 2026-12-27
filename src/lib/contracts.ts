@@ -1,0 +1,123 @@
+import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
+import { createRNG } from './random.ts';
+import { addJournal } from './journal.ts';
+import { dayLabel } from './reportDates.ts';
+import { canEnter, FACTION_NAMES, factionOf, isFront, relation, rival } from './war.ts';
+import { GOODS, type ActiveContract, type ContractOffer, type FactionId, type GoodId, type Player, type World } from './types.ts';
+
+export const MAX_ACTIVE_CONTRACTS=2;
+const failurePenalty=18;
+const clamp=(n:number)=>Math.max(-100,Math.min(100,n));
+const name=(world:World,id:string)=>world.cities.find(c=>c.id===id)?.name??id;
+const note=(world:World,player:Player,detail:string)=>addJournal(player,{day:world.tick,kind:'contract',title:'',detail});
+function changeReputation(world:World,player:Player,faction:FactionId,delta:number):Player {
+  const before=relation(player,faction);
+  let next:Player={...player,reputation:{north:0,south:0,...player.reputation,[faction]:clamp((player.reputation?.[faction]??0)+delta)}};
+  const after=relation(next,faction);
+  if(before!==after)next=note(world,next,after==='hostile'?`${FACTION_NAMES[faction]} now considers you an enemy. Its towns are closed to you.`:after==='trusted'?`${FACTION_NAMES[faction]} now trusts you as an ally.`:`${FACTION_NAMES[faction]} has returned to neutral relations with you.`);
+  return next;
+}
+const urgentNeed=(world:World,cityId:string,good:GoodId)=>{
+  const s=world.cityStates[cityId];
+  const extra=good==='scrap'?s.repairParts??0:good==='water'?s.fireWater??0:good==='medicine'?(s.clinicDemand??0)*3:0;
+  return Math.max(0,4*dailyDemand(cityId,good)+extra+(isFront(world,cityId)&&['ammo','fuel'].includes(good)?3:0)-s.stock[good]);
+};
+export function refreshContracts(world:World):World {
+  const war=world.war;
+  if(!war||war.winner)return world;
+  const offers=war.offers.filter(o=>o.expiresAt>=world.tick&&factionOf(world,o.cityId)===o.faction);
+  const occupied=new Set(offers.map(o=>o.cityId));
+  for(const city of world.cities){
+    if(occupied.has(city.id))continue;
+    const stock=world.cityStates[city.id].stock, faction=factionOf(world,city.id)!;
+    const rng=createRNG(world.seed,world.tick,`contract:${city.id}`);
+    // Each town publishes at most one dated request, funded by a local
+    // production surplus. No RNG can conjure a reward without real stock.
+    if(!rng.bool(.58))continue;
+    const needs=GOOD_IDS.map(g=>({g,need:urgentNeed(world,city.id,g)})).filter(n=>n.need>=2)
+      .sort((a,b)=>b.need-a.need||a.g.localeCompare(b.g));
+    for(const {g,need} of needs){
+      const quantity=Math.min(5,Math.max(3,need+1));
+      const possible=GOOD_IDS.filter(x=>x!==g&&dailyProduction(city.id,x)>dailyDemand(city.id,x)&&stock[x]-6>=quantity+1)
+        .sort((a,b)=>stock[b]-stock[a]||a.localeCompare(b));
+      if(!possible.length)continue;
+      const rewardGood=possible[0], rewardQuantity=Math.min(10,2*quantity+1,stock[rewardGood]-6);
+      const strategic=isFront(world,city.id)&&(g==='fuel'||g==='ammo');
+      offers.push({id:`order:${world.tick}:${city.id}:${g}`,cityId:city.id,faction,good:g,quantity,rewardGood,rewardQuantity,
+        offeredAt:world.tick,expiresAt:world.tick+rng.int(2,5),strategic});
+      break;
+    }
+  }
+  return {...world,war:{...war,offers}};
+}
+
+// Posted slips at the current town's market concern neighboring settlements.
+// Accepting is deliberately explicit; an ignored offer never harms reputation.
+export function availableContracts(world:World,player:Player):ContractOffer[]{
+  if(!world.war||world.war.winner||!canEnter(world,player,player.cityId))return [];
+  const neighbors=world.cities.find(c=>c.id===player.cityId)?.neighbors??[];
+  return world.war.offers.filter(o=>neighbors.includes(o.cityId)&&o.expiresAt>=world.tick&&
+    factionOf(world,o.cityId)===o.faction&&canEnter(world,player,o.cityId)&&
+    !player.contracts?.some(c=>c.cityId===o.cityId)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2)
+    .sort((a,b)=>Number(b.strategic)-Number(a.strategic)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
+}
+export function acceptContract(world:World,player:Player,id:string){
+  if((player.contracts?.length??0)>=MAX_ACTIVE_CONTRACTS)return null;
+  const offer=availableContracts(world,player).find(o=>o.id===id);
+  if(!offer||!world.war)return null;
+  const state=world.cityStates[offer.cityId];
+  const contract:ActiveContract={...offer,acceptedAt:world.tick,dueAt:world.tick+6};
+  // Payment is physically set aside at acceptance; even a later crisis
+  // cannot make a promised reward evaporate.
+  const next={...world,cityStates:{...world.cityStates,[offer.cityId]:withStock(state,{...state.stock,[offer.rewardGood]:state.stock[offer.rewardGood]-offer.rewardQuantity})},
+    war:{...world.war,offers:world.war.offers.filter(o=>o.id!==id)}};
+  const updated=note(world,{...player,contracts:[...(player.contracts??[]),contract]},
+    `Accepted a ${FACTION_NAMES[offer.faction]} delivery to ${name(world,offer.cityId)}: ${GOODS[offer.good]} ×${offer.quantity} by ${dayLabel(contract.dueAt)}.`);
+  return {world:next,player:updated};
+}
+export function canDeliver(world:World,player:Player,contract:ActiveContract){
+  return !world.war?.winner&&world.tick<=contract.dueAt&&contract.cityId===player.cityId&&
+    canEnter(world,player,player.cityId)&&factionOf(world,contract.cityId)===contract.faction&&
+    (player.inv[contract.good]??0)>=contract.quantity&&world.cityStates[contract.cityId].stock[contract.good]+contract.quantity<=WAREHOUSE_CAPACITY;
+}
+export function deliverContract(world:World,player:Player,id:string){
+  const contract=player.contracts?.find(c=>c.id===id);
+  if(!contract||!canDeliver(world,player,contract))return null;
+  const state=world.cityStates[contract.cityId];
+  const inv={...player.inv,[contract.good]:(player.inv[contract.good]??0)-contract.quantity,
+    [contract.rewardGood]:(player.inv[contract.rewardGood]??0)+contract.rewardQuantity};
+  if(!inv[contract.good])delete inv[contract.good];
+  const next={...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.good]:state.stock[contract.good]+contract.quantity})}};
+  let updated:Player=note(world,{...player,inv,contracts:player.contracts!.filter(c=>c.id!==id),completedContracts:(player.completedContracts??0)+1},
+    `Delivered ${GOODS[contract.good]} ×${contract.quantity} to ${name(world,contract.cityId)}. Received ${GOODS[contract.rewardGood]} ×${contract.rewardQuantity}.`);
+  updated=changeReputation(world,updated,contract.faction,contract.strategic?12:10);
+  if(contract.strategic)updated=changeReputation(world,updated,rival(contract.faction),-5);
+  return {world:next,player:updated};
+}
+
+function release(world:World,contract:ActiveContract){
+  const state=world.cityStates[contract.cityId];
+  // The escrow is a separate physical cache. If the warehouse has filled,
+  // unused reward beyond capacity is discarded; never create extra stock.
+  const n=Math.min(contract.rewardQuantity,WAREHOUSE_CAPACITY-state.stock[contract.rewardGood]);
+  return {...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.rewardGood]:state.stock[contract.rewardGood]+n})}};
+}
+function fail(world:World,player:Player,contract:ActiveContract,captured:boolean){
+  const updated=note(world,{...player,contracts:player.contracts!.filter(c=>c.id!==contract.id),
+    failedContracts:(player.failedContracts??0)+Number(!captured)},captured?
+    `The contract in ${name(world,contract.cityId)} was voided after the town changed hands. No blame attached.`:
+    `Failed to deliver ${GOODS[contract.good]} to ${name(world,contract.cityId)}. ${FACTION_NAMES[contract.faction]} has lost confidence in you.`);
+  return {world:release(world,contract),player:captured?updated:changeReputation(world,updated,contract.faction,-failurePenalty)};
+}
+export function cancelContract(world:World,player:Player,id:string){
+  const contract=player.contracts?.find(c=>c.id===id);
+  return contract?fail(world,player,contract,false):null;
+}
+export function settleContracts(world:World,player:Player):{world:World;player:Player}{
+  let result={world,player};
+  for(const c of player.contracts??[]){
+    const captured=world.war?.captures.some(event=>event.cityId===c.cityId&&event.day>c.acceptedAt&&event.day<=c.dueAt)??false;
+    if(captured||world.tick>c.dueAt)result=fail(result.world,result.player,c,captured);
+  }
+  return result;
+}

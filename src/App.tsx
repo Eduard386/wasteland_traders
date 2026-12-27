@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { gamePhase, useGameStore } from './state/store';
 import BarterPanel from './components/BarterPanel';
 import MapScreen from './components/MapScreen';
+import CampaignDialog from './components/CampaignDialog';
 import BankruptcyDialog from './components/BankruptcyDialog';
 import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
@@ -16,22 +17,24 @@ function App() {
   if (!world.cities.length) return <div>Loading...</div>;
   const phase = gamePhase(state);
   const bankrupt = phase === 'bankrupt';
+  const ended = bankrupt || phase === 'finished' || phase === 'exiled';
   const encounter = phase === 'encounter' ? trip?.encounter : undefined;
   return (
     <div className="app">
       <AmbientAudio>
-        <main className="game-desk" key={world.seed} inert={bankrupt || phase === 'encounter'}>
+        <main className="game-desk" key={world.seed} inert={ended || phase === 'encounter'}>
           <div className="planning-desk">
             <section className="game-scene map-pane" aria-label="World map">
               <MapScreen pendingTrade={pendingTrade} />
             </section>
-            <FieldDesk key={trip?.departedAt ?? world.tick} />
+            <FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />
           </div>
           <section className="game-scene barter-pane" aria-label="City barter" inert={escortOpen || phase !== 'planning'}>
             <BarterPanel onDraftChange={setPendingTrade} />
           </section>
         </main>
         {encounter && <RoadEncounterDialog guarded={encounter.guarded} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}
+        {(phase === 'finished' || phase === 'exiled') && <CampaignDialog world={world} player={state.player} exiled={phase === 'exiled'} onNewGame={() => { setPendingTrade(false); initializeGame(); }} />}
         {bankrupt && <BankruptcyDialog onNewGame={() => { setPendingTrade(false); initializeGame(); }} />}
       </AmbientAudio>
     </div>

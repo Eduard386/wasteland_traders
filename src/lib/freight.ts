@@ -1,3 +1,4 @@
+import { sameFaction } from './war.ts';
 import { getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { activeEpidemic, transmitAtArrival } from './epidemic.ts';
@@ -35,7 +36,7 @@ export function freightOrders(world: World): FreightOrder[] {
 // is inferred from the local radio archive and ordinary road risk. Different
 // outfits can rationally choose different paths or make costly mistakes.
 function routeFinder(world: World, closed: RoadClosed) {
-  const ids=world.cities.map(city=>city.id).sort(), roads=world.roads.filter(road=>!closed(road));
+  const ids=world.cities.map(city=>city.id).sort(), roads=world.roads.filter(road=>!closed(road)&&sameFaction(world,road.from,road.to));
   const cache=new Map<string,Map<string,Route>>();
   return (from:string,to:string,style:FreightStyle):Route|undefined=>{
     const key=`${from}:${style}`;
@@ -107,6 +108,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
   const caravans: Caravan[] = [],deliveries: FreightDelivery[] = [];
   const freightLosses: FreightLoss[] = (world.freightLosses ?? []).filter(loss=>loss.tick>=world.tick-2);
   const route=routeFinder(world,closed);
+  const politicalRoute=world.war?routeFinder(world,()=>false):undefined;
   // Snapshot from the preceding freight step is intentionally stale, even
   // when a player has since supplied the destination.
   const orders=world.freightOrders?.orders??freightOrders(world);
@@ -115,6 +117,14 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
     const caravan:Caravan={...original,leg:original.leg&&{...original.leg}};
     const owner=outfits[caravan.origin]??(outfits[caravan.origin]=emptyOutfit());
     const style=freightStyle(world.seed,caravan.origin);
+    // A newly hostile border stops a convoy before the next crossing. Its
+    // real cargo stays on the accessible side and is redirected locally.
+    if(world.war){
+      if(caravan.leg&&!sameFaction(world,caravan.cityId,caravan.leg.to))delete caravan.leg;
+      if(caravan.cityId!==caravan.destination&&(!sameFaction(world,caravan.cityId,caravan.destination)||!politicalRoute!(caravan.cityId,caravan.destination,style))){
+        caravan.destination=caravan.cityId;delete caravan.leg;owner.failedContracts++;
+      }
+    }
     if(caravan.leg){
       if(caravanDelayed(world,caravan,closed)){caravans.push(caravan);continue;}
       if(caravan.leg.remaining===caravan.leg.length){

@@ -15,11 +15,11 @@ function makeWorld(seed = 7) {
   return { seed, tick: 0, cities, roads, cityStates, events: [] };
 }
 
-test('eight settlements, thirteen undirected roads, no bridge isolates a settlement', () => {
+test('twelve settlements, twenty-one undirected roads, no bridge isolates a settlement', () => {
   const { cities, roads } = createWorldGraph();
-  assert.equal(cities.length, 8);
-  assert.equal(roads.length, 13);
-  assert.equal(new Set(roads.map(r => [r.from, r.to].sort().join(':'))).size, 13);
+  assert.equal(cities.length, 12);
+  assert.equal(roads.length, 21);
+  assert.equal(new Set(roads.map(r => [r.from, r.to].sort().join(':'))).size, 21);
   for (const city of cities) {
     assert.ok(city.x > 0 && city.x < 1 && city.y > 0 && city.y < 1);
     assert.ok(city.neighbors.length >= 2);
@@ -35,7 +35,7 @@ test('eight settlements, thirteen undirected roads, no bridge isolates a settlem
       if (visited.has(road.from)) visited.add(road.to);
       if (visited.has(road.to)) visited.add(road.from);
     }
-    assert.equal(visited.size, 8);
+    assert.equal(visited.size, 12);
   }
 });
 

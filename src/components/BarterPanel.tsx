@@ -1,3 +1,4 @@
+import { canEnter } from '../lib/war';
 import { useContext, useEffect } from 'react';
 import { AmbienceContext } from '../context/ambience';
 import { useGameStore } from '../state/store';
@@ -17,6 +18,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
   const sound = useContext(AmbienceContext);
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
+  const closed = !canEnter(world,player,player.cityId);
   const stock = currentCityState ? stockOf(currentCityState) : null;
   const marketPile = `${world.seed}:market:${player.cityId}`;
   const inventoryPile = `${world.seed}:inventory`;
@@ -32,7 +34,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
   const renderMarketItems = () => {
     return GOOD_IDS.map(goodId => {
       const remaining = (stock?.[goodId] ?? 0) - (takeItems[goodId] ?? 0);
-      const disabled = !canBuyItem(goodId, 1);
+      const disabled = closed || !canBuyItem(goodId, 1);
       return (
         <GoodItem key={goodId} goodId={goodId} count={remaining} pile={marketPile}
           isMarket isLimitReached={disabled}
@@ -47,7 +49,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
     .map(([id, count]) => {
       const goodId = id as GoodId;
       const full = (stock?.[goodId] ?? 0) + (giveItems[goodId] ?? 0) >= WAREHOUSE_CAPACITY;
-      const disabled = !canSellItem(goodId, 1);
+      const disabled = closed || !canSellItem(goodId, 1);
       return (
         <GoodItem key={goodId} goodId={goodId} count={count} pile={inventoryPile}
           isLimitReached={disabled} statusLabel={full ? 'Storage full' : takeItems[goodId] ? 'Already taking this good' : undefined}
@@ -106,6 +108,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
           {/* Market Goods (Top Row) */}
           <div className="market-section">
             <h3>Market Goods</h3>
+            {closed && <p className="market-specialty">Hostile faction — market closed to you. Seek safe passage.</p>}
             <div className="items-row">
               {renderMarketItems()}
             </div>

@@ -45,6 +45,10 @@ export interface Player {
   inv: Inventory;
   reports?: RadioReport[]; // intercepted, dated observations
   journal?: JournalEntry[];
+  reputation?: Record<FactionId, number>;
+  contracts?: ActiveContract[];
+  completedContracts?: number;
+  failedContracts?: number;
 
 }
 
@@ -162,6 +166,39 @@ export interface FreightLoss {
   tick: number;
 }
 
+export type FactionId = 'north' | 'south';
+export interface Capture {
+  day: number;
+  cityId: string;
+  from: FactionId;
+  to: FactionId;
+}
+export interface ContractOffer {
+  id: string;
+  cityId: string;
+  faction: FactionId;
+  good: GoodId;
+  quantity: number;
+  rewardGood: GoodId;
+  rewardQuantity: number;
+  offeredAt: number;
+  expiresAt: number;
+  strategic: boolean;
+}
+export interface ActiveContract extends ContractOffer {
+  acceptedAt: number;
+  dueAt: number;
+}
+export interface WarState {
+  owners: Record<string, FactionId>;
+  nextAttack: FactionId;
+  nextBattleAt: number;
+  captures: Capture[];
+  offers: ContractOffer[];
+  winner?: FactionId;
+  lastBattle?: { day: number; attacker: FactionId; source: string; target: string; captured: boolean; spent: { cityId: string; goods: Inventory }[] };
+}
+
 // Мир демо
 export interface World {
   seed: number;
@@ -177,6 +214,7 @@ export interface World {
   freightOutfits?: Record<string, FreightOutfit>;
   freightOrders?: { day: number; orders: FreightOrder[] };
   freightExpenses?: FreightExpense[]; // actual resources spent this day
+  war?: WarState;
   roadActivity?: Record<string, { trips: number; cargoValue: number }>; // recent physical movements
 }
 
@@ -203,6 +241,7 @@ export type RadioReport =
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'harvest'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string; routine?: true })
+  | (RadioObservation & { kind: 'capture'; cityId: string; faction: FactionId })
   | CaravanSighting
   | MarketRumor
   | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId });
@@ -218,7 +257,7 @@ export interface JournalEntry {
   cityId?: string; // where the note was made; 
   report?: RadioReport; // immutable observation, ready for future audio playback
   localObservation?: true; // first-hand crisis detail fixed on the reception day
-  kind: 'start' | 'wait' | 'travel' | 'radio';
+  kind: 'start' | 'wait' | 'travel' | 'radio' | 'contract';
   title: string;
   detail: string;
 }

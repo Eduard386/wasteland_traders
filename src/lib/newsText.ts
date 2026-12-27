@@ -1,4 +1,5 @@
 // Presentation is a pure function of historical observations and city names.
+import { FACTION_NAMES } from './war.ts';
 import { GOODS, type GoodId, type MarketRumor, type RadioReport, type World } from './types.ts';
 import { marketRumorLabel } from './marketRumors.ts';
 import { dayLabel } from './reportDates.ts';
@@ -59,6 +60,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'fire') return r.change === 'started'
     ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `A warehouse fire in ${name(r.cityId)} is destroying ${r.goods.map(g => GOODS[g]).join(' and ')}. Water is urgently needed; exports of affected goods have stopped.` }
     : { title: `Fire extinguished · ${name(r.cityId)}`, detail: `The warehouse fire in ${name(r.cityId)} is out. Lost supplies still need to be replaced.` };
+  if (r.kind === 'capture') return { title: `Town captured · ${name(r.cityId)}`, detail: `The ${FACTION_NAMES[r.faction]} has taken ${name(r.cityId)}.` };
   const road = `${name(r.from)} — ${name(r.to)}`;
   const between = `between ${name(r.from)} and ${name(r.to)}`;
   if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,

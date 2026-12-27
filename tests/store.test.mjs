@@ -18,7 +18,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   const store = useGameStore;
   store.getState().initializeGame(123);
   const initial = store.getState();
-  store.setState({ world: { ...initial.world, roads: initial.world.roads.map(r => ({ ...r, risk: 1 })) },
+  store.setState({ world: { ...initial.world, events: [], roads: initial.world.roads.map(r => ({ ...r, risk: 1 })) },
     player: { ...initial.player, inv: { water: 3, food: 2, ammo: 8 } }, escortOpen: false });
   assert.equal(store.getState().startTravel('bottle_cap_canyon'), true);
   const resolved = store.getState();
@@ -74,7 +74,8 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.deepEqual(arrived.journal.slice(0, resolved.player.journal.length), resolved.player.journal);
   const received = arrived.journal.slice(resolved.player.journal.length);
   assert.ok(received.length > 0);
-  assert.ok(received.every(e => e.report && e.report.day === 2 && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
+  assert.ok(received.every(e => e.report && e.report.day <= 2 && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
+  assert.ok(received.filter(e=>e.report.day<e.day).every(e=>['drought','epidemic','fire','breakdown','harvest','patrol','raiders','washout','capture'].includes(e.report.kind)));
   assert.equal(new Set(arrived.reports.map(r => r.id)).size, arrived.reports.length);
   assert.equal(gamePhase(store.getState()), 'planning');
   assert.equal(unreadReports(resolved.world, arrived).length,0);
@@ -248,11 +249,11 @@ test('return and guarded encounter phases persist without rerolling or double pa
   const store=useGameStore;
   for (const guarded of [false,true]) {
     let fixture;
-    for (let seed=0;seed<100;seed++) {
+    for (let seed=0;seed<512;seed++) {
       store.getState().initializeGame(seed);
       const {world,player}=store.getState();
       if(player.cityId!=='rust_town') continue;
-      const dangerous={...world,roads:world.roads.map(r=>({...r,risk:1}))};
+      const dangerous={...world,events:[],roads:world.roads.map(r=>({...r,risk:1}))};
       const ready={...player,inv:{food:10,ammo:7,scrap:5}};
       const result=resolveTrip(dangerous,ready,'metal_hill',guarded);
       if(result?.ambushed && (guarded || result.returnedAfterAmbush)){
@@ -290,7 +291,7 @@ test('return and guarded encounter phases persist without rerolling or double pa
   }
 });
 
-test('new games start in all eight settlements; the selected start and its journal survive reload', async () => {
+test('new games start in all twelve settlements; the selected start and its journal survive reload', async () => {
   const {newGame} = await import('../src/lib/playerRules.ts');
   const counts = new Map();
   for(let seed=0;seed<256;seed++) {
@@ -304,8 +305,8 @@ test('new games start in all eight settlements; the selected start and its journ
     assert.equal(player.inv.water,3);
     assert.equal(player.inv.food,3);
   }
-  assert.equal(counts.size,8);
-  assert.ok([...counts.values()].every(count=>count>=16&&count<=48),JSON.stringify([...counts]));
+  assert.equal(counts.size,12);
+  assert.ok([...counts.values()].every(count=>count>=8&&count<=38),JSON.stringify([...counts]));
   assert.deepEqual(newGame(42),newGame(42));
   const store=useGameStore;
   store.getState().initializeGame(0);

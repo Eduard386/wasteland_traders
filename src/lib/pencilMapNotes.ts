@@ -61,10 +61,11 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
     const label=NOTE_LABELS[note.kind];
     const mid=xy(drawing.points[2],width,height);
     const before=xy(drawing.points[1],width,height),after=xy(drawing.points[3],width,height);
-    const dx=after.x-before.x,dy=after.y-before.y,len=Math.hypot(dx,dy)||1;
     const siblings=MAP_NOTE_KINDS.filter(kind=>notes.some(n=>n.roadId===note.roadId&&n.kind===kind));
     const offset=(siblings.indexOf(note.kind)-(siblings.length-1)/2)*8;
-    const target={x:mid.x+dx/len*offset,y:mid.y+dy/len*offset};
+    const end=offset<0?before:after, dx=end.x-mid.x,dy=end.y-mid.y,len=Math.hypot(dx,dy)||1;
+    const distance=Math.min(Math.abs(offset),len*.9);
+    const target={x:mid.x+dx/len*distance,y:mid.y+dy/len*distance};
     const textWidth=Math.ceil(label.length*fontSize*.48);
     const w=textWidth+10,h=fontSize+9;
     let best: {rect:Rect;start:Point;score:number}|undefined;

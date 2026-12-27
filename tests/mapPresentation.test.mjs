@@ -219,3 +219,37 @@ test('new map notes write one letter at a time, then draw the arrow; restored no
     assert.doesNotMatch(erased,/is-writing|pencil-letter/);
   }finally{await vite.close();}
 });
+
+test('campaign atlas distinguishes territorial ownership and hostility and preserves the vertical tabletop',async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:App}=await vite.ssrLoadModule('/src/App.tsx');
+    const {useGameStore}=await vite.ssrLoadModule('/src/state/store.ts');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const {world,player}=newGame(123);
+    const snapshot=useGameStore.getInitialState();
+    const cityId='iron_wells',offer={id:'test-order',cityId,faction:'south',good:'food',quantity:3,rewardGood:'water',rewardQuantity:5,offeredAt:0,expiresAt:4,strategic:false};
+    world.war.offers=[offer];
+    world.cityStates[cityId].stock.water=20;
+    Object.assign(snapshot,{world,player:{...player,cityId:'metal_hill',inv:{food:8},reputation:{north:30,south:0}},selectedCityId:cityId});
+    const neutral=renderToStaticMarkup(createElement(App));
+    assert.equal((neutral.match(/class="map-marker"/g)??[]).length,12);
+    assert.match(neutral,/data-faction="north" data-relation="trusted"/);
+    assert.match(neutral,/data-faction="south" data-relation="neutral"/);
+    assert.match(neutral,/aria-label="Faction territories and relations"/);
+    assert.match(neutral,/Delivery requests/);
+    assert.match(neutral,/>Accept delivery<\/button>/);
+    assert.match(neutral,/Food ×3 needed. Payment: Water ×5/);
+    snapshot.player={...snapshot.player,reputation:{north:30,south:-30}};
+    const hostile=renderToStaticMarkup(createElement(App));
+    assert.match(hostile,/data-faction="south" data-relation="hostile"/);
+    assert.match(hostile,/Hostile faction — entry denied/);
+    assert.match(hostile,/class="btn travel-btn" disabled/);
+    assert.doesNotMatch(hostile,/>Accept delivery<\/button>/);
+    snapshot.world={...world,war:{...world.war,winner:'north',owners:Object.fromEntries(world.cities.map(c=>[c.id,'north']))}};
+    const won=renderToStaticMarkup(createElement(App));
+    assert.match(won,/Northern Union prevails/);
+    assert.match(won,/finished as a trusted ally/);
+    assert.match(won,/>New Game<\/button>/);
+  }finally{await vite.close();}
+});

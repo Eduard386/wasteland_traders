@@ -1,3 +1,5 @@
+import { canEnter } from './war.ts';
+import { settleContracts } from './contracts.ts';
 import { getRoad } from './graph.ts';
 import { estimatedRoadRisk } from './intelligence.ts';
 import { roadRisk, guardedRisk, activeRaid } from './roadThreat.ts';
@@ -40,7 +42,7 @@ export interface GuardQuote { items: Inventory; value: number; risk: number; ung
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
-  if (!road || !market) return null;
+  if (!road || !market || world.war?.winner || !canEnter(world,player,target)) return null;
   const cargo = consumeRations(player.inv, travelSupplyCost(player.inv, road.length), world.seed, world.tick);
   if (!cargo) return null;
   const risk = estimatedRoadRisk(player, road);
@@ -76,7 +78,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
 
 export interface TripResult {
   world: World; player: Player; stolenItems: Inventory; ambushed: boolean;
-  returnedAfterAmbush: boolean; blockedOn?: number; guardPayment: Inventory;
+  returnedAfterAmbush: boolean; blockedOn?: number; denied?: boolean; guardPayment: Inventory;
 }
 
 // Risk is per attempt, not per day; every outcome advances the same scheduled
@@ -84,7 +86,7 @@ export interface TripResult {
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
-  if (!road || !market || !world.cityStates[target]) return null;
+  if (!road || !market || !world.cityStates[target] || world.war?.winner || !canEnter(world,player,target)) return null;
   const inv = consumeRations(player.inv, travelSupplyCost(player.inv, road.length), world.seed, world.tick);
   if (!inv) return null;
   let guardPayment: Inventory = {};
@@ -138,10 +140,15 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
       if (!inv[good]) delete inv[good];
     }
   }
-  const destination = blockedOn !== undefined || returnedAfterAmbush ? player.cityId : target;
+  const provisional=blockedOn!==undefined||returnedAfterAmbush?player.cityId:target;
+  const settled=settleContracts(nextWorld,{...player,inv,cityId:provisional});
+  const denied=provisional===target&&!canEnter(settled.world,settled.player,target);
+  const destination = denied ? player.cityId : provisional;
+  if(denied&&settled.player.journal)settled.player={...settled.player,journal:settled.player.journal.map((entry,i)=>i>=(player.journal?.length??0)&&entry.day===nextWorld.tick?{...entry,cityId:destination}:entry)};
   return {
-    world: nextWorld,
-    player: { ...player, cityId: destination, inv },
+    world: settled.world,
+    player: { ...settled.player, cityId: destination },
+    ...(denied?{denied:true}:{}),
     stolenItems, ambushed, returnedAfterAmbush, blockedOn, guardPayment,
   };
 }

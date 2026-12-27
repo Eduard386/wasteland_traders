@@ -3,7 +3,35 @@
 The intended advantage of prudence is resilience, not guaranteed wealth.
 A profitable repeated trade loop should not be an indefinitely safe strategy.
 
-## Reproduce
+## Twelve-town campaign (current)
+
+```sh
+node scripts/simulate-war.mjs 64 120 0
+node scripts/simulate-war.mjs 64 120 1000
+```
+
+These independent diagnostics let the war and NPC economy run without player
+intervention. At 120 elapsed days:
+
+| Seeds | Northern wins | Southern wins | Still contested | Median completed elapsed days | Median captures / recaptures |
+|---|---:|---:|---:|---:|---:|
+| 0–63 | 30 | 27 | 7 | 58 | 18 / 9 |
+| 1000–1063 | 23 | 30 | 11 | 68 | 20 / 11 |
+
+Neither side appears to dominate across these samples; this is not proof of
+exact equality. Completion is not guaranteed by a deadline. Both effects of
+deliberate player deliveries on campaign success and real-time session length
+still need testing. Contracts and battles use actual goods, not a separate
+strength currency.
+
+## Historical eight-town survival baseline
+
+The following results predate the faction campaign and are archived solely
+as a reference for previous tuning; the new graph, terminal conditions and
+logistics make them non-comparable. Re-run the strategy suite before using
+these numbers as current balance evidence.
+
+### Reproduce the strategy harness
 
 ```sh
 node scripts/simulate-players.mjs 40 66 0 8

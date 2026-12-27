@@ -8,7 +8,8 @@ export const portraitPoint = (city: Point): Point => ({ x: 1 - city.y, y: city.x
 export function roadPoints(from: Point, to: Point, road: Road): Point[] {
   const dx = to.x - from.x, dy = to.y - from.y;
   const length = Math.hypot(dx, dy);
-  const bend = (road.length > 1 ? .025 : .012) * (road.from.localeCompare(road.to) < 0 ? 1 : -1);
+  const bypass = Math.abs(dx)<.12 && Math.abs(dy)>.25;
+  const bend = bypass ? Math.sign(dy)*((from.x+to.x)/2<.5?.15:-.15) : (road.length > 1 ? .025 : .012) * (road.from.localeCompare(road.to) < 0 ? 1 : -1);
   const at = (t: number, offset = 0) => ({ x: from.x + dx*t - dy/length*offset, y: from.y + dy*t + dx/length*offset });
   return [from, at(.27, bend*.7), at(.5, bend), at(.75, bend*.45), to];
 }

@@ -136,3 +136,15 @@
   .journal-landmark { font-size: 15px; }
   .journal-navigation { min-height: 43px; padding-block: 0; }
 }
+
+.contract-desk { margin:0 0 var(--line); line-height:1.27; font-size:15px; }
+.contract-desk h4 { margin:0 0 5px; color:#63462f; font:700 16px 'Alegreya',Georgia,serif; }
+.contract-slip { padding:7px 8px; margin:0 0 8px; border-left:3px solid var(--faction-ink,#9a825b); background:#f6ebced9; box-shadow:0 1px 2px #70573432; display:flex; flex-direction:column; gap:3px; }
+.contract-slip strong { color:var(--faction-ink,#705734); font-size:14px; }
+.contract-slip small { color:#6d513a; font: 12px/1.3 system-ui,sans-serif; }
+.contract-actions { display:flex; gap:5px; flex-wrap:wrap; margin-top:3px; }
+.contract-actions button { border:1px solid #927754; background:#d9c39a; color:#443522; cursor:pointer; padding:4px 8px; border-radius:3px; font:600 12px/1.3 system-ui,sans-serif; }
+.contract-actions button:disabled { opacity:.45;cursor:default; }
+.contract-actions .abandon-order { background:transparent;color:#85513a; }
+
+.more-contracts summary { cursor:pointer;color:#63513a;font-weight:600;margin-bottom:6px; }

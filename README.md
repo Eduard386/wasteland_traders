@@ -3,6 +3,10 @@
 A single-player post-nuclear barter and survival game played on a wooden table.
 The atlas, notebook and market are always present. Trade physical goods, read
 local handwritten news, listen to delayed road broadcasts, annotate roads with handwritten pencil arrows, and choose when to travel or hire escorts.
+Twelve settlements belong to two rival factions. Their economies and frontier
+change through physical stock, freight and war. Accept delivery contracts for
+real goods, earn or lose trust independently with each side, and survive until
+one faction controls the entire atlas. Hostile settlements refuse entry.
 There are no visible prices, risk percentages, live NPC positions or remote
 inventory counts.
 

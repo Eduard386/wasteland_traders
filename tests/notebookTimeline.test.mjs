@@ -60,6 +60,8 @@ test('bundled voice bank covers every road, direction, incident variant, good an
   const { journalReportText } = await import('../src/lib/newsText.ts');
   const { radioVoiceParts, radioDayWords, RADIO_DATE_PHRASES } = await import('../src/lib/radioVoice.ts');
   const { RADIO_VOICE_BANK } = await import('../src/lib/radioVoiceBank.ts');
+  const { RADIO_WAR_BANK } = await import('../src/lib/radioWarBank.ts');
+  const bank = {...RADIO_VOICE_BANK,...RADIO_WAR_BANK};
   const { stat } = await import('node:fs/promises');
   const world={...createWorldGraph(),tick:9};
   for(const road of world.roads){
@@ -77,7 +79,7 @@ test('bundled voice bank covers every road, direction, incident variant, good an
           const message=journalReportText(world,report,day);
           const parts=radioVoiceParts(message);
           assert.ok(parts.length>=2,message);
-          assert.ok(parts.every(part=>RADIO_VOICE_BANK[part]?.[1]>0),message);
+          assert.ok(parts.every(part=>bank[part]?.[1]>0),message);
           if(day===9)assert.deepEqual(parts.slice(0,2),['Report from Day','four']);
         }
       }

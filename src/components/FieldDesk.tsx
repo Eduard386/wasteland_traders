@@ -6,7 +6,7 @@ import TravelNotebook from './TravelNotebook';
 import { AmbienceContext } from '../context/ambience';
 import './FieldDesk.css';
 
-export default function FieldDesk() {
+export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) {
   const state = useGameStore();
   const { world, player } = deskView(state.world, state.player, state.trip);
   const [pageIndex, setPageIndex] = useState(0);
@@ -22,7 +22,7 @@ export default function FieldDesk() {
   return (
     <aside className="field-desk" aria-label="Travel journal">
       <TravelNotebook world={world} player={player} pageIndex={pageIndex}
-        arrivals={state.notebookArrivals} radioBlocked={gamePhase(state) === 'encounter' || gamePhase(state) === 'bankrupt'}
+        arrivals={state.notebookArrivals} radioBlocked={gamePhase(state) !== 'planning' && gamePhase(state) !== 'travelling'} contractsLocked={pendingTrade || gamePhase(state)!=='planning' || state.escortOpen}
         onBack={() => turnPage(1)} onNext={() => turnPage(-1)}
         footerControl={
           <button type="button" className="sound-btn" aria-pressed={sound.enabled}

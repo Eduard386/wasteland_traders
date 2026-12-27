@@ -23,17 +23,17 @@ function assertNoOverlap(result,width,height){
 test('four distinct handwritten entries on every individual road fan toward its midpoint without overlapping labels',()=>{
   for(const drawing of drawings){
     const notes=notesFor(drawing);
-    const result=layoutPencilNotes(drawings,notes,graph.cities,315,550);
+    const result=layoutPencilNotes(drawings,notes,graph.cities,315,680);
     assert.equal(result.length,4);
     assert.equal(new Set(result.map(n=>`${n.target.x}:${n.target.y}`)).size,4);
-    assertNoOverlap(result,315,550);
+    assertNoOverlap(result,315,680);
   }
 });
-test('all 52 personal annotations fit on narrow and wide scrollable maps, with deterministic placement',()=>{
+test('all personal annotations fit on narrow and wide scrollable maps, with deterministic placement',()=>{
   const notes=drawings.flatMap(notesFor),height=annotationMinHeight(notes.length);
   for(const width of [315,450,650]){
     const result=layoutPencilNotes(drawings,notes,graph.cities,width,height);
-    assert.equal(result.length,52);
+    assert.equal(result.length,notes.length);
     assertNoOverlap(result,width,height);
     assert.deepEqual(layoutPencilNotes(drawings,notes,graph.cities,width,height),result);
   }

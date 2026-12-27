@@ -8,11 +8,14 @@ The game has no server and makes no network requests for simulation data.
 ## Ownership boundaries
 
 - `src/lib/playerRules.ts`: new game, legitimate barter, rest, bankruptcy,
-  journey orchestration. Both UI and headless players use these rules.
+  journey orchestration and terminal campaign/exile checks. Both UI and headless players use these rules.
 - `src/lib/markets.ts`: warehouse stocks, production/demand, per-unit price
   and basket quote. No saved market-price projection.
 - `src/lib/worldEvents.ts`: one deterministic daily update. Industry,
   epidemics, fires, harvest, freight and road activity have separate modules.
+- `src/lib/war.ts`: territorial ownership, independent relations, physical
+  supply expenditure, frontier battles and conquest. `contracts.ts`: funded
+  requests, escrow, delivery/deadline/capture settlement and reputation.
 - `src/lib/travel.ts`: provisions, escort tender, physical trip and theft.
 - `src/lib/roadThreat.ts`: real shared road hazard; `values.ts` uses the
   same stock-based price rule for cargo valuation and escort fees.
@@ -23,15 +26,17 @@ The game has no server and makes no network requests for simulation data.
   `notebookTimeline.ts`: deterministic real-time reveal schedule.
 - `src/state/store.ts`: Zustand transaction/controller layer, persistent
   world/player/personal map notes/committed trip/notebook arrival timestamps.
-  Phase derives from the trip
-  or bankruptcy. Selection and escort dialog are ephemeral.
+  Phase derives from the trip, campaign result, exile or bankruptcy. Selection and escort dialog are ephemeral.
 - `src/lib/tripPresentation.ts`: frozen departure view and path geometry.
   A journey updates real state exactly once before its animation; dismissal
   and completion only reveal the precomputed outcome and receive arrival news.
 - `App.tsx`: tabletop composition and modal layer. `BarterPanel` + `useTradeDraft`
   handle the offer. Each commodity has one photographic card face and
   retains its deterministic individual tilt; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
-  `mapGeometry` and `JourneyMarker` handle marking and travel. Pencil notes
+  `mapGeometry` and `JourneyMarker` handle marking and travel. Twelve towns
+  occupy two narrow vertical columns on the atlas; faction colors convey
+  ownership and hostility. `ContractDesk` handles delivery slips on today’s
+  notebook page; `CampaignDialog` renders conquest or exile. Pencil notes
   are player-authored, with collision-aware label placement; click a road
   to add or erase one of the four note types. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
@@ -44,7 +49,8 @@ The game has no server and makes no network requests for simulation data.
   spoken from a composable number bank. Radio playback is independent of
   ambient audio and sound effects. After road names or report wording change,
   record new timed phrase takes and pack with `python3 scripts/pack-radio-bank.py <manifest.json>`
-  (NumPy and FFmpeg); tests reject uncovered report variants.
+  (NumPy and FFmpeg); use `--war` for the independent capture phrase bank.
+  Tests reject uncovered report variants.
 - `scripts/player-strategies.mjs`: headless strategy policies use shared legal
   actions, current market, public topology and recorded notebook observations.
   Their estimates are not hidden simulation state. Headless policies assume
@@ -52,8 +58,8 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v4 namespace resets older entries
-with the obsolete Scrap display name. The internal commodity key remains
+Only the current schema is supported. The v5 namespace resets older entries
+for territorial ownership, contracts, escrow and reputation. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
 must not reroll an encounter, duplicate payment, progress time, or rewrite

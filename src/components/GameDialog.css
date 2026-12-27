@@ -31,3 +31,6 @@
 }
 .bankruptcy-dialog .new-game-btn:hover { background: #514b3b; }
 .bankruptcy-dialog .new-game-btn:focus-visible { outline: 1px solid #e0c9a5; outline-offset: 3px; }
+.campaign-cargo { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:12px 0; }
+.campaign-cargo span { display:flex; align-items:center; gap:4px; }
+.campaign-cargo img { width:32px; height:50px; }

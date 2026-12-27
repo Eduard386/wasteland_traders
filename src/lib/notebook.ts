@@ -3,7 +3,7 @@ import type { JournalEntry, Player, RadioReport, World } from './types.ts';
 import { journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
 function isRoadThreat(report: RadioReport): boolean {
-  return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout';
+  return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
 }
 export interface NotebookItem {
   key: string;
@@ -87,6 +87,7 @@ export function notebookPages(world: Pick<World, 'tick'>, player: Player): Noteb
 export function noteText(entry: JournalEntry): string {
   if (entry.kind === 'start') return '';
   if (entry.kind === 'travel') {
+    if (entry.detail.startsWith('Entry denied')) return entry.detail;
     if (entry.detail.startsWith('The road to ') && entry.detail.includes(' was washed out.')) return entry.detail;
     return entry.detail.match(/Ambushed; .*\.$/)?.[0] ?? '';
   }

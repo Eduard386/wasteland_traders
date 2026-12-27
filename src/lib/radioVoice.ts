@@ -1,5 +1,6 @@
 // Recorded English speech is assembled from short reusable phrases. Keeping
 // the dated report as the source of truth keeps spoken information accurate.
+import { FACTION_NAMES } from './war.ts';
 import { createWorldGraph } from './graph.ts';
 
 const graph = createWorldGraph();
@@ -44,6 +45,11 @@ export function radioDayWords(day: string): string[] {
 export function radioVoiceParts(text: string): string[] {
   const date = text.match(/^Report from Day (\d+): /)?.[1];
   const body = text.replace(/^Report from Day \d+: /, '');
+  const captured = Object.values(FACTION_NAMES).map(name=>`The ${name} has taken`).find(prefix=>body.startsWith(`${prefix} `));
+  if(captured){
+    const city=body.slice(captured.length+1).replace(/\.$/,'');
+    return [...(date?['Report from Day',...radioDayWords(date)]:[]),captured,city];
+  }
   const split = body.indexOf(' between ');
   if (split < 0) return [];
   const prefix = body.slice(0, split);

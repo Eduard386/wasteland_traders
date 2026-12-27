@@ -22,6 +22,11 @@ export function publishRadio(world: World): World {
       reports.set(id, report);
     }
   }
+  for (const capture of world.war?.captures ?? []) {
+    if (capture.day < world.tick-RETENTION_DAYS) continue;
+    const id=`capture:${capture.day}:${capture.cityId}`;
+    reports.set(id,{id,day:capture.day,availableAt:capture.day,kind:'capture',cityId:capture.cityId,faction:capture.to});
+  }
   // Departure observations are deliberately incomplete. On one fixed roll per
   // leg, a local watcher announces the direction and type, never the quantity.
   // Same-day reception keeps even one-day roads useful; no live tracking.

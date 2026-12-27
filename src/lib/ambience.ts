@@ -15,8 +15,12 @@ export const SETTLEMENTS: Record<string, Settlement> = {
   ash_depot: { landmark: 'Salvaged refinery tanks and fuel stores; medicine is imported', track: 'industry' },
   dusty_oasis: { landmark: 'Irrigated crops around the desert springs; pumps need spare parts', track: 'oasis' },
   bottle_cap_canyon: { landmark: 'Sheltered farms and a canyon clinic, both dependent on fuel', track: 'oasis' },
-  salt_flats: { landmark: 'Fuel recovery station on the salt plain, reliant on imported water', track: 'wind' },
+  salt_flats: { landmark: 'Fuel recovery and ammunition workshops on the salt plain; water is imported', track: 'wind' },
   cinder_crossing: { landmark: 'Armorer workshops and a field clinic; workers need food', track: 'industry' },
+  dunham: { landmark: 'Fuel distilleries in abandoned depots; medicine is imported', track: 'industry' },
+  marlow: { landmark: 'Ammunition workshops; water comes from other settlements', track: 'industry' },
+  brookfield: { landmark: 'Irrigated farms and water pumps, reliant on imported fuel', track: 'oasis' },
+  garrison: { landmark: 'Repair yards and a clinic; workers need imported food', track: 'industry' },
 };
 
 export function ambienceScene(world: World, cityId: string, inSettlement: boolean) {

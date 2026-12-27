@@ -29,6 +29,7 @@ export function receiveJournalRadio(world: World, player: Player): Player {
   const bulletin = local.filter(report => report.day === world.tick);
   const journalReports = (player.journal ?? []).flatMap(entry => entry.report ? [entry.report] : []);
   const recorded = new Set(journalReports.map(report => report.id));
+  for(const report of local)if(report.kind==='capture'&&report.day<world.tick&&!recorded.has(report.id))bulletin.push(report);
   const localPlayer = { ...player, reports: local };
   const journalPlayer = { ...player, reports: journalReports };
   for (const road of world.roads) {

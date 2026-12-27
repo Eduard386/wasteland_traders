@@ -5,6 +5,7 @@ import { barter, canTrade, isBankrupt, journey, newGame, rest } from '../src/lib
 import { rationCount, quoteGuards, travelSupplyCost } from '../src/lib/travel.ts';
 import { estimatedRoadRisk, lastWashoutReport, notebookKnowledge, latestThreatReport } from '../src/lib/intelligence.ts';
 import { createRNG } from '../src/lib/random.ts';
+import { canEnter, isExiled } from '../src/lib/war.ts';
 import { receiveJournalRadio } from '../src/lib/journal.ts';
 const FOOD = ['food','water'];
 const COMMERCIAL = GOOD_IDS.filter(g=>!FOOD.includes(g));
@@ -190,10 +191,12 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     paidProvisions=0, actualRaidTrips=0, patrolledTrips=0, knownDangerTrips=0, knownClosedTrips=0;
   while(state.world.tick<horizon) {
     let {world,player}=state;
+    if(world.war?.winner){end='war-finished';break;}
+    if(isExiled(world,player)){end='exiled';break;}
     if(isBankrupt(world,player)){end='bankruptcy';break;}
     const rng=createRNG(seed,world.tick,'policy:'+strategy);
     memory[player.cityId]={stock:{...stockOf(world.cityStates[player.cityId])},day:world.tick};
-    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&r.length<=horizon-world.tick);
+    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&r.length<=horizon-world.tick&&canEnter(world,player,side(r,player.cityId)));
     let choice,guarded=false;
     if(strategy==='random'){
       const candidates=[...roads].sort((a,b)=>a.length-b.length);
@@ -260,10 +263,12 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     for(const event of state.world.events??[])if(event.kind==='raiders'&&!seen.has(event.id)){seen.add(event.id);metrics.raids++;}
     for(const city of Object.values(state.world.cityStates))for(const good of GOOD_IDS){metrics.slots++;if(stockOf(city)[good]===0)metrics.emptySlots++;}
   }
-  if(isBankrupt(state.world,state.player))end='bankruptcy';
+  if(state.world.war?.winner)end='war-finished';
+  else if(isExiled(state.world,state.player))end='exiled';
+  else if(isBankrupt(state.world,state.player))end='bankruptcy';
   metrics.days=state.world.tick;
   metrics.reports=state.player.reports?.length??0;
-  return {seed,strategy,end,alive:end==='horizon',startWorth,worth:meanWorth(state.player.inv),rations:rationCount(state.player.inv),...metrics,snapshots,visited:visited.size,
+  return {seed,strategy,end,alive:end==='horizon'||end==='war-finished',startWorth,worth:meanWorth(state.player.inv),rations:rationCount(state.player.inv),...metrics,snapshots,visited:visited.size,
     reserveSum,concentrationSum,commercialTrips,varietySum,robberies,lossEpisodes,paidProvisions,actualRaidTrips,patrolledTrips,knownDangerTrips,knownClosedTrips};
 }
 

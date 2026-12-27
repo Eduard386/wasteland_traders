@@ -1,3 +1,5 @@
+import { advanceWar } from './war.ts';
+import { refreshContracts } from './contracts.ts';
 import { createRNG } from './random.ts';
 import { activityKey, decayTraffic, raidPressure, raidRouteWeight, raidSpawnChance, weightedChoice } from './roadActivity.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
@@ -108,10 +110,11 @@ export function initializeEvents(world: World, startingCityId?: string): World {
   };
   const patrol = createRoutinePatrol(started, startingCityId);
   if (patrol) started.events!.push(patrol);
-  return publishRadio(publishMarketRumors(advanceFreight(started, road => isRoadClosed(started, road))));
+  return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(started, road => isRoadClosed(started, road)))));
 }
 
 export function advanceWorld(world: World, options: { harvest?: boolean } = {}): World {
+  if (world.war?.winner) return world;
   const tick = world.tick + 1;
   let nextWorld = decayTraffic({ ...ensureEconomy(world), tick });
   // Keep ended events for one day so the player sees a closing report.
@@ -154,5 +157,6 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
   }
   if (options.harvest !== false) nextWorld = advanceHarvest(nextWorld);
-  return publishRadio(publishMarketRumors(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road))));
+  nextWorld = advanceWar(nextWorld, road => isRoadClosed(nextWorld, road));
+  return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)))));
 }

@@ -19,8 +19,12 @@ export const ECONOMIES: Record<string, CityEconomy> = {
   ash_depot: { produces: ['fuel'], needs: ['medicine'] },
   dusty_oasis: { produces: ['water', 'food'], needs: ['scrap'] },
   bottle_cap_canyon: { produces: ['food', 'medicine'], needs: ['fuel'] },
-  salt_flats: { produces: ['fuel'], needs: ['water'] },
+  salt_flats: { produces: ['fuel', 'ammo'], needs: ['water'] },
   cinder_crossing: { produces: ['ammo', 'medicine'], needs: ['food'] },
+  dunham: { produces: ['fuel'], needs: ['medicine'] },
+  marlow: { produces: ['ammo'], needs: ['water'] },
+  brookfield: { produces: ['food', 'water'], needs: ['fuel'] },
+  garrison: { produces: ['scrap', 'medicine'], needs: ['food'] },
 };
 export function dailyDemand(cityId: string, good: GoodId): number {
   return ECONOMIES[cityId]?.needs.includes(good) ? 2 : 1;

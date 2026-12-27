@@ -9,6 +9,7 @@ export function touchesCity(road: Pick<Road, 'from' | 'to'>, cityId: string): bo
 }
 
 export function inRadioRange(world: World, cityId: string, report: RadioReport): boolean {
+  if (report.kind === 'capture') return true;
   if ('from' in report) return touchesCity(report, cityId) && !!getRoad(report.from, report.to, world.roads);
   return report.cityId === cityId || !!getRoad(cityId, report.cityId, world.roads);
 }

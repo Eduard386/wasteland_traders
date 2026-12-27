@@ -1,3 +1,4 @@
+import { canEnter, factionOf, FACTIONS, FACTION_NAMES, relation, ownsCount, sameFaction } from '../lib/war';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type GoodId } from '../lib/types';
@@ -127,7 +128,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   }, [traveling, trip, tripDrawing, completeTravel, pauseEncounter]);
   const selected = world.cities.find(city => city.id === selectedId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
-  const canTravel = !!route && rationCount(player.inv) >= travelSupplyCost(player.inv, route.length);
+  const refused = !!selected && !canEnter(world,player,selected.id);
+  const canTravel = !!route && !refused && rationCount(player.inv) >= travelSupplyCost(player.inv, route.length);
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
   const selectCity = (id: string) => {
     if (traveling) return;
@@ -139,7 +141,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   return (
     <div className="map-screen">
       <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map" onScroll={closeMenu}>
-        <div ref={canvasRef} className="world-map" style={{minHeight:annotationMinHeight(mapNotes.length + erasing.length)}}
+        <div ref={canvasRef} className="world-map" style={{minHeight:Math.max(world.war?680:490,annotationMinHeight(mapNotes.length + erasing.length))}}
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
           <svg ref={roadsRef} className={`map-roads${traveling?' travelling':''}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
             {drawings.map(({road, id, points, label}) => {
@@ -147,7 +149,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
               const path = roadPath(points);
               return <g key={id} className={`road-group${menu?.roadId===id?' menu-open':''}`}>
                 <path d={path} className="map-road-outline" vectorEffect="non-scaling-stroke" aria-hidden="true" />
-                <path d={path} className={`map-road ${isNear ? 'nearby' : ''} ${route === road ? 'selected' : ''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
+                <path d={path} className={`map-road ${isNear ? 'nearby' : ''} ${route === road ? 'selected' : ''}${!sameFaction(world,road.from,road.to)?' frontier':''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
                 <path d={path} className="road-hit" vectorEffect="non-scaling-stroke" data-road-id={id}
                   tabIndex={traveling ? -1 : 0} role="button" aria-label={`Mark road ${label}`} aria-haspopup="dialog" aria-expanded={menu?.roadId===id}
                   onClick={e=>openMenu(id,e.clientX,e.clientY)}
@@ -167,12 +169,15 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             const isCurrent = city.id === player.cityId;
             const isHere = isCurrent && !traveling;
             const isSelected = city.id === selectedId;
+            const faction = factionOf(world,city.id);
+            const standing = faction ? relation(player,faction) : undefined;
             return (
               <button type="button" key={city.id}
                 className={`map-city ${isHere ? 'current' : isCurrent ? 'departure' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
+                data-faction={faction} data-relation={standing}
                 style={{ left: `${point.x*100}%`, top: `${point.y*100}%` }}
                 onClick={() => selectCity(city.id)} disabled={traveling}
-                aria-label={city.name + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '')}
+                aria-label={city.name + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '') + (faction ? `, ${FACTION_NAMES[faction]}, ${standing}` : '')}
                 aria-current={isHere ? 'location' : undefined}
                 aria-pressed={isSelected}>
                 <span className="map-marker" aria-hidden="true" />
@@ -186,6 +191,11 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         </div>
       </div>
       <section className="map-footer">
+        {world.war && <div className="faction-legend" aria-label="Faction territories and relations">
+          {FACTIONS.map(f=><div key={f} className="faction-status" data-faction={f} data-relation={relation(player,f)}>
+            <i aria-hidden="true"/><span>{FACTION_NAMES[f]} <b>{ownsCount(world,f)}</b></span><small>{relation(player,f)==='hostile'?'Hostile':relation(player,f)==='trusted'?'Allied':'Neutral'}</small>
+          </div>)}
+        </div>}
         <div className="map-route-info" aria-live="polite">
           {traveling && trip ? <>
             <strong>{current?.name} → {selected?.name}</strong>
@@ -194,7 +204,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             <strong>{selected.name}</strong>
             {route ? <span>{route.length} {route.length === 1 ? 'day' : 'days'} · {travelSuppliesPerDay(player.inv)} Food or Water per day</span> :
               <span>{selected.id === player.cityId ? 'Current city' : 'No direct road from your city'}</span>}
-            {route && !canTravel && <span className="map-warning">Not enough Food or Water for this road (need {travelSupplyCost(player.inv, route.length)})</span>}
+            {refused && <span className="map-warning">Hostile faction — entry denied.</span>}
+            {route && !canTravel && !refused && <span className="map-warning">Not enough Food or Water for this road (need {travelSupplyCost(player.inv, route.length)})</span>}
             {route && pendingTrade && <span className="map-warning">Finish or clear your barter before departure.</span>}
           </> : <span>Select a settlement to inspect its route.</span>}
         </div>

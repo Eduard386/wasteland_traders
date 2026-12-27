@@ -1,6 +1,7 @@
 # World events and intelligence
 
-Eight settlements and thirteen undirected roads. The graph is public; exact
+Twelve settlements and twenty-one undirected roads, initially split between
+two factions. The graph is public; exact
 remote stocks, active hazards, NPC cargo, arrival times and expiry dates are
 not. Every simulated day advances actual inventory/event/logistics state.
 Seed, day and full random scope make outcomes reproducible without sharing
@@ -35,14 +36,14 @@ These numbers are tuning parameters, not displayed in the game.
    changes physical events or quotes.
 2. Reception is automatic on town entry or a day of waiting. City news is
    within the current settlement and its direct neighbors; road news requires
-   an incident road. NPC sighting gives direction and type, not quantity.
+   an incident road. Capture bulletins are received globally. NPC sighting gives direction and type, not quantity.
 3. Notebook records routine news only on its observation day; a relevant
-   previously unheard road threat or neighboring ongoing crisis can be noted
+   previously unheard capture, road threat or neighboring ongoing crisis can be noted
    later on the original dated archive page, never on the current page.
    Superseded starts are not caught up. First-hand city crisis observations
    contain actual treatment/repair/containment details at reception.
 4. Each observation day has a flat chronological list within two channels:
-   road warnings, raids on freight, patrols and washout/reopening reports
+   captures, road warnings, raids on freight, patrols and washout/reopening reports
    arrive as playable radio recordings before ordinary written news. There
    are no headings by city or road. Ordinary reports are written letter by
    letter, with graphite sound that pauses at punctuation. The first note starts ten real seconds
@@ -62,6 +63,7 @@ Market broadcasts sample genuine stock-quote categories after world update:
 shortage, abundance and easing. A city samples at most once per two days,
 normally with a 70% chance; transitions outrank reminders, and simultaneous
 opposite extremes may both appear. No price, exact quantity or forecast is
-published. The public player map shows no generated event markers; only
+published. The public player map shows no generated hazard markers; faction ownership, hostile status and the front
+are public. Road hazards have only
 manually drawn pencil annotations, which do not affect the simulation. The physical
 simulation can change before a report is heard.

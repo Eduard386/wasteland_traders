@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { radioVoiceParts } from '../lib/radioVoice';
+import { RADIO_WAR_BANK } from '../lib/radioWarBank';
 import { RADIO_VOICE_BANK } from '../lib/radioVoiceBank';
 
 export interface RadioPlayback {
@@ -94,8 +95,8 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     stop();
     setFailed(null);
     const parts = radioVoiceParts(text);
-    const clips = parts.map(part => RADIO_VOICE_BANK[part]);
-    if (!clips.length || clips.some(clip => !clip)) { setFailed(key); return; }
+    const clips = parts.map(part => ({ part, clip: RADIO_VOICE_BANK[part] ?? RADIO_WAR_BANK[part], war: !RADIO_VOICE_BANK[part] }));
+    if (!clips.length || clips.some(c => !c.clip)) { setFailed(key); return; }
 
     let context: AudioContext;
     try { context = new AudioContext(); }
@@ -117,17 +118,17 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     void (async () => {
       try {
         await context.resume();
-        const [bytes, staticBytes] = await Promise.all([loadRecording('radio-voice-neural-v2.mp3'), loadRecording('radio-static.mp3')]);
+        const [bytes, staticBytes, warBytes] = await Promise.all([loadRecording('radio-voice-neural-v2.mp3'), loadRecording('radio-static.mp3'), clips.some(c=>c.war)?loadRecording('radio-war.mp3'):Promise.resolve(null)]);
         if (current.current !== session) return;
-        const [audio, staticAudio] = await Promise.all([context.decodeAudioData(bytes.slice(0)), context.decodeAudioData(staticBytes.slice(0))]);
+        const [audio, staticAudio, warAudio] = await Promise.all([context.decodeAudioData(bytes.slice(0)), context.decodeAudioData(staticBytes.slice(0)), warBytes?context.decodeAudioData(warBytes.slice(0)):Promise.resolve(null)]);
         if (current.current !== session) return;
         clearTimeout(timeout);
         const starts = context.currentTime + .06;
         let when = starts + .42;
         const channel = voiceChannel(context);
-        for (const [offset, duration] of clips) {
+        for (const {clip:[offset,duration],war} of clips) {
           const source = context.createBufferSource();
-          source.buffer = audio;
+          source.buffer = war?warAudio:audio;
           source.connect(channel);
           source.start(when, offset, duration);
           when += duration + .025;

@@ -16,17 +16,20 @@ export interface TripPresentation {
   duration: number;
   departedAt: number;
   blockedOn?: number;
+  denied?: boolean;
   encounter?: RoadEncounter;
   departureWorld: World;
   departureInventory: Inventory;
   departureReports: Player['reports'];
+  departureReputation?: Player['reputation'];
+  departureContracts?: Player['contracts'];
 }
 
 export function deskView(world: World, player: Player, trip?: TripPresentation | null) {
   if (!trip) return { world, player };
   return {
     world: trip.departureWorld,
-    player: { ...player, cityId: trip.from, inv: trip.departureInventory, reports: trip.departureReports },
+    player: { ...player, cityId: trip.from, inv: trip.departureInventory, reports: trip.departureReports, reputation: trip.departureReputation, contracts: trip.departureContracts },
   };
 }
 
@@ -37,10 +40,10 @@ export type MapPoint = { x: number; y: number };
 
 // Follow the original road's vertices (in either direction), including a
 // round trip to a washout instead of falsely showing arrival at the target.
-export function journeyPosition(points: MapPoint[], reversed: boolean, progress: number, trip: Pick<TripPresentation,'departedAt'|'duration'|'blockedOn'|'encounter'>): MapPoint {
+export function journeyPosition(points: MapPoint[], reversed: boolean, progress: number, trip: Pick<TripPresentation,'departedAt'|'duration'|'blockedOn'|'encounter'|'denied'>): MapPoint {
   const path = reversed ? [...points].reverse() : points;
   const p = Math.max(0, Math.min(1, progress));
-  const fraction = trip.encounter ? (trip.encounter.returned ? Math.min(p, 1-p) : p) : trip.blockedOn === undefined ? p :
+  const fraction = trip.encounter ? (trip.encounter.returned ? Math.min(p, 1-p) : p) : trip.denied ? (p<.5?p*2:(1-p)*2)*.96 : trip.blockedOn === undefined ? p :
     Math.min(.88, Math.max(.23, (trip.blockedOn - trip.departedAt + .5) / trip.duration)) * (p < .5 ? p * 2 : (1-p)*2);
   const lengths = path.slice(1).map((point,i)=>Math.hypot(point.x-path[i].x, point.y-path[i].y));
   let remaining = lengths.reduce((sum,length)=>sum+length,0) * fraction;
