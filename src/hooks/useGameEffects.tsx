@@ -9,11 +9,16 @@ export function useGameEffects(enabled: boolean) {
   const tradeSuccess = useRef<HTMLAudioElement>(null);
   const ambushRobbed = useRef<HTMLAudioElement>(null);
   const ambushGuarded = useRef<HTMLAudioElement>(null);
+  const mapPencil = useRef<HTMLAudioElement>(null);
+  const mapEraser = useRef<HTMLAudioElement>(null);
   const effects = useMemo(() => ({ 'page-turn': pageTurn, 'item-select': itemSelect, 'trade-success': tradeSuccess,
-    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded }), []);
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser }), []);
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
-  const activeEffect = useRef<AudioBufferSourceNode | null>(null);
+  // Map Foley and ordinary UI sounds use independent channels: making an
+  // offer must not cut short a two-second erasure.
+  const activeEffects = useRef(new Map<string, AudioBufferSourceNode>());
+  const channel = (effect: GameEffect) => effect.startsWith('map-') ? effect : 'ui';
   const prepareEffects = useCallback(() => {
     // Unlock on the first user gesture. Decode once, before journal clicks;
     // don't wait for an asynchronous decode in the page-turn handler.
@@ -39,16 +44,21 @@ export function useGameEffects(enabled: boolean) {
     } catch { /* HTMLAudioElement remains available as fallback. */ }
   }, [effects]);
   const stopEffects = () => {
-    activeEffect.current?.stop();
-    activeEffect.current = null;
+    activeEffects.current.forEach(source => source.stop());
+    activeEffects.current.clear();
     Object.values(effects).forEach(ref => ref.current?.pause());
   };
   const playEffect = (effect: GameEffect) => {
     if (!enabled || document.hidden) return;
     const audio = effects[effect].current;
     if (!audio) return;
-    stopEffects();
-    const volume = effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : 1;
+    const effectChannel = channel(effect);
+    activeEffects.current.get(effectChannel)?.stop();
+    activeEffects.current.delete(effectChannel);
+    for (const [key, ref] of Object.entries(effects)) {
+      if (channel(key as GameEffect) === effectChannel) ref.current?.pause();
+    }
+    const volume = effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : 1;
     const context = effectContext.current;
     const buffer = effectBuffers.current.get(effect);
     if (context?.state === 'running' && buffer) {
@@ -57,9 +67,9 @@ export function useGameEffects(enabled: boolean) {
       source.buffer = buffer;
       gain.gain.value = volume;
       source.connect(gain).connect(context.destination);
-      activeEffect.current = source;
+      activeEffects.current.set(effectChannel, source);
       source.onended = () => {
-        if (activeEffect.current === source) activeEffect.current = null;
+        if (activeEffects.current.get(effectChannel) === source) activeEffects.current.delete(effectChannel);
         source.disconnect();
         gain.disconnect();
       };
@@ -72,22 +82,25 @@ export function useGameEffects(enabled: boolean) {
     void audio.play().catch(() => {});
   };
   useEffect(() => {
+    const sources = activeEffects.current;
     const stopIfHidden = () => {
       if (document.hidden) {
-        activeEffect.current?.stop();
-        activeEffect.current = null;
+        sources.forEach(source => source.stop());
+        sources.clear();
         pageTurn.current?.pause();
         itemSelect.current?.pause();
         tradeSuccess.current?.pause();
         ambushRobbed.current?.pause();
         ambushGuarded.current?.pause();
+        mapPencil.current?.pause();
+        mapEraser.current?.pause();
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
     return () => {
       document.removeEventListener('visibilitychange', stopIfHidden);
-      activeEffect.current?.stop();
-      activeEffect.current = null;
+      sources.forEach(source => source.stop());
+      sources.clear();
       void effectContext.current?.close().catch(() => {});
       effectContext.current = null;
     };
@@ -99,6 +112,8 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={tradeSuccess} src={getAssetPath('barter/trade-deal.mp3')} preload="auto" />
     <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3')} preload="auto" />
     <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3')} preload="auto" />
+    <audio ref={mapPencil} src={getAssetPath('notebook/map-pencil.mp3')} preload="auto" />
+    <audio ref={mapEraser} src={getAssetPath('notebook/map-eraser.mp3')} preload="auto" />
   </>;
   return { prepareEffects, stopEffects, playEffect, audioElements };
 }

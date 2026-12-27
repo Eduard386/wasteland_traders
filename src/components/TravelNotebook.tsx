@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Player, World } from '../lib/types';
 import { cityName } from '../lib/newsText';
 import { notebookItems, notebookPages, type NotebookItem } from '../lib/notebook';
-import { notebookTimeline, revealedNotes } from '../lib/notebookTimeline';
+import { isNotebookWriting, notebookTimeline, revealedNotes } from '../lib/notebookTimeline';
 import { dayLabel } from '../lib/reportDates';
 import { SETTLEMENTS } from '../lib/ambience';
+import { AmbienceContext } from '../context/ambience';
+import { useWritingSound } from '../hooks/useWritingSound';
 import { useRadioPlayback, type RadioPlayback } from '../hooks/useRadioPlayback';
 
 interface NotebookProps {
@@ -54,6 +56,8 @@ export default function TravelNotebook({ world, player, arrivals, radioBlocked =
   const [now, setNow] = useState(Date.now);
   const revealed = revealedNotes(timeline, now);
   const radio = useRadioPlayback(page.day, radioBlocked);
+  const sound = useContext(AmbienceContext);
+  const writingAudio = useWritingSound(sound.enabled && !radioBlocked && !radio.active && index === 0 && isNotebookWriting(timeline, now));
 
   useEffect(() => {
     const update = () => setNow(Date.now());
@@ -81,6 +85,7 @@ export default function TravelNotebook({ world, player, arrivals, radioBlocked =
 
   return (
     <div className="journal-layout">
+      {writingAudio}
       <section ref={entries} className="field-entries" tabIndex={0} aria-label="Journey entries"
         onScroll={event => {
           const sheet = event.currentTarget;

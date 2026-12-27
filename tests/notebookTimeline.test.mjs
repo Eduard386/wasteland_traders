@@ -88,6 +88,22 @@ test('bundled voice bank covers every road, direction, incident variant, good an
   assert.deepEqual(radioDayWords('101'),['one','hundred','one']);
   assert.deepEqual(radioDayWords('100042'),['one','hundred','thousand','forty','two']);
   assert.ok(radioDayWords('9007199254740991').every(part=>RADIO_VOICE_BANK[part]?.[1]>0));
-  const mp3=await stat(new URL('../public/assets/notebook/radio-voice-dated.mp3',import.meta.url));
+  const mp3=await stat(new URL('../public/assets/notebook/radio-voice-neural.mp3',import.meta.url));
   assert.ok(mp3.size>100_000);
+  for (const asset of ['radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
+    assert.ok((await stat(new URL('../public/assets/notebook/'+asset,import.meta.url))).size>1000,asset);
+  }
+});
+
+test('writing sound follows actual letter strokes, remains silent at punctuation and radio', async () => {
+  const { isNotebookWriting } = await import('../src/lib/notebookTimeline.ts');
+  const queue = notebookTimeline([text, radio], 0);
+  assert.equal(isNotebookWriting(queue, 9_999), false);
+  assert.equal(isNotebookWriting(queue, 10_000), true);
+  assert.equal(isNotebookWriting(queue, 10_036), true);
+  assert.equal(isNotebookWriting(queue, 10_072), false);
+  assert.equal(isNotebookWriting(queue, 10_222), true);
+  assert.equal(isNotebookWriting(queue, queue[0].endsAt - 1), false);
+  assert.equal(isNotebookWriting(queue, queue[1].startsAt), false);
+  assert.equal(isNotebookWriting(notebookTimeline([text], -Infinity), 0), false);
 });

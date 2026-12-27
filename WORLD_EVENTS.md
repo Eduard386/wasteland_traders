@@ -45,10 +45,10 @@ These numbers are tuning parameters, not displayed in the game.
    road warnings, raids on freight, patrols and washout/reopening reports
    arrive as playable radio recordings before ordinary written news. There
    are no headings by city or road. Ordinary reports are written letter by
-   letter, pausing at punctuation. The first note starts ten real seconds
+   letter, with graphite sound that pauses at punctuation. The first note starts ten real seconds
    after arrival/rest; subsequent notes start at least ten seconds apart
    and never interrupt unfinished writing. The audio tracks are on-demand
-   English speech from an offline voice bank with radio static. No text or
+   AI-recorded English speech from an offline voice bank with receiver noise and squelch. No text or
    duplicate date caption accompanies the tracks: the original date of a late
    report is spoken in the audio itself. An intentional click can play a track
    even when background sounds are muted. A failed track can be retried.

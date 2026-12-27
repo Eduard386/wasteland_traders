@@ -40,6 +40,13 @@ export function revealedNotes(timeline: readonly ScheduledNote[], now: number): 
   return visible;
 }
 
+// Graphite is audible only during actual letter strokes, not punctuation
+// pauses, empty intervals, radio messages or already completed pages.
+export function isNotebookWriting(timeline: readonly ScheduledNote[], now: number): boolean {
+  return timeline.some(note => note.kind === 'text' && now >= note.startsAt && now < note.endsAt &&
+    note.lettersAt.some(time => now >= time && now < time + LETTER_MS));
+}
+
 // Keep one timestamp per retained day, including today's empty page. Earlier
 // pages keep their original wall-clock schedule across navigation and reload.
 export function markNotebookArrival(previous: Record<number, number>, day: number, retainedDays: readonly number[], now: number): Record<number, number> {

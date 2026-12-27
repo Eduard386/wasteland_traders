@@ -10,40 +10,63 @@ export interface RadioPlayback {
   toggle: (key: string, text: string) => void;
 }
 
-let bank: Promise<ArrayBuffer> | undefined;
-function loadBank() {
-  bank ??= fetch(`${import.meta.env.BASE_URL}assets/notebook/radio-voice-dated.mp3`)
-    .then(response => {
-      if (!response.ok) throw new Error('Radio voice asset unavailable');
-      return response.arrayBuffer();
-    }).catch(error => {
-      bank = undefined;
-      throw error;
-    });
-  return bank;
+const assets = new Map<string, Promise<ArrayBuffer>>();
+function loadRecording(name: string) {
+  let recording = assets.get(name);
+  if (!recording) {
+    recording = fetch(`${import.meta.env.BASE_URL}assets/notebook/${name}`)
+      .then(response => {
+        if (!response.ok) throw new Error('Radio audio unavailable');
+        return response.arrayBuffer();
+      }).catch(error => { assets.delete(name); throw error; });
+    assets.set(name, recording);
+  }
+  return recording;
 }
 
-// Band-limited, irregular interference plays continuously beneath the voice.
-function radioStatic(context: AudioContext, starts: number, ends: number) {
-  const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) {
-    const t = i / context.sampleRate;
-    const crackle = Math.sin(t * 27) > .94 || Math.sin(t * 43) > .98;
-    data[i] = (Math.random() * 2 - 1) * (crackle ? .7 : .12);
-  }
+// The recorded receiver noise has a real opening squelch, steady interference
+// and closure. Loop only the quiet center, never the opening/closing clicks.
+function radioStatic(context: AudioContext, buffer: AudioBuffer, starts: number, ends: number) {
+  const slice = (when: number, offset: number, duration: number, volume: number) => {
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    const gain = context.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(context.destination);
+    source.start(when, offset, duration);
+    return source;
+  };
+  slice(starts, 0, .52, .7);
   const noise = context.createBufferSource();
   noise.buffer = buffer;
   noise.loop = true;
-  const filter = context.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.value = 1900;
-  filter.Q.value = .8;
+  noise.loopStart = .55;
+  noise.loopEnd = 9.0;
   const gain = context.createGain();
-  gain.gain.value = .18;
-  noise.connect(filter).connect(gain).connect(context.destination);
-  noise.start(starts - .06);
+  gain.gain.setValueAtTime(0, starts+.35);
+  gain.gain.linearRampToValueAtTime(10, starts+.52);
+  gain.gain.setValueAtTime(10, Math.max(starts+.52, ends-.08));
+  gain.gain.linearRampToValueAtTime(0, ends);
+  noise.connect(gain).connect(context.destination);
+  noise.start(starts+.35, .55);
   noise.stop(ends);
+  return slice(ends, 9.05, buffer.duration-9.05, .7);
+}
+
+function voiceChannel(context: AudioContext) {
+  const high = context.createBiquadFilter();
+  high.type = 'highpass';
+  high.frequency.value = 320;
+  const low = context.createBiquadFilter();
+  low.type = 'lowpass';
+  low.frequency.value = 3100;
+  const compressor = context.createDynamicsCompressor();
+  compressor.threshold.value = -23;
+  compressor.ratio.value = 3;
+  compressor.attack.value = .004;
+  compressor.release.value = .08;
+  high.connect(low).connect(compressor).connect(context.destination);
+  return high;
 }
 
 export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback {
@@ -94,24 +117,23 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     void (async () => {
       try {
         await context.resume();
-        const bytes = await loadBank();
+        const [bytes, staticBytes] = await Promise.all([loadRecording('radio-voice-neural.mp3'), loadRecording('radio-static.mp3')]);
         if (current.current !== session) return;
-        const audio = await context.decodeAudioData(bytes.slice(0));
+        const [audio, staticAudio] = await Promise.all([context.decodeAudioData(bytes.slice(0)), context.decodeAudioData(staticBytes.slice(0))]);
         if (current.current !== session) return;
         clearTimeout(timeout);
-        let when = context.currentTime + .12;
-        const starts = when;
-        let last: AudioBufferSourceNode | undefined;
+        const starts = context.currentTime + .06;
+        let when = starts + .42;
+        const channel = voiceChannel(context);
         for (const [offset, duration] of clips) {
           const source = context.createBufferSource();
           source.buffer = audio;
-          source.connect(context.destination);
+          source.connect(channel);
           source.start(when, offset, duration);
-          when += duration + .045;
-          last = source;
+          when += duration + .025;
         }
-        radioStatic(context, starts, when);
-        if (last) last.onended = () => finish();
+        const closing = radioStatic(context, staticAudio, starts, when);
+        closing.onended = () => finish();
         timeout = setTimeout(() => finish(true), (when - context.currentTime + 2) * 1000);
       } catch { finish(true); }
     })();

@@ -156,3 +156,7 @@
   pointer-events: none;
 }
 .map-city:disabled { cursor: default; }
+
+/* The saved annotation is already removed; its exact graphite imprint fades. */
+.pencil-note.is-erasing { animation: erase-pencil-note 2s linear forwards; }
+@keyframes erase-pencil-note { to { opacity: 0; } }

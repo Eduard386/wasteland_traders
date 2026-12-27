@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type GoodId } from '../lib/types';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
 import { deskView } from '../lib/tripPresentation';
-import { roadKey, type MapNoteKind } from '../lib/mapNotes';
+import { roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
 import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
 import { annotationMinHeight, layoutPencilNotes } from '../lib/pencilMapNotes';
+import { AmbienceContext } from '../context/ambience';
 import RoadNoteMenu from './RoadNoteMenu';
 import PencilNotes from './PencilNotes';
 import JourneyMarker from './JourneyMarker';
@@ -18,6 +19,13 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const { escortOpen, setEscortOpen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
   const { world, player } = deskView(state.world, state.player, trip);
   const traveling = !!trip;
+  const sound = useContext(AmbienceContext);
+  const [erasing, setErasing] = useState<{note:MapNote;position:number}[]>([]);
+  const eraseTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const timers = eraseTimers.current;
+    return () => { timers.forEach(clearTimeout); timers.clear(); };
+  }, []);
   const selectedId = trip?.to ?? selectedCityId;
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -48,14 +56,43 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     const from = world.cities.find(c => c.id === road.from), to = world.cities.find(c => c.id === road.to);
     return from && to ? [{ road, id: roadKey(road), points: roadPoints(portraitPoint(from), portraitPoint(to), road), label: `${from.name} — ${to.name}` }] : [];
   }),[world.roads,world.cities]);
-  const pencilNotes=useMemo(()=>layoutPencilNotes(drawings,mapNotes,world.cities,canvasSize.width,canvasSize.height),
-    [drawings,mapNotes,world.cities,canvasSize]);
+  // Keep fading notes in the layout as obstacles until the eraser finishes.
+  // Other labels cannot jump into their space while they are still visible.
+  const visualNotes = useMemo(() => {
+    const notes = [...mapNotes];
+    for (const fading of [...erasing].sort((a,b)=>a.position-b.position)) {
+      notes.splice(fading.position, 0, fading.note);
+    }
+    return notes;
+  }, [mapNotes, erasing]);
+  const pencilNotes=useMemo(()=>layoutPencilNotes(drawings,visualNotes,world.cities,canvasSize.width,canvasSize.height),
+    [drawings,visualNotes,world.cities,canvasSize]); 
+  const isErasing = (note: MapNote) => erasing.some(fading=>fading.note===note);
   const roadLabels=useMemo(()=>new Map(drawings.map(d=>[d.id,d.label])),[drawings]);
   const menuRoad=menu&&drawings.find(d=>d.id===menu.roadId);
   const toggleNote=(kind:MapNoteKind)=>{
     if(!menuRoad||traveling)return;
-    if(mapNotes.some(note=>note.roadId===menuRoad.id&&note.kind===kind))removeNote(kind,menuRoad.id);
-    else placeNote(kind,menuRoad.id);
+    const roadId = menuRoad.id;
+    const key = `${roadId}:${kind}`;
+    if (eraseTimers.current.has(key)) return;
+    if (mapNotes.some(note=>note.roadId===roadId&&note.kind===kind)) {
+      const note = mapNotes.find(note=>note.roadId===roadId&&note.kind===kind);
+      if (note) {
+        const fading = {note, position:visualNotes.indexOf(note)};
+        setErasing(previous => [...previous, fading]);
+        eraseTimers.current.set(key, setTimeout(() => {
+          eraseTimers.current.delete(key);
+          setErasing(previous => previous.filter(entry=>entry!==fading));
+        }, 2000));
+      }
+      // Save the deletion now, while a presentation-only snapshot fades.
+      // Travelling or reloading mid-erasure cannot resurrect the annotation.
+      removeNote(kind,roadId);
+      sound.playEffect('map-eraser');
+    } else {
+      placeNote(kind,roadId);
+      sound.playEffect('map-pencil');
+    }
     closeMenu();
   };
   const openMenu=(roadId:string,x:number,y:number)=>{
@@ -87,7 +124,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   return (
     <div className="map-screen">
       <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map" onScroll={closeMenu}>
-        <div ref={canvasRef} className="world-map" style={{minHeight:annotationMinHeight(mapNotes.length)}}
+        <div ref={canvasRef} className="world-map" style={{minHeight:annotationMinHeight(mapNotes.length + erasing.length)}}
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
           <svg ref={roadsRef} className={`map-roads${traveling?' travelling':''}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
             {drawings.map(({road, id, points, label}) => {
@@ -129,7 +166,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
               </button>
             );
           })}
-          <PencilNotes notes={pencilNotes} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
+          <PencilNotes notes={pencilNotes.filter(pencil=>!isErasing(pencil.note))} erasing={pencilNotes.filter(pencil=>isErasing(pencil.note))} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
           {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={completeTravel} />}
         </div>
       </div>
@@ -167,7 +204,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         </div>}
       </section>
       {!traveling&&menu&&menuRoad&&<RoadNoteMenu label={menuRoad.label} x={menu.x} y={menu.y}
-        kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} onToggle={toggleNote} onClose={closeMenu}/>}
+        kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} erasingKinds={erasing.filter(pencil=>pencil.note.roadId===menuRoad.id).map(pencil=>pencil.note.kind)} onToggle={toggleNote} onClose={closeMenu}/>}
     </div>
   );
 }

@@ -32,15 +32,16 @@ The game has no server and makes no network requests for simulation data.
   handle the offer; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
   `mapGeometry` and `JourneyMarker` handle marking and travel. Pencil notes
   are player-authored, with collision-aware label placement; click a road
-  to add or erase one of the four note types. `FieldDesk` and `TravelNotebook` present notes.
+  to add or erase one of the four note types. Erasure removes the saved mark
+  immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
-  `useRadioPlayback` plays bundled English voice snippets with Web Audio
-  radio static, without a duplicate transcript. Dates of late reports are
+  `useWritingSound` follows the actual typed letters and punctuation pauses.
+  `useRadioPlayback` plays AI-recorded English voice snippets with band-limited
+  speech and recorded receiver squelch/interference, without a duplicate transcript. Dates of late reports are
   spoken from a composable number bank. Radio playback is independent of
-  ambient audio and sound effects. After
-  road names or report wording change, regenerate the voice bank with
-  `node scripts/generate-radio-bank.mjs` (FFmpeg with Flite and libmp3lame);
-  tests reject uncovered report variants.
+  ambient audio and sound effects. After road names or report wording change,
+  record new timed phrase takes and pack with `python3 scripts/pack-radio-bank.py <manifest.json>`
+  (NumPy and FFmpeg); tests reject uncovered report variants.
 - `scripts/player-strategies.mjs`: headless strategy policies use shared legal
   actions, current market, public topology and recorded notebook observations.
   Their estimates are not hidden simulation state. Headless policies assume
