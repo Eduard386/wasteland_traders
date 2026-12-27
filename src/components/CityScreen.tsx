@@ -272,12 +272,10 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
         <div className="city-exchange-area">
           {/* Trade Zones */}
           <div className="trade-zones">
-            <div className="trade-zone-container">
-              <h3 className="trade-zone-title">TAKE</h3>
+            <div className="trade-zone-container" role="group" aria-label="Goods to take">
               {renderTradeZone(takeItems, handleTakeItemClick)}
             </div>
-            <div className="trade-zone-container">
-              <h3 className="trade-zone-title">GIVE</h3>
+            <div className="trade-zone-container" role="group" aria-label="Goods to give">
               {renderTradeZone(giveItems, handleGiveItemClick)}
             </div>
           </div>

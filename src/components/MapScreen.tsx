@@ -4,7 +4,7 @@ import { useGameStore } from '../state/store';
 import { GOODS, type City, type GoodId, type Road } from '../lib/types';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
-import { getGoodImage } from '../utils/assets';
+import { getGoodCard } from '../utils/assets';
 import { deskView, journeyPosition, type TripPresentation } from '../lib/tripPresentation';
 import { dayLabel } from '../lib/reportDates';
 import { MAP_NOTE_KINDS, roadKey, type MapNoteKind } from '../lib/mapNotes';
@@ -283,7 +283,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           {quote ? <>
             <span>Escort payment</span>
             <div className="escort-payment">
-              {Object.entries(quote.items).map(([id,count]) => <span key={id}><img src={getGoodImage(id)} alt={GOODS[id as GoodId]} /> ×{count}</span>)}
+              {Object.entries(quote.items).map(([id,count]) => <span key={id}><img src={getGoodCard(id)} alt={GOODS[id as GoodId]} /> ×{count}</span>)}
             </div>
           </> : <span>Not enough cargo to pay for an escort.</span>}
           <div className="map-actions">

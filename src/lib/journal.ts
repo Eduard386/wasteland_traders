@@ -26,6 +26,9 @@ function journalReportText(world: World, report: RadioReport, receptionDay: numb
 }
 
 export function recordReport(world: World, player: Player, report: RadioReport): Player {
+  // The market in the settlement where the trader stands is visible directly.
+  // Keep received intelligence in player.reports, but do not duplicate it here.
+  if (report.kind === 'market' && report.cityId === player.cityId) return player;
   if ((player.journal ?? []).some(entry => entry.day === world.tick && entry.cityId === player.cityId && entry.report?.id === report.id)) return player;
   return addJournal(player, { day: world.tick, kind: 'radio', title: '',
     detail: journalReportText(world, report, world.tick), report });
@@ -71,6 +74,9 @@ export function journalNewsGroups(world: World, entries: readonly JournalEntry[]
     const report = entry.report;
     if (entry.kind !== 'radio' || !report || report.day > entry.day ||
         (report.day !== entry.day && !isRoadThreat(report))) continue;
+    // Also hide redundant entries in existing saves; use the location of the
+    // dated observation, not the player's current location on a later day.
+    if (report.kind === 'market' && report.cityId === (entry.cityId ?? home)) continue;
     const road = 'from' in report;
     const ids = road ? [report.from, report.to].sort() : [report.cityId];
     const key = (road ? 'road:' : 'city:') + ids.join(':');

@@ -19,14 +19,18 @@ test('the notebook renders a single day and town heading, news then concise acti
       {day:2,cityId,kind:'travel',title:'Cottonwood → Fairview',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'},
       {day:2,cityId,kind:'barter',title:'Barter · Fairview',detail:barter}
     ]};
-    player=recordReport(world,player,{id:'market',day:2,availableAt:2,kind:'market',cityId,good:'medicine',condition:'abundant'});
+    player=recordReport(world,player,{id:'market',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'medicine',condition:'abundant'});
     player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});
     player=recordReport(world,player,{id:'patrol',day:2,availableAt:2,kind:'patrol',from:'metal_hill',to:cityId,change:'started',routine:true});
     player={...player,journal:player.journal.map(entry=>entry.report?.id==='patrol' ? {...entry,detail:entry.detail+' The risk of attack is lower while they remain.'} :
-      entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medicine supplies in Fairview.'} : entry)};
+      entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medicine supplies in Mill Creek.'} : entry)};
+    player={...player,journal:[...player.journal,
+      {day:2,cityId,kind:'radio',title:'',detail:'Local shortage',report:{id:'saved-local',kind:'market',cityId,good:'scrap',condition:'scarce',day:2,availableAt:2}},
+      {day:1,cityId:'dusty_oasis',kind:'radio',title:'',detail:'Local surplus',report:{id:'saved-historical',kind:'market',cityId:'dusty_oasis',good:'water',condition:'abundant',day:1,availableAt:1}},
+    ]};
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.match(html,/Rangers are patrolling the road between Mill Creek and Fairview\./);
-    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain/);
+    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Scrap are limited in Fairview/);
     assert.match(html, /Day 3\. <strong>Fairview<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
     assert.match(html, /<p class="journal-landmark">Sheltered farms and a canyon clinic, both dependent on fuel<\/p>/);
@@ -39,7 +43,7 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs; pumps need scrap<\/p>/);
     assert.match(middle,/aria-label="Back"/);
     assert.match(middle,/aria-label="Next"><span aria-hidden="true">→<\/span>/);
-    assert.doesNotMatch(middle,/Fairview|Benton/);
+    assert.doesNotMatch(middle,/Fairview|Benton|Cottonwood has ample Water/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
     assert.match(oldest,/Day 1\. <strong>Benton<\/strong>\./);
     assert.match(oldest, /<p class="journal-landmark">Scrapyards among the rusted ruins, reliant on imported fuel<\/p>/);
@@ -54,15 +58,15 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.match(controls,/<aside class="field-desk" aria-label="Travel journal">/);
     assert.match(controls,/aria-label="Game sound"/);
     assert.doesNotMatch(controls,/<dialog|>Journal<\/button>|Close journal/);
-    player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId,good:'fuel',condition:'scarce'});
+    player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'fuel',condition:'scarce'});
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.match(withShortage,/Supplies of Fuel are limited in Fairview/);
-    const news1=html.indexOf('Supplies of Medicine are abundant in Fairview.');
+    assert.match(withShortage,/Supplies of Fuel are limited in Mill Creek/);
+    const news1=html.indexOf('Supplies of Medicine are abundant in Mill Creek.');
     const news2=html.indexOf('Flood damage has blocked the road between Mill Creek and Fairview.');
     assert.ok(news1>=0 && news1<news2);
     assert.ok(!html.includes(barter));
     assert.doesNotMatch(oldest,/Exchanged Scrap|<li class="journal-note">/);
-    assert.match(html, /class="journal-group-heading">Fairview<\/h4>/);
+    assert.match(html, /class="journal-group-heading">Mill Creek<\/h4>/);
     assert.match(html, /class="journal-group-heading">Fairview — Mill Creek<\/h4>/);
     for (const pageHtml of [html, middle, withShortage]) {
       const notes = [...pageHtml.matchAll(/<li class="journal-note">(.*?)<\/li>/g)];

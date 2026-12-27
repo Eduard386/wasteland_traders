@@ -4,10 +4,10 @@
   border-bottom: 1px solid #c8b99d24; padding: 3px 0 6px;
 }
 .encounter-losses li:last-child { border-bottom: 0; }
-.encounter-losses img { width: 38px; height: 38px; object-fit: contain; }
+.encounter-losses img { width: 38px; height: 62px; object-fit: contain; }
 .encounter-losses strong { margin-left: auto; font-size: 18px; color: #f8dec5; }
 @media (max-width: 480px) {
   .encounter-losses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
   .encounter-losses li { gap: 6px; font-size: 13px; border: 0; }
-  .encounter-losses img { width: 30px; height: 30px; }
+  .encounter-losses img { width: 30px; height: 49px; }
 }

@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef } from 'react';
 import { AmbienceContext } from '../context/ambience';
 import { GOODS, type GoodId, type Inventory } from '../lib/types';
-import { getGoodImage } from '../utils/assets';
+import { getGoodCard } from '../utils/assets';
 import GameDialog from './GameDialog';
 import './RoadEncounterDialog.css';
 
@@ -30,7 +30,7 @@ export default function RoadEncounterDialog({ guarded, stolenItems, onDismiss }:
           <p>Stolen goods</p>
           <ul className="encounter-losses">
             {stolen.map(([id, count]) => (
-              <li key={id}><img src={getGoodImage(id)} alt="" /><span>{GOODS[id]}</span><strong>×{count}</strong></li>
+              <li key={id}><img src={getGoodCard(id)} alt="" /><span>{GOODS[id]}</span><strong>×{count}</strong></li>
             ))}
           </ul>
         </> : <p>The raiders found nothing left to steal.</p>}

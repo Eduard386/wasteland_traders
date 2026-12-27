@@ -52,8 +52,10 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
     assert.equal((market.match(/class="good-item market[^"]*"/g) ?? []).length, 6);
     assert.doesNotMatch(market, /\bcheap\b|\bexp\b|price-indicator/);
     const exchange = html.slice(middle, bottom);
-    assert.match(exchange, />TAKE<\/h3>/);
-    assert.match(exchange, />GIVE<\/h3>/);
+    assert.match(exchange, /role="group" aria-label="Goods to take"/);
+    assert.match(exchange, /role="group" aria-label="Goods to give"/);
+    assert.equal((exchange.match(/class="trade-zone"/g) ?? []).length, 2);
+    assert.doesNotMatch(exchange, />TAKE<|>GIVE<|trade-zone-title/);
     assert.match(exchange, /aria-label="Barter" disabled=""/);
     assert.match(exchange, /class="handshake-icon"/);
     assert.match(html.slice(bottom), />Your Goods<\/h3>/);

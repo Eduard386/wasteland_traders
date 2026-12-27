@@ -103,6 +103,9 @@ test('the encounter overlay lists stolen goods, or reports a successful escort',
     assert.match(robbed,/aria-label="Close encounter"/);
     assert.match(robbed,/Ammo<\/span><strong>×2/);
     assert.match(robbed,/Food<\/span><strong>×1/);
+    assert.match(robbed,/goods\/cards\/ammo\.webp/);
+    assert.match(robbed,/goods\/cards\/food\.webp/);
+    assert.doesNotMatch(robbed,/goods\/[^/]+\.png/);
     const guarded=renderToStaticMarkup(createElement(RoadEncounterDialog,{guarded:true,stolenItems:{},onDismiss:()=>{}}));
     assert.match(guarded,/Attack repelled!/);
     assert.match(guarded,/Nothing was stolen/);
@@ -151,6 +154,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.equal((html.match(/Scrapyards among the rusted ruins/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
     assert.match(html,/Wait \(1 water or 1 food\)/);
+    assert.match(html,/aria-pressed="true" aria-label="Game sound"[^>]*>Sound on<\/button>/);
     assert.match(html,/class="city-content"/);
     assert.doesNotMatch(html,/city-background|background-image:|Typically produces/);
     assert.match(html,/Market Goods/);
@@ -165,6 +169,8 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     const escort=renderToStaticMarkup(createElement(App));
     assert.match(escort,/Escort payment/);
     assert.match(escort,/class="escort-payment"/);
+    assert.match(escort,/goods\/cards\/[^"]+\.webp/);
+    assert.doesNotMatch(escort,/goods\/[^/]+\.png/);
     assert.match(escort,/Agree &amp; travel/);
     assert.doesNotMatch(escort,/estimated risk|ambush risk|\d+%\s*→/i);
   }finally{await vite.close();}

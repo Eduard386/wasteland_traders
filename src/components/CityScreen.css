@@ -38,9 +38,7 @@
   gap: clamp(8px, 2vw, 24px);
 }
 .city-screen .trade-zone-container { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.city-screen .trade-zone-title { text-transform: uppercase; text-align: center; }
 .city-screen .trade-zone { width: 100%; min-height: var(--card-row-height); }
-.city-screen .trade-zone:empty { border: 1px dashed #d3bc8c87; }
 .city-screen .trade-summary {
   display: flex; align-items: center; flex-direction: column; gap: 4px;
   width: 100%; margin: 0; padding: 0; position: relative;

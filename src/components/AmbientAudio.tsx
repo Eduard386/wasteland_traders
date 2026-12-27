@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AmbienceContext, type GameEffect } from '../context/ambience';
 import { ambienceScene } from '../lib/ambience';
 import { useGameStore } from '../state/store';
@@ -6,7 +6,10 @@ import { getAssetPath } from '../utils/assets';
 
 export default function AmbientAudio({ children }: { children: ReactNode }) {
   const { world, player, currentScreen } = useGameStore();
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(() => {
+    try { return typeof window === 'undefined' || window.localStorage.getItem('wasteland-sound') !== 'off'; }
+    catch { return true; }
+  });
   const [error, setError] = useState(false);
   const base = useRef<HTMLAudioElement>(null);
   const overlay = useRef<HTMLAudioElement>(null);
@@ -17,13 +20,13 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const tradeSuccess = useRef<HTMLAudioElement>(null);
   const ambushRobbed = useRef<HTMLAudioElement>(null);
   const ambushGuarded = useRef<HTMLAudioElement>(null);
-  const effects = { 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect, 'trade-success': tradeSuccess,
-    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded };
+  const effects = useMemo(() => ({ 'page-turn': pageTurn, 'book-close': bookClose, 'book-open': bookOpen, 'item-select': itemSelect, 'trade-success': tradeSuccess,
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded }), []);
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   const activeEffect = useRef<AudioBufferSourceNode | null>(null);
-  const prepareEffects = () => {
-    // Unlock on the actual Sound on click. Decode once, before journal clicks;
+  const prepareEffects = useCallback(() => {
+    // Unlock on the first user gesture. Decode once, before journal clicks;
     // don't wait for an asynchronous decode in the page-turn handler.
     try {
       let context = effectContext.current;
@@ -45,7 +48,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
       }
       void context.resume().catch(() => {});
     } catch { /* HTMLAudioElement remains available as fallback. */ }
-  };
+  }, [effects]);
   const stopEffects = () => {
     activeEffect.current?.stop();
     activeEffect.current = null;
@@ -85,6 +88,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
 
   const toggle = () => {
     setError(false);
+    try { window.localStorage.setItem('wasteland-sound', enabled ? 'off' : 'on'); } catch { /* In private mode the preference may not be writable. */ }
     if (enabled) {
       base.current?.pause();
       overlay.current?.pause();
@@ -119,23 +123,36 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
       ambient.volume = volume;
       localFire.volume = .28;
       const failed = (e: unknown) => {
-        if (cancelled || (e instanceof DOMException && e.name === 'AbortError')) return;
+        if (cancelled || (e instanceof DOMException && (e.name === 'AbortError' || e.name === 'NotAllowedError'))) return;
         pause();
         setEnabled(false);
         setError(true);
       };
-      void ambient.play().catch(failed);
-      if (overlaySrc) void localFire.play().catch(failed);
-      else localFire.pause();
+      if (ambient.paused) void ambient.play().catch(failed);
+      if (overlaySrc) {
+        if (localFire.paused) void localFire.play().catch(failed);
+      } else localFire.pause();
+    };
+    // Browsers may block sound until an ordinary click/keypress. Keep the
+    // preference enabled and retry inside that gesture, without a separate
+    // Sound on click. Capture runs before the card's own click sound handler.
+    const unlock = () => {
+      if (!enabled || document.hidden) return;
+      if (effectContext.current?.state !== 'running') prepareEffects();
+      play();
     };
     play();
+    document.addEventListener('click', unlock, true);
+    document.addEventListener('keydown', unlock, true);
     document.addEventListener('visibilitychange', play);
     return () => {
       cancelled = true;
       pause();
+      document.removeEventListener('click', unlock, true);
+      document.removeEventListener('keydown', unlock, true);
       document.removeEventListener('visibilitychange', play);
     };
-  }, [enabled, baseSrc, overlaySrc, volume]);
+  }, [enabled, baseSrc, overlaySrc, volume, prepareEffects]);
 
   useEffect(() => {
     const stopIfHidden = () => {

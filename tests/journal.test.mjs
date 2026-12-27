@@ -144,7 +144,7 @@ test('older saves unlock same-day broadcasts without inventing new rumors', asyn
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const world={...createWorldGraph(), seed:12,tick:8,cityStates:{},radioReports:[
-    {id:'legacy-market',day:8,availableAt:9,kind:'market',cityId:'rust_town',good:'food',condition:'scarce'},
+    {id:'legacy-market',day:8,availableAt:9,kind:'market',cityId:'metal_hill',good:'food',condition:'scarce'},
   ]};
   const player={cityId:'rust_town',inv:{},reports:[],journal:[]};
   const migrated=expandWorld(world);
@@ -178,6 +178,7 @@ test('journal groups affected cities and road routes, ignores backdated radio en
     {id:'m2',kind:'market',cityId:other,good:'scrap',condition:'abundant'},
     {id:'m3',kind:'market',cityId,good:'food',condition:'scarce'},
     {id:'m4',kind:'market',cityId:other,good:'medicine',condition:'abundant',day:3},
+    {id:'m5',kind:'market',cityId:other,good:'food',condition:'abundant'},
     {id:'c1',kind:'caravan',from:cityId,to:other,good:'ammo'},
     {id:'c2',kind:'caravan',from:cityId,to:other,good:'fuel'},
     {id:'c3',kind:'caravan',from:other,to:cityId,good:'water'},
@@ -188,10 +189,9 @@ test('journal groups affected cities and road routes, ignores backdated radio en
   const entries=reports.map(report=>({day:4,cityId,kind:'radio',title:'',detail:'',report}));
   const before=structuredClone(entries);
   const groups=journalNewsGroups(world,entries,cityId);
-  assert.deepEqual(groups.map(g=>g.heading),['Alkali','Fairview','Fairview — Alkali']);
-  assert.deepEqual(groups[0].lines,['Alkali is short of Water and Food.']);
-  assert.deepEqual(groups[1].lines,['Fairview has ample Scrap.']);
-  assert.deepEqual(groups[2].lines,[
+  assert.deepEqual(groups.map(g=>g.heading),['Fairview','Fairview — Alkali']);
+  assert.deepEqual(groups[0].lines,['Fairview has ample Scrap and Food.']);
+  assert.deepEqual(groups[1].lines,[
     'Convoys carrying Fuel were attacked on the road between Alkali and Fairview.',
     'Caravans carrying Ammo and Fuel were spotted travelling from Alkali to Fairview.',
     'A caravan carrying Water was spotted travelling from Fairview to Alkali.',
@@ -269,4 +269,33 @@ test('a newly heard routine patrol is dated correctly, not described as a victor
   assert.doesNotMatch(line,/risk of attack is lower/);
   assert.doesNotMatch(line,/defeated/);
   assert.equal(receiveJournalRadio(world,heard),heard);
+});
+
+test('the notebook omits local stock observations but retains received intelligence and local incidents',async()=>{
+  const {receiveJournalRadio,journalNewsGroups}=await import('../src/lib/journal.ts');
+  const {createWorldGraph}=await import('../src/lib/graph.ts');
+  const graph=createWorldGraph(),cityId='dusty_oasis',other='rust_town';
+  const base={kind:'market',cityId,day:3,availableAt:3};
+  const reports=[
+    {...base,id:'local-shortage',good:'scrap',condition:'scarce'},
+    {...base,id:'local-surplus',good:'water',condition:'abundant'},
+    {...base,id:'local-recovery',good:'food',condition:'adequate',previous:'scarce'},
+    {...base,id:'remote-shortage',cityId:other,good:'fuel',condition:'scarce'},
+    {id:'local-drought',kind:'drought',cityId,change:'started',day:3,availableAt:3},
+  ];
+  const world={...graph,tick:3,radioReports:reports};
+  const player={cityId,inv:{},journal:[],reports:[]};
+  const heard=receiveJournalRadio(world,player);
+  assert.equal(heard.reports.length,reports.length);
+  assert.deepEqual(heard.journal.map(e=>e.report.id),['remote-shortage','local-drought']);
+  assert.equal(receiveJournalRadio(world,heard),heard);
+  const originalEntries=reports.map(report=>({day:3,cityId,kind:'radio',title:'',detail:'',report}));
+  const groups=journalNewsGroups(world,originalEntries,cityId);
+  assert.deepEqual(groups.flatMap(g=>g.lines),[
+    'The wells are running dry in Cottonwood. Harvests have failed.',
+    'Fuel is scarce in Benton.',
+  ]);
+  // On a historical page the reception city, not the current location, decides
+  // which market observation was redundant.
+  assert.deepEqual(journalNewsGroups(world,originalEntries,other).flatMap(g=>g.lines).sort(),groups.flatMap(g=>g.lines).sort());
 });

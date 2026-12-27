@@ -10,10 +10,6 @@ export const getAssetPath = (path: string): string => {
   return `./assets/${path}`;
 };
 
-export const getGoodImage = (goodId: string): string => {
-  return getAssetPath(`goods/${goodId}.png`);
-};
-
 export const getGoodCard = (goodId: string): string =>
   getAssetPath(`goods/cards/${goodId}.webp`);
 

@@ -162,7 +162,7 @@
 .escort-offer { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
 .escort-payment { display: flex; gap: 5px; flex-wrap: wrap; }
 .escort-payment span { display: flex; align-items: center; background: #ddbf8b; border-radius: 4px; padding: 3px 5px; }
-.escort-payment img { width: 24px; height: 24px; object-fit: contain; }
+.escort-payment img { width: 30px; height: 49px; object-fit: contain; }
 @media (max-width: 620px) {
   .map-token { width: 32px; height: 32px; }
   .placed-token { width: 26px; height: 26px; }

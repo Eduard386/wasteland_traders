@@ -684,3 +684,16 @@ interactions. Price/shortage/surplus contours and price labels are removed
 from the card UI: players inspect stock counts and the journal, while the
 existing marginal quote model still validates offers. A sold-out or otherwise
 unavailable card retains its quantity and cannot be selected.
+
+## Iteration 37 — a quieter trading desk
+
+All visible goods, including escort fees and stolen cargo, use the same
+photographic card art. The former large commodity icon PNGs are removed.
+The two offer trays retain their left/right positions and full interaction
+but have no visible labels or drop-zone outlines. Market observations about
+the settlement in which they were received are no longer written in the
+journal; redundant historical entries are hidden by their reception city.
+Reports from other settlements and local incidents remain available.
+Sound is enabled by default, attempts autoplay where permitted, and starts
+on the first ordinary game interaction otherwise. An explicit mute choice
+is remembered across reloads.
