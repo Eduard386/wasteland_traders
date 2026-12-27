@@ -48,9 +48,10 @@ These numbers are tuning parameters, not displayed in the game.
    letter, pausing at punctuation. The first note starts ten real seconds
    after arrival/rest; subsequent notes start at least ten seconds apart
    and never interrupt unfinished writing. The audio tracks are on-demand
-   English speech from an offline voice bank with radio static; a transcript
-   is available for mute, audio playback failure or reading instead. A late
-   report carries its original date beside the recording.
+   English speech from an offline voice bank with radio static. No text or
+   duplicate date caption accompanies the tracks: the original date of a late
+   report is spoken in the audio itself. An intentional click can play a track
+   even when background sounds are muted. A failed track can be retried.
    Current-town ordinary market rumors are omitted; the player can inspect
    actual card counts. Old pages remain snapshots with their original
    reveal schedule, including after a reload. Days spent travelling are not

@@ -12,7 +12,7 @@ export interface RadioPlayback {
 
 let bank: Promise<ArrayBuffer> | undefined;
 function loadBank() {
-  bank ??= fetch(`${import.meta.env.BASE_URL}assets/notebook/radio-voice.mp3`)
+  bank ??= fetch(`${import.meta.env.BASE_URL}assets/notebook/radio-voice-dated.mp3`)
     .then(response => {
       if (!response.ok) throw new Error('Radio voice asset unavailable');
       return response.arrayBuffer();
@@ -46,8 +46,8 @@ function radioStatic(context: AudioContext, starts: number, ends: number) {
   noise.stop(ends);
 }
 
-export function useRadioPlayback(enabled: boolean, page: number, blocked: boolean): RadioPlayback {
-  const available = enabled && typeof AudioContext !== 'undefined';
+export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback {
+  const available = typeof AudioContext !== 'undefined';
   const canPlay = available && !blocked;
   const [active, setActive] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);

@@ -4,7 +4,6 @@ import { cityName } from '../lib/newsText';
 import { notebookItems, notebookPages, type NotebookItem } from '../lib/notebook';
 import { notebookTimeline, revealedNotes } from '../lib/notebookTimeline';
 import { dayLabel } from '../lib/reportDates';
-import { radioDateLabel } from '../lib/radioVoice';
 import { SETTLEMENTS } from '../lib/ambience';
 import { useRadioPlayback, type RadioPlayback } from '../hooks/useRadioPlayback';
 
@@ -12,7 +11,6 @@ interface NotebookProps {
   world: World;
   player: Player;
   arrivals?: Record<number, number>;
-  radioEnabled?: boolean;
   radioBlocked?: boolean;
   pageIndex?: number;
   onBack?: () => void;
@@ -23,33 +21,27 @@ interface NotebookProps {
 const BARS = [3, 9, 6, 17, 11, 23, 8, 14, 21, 7, 19, 12, 24, 8, 16, 5, 11, 3];
 
 function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }) {
-  const [transcript, setTranscript] = useState(false);
   const playing = radio.active === item.key;
-  const showText = !radio.available || radio.failed === item.key || transcript;
+  const failed = radio.failed === item.key;
+  const label = !radio.available ? 'Radio recording unavailable' : playing ? 'Stop radio recording' : failed ? 'Retry radio recording' : 'Play radio recording';
   return (
     <li className="journal-note journal-radio">
       <span aria-hidden="true">—</span>
-      <div>
-        {radioDateLabel(item.text) && <span className="radio-date">{radioDateLabel(item.text)}</span>}
-        <div className="radio-track">
-          <button className="radio-play" type="button" disabled={!radio.canPlay}
-            aria-label={playing ? 'Stop radio recording' : 'Play radio recording'}
-            onClick={() => radio.toggle(item.key, item.text)}>
-            <span aria-hidden="true" className={playing ? 'radio-stop-symbol' : 'radio-play-symbol'} />
-            <span className={`radio-wave${playing ? ' is-playing' : ''}`} aria-hidden="true">
-              {BARS.map((height, i) => <i key={i} style={{ height, animationDelay: `${i * -73}ms` }} />)}
-            </span>
-          </button>
-          {radio.available && radio.failed !== item.key && <button className="radio-transcript" type="button"
-            aria-expanded={showText} onClick={() => setTranscript(value => !value)}>Text</button>}
-        </div>
-        {showText && <p className="radio-message">{item.text}</p>}
+      <div className="radio-track">
+        <button className={`radio-play${failed ? ' radio-failed' : ''}`} type="button" disabled={!radio.canPlay}
+          aria-label={label} title={label} onClick={() => radio.toggle(item.key, item.text)}>
+          {failed ? <span className="radio-retry-symbol" aria-hidden="true">↻</span>
+            : <span aria-hidden="true" className={playing ? 'radio-stop-symbol' : 'radio-play-symbol'} />}
+          <span className={`radio-wave${playing ? ' is-playing' : ''}`} aria-hidden="true">
+            {BARS.map((height, i) => <i key={i} style={{ height, animationDelay: `${i * -73}ms` }} />)}
+          </span>
+        </button>
       </div>
     </li>
   );
 }
 
-export default function TravelNotebook({ world, player, arrivals, radioEnabled = false, radioBlocked = false, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
+export default function TravelNotebook({ world, player, arrivals, radioBlocked = false, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = useMemo(() => notebookPages(world, player), [world, player]);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
@@ -61,7 +53,7 @@ export default function TravelNotebook({ world, player, arrivals, radioEnabled =
   const lastEnd = timeline.at(-1)?.endsAt ?? -Infinity;
   const [now, setNow] = useState(Date.now);
   const revealed = revealedNotes(timeline, now);
-  const radio = useRadioPlayback(radioEnabled, page.day, radioBlocked);
+  const radio = useRadioPlayback(page.day, radioBlocked);
 
   useEffect(() => {
     const update = () => setNow(Date.now());

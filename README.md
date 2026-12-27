@@ -27,7 +27,7 @@ saves are deliberately unsupported; a schema/rules release can change
 `SAVE_KEY` to start fresh. Sound is on by default, subject to browser audio
 activation. Notebook notes start appearing after ten real seconds, with
 radio recordings first and handwritten text following at paced intervals.
-Radio uses bundled English voice recordings with static; every track has a transcript.
+Radio uses standalone, playable English voice recordings with static, including spoken dates for older reports. No text duplicates the tracks; playback is independent of the ambient sound toggle.
 
 ## Design and development
 

@@ -83,16 +83,16 @@
 }
 /* Radio recordings sit on the paper like compact tape strips. */
 .journal-radio { color: #47483a; }
-.radio-date { font: italic 400 13px/var(--line) "Alegreya", Georgia, serif; color: #665443; }
 .radio-track { display: flex; align-items: center; gap: 7px; min-height: var(--line); }
-.radio-play, .radio-transcript {
+.radio-play {
   border: 0; color: #4e4b34; background: transparent; cursor: pointer;
   font: 600 13px/1 system-ui, sans-serif; padding: 3px 4px;
 }
 .radio-play { display: flex; align-items: center; gap: 9px; justify-content: flex-start; min-height: 30px; min-width: 0; flex: 1; }
-.radio-play:hover, .radio-transcript:hover { background: #9f8b5720; }
+.radio-play:hover { background: #9f8b5720; }
 .radio-play:disabled { opacity: .5; cursor: default; }
-.radio-play:focus-visible, .radio-transcript:focus-visible { outline: 2px solid #84633c; outline-offset: 1px; }
+.radio-play:focus-visible { outline: 2px solid #84633c; outline-offset: 1px; }
+.radio-retry-symbol { font: 700 18px/1 system-ui, sans-serif; color: #91552e; }
 .radio-play-symbol { width: 0; height: 0; border: 8px solid transparent; border-left: 12px solid currentColor; border-right: 0; }
 .radio-stop-symbol { width: 12px; height: 12px; background: currentColor; flex: 0 0 12px; }
 .radio-wave { display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; height: 25px; overflow: hidden; }
@@ -100,8 +100,6 @@
 .radio-wave.is-playing i { animation: radio-signal .65s alternate infinite ease-in-out; }
 @keyframes radio-signal { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .radio-wave.is-playing i { animation: none; } }
-.radio-transcript { text-decoration: underline; text-underline-offset: 3px; }
-.radio-message { margin: 0; color: #352e27; }
 .journal-navigation {
   flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   min-height: 49px; padding: 3px 8px; align-items: center;

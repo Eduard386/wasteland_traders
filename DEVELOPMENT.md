@@ -35,7 +35,9 @@ The game has no server and makes no network requests for simulation data.
   to add or erase one of the four note types. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useRadioPlayback` plays bundled English voice snippets with Web Audio
-  radio static, with a readable transcript if sound is unavailable. After
+  radio static, without a duplicate transcript. Dates of late reports are
+  spoken from a composable number bank. Radio playback is independent of
+  ambient audio and sound effects. After
   road names or report wording change, regenerate the voice bank with
   `node scripts/generate-radio-bank.mjs` (FFmpeg with Flite and libmp3lame);
   tests reject uncovered report variants.

@@ -1,5 +1,5 @@
 // Recorded English speech is assembled from short reusable phrases. Keeping
-// the report text as the source of truth prevents voice and transcript drift.
+// the dated report as the source of truth keeps spoken information accurate.
 import { createWorldGraph } from './graph.ts';
 
 const graph = createWorldGraph();
@@ -9,12 +9,40 @@ const roadPhrases = graph.roads.flatMap(({from,to}) => [
   `between ${names.get(to)} and ${names.get(from)}`,
 ]).sort((a,b) => b.length - a.length);
 
-export function radioDateLabel(text: string): string | undefined {
-  return text.match(/^Report from (Day \d+): /)?.[1];
+const SMALL = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS = ['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const SCALES = ['','thousand','million','billion','trillion','quadrillion'];
+export const RADIO_DATE_PHRASES = ['Report from Day', ...SMALL, ...TENS, 'hundred', ...SCALES.slice(1)];
+
+function groupWords(value: number): string[] {
+  const words: string[] = [];
+  if (value >= 100) {
+    words.push(SMALL[Math.floor(value/100)], 'hundred');
+    value %= 100;
+  }
+  if (value >= 20) {
+    words.push(TENS[Math.floor(value/10)-2]);
+    value %= 10;
+  }
+  if (value > 0) words.push(SMALL[value]);
+  return words;
+}
+
+export function radioDayWords(day: string): string[] {
+  let value = Number(day);
+  if (!Number.isSafeInteger(value) || value < 0) return Array.from(day, digit => SMALL[Number(digit)]);
+  if (!value) return ['zero'];
+  const words: string[] = [];
+  for (let group = 0; value > 0; group++) {
+    const part = value % 1000;
+    if (part) words.unshift(...groupWords(part), ...(group ? [SCALES[group]] : []));
+    value = Math.floor(value/1000);
+  }
+  return words;
 }
 
 export function radioVoiceParts(text: string): string[] {
-  const date = radioDateLabel(text);
+  const date = text.match(/^Report from Day (\d+): /)?.[1];
   const body = text.replace(/^Report from Day \d+: /, '');
   const split = body.indexOf(' between ');
   if (split < 0) return [];
@@ -23,5 +51,5 @@ export function radioVoiceParts(text: string): string[] {
   const road = roadPhrases.find(phrase => tail === phrase || tail.startsWith(`${phrase}.`) || tail.startsWith(`${phrase} `));
   if (!road) return [];
   const suffix = tail.slice(road.length).replace(/^\.\s*/, '').trim();
-  return [...(date ? ['Earlier report.'] : []), prefix, road, ...(suffix ? [suffix] : [])];
+  return [...(date ? ['Report from Day', ...radioDayWords(date)] : []), prefix, road, ...(suffix ? [suffix] : [])];
 }

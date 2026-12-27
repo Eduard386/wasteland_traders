@@ -28,7 +28,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
       {day:1,cityId:'dusty_oasis',kind:'radio',title:'',detail:'Local surplus',report:{id:'saved-historical',kind:'market',cityId:'dusty_oasis',good:'water',condition:'abundant',day:1,availableAt:1}},
     ]};
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.match(html,/Rangers are patrolling the road between Mill Creek and Fairview\./);
+    assert.doesNotMatch(html,/Rangers are patrolling the road between Mill Creek and Fairview|Flood damage has blocked the road between Mill Creek and Fairview/);
     assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Scrap are limited in Fairview/);
     assert.match(html, /Day 3\. <strong>Fairview<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
@@ -61,16 +61,20 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.match(withShortage,/Supplies of Fuel are limited in Mill Creek/);
     const news1=html.indexOf('Supplies of Medicine are abundant in Mill Creek.');
-    const news2=html.indexOf('Flood damage has blocked the road between Mill Creek and Fairview.');
+    const news2=html.indexOf('class="radio-track"');
     assert.ok(news2>=0 && news2<news1);
     assert.ok(!html.includes(barter));
     assert.doesNotMatch(oldest,/Exchanged Scrap|<li class="journal-note">/);
     assert.doesNotMatch(html, /journal-group-heading|journal-news-group/);
-    assert.equal((html.match(/aria-label="Play radio recording"/g)??[]).length,2);
-    assert.equal((html.match(/class="radio-message"/g)??[]).length,2);
+    assert.equal((html.match(/class="radio-track"/g)??[]).length,2);
+    assert.doesNotMatch(html,/radio-message|radio-transcript|radio-date|>Text<|Report from Day/);
+    const datedPlayer=recordReport(world,player,{id:'late-patrol',day:0,availableAt:0,kind:'patrol',from:'metal_hill',to:cityId,change:'ended'});
+    const dated=renderToStaticMarkup(createElement(TravelNotebook,{world,player:datedPlayer}));
+    assert.equal((dated.match(/class="radio-track"/g)??[]).length,3);
+    assert.doesNotMatch(dated,/Report from Day 1|Rangers have stopped|radio-transcript|radio-message/);
     const waiting=renderToStaticMarkup(createElement(TravelNotebook,{world,player,arrivals:{2:Date.now()}}));
     assert.match(waiting,/Day 3/);
-    assert.doesNotMatch(waiting,/Play radio recording|Supplies of Medicine|Rangers are patrolling/);
+    assert.doesNotMatch(waiting,/radio-track|Supplies of Medicine|Rangers are patrolling/);
     for (const pageHtml of [html, middle, withShortage]) {
       const notes = [...pageHtml.matchAll(/<li class="journal-note">(.*?)<\/li>/g)];
       assert.ok(notes.length > 0);

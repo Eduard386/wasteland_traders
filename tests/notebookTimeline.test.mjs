@@ -58,7 +58,7 @@ test('raiders, ranger arrivals and withdrawals, closures/reopenings and freight 
 test('bundled voice bank covers every road, direction, incident variant, good and late report date', async()=>{
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const { journalReportText } = await import('../src/lib/newsText.ts');
-  const { radioVoiceParts, radioDateLabel } = await import('../src/lib/radioVoice.ts');
+  const { radioVoiceParts, radioDayWords, RADIO_DATE_PHRASES } = await import('../src/lib/radioVoice.ts');
   const { RADIO_VOICE_BANK } = await import('../src/lib/radioVoiceBank.ts');
   const { stat } = await import('node:fs/promises');
   const world={...createWorldGraph(),tick:9};
@@ -78,12 +78,16 @@ test('bundled voice bank covers every road, direction, incident variant, good an
           const parts=radioVoiceParts(message);
           assert.ok(parts.length>=2,message);
           assert.ok(parts.every(part=>RADIO_VOICE_BANK[part]?.[1]>0),message);
-          assert.equal(radioDateLabel(message),day===9?'Day 4':undefined);
-          if(day===9)assert.equal(parts[0],'Earlier report.');
+          if(day===9)assert.deepEqual(parts.slice(0,2),['Report from Day','four']);
         }
       }
     }
   }
-  const mp3=await stat(new URL('../public/assets/notebook/radio-voice.mp3',import.meta.url));
+  for(const phrase of RADIO_DATE_PHRASES)assert.ok(RADIO_VOICE_BANK[phrase]?.[1]>0,phrase);
+  assert.deepEqual(radioDayWords('67'),['sixty','seven']);
+  assert.deepEqual(radioDayWords('101'),['one','hundred','one']);
+  assert.deepEqual(radioDayWords('100042'),['one','hundred','thousand','forty','two']);
+  assert.ok(radioDayWords('9007199254740991').every(part=>RADIO_VOICE_BANK[part]?.[1]>0));
+  const mp3=await stat(new URL('../public/assets/notebook/radio-voice-dated.mp3',import.meta.url));
   assert.ok(mp3.size>100_000);
 });

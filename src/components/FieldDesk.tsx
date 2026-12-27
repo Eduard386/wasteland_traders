@@ -22,12 +22,12 @@ export default function FieldDesk() {
   return (
     <aside className="field-desk" aria-label="Travel journal">
       <TravelNotebook world={world} player={player} pageIndex={pageIndex}
-        arrivals={state.notebookArrivals} radioEnabled={sound.enabled} radioBlocked={gamePhase(state) === 'encounter' || gamePhase(state) === 'bankrupt'}
+        arrivals={state.notebookArrivals} radioBlocked={gamePhase(state) === 'encounter' || gamePhase(state) === 'bankrupt'}
         onBack={() => turnPage(1)} onNext={() => turnPage(-1)}
         footerControl={
           <button type="button" className="sound-btn" aria-pressed={sound.enabled}
             aria-label="Game sound" onClick={sound.toggle}
-            title={sound.error ? 'Playback unavailable. Try again.' : 'Toggle environmental and interaction sounds — no music'}>
+            title={sound.error ? 'Playback unavailable. Try again.' : 'Toggle environmental and interaction sounds — radio recordings play separately'}>
             {sound.error ? 'Sound unavailable' : sound.enabled ? 'Sound on' : 'Sound off'}
           </button>
         } />
