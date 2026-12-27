@@ -4,25 +4,31 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-test('goods show quantities and qualitative contours, never numeric quote labels', async () => {
+test('photographic goods show exact quantities and bounded stacks without price cues', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
   try {
     const { default: GoodItem } = await vite.ssrLoadModule('/src/components/GoodItem.tsx');
-    for (const [price, color] of [[1, 'cheap'], [2, null], [4, 'exp'], [1.5, null]]) {
-      const html = renderToStaticMarkup(createElement(GoodItem, { goodId: 'food', count: 17, price }));
-      assert.match(html, /title="Food: 17 available"/);
-      assert.match(html, /class="good-count">17<\/div>/);
-      const classes = html.match(/class="good-item ([^"]*)"/)[1].split(/\s+/);
-      assert.equal(classes.includes('cheap'), color === 'cheap');
-      assert.equal(classes.includes('exp'), color === 'exp');
-      assert.doesNotMatch(html, /good-quote|Buy ·|Sell ·|Value ·|title="[^"]*(?:price|value)/i);
+    for (const [count, layers] of [[1, 0], [2, 1], [3, 2], [6, 5], [17, 5], [120, 5]]) {
+      const html = renderToStaticMarkup(createElement(GoodItem, { goodId: 'food', count, onClick: () => {} }));
+      assert.match(html, new RegExp(`title="Food: ${count} available"`));
+      assert.match(html, new RegExp(`class="good-count">${count}</span>`));
+      assert.match(html, /goods\/cards\/food\.webp/);
+      assert.equal((html.match(/class="good-card-layer"/g) ?? []).length, layers);
+      assert.equal((html.match(/class="good-card-face"/g) ?? []).length, 1);
+      assert.doesNotMatch(html, /cheap|\bexp\b|price-indicator|good-quote|Buy ·|Sell ·|Value ·|<button[^>]*disabled/i);
     }
     const disabled = renderToStaticMarkup(createElement(GoodItem, {
-      goodId: 'food', count: 0, price: 4, isMarket: true, isLimitReached: true, statusLabel: 'Sold out',
+      goodId: 'food', count: 0, isMarket: true, isLimitReached: true, statusLabel: 'Sold out',
     }));
     assert.match(disabled, /title="Food: 0 available · Sold out"/);
-    assert.match(disabled, /class="good-count">0<\/div>/);
+    assert.match(disabled, /class="good-count">0<\/span>/);
     assert.match(disabled, /limit-reached/);
+    assert.match(disabled, /<button[^>]*disabled=""/);
+    assert.doesNotMatch(disabled, /good-card-layer/);
+    for (const goodId of ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine']) {
+      const html = renderToStaticMarkup(createElement(GoodItem, { goodId, count: 2, onClick: () => {} }));
+      assert.ok(html.includes(`goods/cards/${goodId}.webp`));
+    }
   } finally {
     await vite.close();
   }
@@ -41,7 +47,10 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
     const middle = html.indexOf('class="city-exchange-area"');
     const bottom = html.indexOf('class="inventory-section"');
     assert.ok(top >= 0 && top < middle && middle < bottom);
-    assert.match(html.slice(top, middle), />Market Goods<\/h3>/);
+    const market = html.slice(top, middle);
+    assert.match(market, />Market Goods<\/h3>/);
+    assert.equal((market.match(/class="good-item market[^"]*"/g) ?? []).length, 6);
+    assert.doesNotMatch(market, /\bcheap\b|\bexp\b|price-indicator/);
     const exchange = html.slice(middle, bottom);
     assert.match(exchange, />TAKE<\/h3>/);
     assert.match(exchange, />GIVE<\/h3>/);

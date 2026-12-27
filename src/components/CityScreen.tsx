@@ -5,7 +5,7 @@ import GoodItem from './GoodItem';
 import { deskView } from '../lib/tripPresentation';
 import { travelSuppliesPerDay } from '../lib/travel';
 import { GOODS, type GoodId } from '../lib/types';
-import { GOOD_IDS, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
+import { GOOD_IDS, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { knownCaravans } from '../lib/radio';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
@@ -43,9 +43,6 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
   const stock = currentCityState ? stockOf(currentCityState) : null;
-  const nextPrice = (good: GoodId, side: 'buy' | 'sell', reserved = 0) =>
-    currentCityState ? quoteItem(currentCityState, good, reserved + 1, side) -
-      quoteItem(currentCityState, good, reserved, side) : 2;
 
   // Вычисляем доступный инвентарь (исключая товары в Give Items)
   const getAvailableInventory = () => {
@@ -124,10 +121,9 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
   const renderMarketItems = () => {
     return GOOD_IDS.map(goodId => {
       const remaining = (stock?.[goodId] ?? 0) - (takeItems[goodId] ?? 0);
-      const price = nextPrice(goodId, 'buy', takeItems[goodId] ?? 0);
       const disabled = !canBuyItem(goodId, 1);
       return (
-        <GoodItem key={goodId} goodId={goodId} count={remaining} price={price}
+        <GoodItem key={goodId} goodId={goodId} count={remaining}
           isMarket isLimitReached={disabled}
           statusLabel={remaining === 0 ? 'Sold out' : giveItems[goodId] ? 'Already offering this good' : undefined}
           onClick={disabled ? undefined : () => handleMarketItemClick(goodId)} />
@@ -139,22 +135,20 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
     .filter(([, count]) => count > 0)
     .map(([id, count]) => {
       const goodId = id as GoodId;
-      const price = nextPrice(goodId, 'sell', giveItems[goodId] ?? 0);
       const full = (stock?.[goodId] ?? 0) + (giveItems[goodId] ?? 0) >= WAREHOUSE_CAPACITY;
       const disabled = !canSellItem(goodId, 1);
       return (
-        <GoodItem key={goodId} goodId={goodId} count={count} price={price}
+        <GoodItem key={goodId} goodId={goodId} count={count}
           isLimitReached={disabled} statusLabel={full ? 'Storage full' : takeItems[goodId] ? 'Already taking this good' : undefined}
           onClick={disabled ? undefined : () => handleInventoryItemClick(goodId)} />
       );
     });
 
-  const renderTradeZone = (items: Record<GoodId, number>, side: 'buy' | 'sell', onClickHandler: (goodId: GoodId) => void) => (
+  const renderTradeZone = (items: Record<GoodId, number>, onClickHandler: (goodId: GoodId) => void) => (
     <div className="trade-zone">
       {Object.entries(items).map(([id, count]) => {
         const goodId = id as GoodId;
-        const total = currentCityState ? quoteItem(currentCityState, goodId, count, side) : 0;
-        return <GoodItem key={id} goodId={goodId} count={count} price={total / count}
+        return <GoodItem key={id} goodId={goodId} count={count}
           onClick={() => onClickHandler(goodId)} />;
       })}
     </div>
@@ -280,11 +274,11 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
           <div className="trade-zones">
             <div className="trade-zone-container">
               <h3 className="trade-zone-title">TAKE</h3>
-              {renderTradeZone(takeItems, 'buy', handleTakeItemClick)}
+              {renderTradeZone(takeItems, handleTakeItemClick)}
             </div>
             <div className="trade-zone-container">
               <h3 className="trade-zone-title">GIVE</h3>
-              {renderTradeZone(giveItems, 'sell', handleGiveItemClick)}
+              {renderTradeZone(giveItems, handleGiveItemClick)}
             </div>
           </div>
 

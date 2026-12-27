@@ -14,6 +14,9 @@ export const getGoodImage = (goodId: string): string => {
   return getAssetPath(`goods/${goodId}.png`);
 };
 
+export const getGoodCard = (goodId: string): string =>
+  getAssetPath(`goods/cards/${goodId}.webp`);
+
 const cityArt = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon',
   'iron_wells', 'ash_depot', 'salt_flats', 'cinder_crossing'];
 export const hasCityArtwork = (cityId: string) => cityArt.includes(cityId);

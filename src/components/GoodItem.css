@@ -1,134 +1,68 @@
+/* A real card face, with a compact stack of the same card behind it.
+   The reserved footprint keeps adjacent stacks separate as counts change. */
 .good-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 8px;
-  margin: 4px;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  cursor: grab;
-  transition: all 0.2s ease;
-  width: 100px;
-  height: 100px;
+  --stack-step: 1.7px;
+  --stack-space: calc(5 * var(--stack-step));
+  --card-width: var(--item-size, 100px);
+  --face-width: calc(var(--card-width) - var(--stack-space));
   position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: var(--card-width);
+  height: calc(var(--face-width) * 1.63 + var(--stack-space));
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  border: 0;
+  background: none;
+  appearance: none;
+  color: #fff1d6;
+  font: inherit;
+  cursor: pointer;
+  isolation: isolate;
+  transition: transform 140ms ease;
 }
+.good-item:not(:disabled):hover { transform: translateY(-3px); }
+.good-item:not(:disabled):active { transform: translateY(1px); }
+.good-item:focus-visible { outline: 2px solid #f8ddb1; outline-offset: 3px; border-radius: 5px; }
+.good-item:disabled { cursor: default; }
+.good-item.limit-reached { opacity: .56; cursor: not-allowed; }
 
-.good-item:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
+.good-card-face, .good-card-layer {
+  display: block;
+  position: absolute;
+  width: var(--face-width);
+  height: calc(var(--face-width) * 1.63);
+  object-fit: fill;
+  top: 0;
+  left: 0;
+  border-radius: 4%;
+  box-shadow: 0 1px 2px #170c08bb;
+  pointer-events: none;
+  user-select: none;
 }
-
-.good-item:active {
-  cursor: grabbing;
+.good-card-layer {
+  transform: translate(calc(var(--layer) * var(--stack-step)), calc(var(--layer) * var(--stack-step)));
+  /* A slight darkened edge differentiates individual cardboard layers. */
+  filter: brightness(.87);
 }
-
-.good-item.cheap {
-  border-color: #ff0000 !important;
-  border-width: 4px !important;
-  border-style: solid !important;
-  background: rgba(255, 0, 0, 0.2);
-  box-shadow: 0 0 15px rgba(255, 0, 0, 0.8), inset 0 0 10px rgba(255, 0, 0, 0.3);
-}
-
-.good-item.exp {
-  border-color: #00ff00 !important;
-  border-width: 4px !important;
-  border-style: solid !important;
-  background: rgba(0, 255, 0, 0.2);
-  box-shadow: 0 0 15px rgba(0, 255, 0, 0.8), inset 0 0 10px rgba(0, 255, 0, 0.3);
-}
-
-.good-image {
-  width: 84px;
-  height: 84px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-}
-
-.good-image img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  filter: brightness(1.3) contrast(1.1);
-}
-
-.good-info {
-  text-align: center;
-  font-size: 12px;
-}
-
-.good-name {
-  font-weight: bold;
-  text-transform: capitalize;
-  margin-bottom: 2px;
-  color: #f8f9fa;
-}
-
+.good-card-face { box-shadow: 0 2px 4px #170c08bb; }
 .good-count {
   position: absolute;
   top: 2px;
-  right: 2px;
-  font-size: 14px;
-  font-weight: bold;
-  color: #ffd43b;
-  background: rgba(0, 0, 0, 0.7);
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-}
-
-.price-indicator {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.price-arrow {
-  font-size: 12px;
-  background: rgba(0, 0, 0, 0.7);
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.price-value {
-  font-size: 10px;
-  font-weight: bold;
-  color: #f8f9fa;
-  background: rgba(0, 0, 0, 0.7);
+  right: calc(var(--stack-space) + 2px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  background: #2c2118ed;
+  color: #fff1d6;
+  border: 1px solid #dac39b9e;
   border-radius: 4px;
-  padding: 2px 4px;
-}
-
-.good-item.market {
-  border-width: 3px;
-}
-
-.good-item.inventory {
-  border: none;
-  filter: brightness(1.3) contrast(1.1);
-}
-
-.good-item.limit-reached {
-  filter: grayscale(100%) brightness(0.7);
-  opacity: 0.6;
-  cursor: not-allowed !important;
-}
-
-.good-item.limit-reached img {
-  filter: grayscale(100%) brightness(0.7);
+  font-size: clamp(10px, 1.5vmin, 14px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
 }

@@ -1,67 +1,56 @@
-import React from 'react';
-import type { GoodId } from '../lib/types';
-import { getGoodImage } from '../utils/assets';
+import type { CSSProperties } from 'react';
+import { GOODS, type GoodId } from '../lib/types';
+import { getGoodCard } from '../utils/assets';
 import './GoodItem.css';
 
 interface GoodItemProps {
   goodId: GoodId;
   count: number;
-  price: number;
   isMarket?: boolean;
-  isCheap?: boolean;
-  isExpensive?: boolean;
   isLimitReached?: boolean;
   onClick?: () => void;
   statusLabel?: string;
 }
 
-const GoodItem: React.FC<GoodItemProps> = ({
+// Reserve a fixed footprint even for large inventories. Each additional
+// layer is a visual cue; the number always shows the exact quantity.
+const MAX_BACK_CARDS = 5;
+
+export default function GoodItem({
   goodId,
   count,
-  price,
   isMarket = false,
-  isCheap: propIsCheap,
-  isExpensive: propIsExpensive,
   isLimitReached = false,
   statusLabel,
-  onClick
-}) => {
-
-
-  const getGoodName = (goodId: GoodId) => {
-    const names: Record<GoodId, string> = {
-      water: 'Water',
-      food: 'Food',
-      fuel: 'Fuel',
-      ammo: 'Ammo',
-      scrap: 'Scrap',
-      medicine: 'Medicine'
-    };
-    return names[goodId];
-  };
-
-  const isCheap = propIsCheap !== undefined ? propIsCheap : price === 1;
-  const isExpensive = propIsExpensive !== undefined ? propIsExpensive : price === 4;
+  onClick,
+}: GoodItemProps) {
+  const name = GOODS[goodId];
+  const label = `${name}: ${count} available${statusLabel ? ` · ${statusLabel}` : ''}`;
+  const layers = Math.min(MAX_BACK_CARDS, Math.max(0, count - 1));
+  const image = getGoodCard(goodId);
 
   return (
-    <div
-      className={`good-item ${isCheap ? 'cheap' : ''} ${isExpensive ? 'exp' : ''} ${isMarket ? 'market' : 'inventory'} ${isLimitReached ? 'limit-reached' : ''}`}
-      title={`${getGoodName(goodId)}: ${count} available${statusLabel ? ` · ${statusLabel}` : ''}`}
+    <button
+      type="button"
+      className={`good-item ${isMarket ? 'market' : 'inventory'}${isLimitReached ? ' limit-reached' : ''}`}
+      title={label}
+      aria-label={label}
+      disabled={isLimitReached || !onClick}
       onClick={onClick}
-      style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
-      <img
-        src={getGoodImage(goodId)}
-        alt={getGoodName(goodId)}
-        className="good-image"
-        onError={(e) => {
-          // console.error(`Failed to load image for ${goodId}`);
-          e.currentTarget.style.display = 'none';
-        }}
-      />
-      {(isMarket || count > 0) && <div className="good-count">{count}</div>}
-    </div>
+      {Array.from({ length: layers }, (_, index) => layers - index).map(layer => (
+        <img
+          key={layer}
+          className="good-card-layer"
+          src={image}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          style={{ '--layer': layer } as CSSProperties}
+        />
+      ))}
+      <img className="good-card-face" src={image} alt="" draggable={false} />
+      <span className="good-count">{count}</span>
+    </button>
   );
-};
-
-export default GoodItem;
+}

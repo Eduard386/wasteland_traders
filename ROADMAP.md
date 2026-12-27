@@ -673,3 +673,14 @@ The exchange stays in normal flow so crowded offers and local event notices
 can expand and scroll instead of overlapping. An invalid offer is indicated
 by the disabled handshake alone, without a rejection sentence. Existing
 goods, valuation contours and audio are unchanged.
+
+## Iteration 36 — physical photographic commodity cards
+
+All six trade goods have matching worn photographic cards with an exact
+quantity in the upper corner. Multiple units form a compact offset stack;
+the visible stack depth is capped at six cards to preserve the layout.
+The top market, two offer trays and player inventory use the same art and
+interactions. Price/shortage/surplus contours and price labels are removed
+from the card UI: players inspect stock counts and the journal, while the
+existing marginal quote model still validates offers. A sold-out or otherwise
+unavailable card retains its quantity and cannot be selected.

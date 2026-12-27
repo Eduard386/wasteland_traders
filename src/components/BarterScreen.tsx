@@ -109,7 +109,6 @@ const BarterScreen = () => {
         key={goodId}
         goodId={goodId}
         count={0} // 0 означает "бесконечное количество"
-        price={prices[goodId] || 2}
         isMarket={true}
         onClick={() => handleMarketItemClick(goodId)}
       />
@@ -125,7 +124,6 @@ const BarterScreen = () => {
           key={goodId}
           goodId={goodId as GoodId}
           count={count}
-          price={prices[goodId as GoodId] || 2}
           isMarket={false}
           onClick={() => handleInventoryItemClick(goodId as GoodId)}
         />
@@ -142,7 +140,6 @@ const BarterScreen = () => {
               key={goodId}
               goodId={goodId as GoodId}
               count={count}
-              price={prices[goodId as GoodId] || 2}
               isMarket={false}
               onClick={() => onClickHandler(goodId as GoodId)}
             />
