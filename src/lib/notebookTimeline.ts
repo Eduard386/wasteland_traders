@@ -1,0 +1,50 @@
+// The clock controls presentation only, never day progression or world RNG.
+import type { NotebookItem } from './notebook.ts';
+
+export const NEWS_INTERVAL_MS = 10_000;
+export const LETTER_MS = 36;
+const pauseAfter = (char: string) => /[.!?]/.test(char) ? 280 : /[,;:—]/.test(char) ? 150 : 0;
+
+export interface ScheduledNote extends NotebookItem {
+  startsAt: number;
+  endsAt: number;
+  lettersAt: number[];
+}
+
+export function notebookTimeline(items: readonly NotebookItem[], receivedAt: number): ScheduledNote[] {
+  let startsAt = receivedAt + NEWS_INTERVAL_MS;
+  return items.map(item => {
+    const lettersAt: number[] = [];
+    let cursor = startsAt;
+    if (item.kind === 'text') {
+      for (const char of item.text) {
+        lettersAt.push(cursor);
+        cursor += LETTER_MS + pauseAfter(char);
+      }
+    }
+    const scheduled = { ...item, startsAt, endsAt: cursor, lettersAt };
+    startsAt = Math.max(startsAt + NEWS_INTERVAL_MS, cursor);
+    return scheduled;
+  });
+}
+
+export function revealedNotes(timeline: readonly ScheduledNote[], now: number): NotebookItem[] {
+  const visible: NotebookItem[] = [];
+  for (const note of timeline) {
+    if (now < note.startsAt) break;
+    const count = note.kind === 'text' && now < note.endsAt
+      ? note.lettersAt.filter(time => time <= now).length
+      : Array.from(note.text).length;
+    visible.push({ key: note.key, kind: note.kind, text: Array.from(note.text).slice(0, count).join('') });
+  }
+  return visible;
+}
+
+// Keep one timestamp per retained day, including today's empty page. Earlier
+// pages keep their original wall-clock schedule across navigation and reload.
+export function markNotebookArrival(previous: Record<number, number>, day: number, retainedDays: readonly number[], now: number): Record<number, number> {
+  const retained = new Set([...retainedDays, day]);
+  const result = Object.fromEntries(Object.entries(previous).filter(([key]) => retained.has(Number(key))));
+  result[day] = now;
+  return result;
+}

@@ -24,8 +24,9 @@ uncertainty rather than additional screens or cosmetic complexity.
    the player's influence as a resource supplier. Avoid adding event types
    merely to make the notebook busier.
 5. **P2 — Information quality and atmosphere.** Improve useful but incomplete
-   report wording and prioritize actionable changes over repetition. Consider
-   delayed/spoken news only if it improves planning without flooding notes.
+   report wording and prioritize actionable changes over repetition. Delayed
+   typed notes and playable road radio are implemented; validate real-time
+   pacing and whether players actually wait for the news to arrive.
 
 ## Completed foundations
 

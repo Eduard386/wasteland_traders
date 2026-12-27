@@ -2,7 +2,7 @@
 
 A single-player post-nuclear barter and survival game played on a wooden table.
 The atlas, notebook and market are always present. Trade physical goods, read
-local news, mark roads with figurines, and choose when to travel or hire escorts.
+local handwritten news, listen to delayed road broadcasts, mark roads with figurines, and choose when to travel or hire escorts.
 There are no visible prices, risk percentages, live NPC positions or remote
 inventory counts.
 
@@ -25,7 +25,9 @@ settlement on Day 1. The current version saves the active run in local storage,
 including a journey already resolved before its animation. Old versions'
 saves are deliberately unsupported; a schema/rules release can change
 `SAVE_KEY` to start fresh. Sound is on by default, subject to browser audio
-activation.
+activation. Notebook notes start appearing after ten real seconds, with
+radio recordings first and handwritten text following at paced intervals.
+Speech depends on the browser/system voice; every radio track has a transcript.
 
 ## Design and development
 

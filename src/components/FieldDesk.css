@@ -76,15 +76,31 @@
   text-align: center; font: italic 400 16px/var(--line) 'Alegreya', Georgia, serif;
   color: #665443;
 }
-.journal-group-heading { margin: 0; font: 700 18px/var(--line) 'Alegreya', Georgia, serif; color: #693d2e; text-shadow: none; }
-.journal-news-group + .journal-news-group { margin-top: var(--line); }
-.journal-news-group + .journal-notes:not(:empty) { margin-top: var(--line); }
 .journal-notes { list-style: none; margin: 0; padding: 0; }
 .journal-note {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em;
-  margin: 0; padding: 0; line-height: var(--line);
+  margin: 0 0 var(--line); padding: 0; line-height: var(--line);
 }
-.journal-empty { margin: 0; font-style: italic; color: #665443; }
+/* Radio recordings sit on the paper like compact tape strips. */
+.journal-radio { color: #47483a; }
+.radio-track { display: flex; align-items: center; gap: 7px; min-height: var(--line); }
+.radio-play, .radio-transcript {
+  border: 0; color: #4e4b34; background: transparent; cursor: pointer;
+  font: 600 13px/1 system-ui, sans-serif; padding: 3px 4px;
+}
+.radio-play { display: flex; align-items: center; gap: 9px; justify-content: flex-start; min-height: 30px; min-width: 0; flex: 1; }
+.radio-play:hover, .radio-transcript:hover { background: #9f8b5720; }
+.radio-play:disabled { opacity: .5; cursor: default; }
+.radio-play:focus-visible, .radio-transcript:focus-visible { outline: 2px solid #84633c; outline-offset: 1px; }
+.radio-play-symbol { width: 0; height: 0; border: 8px solid transparent; border-left: 12px solid currentColor; border-right: 0; }
+.radio-stop-symbol { width: 12px; height: 12px; background: currentColor; flex: 0 0 12px; }
+.radio-wave { display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; height: 25px; overflow: hidden; }
+.radio-wave i { width: 3px; border-radius: 1px; flex: 0 1 3px; background: currentColor; opacity: .68; }
+.radio-wave.is-playing i { animation: radio-signal .65s alternate infinite ease-in-out; }
+@keyframes radio-signal { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .radio-wave.is-playing i { animation: none; } }
+.radio-transcript { text-decoration: underline; text-underline-offset: 3px; }
+.radio-message { margin: 0; color: #352e27; }
 .journal-navigation {
   flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   min-height: 49px; padding: 3px 8px; align-items: center;
@@ -120,6 +136,5 @@
   .journal-sheet { padding-top: 0; font-size: 17px; }
   .journal-day .journal-day-heading { font-size: 21px; margin-bottom: 0; }
   .journal-landmark { font-size: 15px; }
-  .journal-group-heading { font-size: 17px; }
   .journal-navigation { min-height: 43px; padding-block: 0; }
 }

@@ -19,9 +19,11 @@ The game has no server and makes no network requests for simulation data.
 - `src/lib/broadcasts.ts`, `marketRumors.ts`: publish world-side observations.
   `intelligence.ts`: receive/filter reports and interpret player knowledge.
   `localNews.ts`: first-hand city observations; `newsText.ts`: news prose.
-  `journal.ts`: immutable dated recordings; `notebook.ts`: presentation.
+  `journal.ts`: immutable dated recordings; `notebook.ts`: flat presentation;
+  `notebookTimeline.ts`: deterministic real-time reveal schedule.
 - `src/state/store.ts`: Zustand transaction/controller layer, persistent
-  world/player/personal map notes/committed trip. Phase derives from the trip
+  world/player/personal map notes/committed trip/notebook arrival timestamps.
+  Phase derives from the trip
   or bankruptcy. Selection and escort dialog are ephemeral.
 - `src/lib/tripPresentation.ts`: frozen departure view and path geometry.
   A journey updates real state exactly once before its animation; dismissal
@@ -30,9 +32,12 @@ The game has no server and makes no network requests for simulation data.
   handle the offer; `MapScreen` + `useMapFigures`, `mapGeometry`, `JourneyMarker`
   handle marking and travel. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
+  `useRadioPlayback` uses browser English speech synthesis and Web Audio
+  radio static, with a readable transcript if sound is unavailable.
 - `scripts/player-strategies.mjs`: headless strategy policies use shared legal
   actions, current market, public topology and recorded notebook observations.
-  Their estimates are not hidden simulation state.
+  Their estimates are not hidden simulation state. Headless policies assume
+  the player has waited for all recorded news; UI real-time delay is presentation only.
 
 ## Saves
 

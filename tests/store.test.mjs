@@ -23,6 +23,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.equal(store.getState().startTravel('bottle_cap_canyon'), true);
   const resolved = store.getState();
   assert.equal(resolved.world.tick, 2);
+  assert.deepEqual(resolved.notebookArrivals, initial.notebookArrivals);
   assert.equal(resolved.player.cityId, 'bottle_cap_canyon');
   assert.equal(gamePhase(resolved), 'travelling');
   assert.deepEqual([resolved.trip.from,resolved.trip.to,resolved.trip.departedAt,resolved.trip.duration],
@@ -66,6 +67,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.equal(store.getState().trip.encounter.phase,'resolved');
   store.getState().completeTravel();
   assert.equal(store.getState().world.tick, 2);
+  assert.ok(store.getState().notebookArrivals[2] >= initial.notebookArrivals[0]);
   const arrived = store.getState().player;
   assert.deepEqual(arrived.inv, resolved.player.inv);
   assert.deepEqual(arrived.cityId, resolved.player.cityId);
@@ -333,14 +335,29 @@ test('a bankrupt saved game remains bankrupt on reload and New Game resets its r
   assert.deepEqual(after.mapNotes,[]);
 });
 
-test('old schema is not loaded; current save stores only world, player, trip and personal notes',async()=>{
+test('old schema is not loaded; current save stores world, player, trip, personal notes and notebook arrival times',async()=>{
   const store=useGameStore;
   store.persist.clearStorage();
   memory.set('wasteland-traders-save',JSON.stringify({state:{world:{tick:999}}}));
   store.getState().initializeGame(19);
   const saved=JSON.parse(memory.get(SAVE_KEY)).state;
-  assert.deepEqual(Object.keys(saved).sort(),['mapNotes','player','trip','world']);
+  assert.deepEqual(Object.keys(saved).sort(),['mapNotes','notebookArrivals','player','trip','world']);
   await store.persist.rehydrate();
   assert.equal(store.getState().world.tick,0);
   assert.equal(store.getState().world.seed,19);
+});
+
+test('notebook clocks begin on rest or arrival and survive reload without resetting', async () => {
+  const store=useGameStore;
+  store.getState().initializeGame(123);
+  const opened=store.getState().notebookArrivals[0];
+  assert.ok(opened>0);
+  assert.equal(store.getState().doTick(),true);
+  const days=store.getState().notebookArrivals;
+  assert.equal(days[0],opened);
+  assert.ok(days[1]>=opened);
+  await store.persist.rehydrate();
+  assert.deepEqual(store.getState().notebookArrivals,days);
+  store.getState().initializeGame(123);
+  assert.deepEqual(Object.keys(store.getState().notebookArrivals),['0']);
 });

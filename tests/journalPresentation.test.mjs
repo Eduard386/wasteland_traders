@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-test('the notebook renders a single day and town heading, news then concise actions', async () => {
+test('the notebook renders a single day and town heading, a flat list of audio and text entries', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
   try {
     const { default: TravelNotebook } = await vite.ssrLoadModule('/src/components/TravelNotebook.tsx');
@@ -62,11 +62,15 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.match(withShortage,/Supplies of Fuel are limited in Mill Creek/);
     const news1=html.indexOf('Supplies of Medicine are abundant in Mill Creek.');
     const news2=html.indexOf('Flood damage has blocked the road between Mill Creek and Fairview.');
-    assert.ok(news1>=0 && news1<news2);
+    assert.ok(news2>=0 && news2<news1);
     assert.ok(!html.includes(barter));
     assert.doesNotMatch(oldest,/Exchanged Scrap|<li class="journal-note">/);
-    assert.match(html, /class="journal-group-heading">Mill Creek<\/h4>/);
-    assert.match(html, /class="journal-group-heading">Fairview — Mill Creek<\/h4>/);
+    assert.doesNotMatch(html, /journal-group-heading|journal-news-group/);
+    assert.equal((html.match(/aria-label="Play radio recording"/g)??[]).length,2);
+    assert.equal((html.match(/class="radio-message"/g)??[]).length,2);
+    const waiting=renderToStaticMarkup(createElement(TravelNotebook,{world,player,arrivals:{2:Date.now()}}));
+    assert.match(waiting,/Day 3/);
+    assert.doesNotMatch(waiting,/Play radio recording|Supplies of Medicine|Rangers are patrolling/);
     for (const pageHtml of [html, middle, withShortage]) {
       const notes = [...pageHtml.matchAll(/<li class="journal-note">(.*?)<\/li>/g)];
       assert.ok(notes.length > 0);

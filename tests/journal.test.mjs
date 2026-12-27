@@ -128,8 +128,8 @@ test('a long-running crisis remains available and is not reannounced as active a
   assert.deepEqual(receiveJournalRadio(ended,player).journal.map(e=>e.report.id),['long:ended']);
 });
 
-test('journal groups affected cities and road routes, ignores backdated radio entries, and merges routine reports', async () => {
-  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
+test('flat notebook prioritizes road broadcasts, preserves order within each channel and ignores stale reports', async () => {
+  const { notebookItems } = await import('../src/lib/notebook.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const world = {...createWorldGraph(), tick:4};
   const cityId = 'salt_flats', other = 'bottle_cap_canyon';
@@ -148,20 +148,21 @@ test('journal groups affected cities and road routes, ignores backdated radio en
   ].map(r=>({day:4,availableAt:4,...r}));
   const entries=reports.map(report=>({day:4,cityId,kind:'radio',title:'',detail:'',report}));
   const before=structuredClone(entries);
-  const groups=journalNewsGroups(world,entries,cityId);
-  assert.deepEqual(groups.map(g=>g.heading),['Fairview','Fairview — Alkali']);
-  assert.deepEqual(groups[0].lines,['Fairview has ample Scrap and Food.']);
-  assert.deepEqual(groups[1].lines,[
-    'Convoys carrying Fuel were attacked on the road between Alkali and Fairview.',
-    'Caravans carrying Ammo and Fuel were spotted travelling from Alkali to Fairview.',
-    'A caravan carrying Water was spotted travelling from Fairview to Alkali.',
+  const groups=notebookItems(world,entries,cityId);
+  assert.deepEqual(groups.map(item=>[item.key,item.kind]),[
+    ['report:l1','radio'],['report:l2','radio'],
+    ['report:m2','text'],['report:m5','text'],['report:c1','text'],['report:c2','text'],['report:c3','text'],['report:c4','text'],
   ]);
+  assert.match(groups[0].text,/convoy carrying Fuel was attacked/);
+  assert.equal(groups[2].text,'Fairview has ample Scrap.');
+  assert.equal(groups[4].text,'A caravan carrying Ammo was spotted travelling from Alkali to Fairview.');
+  assert.equal(groups[6].text,'A caravan carrying Water was spotted travelling from Fairview to Alkali.');
   assert.deepEqual(entries,before);
 });
 
 test('late ranger patrol and withdrawal reports remain visible in the notebook without replaying stale news', async () => {
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
-  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
+  const { notebookItems } = await import('../src/lib/notebook.ts');
   const { estimatedRoadRisk } = await import('../src/lib/intelligence.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const graph = createWorldGraph();
@@ -175,7 +176,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const player = { cityId: from, inv: {}, journal: [], reports: [] };
   const heard = receiveJournalRadio(world, player);
   assert.deepEqual(heard.journal.map(e => [e.day, e.report.id, e.report.day]), [[6, start.id, 5]]);
-  assert.match(journalNewsGroups(world, heard.journal, from)[0].lines[0],
+  assert.match(notebookItems(world, heard.journal, from)[0].text,
     /^Report from Day 6: Rangers defeated the raider gang and are patrolling the road between Benton and Wells\.$/);
   assert.equal(estimatedRoadRisk(heard, road), road.risk * .15);
   assert.equal(receiveJournalRadio(world, heard), heard);
@@ -189,7 +190,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const last = updated.journal.at(-1);
   assert.equal(last.report.id, end.id);
   assert.equal(last.day, 9);
-  assert.match(journalNewsGroups(nextWorld, [last], to)[0].lines[0], /^Report from Day 9: Rangers have stopped patrolling/);
+  assert.match(notebookItems(nextWorld, [last], to)[0].text, /^Report from Day 9: Rangers have stopped patrolling/);
   assert.equal(estimatedRoadRisk(updated, road), road.risk);
   assert.equal(receiveJournalRadio(nextWorld, updated), updated);
   assert.deepEqual(receiveJournalRadio(nextWorld, player).journal, []);
@@ -199,12 +200,12 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const sameDay = receiveJournalRadio({ ...world, tick: 5 }, player);
   const report = sameDay.journal.find(e => e.report.id === start.id);
   assert.equal(report.day, 5);
-  assert.match(journalNewsGroups(world, [report], from)[0].lines[0], /^Rangers defeated/);
+  assert.match(notebookItems(world, [report], from)[0].text, /^Rangers defeated/);
 });
 
 test('a closure experienced on the journey and a later reopening are both available in the notebook',async()=>{
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
-  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
+  const { notebookItems } = await import('../src/lib/notebook.ts');
   const {createWorldGraph}=await import('../src/lib/graph.ts');
   const graph=createWorldGraph(),from='rust_town',to='metal_hill';
   const closed={id:'inspection',kind:'washout',source:'inspection',change:'started',from,to,day:1,availableAt:1};
@@ -213,13 +214,13 @@ test('a closure experienced on the journey and a later reopening are both availa
   const world={...graph,seed:4,tick:3,cityStates:{},radioReports:[opened]};
   const received=receiveJournalRadio(world,player);
   assert.ok(received.journal.some(e=>e.report?.id==='opened'&&e.day===3));
-  assert.ok(journalNewsGroups(world,received.journal,from).some(g=>g.lines.some(l=>l.includes('has reopened'))));
+  assert.ok(notebookItems(world,received.journal,from).some(item=>item.text.includes('has reopened')));
   assert.deepEqual(receiveJournalRadio(world,received),received);
 });
 
 test('a newly heard routine patrol is dated correctly, not described as a victory over a gang',async()=>{
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
-  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
+  const { notebookItems } = await import('../src/lib/notebook.ts');
   const {createWorldGraph}=await import('../src/lib/graph.ts');
   const graph=createWorldGraph();
   const {from,to}=graph.roads[0];
@@ -227,7 +228,7 @@ test('a newly heard routine patrol is dated correctly, not described as a victor
   const world={...graph,tick:6,radioReports:[report]};
   const heard=receiveJournalRadio(world,{cityId:from,inv:{},journal:[],reports:[]});
   assert.equal(heard.journal[0].report.id,report.id);
-  const line=journalNewsGroups(world,heard.journal,from)[0].lines[0];
+  const line=notebookItems(world,heard.journal,from)[0].text;
   assert.match(line,/^Report from Day 5: Rangers are patrolling the road/);
   assert.doesNotMatch(line,/risk of attack is lower/);
   assert.doesNotMatch(line,/defeated/);
@@ -236,7 +237,7 @@ test('a newly heard routine patrol is dated correctly, not described as a victor
 
 test('the notebook omits local stock observations but retains received intelligence and local incidents',async()=>{
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
-  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
+  const { notebookItems } = await import('../src/lib/notebook.ts');
   const {createWorldGraph}=await import('../src/lib/graph.ts');
   const graph=createWorldGraph(),cityId='dusty_oasis',other='rust_town';
   const base={kind:'market',cityId,day:3,availableAt:3};
@@ -254,14 +255,14 @@ test('the notebook omits local stock observations but retains received intellige
   assert.deepEqual(heard.journal.map(e=>e.report.id),['remote-shortage','local-drought']);
   assert.equal(receiveJournalRadio(world,heard),heard);
   const originalEntries=reports.map(report=>({day:3,cityId,kind:'radio',title:'',detail:'',report}));
-  const groups=journalNewsGroups(world,originalEntries,cityId);
-  assert.deepEqual(groups.flatMap(g=>g.lines),[
-    'The wells are running dry in Cottonwood. Harvests have failed.',
+  const groups=notebookItems(world,originalEntries,cityId);
+  assert.deepEqual(groups.map(item=>item.text),[
     'Fuel is scarce in Benton.',
+    'The wells are running dry in Cottonwood. Harvests have failed.',
   ]);
   // On a historical page the reception city, not the current location, decides
   // which market observation was redundant.
-  assert.deepEqual(journalNewsGroups(world,originalEntries,other).flatMap(g=>g.lines).sort(),groups.flatMap(g=>g.lines).sort());
+  assert.deepEqual(notebookItems(world,originalEntries,other).map(item=>item.text).sort(),groups.map(item=>item.text).sort());
 });
 
 test('headless knowledge excludes received but unprinted reports', async () => {

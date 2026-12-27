@@ -1,79 +1,42 @@
-// Notebook presentation groups the immutable records; does not receive news.
-import { GOODS, type GoodId, type JournalEntry, type MarketRumor, type Player, type RadioReport, type CaravanSighting, type World } from './types.ts';
-import { cityName, reportDescription, journalReportText, marketReportDetail } from './newsText.ts';
+// Notebook presentation reads immutable records; it does not receive news.
+import type { JournalEntry, Player, RadioReport, World } from './types.ts';
+import { journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
 function isRoadThreat(report: RadioReport): boolean {
   return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout';
 }
-export interface JournalNewsGroup {
+export interface NotebookItem {
   key: string;
-  heading: string;
-  lines: string[];
+  kind: 'text' | 'radio';
+  text: string;
 }
 
-// City news is grouped by the place it concerns, not by reception location.
-// Road intelligence belongs to one undirected road, with sighting directions
-// preserved. Summarize repeated routine sightings without hiding incidents.
-export function journalNewsGroups(world: World, entries: readonly JournalEntry[], home?: string): JournalNewsGroup[] {
-  const groups = new Map<string, { heading: string; reports: { report: RadioReport; receptionDay: number; localDetail?: string }[]; road: boolean; cityId?: string }>();
-  for (const entry of entries) {
+// Keep reception order within each channel instead of sorting by geography.
+// The original journal entries remain immutable.
+export function notebookItems(world: World, entries: readonly JournalEntry[], home?: string): NotebookItem[] {
+  const seen = new Set<string>();
+  const items: NotebookItem[] = [];
+  entries.forEach((entry, index) => {
     const report = entry.report;
-    if (entry.kind !== 'radio' || !report || report.day > entry.day ||
-        (report.day !== entry.day && !isRoadThreat(report) && !isCityCrisisReport(report))) continue;
-    // Do not repeat the local market; use the location of the
-    // dated observation, not the player's current location on a later day.
-    if (report.kind === 'market' && report.cityId === (entry.cityId ?? home)) continue;
-    const road = 'from' in report;
-    const ids = road ? [report.from, report.to].sort() : [report.cityId];
-    const key = (road ? 'road:' : 'city:') + ids.join(':');
-    const group = groups.get(key) ?? { heading: ids.map(id => cityName(world, id)).join(' — '), road, reports: [], cityId: road ? undefined : ids[0] };
-    if (!group.reports.some(r => r.report.id === report.id)) group.reports.push({ report, receptionDay: entry.day, ...(entry.localObservation ? { localDetail: entry.detail } : {}) });
-    groups.set(key, group);
-  }
-  return [...groups.entries()].sort(([,a], [,b]) => Number(a.road) - Number(b.road) ||
-    Number(b.cityId === home) - Number(a.cityId === home) || a.heading.localeCompare(b.heading)).map(([key, group]) => {
-    const lines: string[] = [];
-    const market = new Map<string, MarketRumor[]>();
-    const sightings = new Map<string, CaravanSighting[]>();
-    const losses: Extract<RadioReport, { kind: 'freight_loss' }>[] = [];
-    for (const { report, receptionDay, localDetail } of group.reports) {
-      if (localDetail !== undefined) { lines.push(localDetail); continue; }
-      if (report.kind === 'market') {
-        const condition = report.condition === 'adequate' ? `adequate:${report.previous}` : report.condition;
-        const reports = market.get(condition) ?? [];
-        reports.push(report);
-        market.set(condition, reports);
-      } else if (report.kind === 'caravan') {
-        const direction = `${report.from}:${report.to}`;
-        const reports = sightings.get(direction) ?? [];
-        reports.push(report);
-        sightings.set(direction, reports);
-      } else if (report.kind === 'freight_loss') {
-        losses.push(report);
-      } else {
-        lines.push(journalReportText(world, report, receptionDay));
-      }
+    if (entry.kind !== 'radio') {
+      const text = noteText(entry);
+      if (text) items.push({ key: `note:${index}`, kind: 'text', text });
+      return;
     }
-    const goodsList = (reports: {good: GoodId}[]) =>
-      new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
-        .format([...new Set(reports.map(report => GOODS[report.good]))]);
-    if (losses.length === 1) lines.push(reportDescription(world, losses[0]).detail);
-    else if (losses.length > 1) {
-      const { from, to } = losses[0];
-      lines.push(`Convoys carrying ${goodsList(losses)} were attacked on the road between ${cityName(world, from)} and ${cityName(world, to)}.`);
-    }
-    for (const reports of market.values()) {
-      const first = reports[0];
-      lines.push(marketReportDetail(world, first, reports.map(report => report.good)));
-    }
-    for (const reports of sightings.values()) {
-      const first = reports[0];
-      lines.push(reports.length === 1
-        ? reportDescription(world, first).detail
-        : `Caravans carrying ${goodsList(reports)} were spotted travelling from ${cityName(world, first.from)} to ${cityName(world, first.to)}.`);
-    }
-    return { key, heading: group.heading, lines };
+    if (!report || report.day > entry.day ||
+        (report.day !== entry.day && !isRoadThreat(report) && !isCityCrisisReport(report))) return;
+    if (report.kind === 'market' && report.cityId === (entry.cityId ?? home)) return;
+    if (seen.has(report.id)) return;
+    seen.add(report.id);
+    items.push({
+      key: `report:${report.id}`,
+      kind: isRoadThreat(report) || report.kind === 'freight_loss' ? 'radio' : 'text',
+      text: entry.localObservation ? entry.detail : journalReportText(world, report, entry.day),
+    });
   });
+  // A player should not need to wait through a minute of stock observations
+  // before hearing about a closed road. Preserve reception order in each channel.
+  return [...items.filter(item => item.kind === 'radio'), ...items.filter(item => item.kind === 'text')];
 }
 
 export function journalDays(entries: readonly JournalEntry[]) {

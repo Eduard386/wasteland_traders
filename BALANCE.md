@@ -20,6 +20,8 @@ The informed strategies read only reports retained as notebook notes,
 current-town stock, known topology/specializations and previously observed
 stocks. They estimate risk from a generic baseline and aged notebook reports,
 not the precise hidden risk, destination inventories or world events.
+Headless policies assume all relevant notes have arrived; they do not model
+real-time notebook reveal delays or whether a human listens to radio tracks.
 Cautious favors safety, a larger ration reserve and more frequent escorts;
 aggressive favors opportunistic profit and selectively hires only for high
 expected gain from protection. Both execute the same legal actions.

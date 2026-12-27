@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { useGameStore } from '../state/store';
+import { gamePhase, useGameStore } from '../state/store';
 import { deskView } from '../lib/tripPresentation';
 import { notebookPages } from '../lib/notebook';
 import TravelNotebook from './TravelNotebook';
@@ -22,6 +22,7 @@ export default function FieldDesk() {
   return (
     <aside className="field-desk" aria-label="Travel journal">
       <TravelNotebook world={world} player={player} pageIndex={pageIndex}
+        arrivals={state.notebookArrivals} radioEnabled={sound.enabled} radioBlocked={gamePhase(state) === 'encounter' || gamePhase(state) === 'bankrupt'}
         onBack={() => turnPage(1)} onNext={() => turnPage(-1)}
         footerControl={
           <button type="button" className="sound-btn" aria-pressed={sound.enabled}

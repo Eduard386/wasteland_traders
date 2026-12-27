@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { World, Player, Inventory } from '../lib/types.ts';
+import { markNotebookArrival } from '../lib/notebookTimeline.ts';
 import { receiveJournalRadio } from '../lib/journal.ts';
 import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/playerRules.ts';
 import { getRoad } from '../lib/graph.ts';
@@ -13,6 +14,7 @@ interface SavedGame {
   player: Player;
   mapNotes: MapNote[];
   trip: TripPresentation | null;
+  notebookArrivals: Record<number, number>;
 }
 interface GameState extends SavedGame {
   selectedCityId: string | null;
@@ -40,23 +42,23 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v2';
+export const SAVE_KEY = 'wasteland-traders-save-v3';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       world: { seed: 0, tick: 0, cities: [], roads: [], cityStates: {} },
       player: { cityId: '', inv: {} },
-      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null,
+      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {},
       initializeGame: (seed) => set({
         ...newGame(seed ?? Math.floor(Math.random() * 1000000)),
-        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null,
+        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: { 0: Date.now() },
       }),
       doTick: () => {
         const state = get();
         if (!canBarter(state)) return false;
         const next = rest(state.world, state.player);
         if (!next) return false;
-        set(next);
+        set({ ...next, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
       proposeTrade: (give, take) => {
@@ -119,19 +121,21 @@ export const useGameStore = create<GameState>()(
         if (trip?.encounter?.phase === 'paused') set({ trip: { ...trip, encounter: { ...trip.encounter, phase: 'resolved' } } });
       },
       completeTravel: () => {
-        const { world, player, trip } = get();
+        const { world, player, trip, notebookArrivals } = get();
         if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return;
-        set({ trip: null, player: receiveJournalRadio(world, player) });
+        const arrived = receiveJournalRadio(world, player);
+        set({ trip: null, player: arrived, notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
       },
     }),
     {
       name: SAVE_KEY,
-      partialize: ({ world, player, mapNotes, trip }): SavedGame => ({ world, player, mapNotes, trip }),
+      partialize: ({ world, player, mapNotes, trip, notebookArrivals }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals }),
       merge: (persisted, current) => {
         const saved = persisted as SavedGame | undefined;
         if (!saved?.world?.cities.length || !saved.player || !saved.world.cityStates[saved.player.cityId]) return current;
         return { ...current,
           world: saved.world, player: saved.player, trip: saved.trip ?? null,
+          notebookArrivals: saved.notebookArrivals ?? {},
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),
           selectedCityId: null, escortOpen: false,
         };
