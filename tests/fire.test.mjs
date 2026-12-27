@@ -4,7 +4,9 @@ import { activeFire, advanceFires, endedFire } from '../src/lib/fire.ts';
 import { advanceFreight } from '../src/lib/freight.ts';
 import { advanceEpidemics } from '../src/lib/epidemic.ts';
 import { ensureEconomy, initialCityState, withStock, stockPrice, quoteItem, exchangeStock, GOOD_IDS } from '../src/lib/markets.ts';
-import { publishRadio, unreadReports, receiveReports, lastFireReport, reportDescription } from '../src/lib/radio.ts';
+import { publishRadio } from '../src/lib/broadcasts.ts';
+import { unreadReports, receiveReports, lastFireReport } from '../src/lib/intelligence.ts';
+import { reportDescription } from '../src/lib/newsText.ts';
 
 const source = 'iron_wells', target = 'ash_depot', distant = 'rust_town';
 const fire = { kind: 'fire', id: 'burning', cityId: target, startsAt: 0, endsAt: null,

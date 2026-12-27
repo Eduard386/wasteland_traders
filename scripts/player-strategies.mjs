@@ -3,7 +3,7 @@
 import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY, dailyDemand, dailyProduction, stockPrice } from '../src/lib/markets.ts';
 import { barter, canTrade, isBankrupt, journey, newGame, rest } from '../src/lib/playerRules.ts';
 import { rationCount, quoteGuards, travelSupplyCost } from '../src/lib/travel.ts';
-import { estimatedRoadRisk, lastWashoutReport } from '../src/lib/radio.ts';
+import { estimatedRoadRisk, lastWashoutReport, notebookKnowledge, latestThreatReport } from '../src/lib/intelligence.ts';
 import { createRNG } from '../src/lib/random.ts';
 import { receiveJournalRadio } from '../src/lib/journal.ts';
 const FOOD = ['food','water'];
@@ -106,7 +106,7 @@ function plan(state,road,strategy,memory) {
   const to=side(road,state.player.cityId), reserve=strategy==='cautious'?2:1;
   const m={trades:0};
   const informed=strategy!=='fixed-cycle'&&strategy!=='uninformed';
-  const forecast=forecastFor(informed?state.player:{...state.player,reports:[]},to,state.world.tick,memory);
+  const forecast=forecastFor(informed?notebookKnowledge(state.player):{...state.player,reports:[]},to,state.world.tick,memory);
   let next=provision(state,travelSupplyCost(state.player.inv,road.length)+reserve,m,to,forecast);
   if(rationCount(next.player.inv)<travelSupplyCost(next.player.inv,road.length))return null;
   for(let exchange=0;exchange<2;exchange++){
@@ -130,16 +130,25 @@ function plan(state,road,strategy,memory) {
     if(!best)break;
     next=barter(next.world,next.player,best.give,best.take);m.trades++;
   }
-  const {world,player}=next, risk=estimatedRoadRisk(player,road);
+  const {world,player}=next, knowledge=notebookKnowledge(player);
+  // A human cannot know the precise physical road hazard. Use an ordinary
+  // baseline and the latest dated notebook report, with stale reports fading.
+  const threat=latestThreatReport(knowledge,road), age=threat?world.tick-threat.day:Infinity;
+  const prior={...road,risk:.17};
+  const risk=informed && age<=6 ? estimatedRoadRisk(knowledge,prior) : prior.risk;
   const quote=quoteGuards(world,player,to);
   const before=valueAt(player.inv,to,forecast);
   const charge=quote?valueAt(quote.items,to,forecast):Infinity;
-  const benefit=before*risk*.45;
-  const guarded=informed&&!!quote&&rationCount(player.inv)-rationCount(quote.items)>=travelSupplyCost(player.inv,road.length)+Math.min(reserve,1)&&charge<=benefit*(strategy==='cautious'?.72:.5);
+  const severity=threat?.kind==='raiders'&&threat.change==='started'&&age<=6?.875:.65;
+  const cautious=strategy==='cautious';
+  // Catastrophic inventory loss and a forced return matter more to a
+  // survival-first trader than marginal expected trading profit.
+  const benefit=before*risk*(severity+.15);
+  const guarded=informed&&!!quote&&rationCount(player.inv)-rationCount(quote.items)>=travelSupplyCost(player.inv,road.length)+Math.min(reserve,1)&&charge<=benefit*(cautious?1.05:.16)&&(!cautious||risk>=.12);
   const remaining=before-(guarded?charge:0)-2*travelSupplyCost(player.inv,road.length);
-  const score=remaining*(1-(informed?risk:0)*(guarded?.18:strategy==='cautious'?.68:.48))-
-    road.length*(strategy==='cautious'?1.1:.4)-
-    (informed&&reportedClosed(player,road,world.tick)?(strategy==='cautious'?40:20):0);
+  const score=remaining*(1-(informed?risk:0)*(guarded?0:cautious?1.3:severity*.55))-
+    road.length*(cautious?1.4:.4)-
+    (informed&&reportedClosed(knowledge,road,world.tick)?(cautious?80:20):0);
   return {state:next,to,guarded,score,trades:m.trades};
 }
 

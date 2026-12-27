@@ -21,7 +21,7 @@ export function freightStyle(seed: number, origin: string): FreightStyle {
 const emptyOutfit = (): FreightOutfit => ({generation:1,launches:0,delivered:0,lost:0,failedContracts:0,replacementNeeded:false});
 
 // Real orders describe yesterday's deficit, not live stocks. On the first
-// dispatch of a fresh/legacy world only, take a snapshot of today's demand.
+// dispatch of a fresh world only, take a snapshot of today's demand.
 export function freightOrders(world: World): FreightOrder[] {
   return world.cities.flatMap(city => GOOD_IDS.flatMap(good => {
     const state=world.cityStates[city.id], demand=dailyDemand(city.id,good);

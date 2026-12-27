@@ -3,7 +3,9 @@ import test from 'node:test';
 import { activeHarvest, advanceHarvest, endedHarvest } from '../src/lib/harvest.ts';
 import { advanceFreight } from '../src/lib/freight.ts';
 import { ensureEconomy, initialCityState, withStock, quoteItem, exchangeStock, GOOD_IDS } from '../src/lib/markets.ts';
-import { publishRadio, receiveReports, unreadReports, lastHarvestReport, reportDescription } from '../src/lib/radio.ts';
+import { publishRadio } from '../src/lib/broadcasts.ts';
+import { receiveReports, unreadReports, lastHarvestReport } from '../src/lib/intelligence.ts';
+import { reportDescription } from '../src/lib/newsText.ts';
 import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
 import { createWorldGraph } from '../src/lib/graph.ts';
 

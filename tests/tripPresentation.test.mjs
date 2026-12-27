@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { journeyPosition, deskView } from '../src/lib/tripPresentation.ts';
-import { notebookPages } from '../src/lib/journal.ts';
+import { notebookPages } from '../src/lib/notebook.ts';
 
 test('dot follows the actual road vertices forward and backward',()=>{
   const points=[{x:0,y:0},{x:0,y:1},{x:1,y:1}],trip={departedAt:3,duration:2};

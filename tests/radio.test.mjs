@@ -3,10 +3,11 @@ import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { ensureEconomy } from '../src/lib/markets.ts';
 import { roadRisk, guardedRisk, patrolledRisk } from '../src/lib/roadThreat.ts';
-import { publishRadio, unreadReports, receiveReports, estimatedRoadRisk, lastRaidReport, reportDescription, knownCaravans, inRadioRange, lastWashoutReport, latestThreatReport } from '../src/lib/radio.ts';
+import { publishRadio } from '../src/lib/broadcasts.ts';
+import { unreadReports, receiveReports, estimatedRoadRisk, lastRaidReport, knownCaravans, inRadioRange, lastWashoutReport, latestThreatReport } from '../src/lib/intelligence.ts';
+import { reportDescription } from '../src/lib/newsText.ts';
 import { quoteGuards, resolveTrip } from '../src/lib/travel.ts';
 import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
-import { expandWorld } from '../src/lib/migration.ts';
 
 function fixture(tick = 3) {
   const { cities, roads } = createWorldGraph();
@@ -30,7 +31,6 @@ test('new game has genuine day zero broadcasts; no future expiry or duplicate br
   assert.ok(initial.radioReports.every(r => r.day === 0 && r.availableAt === 0 && (r.kind === 'caravan' || r.kind === 'market' || r.change === 'started')));
   assert.ok(initial.radioReports.every(r => !Object.hasOwn(r, 'endsAt')));
   assert.deepEqual(publishRadio(initial), initial);
-  assert.deepEqual(expandWorld(initial), initial);
 });
 
 test('unheard raiders affect the world immediately; knowledge follows same-day reception', () => {

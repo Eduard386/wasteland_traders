@@ -1,0 +1,104 @@
+// Received observations only. No live distant world events are queried.
+import type { CaravanSighting, Player, RadioReport, Road, World } from './types.ts';
+import { getRoad } from './graph.ts';
+import { latestMarketRumors, freshMarketRumor } from './marketRumors.ts';
+import { patrolledRisk, raisedRaidRisk } from './roadThreat.ts';
+const MAX_RECEIVED = 200;
+export function touchesCity(road: Pick<Road, 'from' | 'to'>, cityId: string): boolean {
+  return road.from === cityId || road.to === cityId;
+}
+
+export function inRadioRange(world: World, cityId: string, report: RadioReport): boolean {
+  if ('from' in report) return touchesCity(report, cityId) && !!getRoad(report.from, report.to, world.roads);
+  return report.cityId === cityId || !!getRoad(cityId, report.cityId, world.roads);
+}
+
+function freshSighting(world: Pick<World, 'tick' | 'roads'>, report: CaravanSighting): boolean {
+  const road = getRoad(report.from, report.to, world.roads);
+  return !!road && report.day <= world.tick && world.tick < report.day + road.length;
+}
+
+// Only player-held observations and public topology/time: never actual cargo,
+// current position, cargo counts, losses or delays.
+export function knownCaravans(world: Pick<World, 'tick' | 'roads'>, player: Player): CaravanSighting[] {
+  return (player.reports ?? []).filter((r): r is CaravanSighting =>
+    r.kind === 'caravan' && touchesCity(r, player.cityId) && freshSighting(world, r));
+}
+
+// Eligible broadcasts are independent of what the player has heard before.
+export function localReports(world: World, cityId: string): RadioReport[] {
+  const broadcasts = (world.radioReports ?? []).filter(r => r.day <= world.tick && r.availableAt <= world.tick);
+  const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
+  return broadcasts.filter(r => inRadioRange(world, cityId, r) &&
+    (r.kind !== 'caravan' || freshSighting(world, r)) && (r.kind !== 'market' || latestMarket.has(r.id)));
+}
+
+export function unreadReports(world: World, player: Player): RadioReport[] {
+  const heard = new Set((player.reports ?? []).map(r => r.id));
+  return localReports(world, player.cityId).filter(r => !heard.has(r.id));
+}
+
+export function receiveReports(world: World, player: Player): Player {
+  const unread = unreadReports(world, player);
+  if (!unread.length) return player;
+  return { ...player, reports: [...(player.reports ?? []), ...unread].slice(-MAX_RECEIVED) };
+}
+
+const sameRoad = (a: Pick<Road,'from'|'to'>, b: Pick<Road,'from'|'to'>) =>
+  a.from === b.from && a.to === b.to || a.from === b.to && a.to === b.from;
+
+// Deliberately depends on intercepted reports, never world.events.
+export function lastRaidReport(player: Player, road: Pick<Road,'from'|'to'>) {
+  return (player.reports ?? []).filter(r => r.kind === 'raiders' && sameRoad(r,road))
+    .sort((a,b) => b.day - a.day)[0];
+}
+
+export function lastEpidemicReport(player: Player, cityId: string) {
+  return (player.reports ?? []).filter(r => r.kind === 'epidemic' && r.cityId === cityId)
+    .sort((a,b) => b.day - a.day)[0];
+}
+
+export function lastHarvestReport(player: Player, cityId: string) {
+  return (player.reports ?? []).filter(r => r.kind === 'harvest' && r.cityId === cityId)
+    .sort((a,b) => b.day - a.day)[0];
+}
+
+export function lastFireReport(player: Player, cityId: string) {
+  return (player.reports ?? []).filter(r => r.kind === 'fire' && r.cityId === cityId)
+    .sort((a,b) => b.day - a.day)[0];
+}
+
+export function lastWashoutReport(player: Player, road: Pick<Road, 'from' | 'to'>) {
+  return (player.reports ?? []).filter(r => r.kind === 'washout' && sameRoad(r,road))
+    .sort((a,b) => b.day - a.day || Number(b.source === 'inspection') - Number(a.source === 'inspection'))[0];
+}
+
+// Inspection of an adjacent road at the gate records a fresh observation.
+// It never creates a remote broadcast or changes world simulation.
+export function rememberPassage(player: Player, road: Road, day: number, closed: boolean): Player {
+  const change = closed ? 'started' : 'ended';
+  const last = lastWashoutReport(player, road);
+  if (!closed && !last) return player;
+  if (last?.kind === 'washout' && last.change === change && last.day === day && last.source === 'inspection') return player;
+  const id = `inspection:${day}:${[road.from, road.to].sort().join(':')}:${change}`;
+  return { ...player, reports: [...(player.reports ?? []).filter(r => r.id !== id),
+    { id, day, availableAt: day, source: 'inspection', kind: 'washout', change, from: road.from, to: road.to }].slice(-MAX_RECEIVED) as RadioReport[] };
+}
+
+export function latestThreatReport(player: Player, road: Pick<Road, 'from' | 'to'>) {
+  return (player.reports ?? []).filter(r => (r.kind === 'raiders' || r.kind === 'patrol') && sameRoad(r,road))
+    .sort((a,b) => b.day - a.day || Number('change' in b && b.change === 'started') - Number('change' in a && a.change === 'started'))[0];
+}
+
+export function estimatedRoadRisk(player: Player, road: Road): number {
+  const report = latestThreatReport(player, road);
+  if (report?.kind === 'patrol' && report.change === 'started') return patrolledRisk(road.risk);
+  return report?.kind === 'raiders' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
+}
+
+
+// The headless trader may only use notes that a human could have read.
+export function notebookKnowledge(player: Player): Player {
+  const reports = [...new Map((player.journal ?? []).flatMap(note => note.report ? [[note.report.id, note.report] as const] : [])).values()];
+  return { ...player, reports };
+}

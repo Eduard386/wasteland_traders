@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorldGraph } from '../src/lib/graph.ts';
-import { publishRadio } from '../src/lib/radio.ts';
-import { journalNewsGroups, receiveJournalRadio } from '../src/lib/journal.ts';
+import { publishRadio } from '../src/lib/broadcasts.ts';
+import { journalNewsGroups } from '../src/lib/notebook.ts';
+import { receiveJournalRadio } from '../src/lib/journal.ts';
 
 const graph = createWorldGraph();
 const cityId = 'rust_town';

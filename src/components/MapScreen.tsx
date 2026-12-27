@@ -1,91 +1,34 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useGameStore } from '../state/store';
-import { GOODS, type City, type GoodId, type Road } from '../lib/types';
+import { GOODS, type GoodId } from '../lib/types';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
 import { getAssetPath } from '../utils/assets';
-import { deskView, journeyPosition, type TripPresentation } from '../lib/tripPresentation';
+import { deskView } from '../lib/tripPresentation';
 import { dayLabel } from '../lib/reportDates';
 import { MAP_NOTE_KINDS, roadKey, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
-
-type Point = Pick<City, 'x' | 'y'>;
-type PickedNote = { kind: MapNoteKind; roadId?: string };
-type RoadDrawing = { road: Road; id: string; points: Point[]; label: string };
-type DragState = { note: PickedNote; x: number; y: number; moved: boolean; pointerId: number };
-const NOTE_LABELS: Record<MapNoteKind, string> = {
-  raiders: 'Raiders', rangers: 'Rangers', washout: 'Washout', caravan: 'Caravan',
-};
-
-// The sheet reserves its left side for the notebook. Coordinates below
-// refer only to the uncovered graph area; topology remains unchanged.
-const portraitPoint = (city: Point): Point => ({ x: 1 - city.y, y: city.x });
-function roadPoints(from: Point, to: Point, road: Road): Point[] {
-  const dx = to.x - from.x, dy = to.y - from.y;
-  const length = Math.hypot(dx, dy);
-  const bend = (road.length > 1 ? .025 : .012) * (road.from.localeCompare(road.to) < 0 ? 1 : -1);
-  const at = (t: number, offset = 0) => ({ x: from.x + dx*t - dy/length*offset, y: from.y + dy*t + dx/length*offset });
-  return [from, at(.27, bend*.7), at(.5, bend), at(.75, bend*.45), to];
-}
-const roadPath = (points: Point[]) => points.map((p, i) => `${i ? 'L' : 'M'} ${p.x*1000} ${p.y*1000}`).join(' ');
-
-// Distances are in displayed pixels, so touch and mouse targets have the
-// same forgiving radius irrespective of the canvas aspect ratio.
-function segmentDistance(x: number, y: number, a: Point, b: Point): number {
-  const dx = b.x-a.x, dy = b.y-a.y;
-  const t = Math.max(0, Math.min(1, ((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
-  return Math.hypot(x-a.x-t*dx, y-a.y-t*dy);
-}
+import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
+import { useMapFigures, NOTE_LABELS } from '../hooks/useMapFigures';
+import JourneyMarker from './JourneyMarker';
 
 function NoteFigure({ kind }: { kind: MapNoteKind }) {
   return <img className="note-figure" src={getAssetPath(`map_figures/${kind}.webp`)}
     alt="" aria-hidden="true" draggable={false} />;
 }
 
-function JourneyMarker({drawing, trip, onMidpoint, onComplete}: {drawing: RoadDrawing; trip: TripPresentation; onMidpoint: () => void; onComplete: () => void}) {
-  const phase = trip.encounter?.phase;
-  const [progress, setProgress] = useState(phase === 'paused' || phase === 'resolved' ? .5 : 0);
-  useEffect(() => {
-    if (phase === 'paused') return;
-    const from = phase === 'resolved' ? .5 : 0;
-    const to = phase === 'approaching' ? .5 : 1;
-    const finished = phase === 'approaching' ? onMidpoint : onComplete;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const timer = setTimeout(finished, 250);
-      return () => clearTimeout(timer);
-    }
-    const duration = (1000 + 900 * trip.duration) * (to-from);
-    let frame = 0;
-    const start = performance.now();
-    const animate = (now: number) => {
-      const fraction = Math.min(1, (now-start)/duration);
-      setProgress(from + (to-from)*fraction);
-      if (fraction < 1) frame = requestAnimationFrame(animate);
-      else finished();
-    };
-    frame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame);
-  }, [phase, trip.duration, onMidpoint, onComplete]);
-  const point = journeyPosition(drawing.points, drawing.road.from !== trip.from, phase === 'paused' ? .5 : progress, trip);
-  return <span className="journey-marker" role="img" aria-label="Your travelling caravan" style={{left: `${point.x*100}%`, top: `${point.y*100}%`}} />;
-}
-
 function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const state = useGameStore();
-  const { currentScreen, setScreen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
+  const { escortOpen, setEscortOpen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
   const { world, player } = deskView(state.world, state.player, trip);
-  const traveling = currentScreen === 'travel';
+  const traveling = !!trip;
   const selectedId = trip?.to ?? selectedCityId;
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const roadsRef = useRef<SVGSVGElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<DragState | null>(null);
-  const [picked, setPicked] = useState<PickedNote | null>(null);
-  const [ghost, setGhost] = useState<(PickedNote & {x: number; y: number}) | null>(null);
-  const [dropRoad, setDropRoad] = useState<string | null>(null);
   const current = world.cities.find(c => c.id === player.cityId);
   const currentX = current && 1-current.y, currentY = current?.x;
   useEffect(() => {
@@ -111,78 +54,15 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
       else if (trip.encounter?.phase !== 'paused') completeTravel();
     }
   }, [traveling, trip, tripDrawing, completeTravel, pauseEncounter]);
-  const nearRoad = (x: number, y: number): string | null => {
-    const rect = canvasRef.current?.getBoundingClientRect(), pane = scrollRef.current?.getBoundingClientRect();
-    const matrix = roadsRef.current?.getScreenCTM();
-    if (!rect || !pane || !matrix || x < Math.max(rect.left, pane.left) || x > Math.min(rect.right, pane.right) ||
-      y < Math.max(rect.top, pane.top) || y > Math.min(rect.bottom, pane.bottom)) return null;
-    // The atlas is tilted. Project the actual printed road coordinates into
-    // viewport pixels, rather than stretching them over an axis-aligned box.
-    const screenPoint = (p: Point): Point => ({
-      x: 1000*(p.x*matrix.a+p.y*matrix.c)+matrix.e,
-      y: 1000*(p.x*matrix.b+p.y*matrix.d)+matrix.f,
-    });
-    let nearest: string | null = null, best = 30;
-    for (const drawing of drawings) {
-      const points = drawing.points.map(screenPoint);
-      const distance = Math.min(...points.slice(1).map((p, i) =>
-        segmentDistance(x, y, points[i], p)));
-      if (distance < best) { nearest = drawing.id; best = distance; }
-    }
-    return nearest;
-  };
-  const pick = (note: PickedNote) => setPicked(prev =>
-    prev?.kind === note.kind && prev.roadId === note.roadId ? null : note);
-  const put = (note: PickedNote, id: string) => {
-    placeNote(note.kind, id, note.roadId);
-    setPicked(null);
-  };
-  const clearDrag = () => { dragRef.current = null; setGhost(null); setDropRoad(null); };
-  const tokenEvents = (note: PickedNote) => ({
-    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
-      if (e.button !== 0 || !e.isPrimary || dragRef.current) return;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      dragRef.current = { note, x: e.clientX, y: e.clientY, moved: false, pointerId: e.pointerId };
-    },
-    onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== e.pointerId) return;
-      if (!drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 6) return;
-      if (!drag.moved) setPicked(null);
-      drag.moved = true;
-      setGhost({ ...drag.note, x: e.clientX, y: e.clientY });
-      setDropRoad(nearRoad(e.clientX, e.clientY));
-    },
-    onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== e.pointerId) return;
-      if (!drag.moved) pick(drag.note);
-      else {
-        const id = nearRoad(e.clientX, e.clientY);
-        const tray = trayRef.current?.getBoundingClientRect();
-        if (id) put(drag.note, id);
-        else if (drag.note.roadId && tray && e.clientX >= tray.left && e.clientX <= tray.right &&
-          e.clientY >= tray.top && e.clientY <= tray.bottom) {
-          removeNote(drag.note.kind, drag.note.roadId);
-          setPicked(null);
-        }
-      }
-      clearDrag();
-    },
-    onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => { if (dragRef.current?.pointerId === e.pointerId) clearDrag(); },
-    onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) => { if (dragRef.current?.pointerId === e.pointerId) clearDrag(); },
-    // Pointer clicks are handled on pointer-up; keyboard and assistive
-    // technology clicks have no pointer sequence.
-    onClick: (e: React.MouseEvent<HTMLButtonElement>) => { if (e.detail === 0) pick(note); },
-  });
+  const { picked, setPicked, ghost, dropRoad, clearDrag, put, tokenEvents } =
+    useMapFigures({ drawings, canvasRef, scrollRef, roadsRef, trayRef, placeNote, removeNote });
   const selected = world.cities.find(city => city.id === selectedId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const canTravel = !!route && rationCount(player.inv) >= travelSupplyCost(player.inv, route.length);
-  const escortOpen = currentScreen === 'guards';
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
   const selectCity = (id: string) => {
     if (traveling) return;
-    if (escortOpen) setScreen('city');
+    if (escortOpen) setEscortOpen(false);
     setPicked(null);
     setSelectedCity(id);
   };
@@ -279,13 +159,13 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             </div>
           </> : <span>Not enough cargo to pay for an escort.</span>}
           <div className="map-actions">
-            <button type="button" className="btn guard-btn" onClick={() => setScreen('city')}>Decline</button>
+            <button type="button" className="btn guard-btn" onClick={() => setEscortOpen(false)}>Decline</button>
             <button type="button" className="btn travel-btn" disabled={!quote || pendingTrade} onClick={() => {
-              if (selected && !startTravel(selected.id, true)) setScreen('city');
+              if (selected && !startTravel(selected.id, true)) setEscortOpen(false);
             }}>Agree &amp; travel</button>
           </div>
         </div> : <div className="map-actions">
-          <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setScreen('guards')}>Hire Guards</button>
+          <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>
           <button type="button" className="btn travel-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && startTravel(selected.id)}>
             {traveling ? 'Travelling…' : `Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`}
           </button>

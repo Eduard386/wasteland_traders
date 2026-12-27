@@ -1,39 +1,6 @@
-// Утилита для правильных путей к ресурсам
-// В разработке использует относительные пути, в продакшене - абсолютные
-
-export const getAssetPath = (path: string): string => {
-  // В продакшене (GitHub Pages) используем пути с именем репозитория
-  if (import.meta.env.PROD) {
-    return `/wasteland_traders/assets/${path}`;
-  }
-  // В разработке используем относительные пути
-  return `./assets/${path}`;
-};
+// Vite supplies the deployment base for local and GitHub Pages builds.
+export const getAssetPath = (path: string): string =>
+  `${import.meta.env.BASE_URL}assets/${path}`;
 
 export const getGoodCard = (goodId: string, variant = 1): string =>
   getAssetPath(`goods/cards/${goodId}-${variant}.webp`);
-
-const cityArt = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon',
-  'iron_wells', 'ash_depot', 'salt_flats', 'cinder_crossing'];
-export const hasCityArtwork = (cityId: string) => cityArt.includes(cityId);
-
-export const getCityImage = (cityId: string): string =>
-  getAssetPath(`cities/${cityId}.webp?v=v4`);
-
-export const getCityIcon = (cityId: string): string =>
-  getAssetPath(`city_icons/icon_${cityId}.webp?v=v4`);
-
-export const getWorldMap = (): string => {
-  const version = 'v2';
-  return getAssetPath(`world_map.png?v=${version}`);
-};
-
-export const getGuardsImage = (): string => {
-  const version = 'v2';
-  return getAssetPath(`guards.png?v=${version}`);
-};
-
-export const getGuardsVideo = (): string => {
-  const version = 'v2';
-  return getAssetPath(`guards.mp4?v=${version}`);
-};

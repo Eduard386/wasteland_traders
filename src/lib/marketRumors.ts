@@ -9,8 +9,8 @@ const REPEAT_AFTER = 5;
 const REPORT_CHANCE = .70;
 export const MARKET_RUMOR_MAX_AGE = 4;
 
-// Use exactly the displayed market's next buy quote, with no reserved
-// player draft goods. Red (cheap) = surplus, green (expensive) = shortage.
+// Use the market's actual next buy quote, excluding uncommitted draft goods.
+// Cheap = surplus, expensive = shortage; these values are not displayed.
 // A sold-out good also has a shortage quote. The observation is historical,
 // not a promise that the same price will be available on arrival.
 export function marketCondition(state: CityState, good: GoodId): MarketCondition {
@@ -36,7 +36,7 @@ export function freshMarketRumor(day: number, rumor: MarketRumor): boolean {
 
 // Only player-owned reports, never remote stocks or current market state.
 // A later received recovery replaces the old warning; expired rumors stay
-// in the archive but vanish from the map and route hints.
+// in the archive but are not fresh observations.
 export function knownMarketRumors(world: Pick<World,'tick'>, player: Player, cityId: string): MarketRumor[] {
   return latestMarketRumors(player.reports ?? [])
     .filter(r => r.cityId === cityId && freshMarketRumor(world.tick, r));

@@ -5,7 +5,6 @@ import { activeEpidemic } from './epidemic.ts';
 import { activeFire } from './fire.ts';
 
 export type AmbienceTrack = 'wind' | 'industry' | 'oasis';
-type Screen = 'city' | 'map' | 'guards' | 'travel' | 'robbed';
 type Settlement = { landmark: string; track: AmbienceTrack };
 
 // A settlement's physical character follows its established resource economy.
@@ -20,9 +19,9 @@ export const SETTLEMENTS: Record<string, Settlement> = {
   cinder_crossing: { landmark: 'Armorer workshops and a field clinic; workers need food', track: 'industry' },
 };
 
-export function ambienceScene(world: World, cityId: string, screen: Screen) {
+export function ambienceScene(world: World, cityId: string, inSettlement: boolean) {
   // No remote city or route state is eligible for audible cues.
-  if (screen !== 'city') return { track: 'wind' as AmbienceTrack, volume: .35, fire: false };
+  if (!inSettlement) return { track: 'wind' as AmbienceTrack, volume: .35, fire: false };
   const normal = SETTLEMENTS[cityId]?.track ?? 'wind';
   const dry = normal === 'oasis' && !!activeDrought(world, cityId);
   const sick = (activeEpidemic(world, cityId)?.severity ?? 0) >= 4;

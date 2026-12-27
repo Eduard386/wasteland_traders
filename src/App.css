@@ -6,9 +6,6 @@
   --color-rust: #B8860B; /* Ржавый */
   --color-dark: #2F2F2F; /* Темный */
   --color-light: #F5DEB3; /* Светлый песочный */
-  --color-red: #DC143C; /* Красный для дешевых товаров */
-  --color-green: #228B22; /* Зеленый для дорогих товаров */
-  --color-gray: #696969; /* Серый для обычных товаров */
 }
 
 * {
@@ -113,49 +110,6 @@ body {
   transform: none;
 }
 
-/* Карточки */
-.card {
-  background: rgba(47, 47, 47, 0.9);
-  border-radius: 12px;
-  padding: 20px;
-  margin: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--color-accent);
-}
-
-/* Заголовки */
-.title {
-  font-size: 24px;
-  font-weight: bold;
-  color: var(--color-light);
-  text-align: center;
-  margin-bottom: 20px;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.subtitle {
-  font-size: 18px;
-  color: var(--color-accent);
-  margin-bottom: 15px;
-}
-
-/* Адаптивность */
 @media (max-width: 768px) {
-  .btn {
-    padding: 10px 20px;
-    font-size: 14px;
-  }
-  
-  .title {
-    font-size: 20px;
-  }
-  
-  .subtitle {
-    font-size: 16px;
-  }
-  
-  .card {
-    padding: 15px;
-    margin: 8px;
-  }
+  .btn { padding: 10px 20px; font-size: 14px; }
 }

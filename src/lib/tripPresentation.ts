@@ -9,7 +9,7 @@ export interface RoadEncounter {
 
 // The outcome is already committed. Only presentation data may be replayed.
 // Retain the departure market/events and the player's knowledge, not a second
-// copy of the growing journal. Old saves without this metadata finish normally.
+// copy of the growing journal.
 export interface TripPresentation {
   from: string;
   to: string;

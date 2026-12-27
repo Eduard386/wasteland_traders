@@ -22,7 +22,7 @@ export function raisedRaidRisk(base: number): number {
   const risk = Math.max(0, Math.min(1, base));
   return risk + .5 * (1 - risk);
 }
-export const patrolledRisk = (base: number) => Math.max(0, Math.min(1, base)) * .35;
+export const patrolledRisk = (base: number) => Math.max(0, Math.min(1, base)) * .15;
 export function roadRisk(world: World, road: Road): number {
   const base = Math.max(0, Math.min(1, road.risk));
   return activeRaid(world, road) ? raisedRaidRisk(base) : activePatrol(world, road) ? patrolledRisk(base) : base;

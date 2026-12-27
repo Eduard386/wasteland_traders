@@ -3,7 +3,7 @@
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
 import { marketCondition } from '../src/lib/marketRumors.ts';
-import { unreadReports, receiveReports } from '../src/lib/radio.ts';
+import { unreadReports, receiveReports } from '../src/lib/intelligence.ts';
 
 const seeds=Number(process.argv[2]??50), days=Number(process.argv[3]??60);
 if (![seeds,days].every(n=>Number.isSafeInteger(n)&&n>0)) throw new Error('Usage: node scripts/simulate-market-rumors.mjs [seeds] [days]');

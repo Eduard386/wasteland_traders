@@ -4,7 +4,6 @@ import { createWorldGraph } from '../src/lib/graph.ts';
 import { advanceFreight, caravanDelayed, MAX_CARGO } from '../src/lib/freight.ts';
 import { GOOD_IDS, initialCityState, stockOf, dailyStockUpdate, WAREHOUSE_CAPACITY, withStock, stockPrice } from '../src/lib/markets.ts';
 import { advanceWorld, initializeEvents, isRoadClosed } from '../src/lib/worldEvents.ts';
-import { expandWorld } from '../src/lib/migration.ts';
 
 const noClosure = () => false;
 const road = (from, to, length) => ({ from, to, length, risk: 0 });
@@ -121,13 +120,13 @@ test('closure changes actual destination scarcity and price through missed arriv
   assert.equal(stockPrice(TARGET, 'fuel', stock(open, TARGET)), 2);
 });
 
-test('100 seeded worlds conserve freight at each step, survive migration and never overfill', () => {
+test('100 seeded worlds conserve freight at each step, survive serialization and never overfill', () => {
   for (let seed = 0; seed < 100; seed++) {
     const { cities, roads } = createWorldGraph();
     let world = initializeEvents({ seed, tick: 0, cities, roads, cityStates: {} }, cities[0].id);
     for (let day = 1; day <= 40; day++) {
       world = advanceWorld(world);
-      assert.deepEqual(expandWorld(JSON.parse(JSON.stringify(world))), world);
+      assert.deepEqual(JSON.parse(JSON.stringify(world)), world);
       const cargo = world.caravans ?? [];
       assert.equal(new Set(cargo.map(c => c.id)).size, cargo.length);
       assert.equal(new Set(cargo.map(c => c.origin)).size, cargo.length);
@@ -237,11 +236,11 @@ test('full loss frees the origin slot but partial loss does not', () => {
   assert.ok(full>0 && partial>0);
 });
 
-test('legacy multiple shipments finish naturally without allowing new ones until the owner is free', () => {
+test('an occupied outfit cannot launch additional shipments without allowing new ones until the owner is free', () => {
   const initial=make([road(SOURCE,TARGET,2),road(SOURCE,VIA,3)],0);
   const firstWorld=step(initial);
   const first=firstWorld.caravans[0];
-  const second={...first,id:'legacy-second',destination:VIA,leg:{...first.leg,to:VIA,length:3,remaining:3},quantity:2};
+  const second={...first,id:'second',destination:VIA,leg:{...first.leg,to:VIA,length:3,remaining:3},quantity:2};
   const start={...firstWorld,caravans:[first,second]};
   let w=step(start);
   assert.deepEqual(w.caravans.filter(c=>c.origin===SOURCE).map(c=>c.id),[first.id,second.id]);

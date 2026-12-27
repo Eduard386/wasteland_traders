@@ -6,7 +6,7 @@ import { advanceHarvest } from './harvest.ts';
 import { advanceFires } from './fire.ts';
 import { activePatrol, activeRaid } from './roadThreat.ts';
 import { publishMarketRumors } from './marketRumors.ts';
-import { publishRadio } from './radio.ts';
+import { publishRadio } from './broadcasts.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
 import type { World, DroughtEvent, WashoutEvent, RaidEvent, PatrolEvent, Road } from './types.ts';
@@ -104,7 +104,7 @@ export function initializeEvents(world: World, startingCityId?: string): World {
   if (drought) initial.cityStates[drought.cityId] = droughtDamage(initial.cityStates[drought.cityId], world.tick);
   const started: World = {
     ...initial, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
-    washoutIntroduced: true, caravans: [], deliveries: [], freightLosses: [], radioReports: [],
+    caravans: [], deliveries: [], freightLosses: [], radioReports: [],
   };
   const patrol = createRoutinePatrol(started, startingCityId);
   if (patrol) started.events!.push(patrol);
@@ -118,7 +118,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
   const events = (world.events ?? []).filter(event => event.endsAt === null || event.endsAt >= tick);
   nextWorld.events = events;
   if (!events.some(event => event.kind === 'drought') &&
-      (world.events === undefined || createRNG(world.seed, tick, 'event:spawn').bool(0.16))) {
+      createRNG(world.seed, tick, 'event:spawn').bool(0.16)) {
     const drought = createDrought(nextWorld);
     if (drought) {
       events.push(drought);
@@ -126,7 +126,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     }
   }
   if (!events.some(event => event.kind === 'washout') &&
-      (!world.washoutIntroduced || createRNG(world.seed, tick, 'event:spawn:washout').bool(0.12))) {
+      createRNG(world.seed, tick, 'event:spawn:washout').bool(0.12)) {
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
   }
@@ -149,7 +149,6 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     const raid = createRaid(nextWorld);
     if (raid) events.push(raid);
   }
-  nextWorld.washoutIntroduced = true;
   nextWorld = advanceEpidemics(advanceIndustry(advanceFires(nextWorld)));
   for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);

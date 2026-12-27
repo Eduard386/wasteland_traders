@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { useGameStore } from '../state/store';
 import { deskView } from '../lib/tripPresentation';
-import { notebookPages } from '../lib/journal';
+import { notebookPages } from '../lib/notebook';
 import TravelNotebook from './TravelNotebook';
 import { AmbienceContext } from '../context/ambience';
 import './FieldDesk.css';

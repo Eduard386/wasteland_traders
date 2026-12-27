@@ -3,7 +3,9 @@ import test from 'node:test';
 import { advanceIndustry, activeBreakdown } from '../src/lib/industry.ts';
 import { advanceFreight } from '../src/lib/freight.ts';
 import { dailyStockUpdate, initialCityState, stockOf, stockPrice, withStock, quoteItem, exchangeStock, ensureEconomy } from '../src/lib/markets.ts';
-import { publishRadio, unreadReports, reportDescription } from '../src/lib/radio.ts';
+import { publishRadio } from '../src/lib/broadcasts.ts';
+import { unreadReports } from '../src/lib/intelligence.ts';
+import { reportDescription } from '../src/lib/newsText.ts';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
 

@@ -1,120 +1,54 @@
-# Development Guide
+# Development
 
-## 🚀 Workflow разработки
+Node 24 supports the TypeScript rule modules used directly by the headless
+tests and simulations. Use `npm ci`, `npm run check`, `npm test`, and
+`npm run build` before publishing. The Vite dev server is `npm run dev`.
+The game has no server and makes no network requests for simulation data.
 
-### 1. Создание ветки разработки
-```bash
-git checkout -b dev/feature-name
-```
+## Ownership boundaries
 
-### 2. Разработка
-- Пишите код
-- Регулярно проверяйте качество: `npm run check`
-- Исправляйте ошибки: `npm run check:fix`
+- `src/lib/playerRules.ts`: new game, legitimate barter, rest, bankruptcy,
+  journey orchestration. Both UI and headless players use these rules.
+- `src/lib/markets.ts`: warehouse stocks, production/demand, per-unit price
+  and basket quote. No saved market-price projection.
+- `src/lib/worldEvents.ts`: one deterministic daily update. Industry,
+  epidemics, fires, harvest, freight and road activity have separate modules.
+- `src/lib/travel.ts`: provisions, escort tender, physical trip and theft.
+- `src/lib/roadThreat.ts`: real shared road hazard; `values.ts` uses the
+  same stock-based price rule for cargo valuation and escort fees.
+- `src/lib/broadcasts.ts`, `marketRumors.ts`: publish world-side observations.
+  `intelligence.ts`: receive/filter reports and interpret player knowledge.
+  `localNews.ts`: first-hand city observations; `newsText.ts`: news prose.
+  `journal.ts`: immutable dated recordings; `notebook.ts`: presentation.
+- `src/state/store.ts`: Zustand transaction/controller layer, persistent
+  world/player/personal map notes/committed trip. Phase derives from the trip
+  or bankruptcy. Selection and escort dialog are ephemeral.
+- `src/lib/tripPresentation.ts`: frozen departure view and path geometry.
+  A journey updates real state exactly once before its animation; dismissal
+  and completion only reveal the precomputed outcome and receive arrival news.
+- `App.tsx`: tabletop composition and modal layer. `BarterPanel` + `useTradeDraft`
+  handle the offer; `MapScreen` + `useMapFigures`, `mapGeometry`, `JourneyMarker`
+  handle marking and travel. `FieldDesk` and `TravelNotebook` present notes.
+  `AmbientAudio` and `useGameEffects` manage audio separately from rules.
+- `scripts/player-strategies.mjs`: headless strategy policies use shared legal
+  actions, current market, public topology and recorded notebook observations.
+  Their estimates are not hidden simulation state.
 
-### 3. Тестирование
+## Saves
 
-Автоматические тесты игровых правил: `npm test` (Node.js 24).
-```bash
-npm run dev  # Запуск с автоматической проверкой кода
-# Откройте http://localhost:5173/
-```
+Only the current schema is supported. The save namespace can be changed when
+rules/schema change; no migration is required. Within one version reload
+must not reroll an encounter, duplicate payment, progress time, or rewrite
+historical observations. Current save includes the departure snapshot while
+travel is in progress. Never store a competing copy of derived prices or
+independent screen/robbery flags.
 
-### 4. Проверка перед коммитом
-```bash
-npm run pre-commit  # Проверяет TypeScript и ESLint
-```
+## Checks
 
-### 5. Мердж в main
-```bash
-git checkout main
-git merge dev/feature-name
-git push origin main  # Автоматический деплой
-```
-
-## 🔍 Проверки качества кода
-
-### Доступные команды:
-- `npm run type-check` - проверка TypeScript типов
-- `npm run lint` - проверка ESLint
-- `npm run lint:fix` - автоматическое исправление ESLint ошибок
-- `npm run check` - полная проверка (type-check + lint)
-- `npm run check:fix` - исправление всех ошибок
-- `npm run pre-commit` - проверка перед коммитом
-
-### Что проверяется:
-- ✅ **TypeScript ошибки** - неиспользуемые переменные, неправильные типы
-- ✅ **ESLint ошибки** - качество кода, стиль, потенциальные баги
-- ✅ **React правила** - правильное использование хуков
-- ✅ **Недостижимый код** - мертвый код
-- ✅ **Дублирующиеся импорты** - оптимизация
-- ✅ **Console.log** - предупреждения (не ошибки)
-
-### GitHub Actions проверки:
-- Автоматическая проверка при каждом пуше в `main`
-- Сборка не начнется, если есть ошибки TypeScript или ESLint
-- Защита от деплоя сломанного кода
-
-## 🛠️ Настройка IDE
-
-### VS Code расширения:
-- ESLint
-- TypeScript and JavaScript Language Features
-- Prettier (опционально)
-
-### Автоматические проверки:
-- ESLint показывает ошибки в реальном времени
-- TypeScript проверяет типы при сохранении
-- Подсветка проблем в редакторе
-
-## 📝 Советы по разработке
-
-1. **Регулярно проверяйте код** - не ждите до коммита
-2. **Используйте `npm run check:fix`** - автоматически исправляет большинство проблем
-3. **Следите за консолью браузера** - там могут быть runtime ошибки
-4. **Тестируйте на разных устройствах** - проверяйте мобильную версию
-5. **Коммитьте часто** - маленькие изменения легче отлаживать
-
-## 🚨 Частые ошибки
-
-- **Неиспользуемые переменные** - удаляйте или используйте
-- **Console.log в продакшене** - используйте для отладки, удаляйте перед коммитом
-- **Неправильные типы** - TypeScript подскажет правильные типы
-- **Дублирующиеся импорты** - ESLint найдет и исправит
-- **Недостижимый код** - удаляйте мертвый код
-
-## 🔄 Автоматические проверки
-
-### Pre-commit Hook:
-- Автоматически запускается перед каждым коммитом
-- Проверяет только измененные файлы
-- Исправляет ошибки автоматически
-- Блокирует коммит при критических ошибках
-
-### Cursor IDE:
-- ESLint показывает ошибки в реальном времени
-- Автоматическое исправление при сохранении
-- TypeScript проверяет типы при наборе
-
-### GitHub Actions:
-- Полная проверка при каждом пуше в main
-- Сборка не начнется при ошибках
-- Детальные отчеты в Actions tab
-
-## 🔧 Отладка
-
-### Если сборка падает:
-1. Запустите `npm run check` локально
-2. Исправьте все ошибки
-3. Запустите `npm run check:fix` для автоматического исправления
-4. Повторите проверку
-
-### Если GitHub Actions падает:
-1. Проверьте логи в Actions tab
-2. Исправьте ошибки локально
-3. Запушите исправления
-
-### Если pre-commit hook блокирует коммит:
-1. Исправьте ошибки в коде
-2. Или временно пропустите: `git commit --no-verify`
-3. Но лучше исправить ошибки сразу
+The Node test suite exercises deterministic economy/event rules, conservation,
+reception locality, journal history, guard payments, route closure and return,
+phase persistence and map-note interactions. It does not replace browser
+interaction and visual/audio checks. Review tabletop layout at desktop and
+narrow widths, card clicks, figure move by click/drag, escape/close dialogs,
+travel marker pause/resume and audio activation. Run the seeded balance
+benchmark after changing physical rules; use a separate holdout seed range.

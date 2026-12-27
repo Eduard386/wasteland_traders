@@ -3,9 +3,10 @@ import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { ensureEconomy, withStock, GOOD_IDS, dailyDemand, quoteItem, exchangeStock } from '../src/lib/markets.ts';
 import { marketCondition, publishMarketRumors, knownMarketRumors, freshMarketRumor, marketRumorLabel } from '../src/lib/marketRumors.ts';
-import { publishRadio, unreadReports, receiveReports, reportDescription } from '../src/lib/radio.ts';
+import { publishRadio } from '../src/lib/broadcasts.ts';
+import { unreadReports, receiveReports } from '../src/lib/intelligence.ts';
+import { reportDescription } from '../src/lib/newsText.ts';
 import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
-import { expandWorld } from '../src/lib/migration.ts';
 
 const source='rust_town', target='metal_hill';
 function fixture(tick=1, seed=3) {
@@ -148,7 +149,6 @@ test('reload, barter and radio publication of event news do not generate new mer
   const traded=exchangeStock(w.cityStates[target],{food:8},{});
   const after={...w,cityStates:{...w.cityStates,[target]:traded}};
   assert.deepEqual(publishRadio(after).radioReports,w.radioReports);
-  assert.deepEqual(expandWorld(after).radioReports,w.radioReports);
   assert.deepEqual(receiveReports(after,listener).reports,unreadReports(after,listener));
 });
 
@@ -175,7 +175,7 @@ test('daily engine samples after freight; report generation is deterministic and
 });
 
 test('market prose rotates by observation day, handles grouped goods and stays independent of live stock', async()=>{
-  const { marketReportDetail } = await import('../src/lib/radio.ts');
+  const { marketReportDetail } = await import('../src/lib/newsText.ts');
   const world=fixture();
   const initial={kind:'market',cityId:target,good:'fuel',id:'test',day:0,availableAt:0};
   const variants=[

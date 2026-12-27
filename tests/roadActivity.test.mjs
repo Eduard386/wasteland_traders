@@ -30,7 +30,7 @@ test('traffic is persisted in the world, deterministic, and patrolled roads are 
   const graph=createWorldGraph(),hot=graph.roads[0];
   let starts=0;
   for(let seed=0;seed<80;seed++){
-    let w={...graph,seed,tick:5,cityStates:{},washoutIntroduced:true,
+    let w={...graph,seed,tick:5,cityStates:{},
       events:[{kind:'patrol',id:'patrol',from:hot.from,to:hot.to,startsAt:4,endsAt:10}]};
     for(let i=0;i<10;i++)w=recordTraffic(w,hot,30);
     const next=advanceWorld(w);
@@ -56,7 +56,7 @@ test('a second gang can occupy a different road, but never a patrolled road or d
   const graph=createWorldGraph(),first=graph.roads[0],hot=graph.roads[1],watched=graph.roads[2];
   let second=0;
   for(let seed=0;seed<120;seed++){
-    let w={...graph,seed,tick:5,cityStates:{},washoutIntroduced:true,events:[
+    let w={...graph,seed,tick:5,cityStates:{},events:[
       {kind:'raiders',id:'first',from:first.from,to:first.to,startsAt:4,endsAt:10},
       {kind:'patrol',id:'patrol',from:watched.from,to:watched.to,startsAt:4,endsAt:10}
     ]};
@@ -98,7 +98,7 @@ test('fixed-cycle benchmark reaches its loop from every random starting city',as
 test('routine patrols exist without raider victories, remain bounded, and leave unprotected routes', async()=>{
   const {newGame}=await import('../src/lib/playerRules.ts');
   const {roadRisk,activePatrol}=await import('../src/lib/roadThreat.ts');
-  const {receiveJournalRadio}=await import('../src/lib/journal.ts');
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
   const {isRoadClosed}=await import('../src/lib/worldEvents.ts');
   let routineStarts=0,raidStarts=0,localStarts=0;
   for(let seed=0;seed<24;seed++){
@@ -116,7 +116,7 @@ test('routine patrols exist without raider victories, remain bounded, and leave 
       for(const patrol of patrols){
         const road=world.roads.find(r=>activityKey(r)===activityKey(patrol));
         assert.ok(road);
-        assert.equal(roadRisk(world,road),road.risk*.35);
+        assert.equal(roadRisk(world,road),road.risk*.15);
         if(patrol.startsAt===world.tick){
           assert.equal(isRoadClosed(world,road),false);
           if(patrol.routine)routineStarts++;
@@ -135,9 +135,9 @@ test('routine patrols exist without raider victories, remain bounded, and leave 
   assert.ok(localStarts>40);
 });
 
-test('an old world without any road patrols gets a routine patrol on its next simulated day',async()=>{
+test('a world without active road patrols gets a routine patrol on its next simulated day',async()=>{
   const graph=createWorldGraph();
-  const world={...graph,seed:99,tick:20,cityStates:{},events:[],washoutIntroduced:true};
+  const world={...graph,seed:99,tick:20,cityStates:{},events:[]};
   const next=advanceWorld(world);
   const patrol=next.events.find(e=>e.kind==='patrol'&&e.routine);
   assert.ok(patrol);

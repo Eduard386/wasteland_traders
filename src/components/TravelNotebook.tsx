@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Player, World } from '../lib/types';
-import { reportDescription } from '../lib/radio';
-import { cityName, journalNewsGroups, notebookPages, noteText } from '../lib/journal';
+import { cityName } from '../lib/newsText';
+import { journalNewsGroups, notebookPages, noteText } from '../lib/notebook';
 import { dayLabel } from '../lib/reportDates';
 import { SETTLEMENTS } from '../lib/ambience';
 
@@ -27,7 +27,7 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
   const pages = notebookPages(world, player);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
-  const landmark = page.kind === 'day' && page.cityId ? SETTLEMENTS[page.cityId]?.landmark : undefined;
+  const landmark = page.cityId ? SETTLEMENTS[page.cityId]?.landmark : undefined;
   const entries = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
     <div className="journal-layout">
       <section ref={entries} className="field-entries" tabIndex={0} aria-label="Journey entries">
         <div className="journal-sheet">
-          {page.kind === 'day' ? (
+          {(
             <article className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
               <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
               {landmark && <p className="journal-landmark">{landmark}</p>}
@@ -49,19 +49,13 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
                 </section>
               ))}
               <ul className="journal-notes">
-                {page.entries.filter(entry => entry.kind !== 'radio' && entry.kind !== 'barter').map((entry, i) => {
+                {page.entries.filter(entry => entry.kind !== 'radio').map((entry, i) => {
                   const text = noteText(entry);
                   return text && <JournalNote key={i}>{text}</JournalNote>;
                 })}
               </ul>
             </article>
-          ) : <article className="journal-day">
-            <h3 className="journal-day-heading">Earlier observations</h3>
-            <p className="journal-empty">Reception dates were not recorded.</p>
-            <ul className="journal-notes">{page.reports.map(report => (
-              <JournalNote key={report.id}>{report.source === 'inspection' && <>{dayLabel(report.day)}. </>}{reportDescription(world, report).detail}</JournalNote>
-            ))}</ul>
-          </article>}
+          )}
         </div>
       </section>
       <nav className="journal-navigation" aria-label="Journal pages">

@@ -15,30 +15,6 @@ const settlements: Omit<City, 'neighbors'>[] = [
   { id: 'cinder_crossing', name: 'Cedar Junction', x: 0.86, y: 0.65 },
 ];
 
-// The opaque IDs are permanent: names may change without invalidating a
-// market, journal entry, road note or saved journey.
-const legacyNames: Record<string, string> = {
-  rust_town: 'Rust Town', metal_hill: 'Metal Hill', iron_wells: 'Iron Wells',
-  ash_depot: 'Ash Depot', dusty_oasis: 'Dusty Oasis',
-  bottle_cap_canyon: 'Bottle Cap Canyon', salt_flats: 'Salt Flats',
-  cinder_crossing: 'Cinder Crossing',
-};
-
-export function renameLegacyPlaceNames(text: string): string {
-  return settlements.reduce((result, city) => result.replaceAll(legacyNames[city.id], city.name), text);
-}
-
-// A saved departure snapshot is historical game state, not a new world.
-// Refresh only its display names; do not advance or regenerate anything.
-export function refreshCityNames(cities: City[]): City[] {
-  const names = new Map(settlements.map(city => [city.id, city.name]));
-  const next = cities.map(city => {
-    const name = names.get(city.id);
-    return name && name !== city.name ? { ...city, name } : city;
-  });
-  return next.some((city, i) => city !== cities[i]) ? next : cities;
-}
-
 const routes: Road[] = [
   // Outer alternatives.
   { from: 'rust_town', to: 'iron_wells', length: 3, risk: 0.12 },

@@ -66,11 +66,6 @@
   .city-screen .trade-zone { gap: 3px; }
   .city-screen .action-btn { padding: 8px 10px; font-size: .8rem; }
 }
-.city-screen .market-specialty {
-  font-size: .78rem; text-align: center; color: #f7e7c6;
-  text-shadow: 0 1px 4px #000; padding: 2px 6px;
-  background: #1d1910ac; border-radius: 4px;
-}
 /* Keep the six resource types usable in the narrower permanent trade pane. */
 .city-content {
   gap: clamp(7px, 1.6cqw, 13px);

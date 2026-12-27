@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addJournal, journalDays, notebookPages } from '../src/lib/journal.ts';
+import { addJournal } from '../src/lib/journal.ts';
+import { journalDays, notebookPages } from '../src/lib/notebook.ts';
 import { dayLabel, displayDay, observationAge, observationDate } from '../src/lib/reportDates.ts';
-const entry = (day, title) => ({day, title, kind: 'barter', detail: title});
+const entry = (day, title) => ({day, title, kind: 'wait', detail: title});
 
 test('one group per day, latest day first, same-day notes in actual sequence', () => {
   const entries = [entry(0,'start'), entry(0,'radio'), entry(2,'trade A'), entry(2,'trade B'), entry(3,'wait')];
@@ -38,37 +39,8 @@ test('observations have unambiguous relative ages and retain their original date
   assert.equal(observationAge(4,5),'Unknown date');
 });
 
-test('legacy reception batches keep arrival day and settlement, without inventing dates', async () => {
-  const { migrateJournal, noteText } = await import('../src/lib/journal.ts');
-  const { createWorldGraph } = await import('../src/lib/graph.ts');
-  const world = { ...createWorldGraph(), tick: 4 };
-  const first = { id:'old-market', kind:'market', day:0, availableAt:0, cityId:'rust_town', good:'medicine', condition:'abundant' };
-  const later = { id:'old-caravan', kind:'caravan', day:2, availableAt:2, from:'dusty_oasis', to:'bottle_cap_canyon', good:'water' };
-  const unmatched = { id:'old-inspection', kind:'washout', source:'inspection', day:1, availableAt:1, from:'rust_town', to:'metal_hill', change:'started' };
-  const player = { cityId:'bottle_cap_canyon', inv:{}, reports:[first,unmatched,later], journal:[
-    {day:0,kind:'start',title:'Journey begins',detail:'Started in Rust Town with Food ×1.'},
-    {day:0,kind:'radio',title:'Radio intercepted',detail:'1 transmission(s) received in Rust Town.'},
-    {day:2,kind:'travel',title:'Rust Town → Bottle Cap Canyon',detail:'Departed Day 0; 2 day(s), alone. Arrived safely.'},
-    {day:2,kind:'radio',title:'Radio intercepted',detail:'1 transmission(s) received in Bottle Cap Canyon.'},
-    {day:2,kind:'barter',title:'Barter · Bottle Cap Canyon',detail:'Gave Food ×1, Ammo ×1; received Medicine ×4.'},
-  ] };
-  const unchanged=structuredClone(player);
-  const migrated=migrateJournal(world,player);
-  assert.deepEqual(player,unchanged);
-  assert.deepEqual(migrated.reports,player.reports);
-  assert.deepEqual(journalDays(migrated.journal).map(({day,cityId})=>[day,cityId]), [[2,'bottle_cap_canyon'],[0,'rust_town']]);
-  assert.deepEqual(migrated.journal.filter(e=>e.report).map(e=>[e.day,e.cityId,e.report.id]), [[0,'rust_town',first.id],[2,'bottle_cap_canyon',later.id]]);
-  assert.deepEqual(migrated.legacyRadio,[unmatched]);
-  assert.equal(noteText(migrated.journal[2]),'');
-  assert.equal(noteText(migrated.journal.at(-1)),'Exchanged Food ×1, Ammo ×1 for Medicine ×4.');
-  assert.equal(migrateJournal(world,migrated),migrated);
-  // An impossible reception date must not be treated as a known history.
-  const damaged = {...player,reports:[{...later,day:5,availableAt:6}]};
-  assert.equal(migrateJournal(world,damaged).legacyRadio[0].id,later.id);
-});
-
 test('radio copy is self-contained without titles, market numbers, or real-time cargo data', async () => {
-  const { reportDescription } = await import('../src/lib/radio.ts');
+  const { reportDescription } = await import('../src/lib/newsText.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const world={...createWorldGraph(),tick:2};
   const base={id:'test',day:0,availableAt:1};
@@ -84,13 +56,13 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
   }
 });
 
-test('notebook pages begin today, skip empty transit days and keep undated observations separate', () => {
+test('notebook pages begin today, skip empty transit days', () => {
   const player = {cityId:'metal_hill', inv:{}, journal:[
     {...entry(0,'first'),cityId:'rust_town'},
     {...entry(2,'old'),cityId:'dusty_oasis'},
-  ], legacyRadio:[{id:'legacy'}]};
+  ]};
   const pages=notebookPages({tick:4},player);
-  assert.deepEqual(pages.map(p=>p.kind==='day'?[p.day,p.cityId]:p.kind),[[4,'metal_hill'],[2,'dusty_oasis'],[0,'rust_town'],'legacy']);
+  assert.deepEqual(pages.map(p=>p.kind==='day'?[p.day,p.cityId]:p.kind),[[4,'metal_hill'],[2,'dusty_oasis'],[0,'rust_town']]);
   assert.equal(pages[0].entries.length,0);
   assert.equal(notebookPages({tick:0},{cityId:'rust_town',inv:{}}).length,1);
   assert.equal(notebookPages({tick:2},player).filter(p=>p.kind==='day' && p.day===2).length,1);
@@ -98,13 +70,13 @@ test('notebook pages begin today, skip empty transit days and keep undated obser
 
 test('distinct notebook and barter sound effects are shipped as non-empty MP3 assets', async () => {
   const { readFile } = await import('node:fs/promises');
-  const effects=await Promise.all(['notebook/page-turn','notebook/book-close','notebook/book-open','barter/item-select'].map(async name =>
+  const effects=await Promise.all(['notebook/page-turn','barter/item-select'].map(async name =>
     readFile(new URL(`../public/assets/${name}.mp3`,import.meta.url))));
   for(const bytes of effects) {
     assert.ok(bytes.length>1000);
     assert.ok(bytes.subarray(0,3).toString()==='ID3' || (bytes[0]===255 && (bytes[1]&224)===224));
   }
-  assert.equal(new Set(effects.map(b=>b.toString('base64'))).size,4);
+  assert.equal(new Set(effects.map(b=>b.toString('base64'))).size,2);
 });
 
 test('daily local bulletin records only today’s observations without losing older map intelligence', async () => {
@@ -139,22 +111,8 @@ test('daily local bulletin records only today’s observations without losing ol
   assert.ok(!arrived.journal.some(e=>e.day===5 && e.report.id===ended.id));
 });
 
-test('older saves unlock same-day broadcasts without inventing new rumors', async () => {
-  const { expandWorld } = await import('../src/lib/migration.ts');
-  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
-  const { createWorldGraph } = await import('../src/lib/graph.ts');
-  const world={...createWorldGraph(), seed:12,tick:8,cityStates:{},radioReports:[
-    {id:'legacy-market',day:8,availableAt:9,kind:'market',cityId:'metal_hill',good:'food',condition:'scarce'},
-  ]};
-  const player={cityId:'rust_town',inv:{},reports:[],journal:[]};
-  const migrated=expandWorld(world);
-  assert.equal(migrated.radioReports[0].availableAt,8);
-  assert.equal(receiveJournalRadio(migrated,player).journal[0].day,8);
-  assert.equal(world.radioReports[0].availableAt,9);
-});
-
 test('a long-running crisis remains available and is not reannounced as active after recovery', async () => {
-  const { publishRadio } = await import('../src/lib/radio.ts');
+  const { publishRadio } = await import('../src/lib/broadcasts.ts');
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const cityId='rust_town';
@@ -171,7 +129,7 @@ test('a long-running crisis remains available and is not reannounced as active a
 });
 
 test('journal groups affected cities and road routes, ignores backdated radio entries, and merges routine reports', async () => {
-  const { journalNewsGroups } = await import('../src/lib/journal.ts');
+  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const world = {...createWorldGraph(), tick:4};
   const cityId = 'salt_flats', other = 'bottle_cap_canyon';
@@ -202,8 +160,9 @@ test('journal groups affected cities and road routes, ignores backdated radio en
 });
 
 test('late ranger patrol and withdrawal reports remain visible in the notebook without replaying stale news', async () => {
-  const { receiveJournalRadio, journalNewsGroups } = await import('../src/lib/journal.ts');
-  const { estimatedRoadRisk } = await import('../src/lib/radio.ts');
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
+  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
+  const { estimatedRoadRisk } = await import('../src/lib/intelligence.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const graph = createWorldGraph();
   const road = graph.roads[0];
@@ -218,7 +177,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   assert.deepEqual(heard.journal.map(e => [e.day, e.report.id, e.report.day]), [[6, start.id, 5]]);
   assert.match(journalNewsGroups(world, heard.journal, from)[0].lines[0],
     /^Report from Day 6: Rangers defeated the raider gang and are patrolling the road between Benton and Wells\.$/);
-  assert.equal(estimatedRoadRisk(heard, road), road.risk * .35);
+  assert.equal(estimatedRoadRisk(heard, road), road.risk * .15);
   assert.equal(receiveJournalRadio(world, heard), heard);
   assert.equal(receiveJournalRadio({ ...world, tick: 7 }, heard), heard);
   // Older saves may hold an intercepted report that never became a notebook entry.
@@ -244,7 +203,8 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
 });
 
 test('a closure experienced on the journey and a later reopening are both available in the notebook',async()=>{
-  const {receiveJournalRadio,journalNewsGroups}=await import('../src/lib/journal.ts');
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
+  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
   const {createWorldGraph}=await import('../src/lib/graph.ts');
   const graph=createWorldGraph(),from='rust_town',to='metal_hill';
   const closed={id:'inspection',kind:'washout',source:'inspection',change:'started',from,to,day:1,availableAt:1};
@@ -258,7 +218,8 @@ test('a closure experienced on the journey and a later reopening are both availa
 });
 
 test('a newly heard routine patrol is dated correctly, not described as a victory over a gang',async()=>{
-  const {receiveJournalRadio,journalNewsGroups}=await import('../src/lib/journal.ts');
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
+  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
   const {createWorldGraph}=await import('../src/lib/graph.ts');
   const graph=createWorldGraph();
   const {from,to}=graph.roads[0];
@@ -274,7 +235,8 @@ test('a newly heard routine patrol is dated correctly, not described as a victor
 });
 
 test('the notebook omits local stock observations but retains received intelligence and local incidents',async()=>{
-  const {receiveJournalRadio,journalNewsGroups}=await import('../src/lib/journal.ts');
+  const { receiveJournalRadio } = await import('../src/lib/journal.ts');
+  const { journalNewsGroups } = await import('../src/lib/notebook.ts');
   const {createWorldGraph}=await import('../src/lib/graph.ts');
   const graph=createWorldGraph(),cityId='dusty_oasis',other='rust_town';
   const base={kind:'market',cityId,day:3,availableAt:3};
@@ -300,4 +262,13 @@ test('the notebook omits local stock observations but retains received intellige
   // On a historical page the reception city, not the current location, decides
   // which market observation was redundant.
   assert.deepEqual(journalNewsGroups(world,originalEntries,other).flatMap(g=>g.lines).sort(),groups.flatMap(g=>g.lines).sort());
+});
+
+test('headless knowledge excludes received but unprinted reports', async () => {
+  const { notebookKnowledge } = await import('../src/lib/intelligence.ts');
+  const hidden = {id:'hidden',kind:'market',cityId:'rust_town',good:'ammo',day:1,availableAt:1,condition:'scarce'};
+  const seen = {...hidden,id:'seen',cityId:'metal_hill'};
+  const player = {cityId:'rust_town',inv:{},reports:[hidden,seen],journal:[{day:1,cityId:'rust_town',kind:'radio',title:'',detail:'Ammo is scarce.',report:seen}]};
+  assert.deepEqual(notebookKnowledge(player).reports,[seen]);
+  assert.deepEqual(player.reports,[hidden,seen]);
 });

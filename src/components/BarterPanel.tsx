@@ -1,118 +1,33 @@
-import { useContext, useState, useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 import { AmbienceContext } from '../context/ambience';
 import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import { deskView } from '../lib/tripPresentation';
 import { travelSuppliesPerDay } from '../lib/travel';
-import type { GoodId } from '../lib/types';
+import { useTradeDraft } from '../hooks/useTradeDraft';
+import type { GoodId, Inventory } from '../lib/types';
 import { GOOD_IDS, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import './GoodItem.css';
-import './CityScreen.css';
+import './BarterPanel.css';
 
-const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => void }) => {
+const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => void }) => {
   const state = useGameStore();
   const { doTick, executeTrade, proposeTrade } = state;
   const { world, player } = deskView(state.world, state.player, state.trip);
   const sound = useContext(AmbienceContext);
-  const [giveItems, setGiveItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
-  const [takeItems, setTakeItems] = useState<Record<GoodId, number>>({} as Record<GoodId, number>);
-  const [opacity, setOpacity] = useState(0);
-  const hasDraft = Object.keys(giveItems).length > 0 || Object.keys(takeItems).length > 0;
-  useEffect(() => {
-    onDraftChange?.(hasDraft);
-    return () => onDraftChange?.(false);
-  }, [hasDraft, onDraftChange]);
-
-  useEffect(() => {
-    // Fade in за 1 секунду
-    const fadeInTimer = setTimeout(() => {
-      setOpacity(1);
-    }, 0);
-
-    return () => {
-      clearTimeout(fadeInTimer);
-    };
-  }, []);
-
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
   const stock = currentCityState ? stockOf(currentCityState) : null;
   const marketPile = `${world.seed}:market:${player.cityId}`;
   const inventoryPile = `${world.seed}:inventory`;
 
-  // Вычисляем доступный инвентарь (исключая товары в Give Items)
-  const getAvailableInventory = () => {
-    const available: Partial<Record<GoodId, number>> = { ...player.inv };
-
-    // Вычитаем товары, которые уже в Give Items
-    Object.entries(giveItems).forEach(([goodId, count]) => {
-      const good = goodId as GoodId;
-      if (available[good]) {
-        available[good] = (available[good] || 0) - count;
-        if ((available[good] || 0) <= 0) {
-          delete available[good];
-        }
-      }
-    });
-
-    return available;
-  };
-
-
-
-  const canBuyItem = (good: GoodId, count: number) =>
-    !!stock && !giveItems[good] && (takeItems[good] ?? 0) + count <= stock[good];
-  const canSellItem = (good: GoodId, count: number) =>
-    !!stock && !takeItems[good] && stock[good] + (giveItems[good] ?? 0) + count <= WAREHOUSE_CAPACITY;
-
-  const handleMarketItemClick = (goodId: GoodId) => {
-    if (canBuyItem(goodId, 1)) {
-      sound.playEffect("item-select");
-      setTakeItems(prev => ({
-        ...prev,
-        [goodId]: (prev[goodId] || 0) + 1
-      }));
-    }
-  };
-
-  const handleTakeItemClick = (goodId: GoodId) => {
-    sound.playEffect("item-select");
-    setTakeItems(prev => {
-      const newItems = { ...prev };
-      if (newItems[goodId] === 1) {
-        delete newItems[goodId];
-      } else {
-        newItems[goodId]--;
-      }
-      return newItems;
-    });
-  };
-
-  const handleInventoryItemClick = (goodId: GoodId) => {
-    const available = getAvailableInventory();
-    if (available[goodId] && available[goodId] > 0) {
-      if (canSellItem(goodId, 1)) {
-        sound.playEffect("item-select");
-        setGiveItems(prev => ({
-          ...prev,
-          [goodId]: (prev[goodId] || 0) + 1
-        }));
-      }
-    }
-  };
-
-  const handleGiveItemClick = (goodId: GoodId) => {
-    sound.playEffect("item-select");
-    setGiveItems(prev => {
-      const newItems = { ...prev };
-      if (newItems[goodId] === 1) {
-        delete newItems[goodId];
-      } else {
-        newItems[goodId]--;
-      }
-      return newItems;
-    });
-  };
+  const { giveItems, takeItems, hasDraft, clear, getAvailableInventory, canBuyItem, canSellItem,
+    handleMarketItemClick, handleTakeItemClick, handleInventoryItemClick, handleGiveItemClick } =
+    useTradeDraft(player.inv, stock, () => sound.playEffect('item-select'));
+  useEffect(() => {
+    onDraftChange?.(hasDraft);
+    return () => onDraftChange?.(false);
+  }, [hasDraft, onDraftChange]);
 
   const renderMarketItems = () => {
     return GOOD_IDS.map(goodId => {
@@ -140,7 +55,7 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
       );
     });
 
-  const renderTradeZone = (items: Record<GoodId, number>, onClickHandler: (goodId: GoodId) => void, taking: boolean) => (
+  const renderTradeZone = (items: Inventory, onClickHandler: (goodId: GoodId) => void, taking: boolean) => (
     <div className="trade-zone">
       {Object.entries(items).map(([id, count]) => {
         const goodId = id as GoodId;
@@ -161,8 +76,7 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
   const handleTrade = () => {
     if (executeTrade(giveItems, takeItems)) {
       sound.playEffect('trade-success');
-      setGiveItems({} as Record<GoodId, number>);
-      setTakeItems({} as Record<GoodId, number>);
+      clear();
     }
   };
 
@@ -174,7 +88,6 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
   return (
     <div
       className="city-screen"
-      style={{ opacity }}
     >
       <div className="city-content">
         <div className="city-market-area">
@@ -183,8 +96,7 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
             disabled={!hasResources}
             onClick={() => {
               if (doTick()) {
-                setGiveItems({} as Record<GoodId, number>);
-                setTakeItems({} as Record<GoodId, number>);
+                clear();
               }
             }}
           >
@@ -247,4 +159,4 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
   );
 };
 
-export default CityScreen;
+export default BarterPanel;

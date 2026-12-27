@@ -10,8 +10,8 @@ Object.defineProperty(globalThis, 'localStorage', {
     removeItem: key => memory.delete(key),
   },
 });
-const { useGameStore } = await import('../src/state/store.ts');
-const { unreadReports } = await import('../src/lib/radio.ts');
+const { useGameStore, gamePhase, SAVE_KEY } = await import('../src/state/store.ts');
+const { unreadReports } = await import('../src/lib/intelligence.ts');
 const { withStock, quoteItem, WAREHOUSE_CAPACITY } = await import('../src/lib/markets.ts');
 
 test('a trip is saved before animation and callbacks cannot advance time again', async () => {
@@ -19,37 +19,37 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   store.getState().initializeGame(123);
   const initial = store.getState();
   store.setState({ world: { ...initial.world, roads: initial.world.roads.map(r => ({ ...r, risk: 1 })) },
-    player: { ...initial.player, inv: { water: 3, food: 2, ammo: 8 } }, currentScreen: 'map' });
+    player: { ...initial.player, inv: { water: 3, food: 2, ammo: 8 } }, escortOpen: false });
   assert.equal(store.getState().startTravel('bottle_cap_canyon'), true);
   const resolved = store.getState();
   assert.equal(resolved.world.tick, 2);
   assert.equal(resolved.player.cityId, 'bottle_cap_canyon');
-  assert.equal(resolved.currentScreen, 'travel');
+  assert.equal(gamePhase(resolved), 'travelling');
   assert.deepEqual([resolved.trip.from,resolved.trip.to,resolved.trip.departedAt,resolved.trip.duration],
     ['rust_town','bottle_cap_canyon',0,2]);
   assert.equal(resolved.trip.departureWorld.tick,0);
   assert.deepEqual(resolved.trip.departureInventory,{water:3,food:2,ammo:8});
-  store.getState().setScreen('city');
-  assert.equal(store.getState().currentScreen,'travel');
+  store.getState().setEscortOpen(false);
+  assert.equal(gamePhase(store.getState()), 'travelling');
   assert.equal(store.getState().executeTrade({ammo:1},{food:1}),false);
-  assert.equal(resolved.isRobbed, true);
   assert.equal(resolved.trip.encounter.phase,'approaching');
   assert.equal(resolved.trip.encounter.guarded,false);
-  assert.deepEqual(resolved.trip.encounter.stolenItems,resolved.robbedItems);
+  assert.ok(Object.keys(resolved.trip.encounter.stolenItems).length);
   assert.equal(resolved.player.journal.at(-1).kind, 'travel');
   assert.match(resolved.player.journal.at(-1).detail, /Ambushed/);
   assert.equal(store.getState().startTravel('salt_flats'), false);
-  const saved = JSON.parse(memory.get('wasteland-traders-save')).state;
+  const saved = JSON.parse(memory.get(SAVE_KEY)).state;
   assert.deepEqual(saved.player, resolved.player);
   assert.equal(saved.world.tick, 2);
-  assert.equal(saved.currentScreen, 'travel');
+  assert.ok(saved.trip);
+  assert.equal(Object.hasOwn(saved,'currentScreen'),false);
   assert.deepEqual(saved.trip, resolved.trip);
   await store.persist.rehydrate();
-  assert.equal(store.getState().currentScreen, 'travel');
+  assert.equal(gamePhase(store.getState()), 'travelling');
   assert.deepEqual(store.getState().player, resolved.player);
   assert.deepEqual(store.getState().trip,resolved.trip);
   store.getState().completeTravel();
-  assert.equal(store.getState().currentScreen, 'travel');
+  assert.equal(gamePhase(store.getState()), 'travelling');
   assert.equal(store.getState().trip.encounter.phase,'approaching');
   store.getState().pauseEncounter();
   store.getState().pauseEncounter();
@@ -58,15 +58,13 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.equal(store.getState().trip.encounter.phase,'paused');
   assert.deepEqual(store.getState().player,resolved.player);
   store.getState().completeTravel();
-  assert.equal(store.getState().currentScreen,'travel');
+  assert.equal(gamePhase(store.getState()), 'encounter');
   store.getState().dismissEncounter();
   store.getState().dismissEncounter();
   assert.equal(store.getState().trip.encounter.phase,'resolved');
   await store.persist.rehydrate();
   assert.equal(store.getState().trip.encounter.phase,'resolved');
   store.getState().completeTravel();
-  store.getState().completeRobbery();
-  store.getState().completeRobbery();
   assert.equal(store.getState().world.tick, 2);
   const arrived = store.getState().player;
   assert.deepEqual(arrived.inv, resolved.player.inv);
@@ -76,7 +74,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.ok(received.length > 0);
   assert.ok(received.every(e => e.report && e.report.day === 2 && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
   assert.equal(new Set(arrived.reports.map(r => r.id)).size, arrived.reports.length);
-  assert.equal(store.getState().currentScreen, 'city');
+  assert.equal(gamePhase(store.getState()), 'planning');
   assert.equal(unreadReports(resolved.world, arrived).length,0);
 });
 
@@ -86,7 +84,7 @@ test('equal-value barter works; invalid offers cannot alter inventory', () => {
   const { world, player } = store.getState();
   store.setState({
     player: { ...player, inv: { ammo: 4, food: 1 } },
-    world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: { cityId: player.cityId, market: { mode: 'ALL2' }, updatedAtTick: 0 } } }
+    world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: { cityId: player.cityId, stock: {water:6,food:6,fuel:8,ammo:6,scrap:6,medicine:6}, updatedAtTick: 0 } } }
   });
   const before = store.getState().player;
   for (const [give, take] of [[{ ammo: -1 }, { food: 1 }], [{ ammo: 1 }, { food: 0 }], [{ ammo: 1 }, { ammo: 1 }], [{ ammo: 1 }, { food: 1.5 }], [{ ammo: 1 }, { food: 2 }], [{ ammo: 5 }, { food: 1 }]]) {
@@ -140,10 +138,10 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   const remoteCity = started.world.cities.find(c => c.id !== started.player.cityId && !c.neighbors.includes(started.player.cityId));
   const remote={...report,id:'remote',cityId:remoteCity.id};
   store.setState({world: {...started.world, radioReports: [...started.world.radioReports,report,remote]}});
-  store.getState().setScreen('map');
+  store.getState().setEscortOpen(true);
   assert.equal(store.getState().doTick(),false);
   assert.equal(store.getState().world.tick,0);
-  store.getState().setScreen('city');
+  store.getState().setEscortOpen(false);
   assert.equal(store.getState().player.reports.some(r=>r.id===report.id),false);
   assert.equal(store.getState().doTick(), true);
   const received=store.getState();
@@ -155,8 +153,8 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   assert.equal(note,undefined);
   assert.ok(received.player.journal.filter(e=>e.kind==='radio' && e.day===1).every(e=>e.report.day===1));
   assert.equal(unreadReports(received.world,received.player).length,0);
-  store.getState().setScreen('map');
-  store.getState().setScreen('city');
+  store.getState().setEscortOpen(true);
+  store.getState().setEscortOpen(false);
   assert.equal(store.getState().player,received.player);
   await store.persist.rehydrate();
   assert.deepEqual(store.getState().player, received.player);
@@ -173,13 +171,13 @@ test('a washed-out journey costs time and supplies, returns home and survives re
   const {world,player}=store.getState();
   const road=world.roads.find(r=>r.from===player.cityId);
   const events=[{kind:'washout',id:'test',from:road.from,to:road.to,startsAt:0,endsAt:1}];
-  store.setState({world:{...world,events,roads:world.roads.map(r=>({...r,risk:0}))},player:{...player,inv:{food:6},reports:[]},currentScreen:'city'});
+  store.setState({world:{...world,events,roads:world.roads.map(r=>({...r,risk:0}))},player:{...player,inv:{food:6},reports:[]},escortOpen:false});
   assert.equal(store.getState().startTravel(road.to),true);
   const after=store.getState();
   assert.equal(after.world.tick,road.length);
   assert.deepEqual(after.player.inv,{food:6-road.length});
   assert.equal(after.player.cityId,player.cityId);
-  assert.equal(after.currentScreen,'travel');
+  assert.equal(gamePhase(after), 'travelling');
   assert.equal(after.trip.blockedOn,0);
   assert.equal(after.trip.to,road.to);
   assert.equal(after.player.reports.at(-1).source,'inspection');
@@ -192,7 +190,7 @@ test('a washed-out journey costs time and supplies, returns home and survives re
   store.getState().completeTravel();
   store.getState().completeTravel();
   assert.equal(store.getState().world.tick,road.length);
-  assert.equal(store.getState().currentScreen,'city');
+  assert.equal(gamePhase(store.getState()), 'planning');
 });
 
 test('manual map notes persist, move, age and reset without altering world or player', async () => {
@@ -213,7 +211,7 @@ test('manual map notes persist, move, age and reset without altering world or pl
   store.getState().placeNote('rangers', b, a);
   assert.ok(store.getState().mapNotes.some(n => n.kind === 'rangers' && n.roadId === b));
   assert.ok(!store.getState().mapNotes.some(n => n.kind === 'rangers' && n.roadId === a));
-  const saved = JSON.parse(memory.get('wasteland-traders-save')).state;
+  const saved = JSON.parse(memory.get(SAVE_KEY)).state;
   assert.deepEqual(saved.mapNotes, store.getState().mapNotes);
   await store.persist.rehydrate();
   assert.deepEqual(store.getState().mapNotes, saved.mapNotes);
@@ -230,58 +228,16 @@ test('manual map notes persist, move, age and reset without altering world or pl
   const dest = road.from === state.player.cityId ? road.to : road.from;
   store.setState({ world: {...state.world, events: [], roads: state.world.roads.map(r => ({...r,risk:0}))},
     player: {...state.player, inv: {food: 20, ammo: 5}} });
-  assert.equal(store.getState().currentScreen, 'city');
+  assert.equal(gamePhase(store.getState()), 'planning');
   assert.equal(store.getState().startTravel(dest), true);
   assert.deepEqual(store.getState().mapNotes, marked);
   await store.persist.rehydrate();
   assert.deepEqual(store.getState().mapNotes, marked);
   store.getState().completeTravel();
-  assert.equal(store.getState().currentScreen, 'city');
+  assert.equal(gamePhase(store.getState()), 'planning');
   assert.equal(store.getState().player.cityId, dest);
   store.getState().initializeGame(445);
   assert.deepEqual(store.getState().mapNotes, []);
-});
-
-test('old town names upgrade in an active saved trip and journal without changing its outcome', async () => {
-  const store = useGameStore;
-  store.getState().initializeGame(123);
-  const initial = store.getState();
-  store.setState({ player: { ...initial.player, inv: { food: 5, water: 5, ammo: 4 } } });
-  assert.equal(store.getState().startTravel('metal_hill'), true);
-  const saved = JSON.parse(memory.get('wasteland-traders-save'));
-  const state = saved.state;
-  const oldNames = {
-    rust_town:'Rust Town', metal_hill:'Metal Hill', iron_wells:'Iron Wells',
-    ash_depot:'Ash Depot', dusty_oasis:'Dusty Oasis', bottle_cap_canyon:'Bottle Cap Canyon',
-    salt_flats:'Salt Flats', cinder_crossing:'Cinder Crossing'
-  };
-  for (const world of [state.world,state.trip.departureWorld]) {
-    world.cities.forEach(city => { city.name = oldNames[city.id]; });
-  }
-  state.player.journalVersion = 2;
-  state.player.journal.push({
-    day:state.world.tick, cityId:'rust_town', kind:'travel',
-    title:'Rust Town → Metal Hill',
-    detail:'The road to Metal Hill was washed out. Returned to Rust Town after 1 day; travel supplies were spent.'
-  });
-  memory.set('wasteland-traders-save',JSON.stringify(saved));
-  await store.persist.rehydrate();
-  const updated = store.getState();
-  assert.deepEqual(updated.world.cities.map(c=>[c.id,c.name]), [
-    ['rust_town','Benton'],['metal_hill','Mill Creek'],['iron_wells','Wells'],
-    ['ash_depot','Hawthorne'],['dusty_oasis','Cottonwood'],['bottle_cap_canyon','Fairview'],
-    ['salt_flats','Alkali'],['cinder_crossing','Cedar Junction']
-  ]);
-  assert.deepEqual(updated.trip.departureWorld.cities,updated.world.cities);
-  assert.equal(updated.currentScreen,'travel');
-  assert.equal(updated.world.tick,state.world.tick);
-  assert.deepEqual(updated.world.cityStates,state.world.cityStates);
-  assert.deepEqual(updated.player.inv,state.player.inv);
-  assert.deepEqual(updated.trip.departureInventory,state.trip.departureInventory);
-  assert.equal(updated.player.journal.at(-1).title,'Benton → Mill Creek');
-  assert.match(updated.player.journal.at(-1).detail,/road to Mill Creek.*Returned to Benton/);
-  assert.deepEqual(updated.trip.departureWorld.cityStates,state.trip.departureWorld.cityStates);
-  assert.equal(updated.trip.departureWorld.tick,state.trip.departureWorld.tick);
 });
 
 test('return and guarded encounter phases persist without rerolling or double payment', async () => {
@@ -301,7 +257,7 @@ test('return and guarded encounter phases persist without rerolling or double pa
       }
     }
     assert.ok(fixture);
-    store.setState({world:fixture.world,player:fixture.player,currentScreen:guarded?'guards':'city'});
+    store.setState({world:fixture.world,player:fixture.player,escortOpen:guarded});
     assert.equal(store.getState().startTravel('metal_hill',guarded),true);
     const saved=store.getState();
     assert.equal(saved.trip.encounter.guarded,guarded);
@@ -324,7 +280,7 @@ test('return and guarded encounter phases persist without rerolling or double pa
     store.getState().completeTravel();
     store.getState().completeTravel();
     const after=store.getState();
-    assert.equal(after.currentScreen,'city');
+    assert.equal(gamePhase(after), 'planning');
     assert.equal(after.player.cityId,saved.player.cityId);
     assert.equal(after.world.tick,saved.world.tick);
     assert.deepEqual(after.player.inv,saved.player.inv);
@@ -339,7 +295,6 @@ test('new games start in all eight settlements; the selected start and its journ
     counts.set(player.cityId, (counts.get(player.cityId)??0)+1);
     assert.ok(world.cities.some(city=>city.id===player.cityId));
     assert.ok(world.cityStates[player.cityId]);
-    assert.equal(player.tradeLimits.lastCityId,player.cityId);
     assert.equal(player.journal[0].kind,'start');
     assert.equal(player.journal[0].cityId,player.cityId);
     assert.ok(player.journal.every(entry=>entry.cityId===player.cityId));
@@ -363,17 +318,29 @@ test('a bankrupt saved game remains bankrupt on reload and New Game resets its r
   store.getState().initializeGame(0);
   const {world,player}=store.getState();
   store.setState({world:{...world,tick:9},player:{...player,inv:{}}});
-  assert.equal(store.getState().isBankrupt(),true);
+  assert.equal(gamePhase(store.getState()),'bankrupt');
   await store.persist.rehydrate();
-  assert.equal(store.getState().isBankrupt(),true);
+  assert.equal(gamePhase(store.getState()),'bankrupt');
   assert.equal(store.getState().world.tick,9);
   store.getState().initializeGame(1);
   const after=store.getState();
-  assert.equal(after.isBankrupt(),false);
+  assert.equal(gamePhase(after),'planning');
   assert.equal(after.world.tick,0);
   assert.notEqual(after.player.cityId,player.cityId);
   assert.equal(after.player.journal[0].kind,'start');
   assert.equal(after.player.journal[0].cityId,after.player.cityId);
   assert.equal(after.trip,null);
   assert.deepEqual(after.mapNotes,[]);
+});
+
+test('old schema is not loaded; current save stores only world, player, trip and personal notes',async()=>{
+  const store=useGameStore;
+  store.persist.clearStorage();
+  memory.set('wasteland-traders-save',JSON.stringify({state:{world:{tick:999}}}));
+  store.getState().initializeGame(19);
+  const saved=JSON.parse(memory.get(SAVE_KEY)).state;
+  assert.deepEqual(Object.keys(saved).sort(),['mapNotes','player','trip','world']);
+  await store.persist.rehydrate();
+  assert.equal(store.getState().world.tick,0);
+  assert.equal(store.getState().world.seed,19);
 });

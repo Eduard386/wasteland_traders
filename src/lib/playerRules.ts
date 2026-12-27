@@ -3,9 +3,13 @@ import { createRNG } from './random.ts';
 import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
 import { advanceWorld, initializeEvents } from './worldEvents.ts';
 import { consumeRations, rationCount, resolveTrip } from './travel.ts';
-import { rememberPassage } from './radio.ts';
-import { addJournal, cityName, manifest, receiveJournalRadio, recordReport } from './journal.ts';
+import { rememberPassage } from './intelligence.ts';
+import { addJournal, receiveJournalRadio, recordReport } from './journal.ts';
+import { cityName } from './newsText.ts';
 import { GOODS, type Inventory, type GoodId, type Player, type World } from './types.ts';
+
+const manifest = (inv: Inventory): string =>
+  Object.entries(inv).filter(([,count]) => count > 0).map(([good,count]) => `${GOODS[good as GoodId]} ×${count}`).join(', ') || 'nothing';
 
 export function newGame(seed: number): { world: World; player: Player } {
   const { cities, roads } = createWorldGraph();
@@ -18,9 +22,8 @@ export function newGame(seed: number): { world: World; player: Player } {
   }
   const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
   const world = initializeEvents({ seed, tick: 0, cities, roads, cityStates }, cityId);
-  const player = receiveJournalRadio(world, { cityId, inv, reports: [], journalVersion: 2,
-    journal: [{ day: 0, cityId, kind: 'start', title: '', detail: '' }],
-    tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: cityId } });
+  const player = receiveJournalRadio(world, { cityId, inv, reports: [], 
+    journal: [{ day: 0, cityId, kind: 'start', title: '', detail: '' }] });
   return { world, player };
 }
 
@@ -65,8 +68,7 @@ export function rest(world: World, player: Player) {
   const inv = consumeRations(player.inv, 1, world.seed, world.tick);
   if (!inv) return null;
   const next = advanceWorld(world);
-  return { world: next, player: receiveJournalRadio(next, addJournal({ ...player, inv,
-    tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: player.cityId } },
+  return { world: next, player: receiveJournalRadio(next, addJournal({ ...player, inv },
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
 }
 

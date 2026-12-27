@@ -10,15 +10,6 @@ export const GOODS: Record<GoodId, string> = {
   medicine: "Medicine",
 };
 
-// Рынки (режимы города)
-export type MarketMode = "ALL2" | "ONE_CHEAP" | "TWO_CHEAP" | "ONE_EXP" | "CHEAP_EXP";
-
-export interface CityMarket {
-  mode: MarketMode | "EVENT" | "STOCK";
-  cheap?: GoodId[]; // значения 1
-  exp?: GoodId[];   // значения 4
-}
-
 // Город и дорога
 export interface City {
   id: string;
@@ -36,14 +27,12 @@ export interface Road {
 // Состояние города (рынок)
 export interface CityState {
   cityId: string;
-  market: CityMarket;
   updatedAtTick: number;
-  stock?: Stock; // absent only in legacy saves
+  stock: Stock;
   repairParts?: number; // outstanding one-off scrap demand, derived from active breakdown
   clinicDemand?: number; // additional medicine units needed per day during an outbreak
   fireWater?: number; // outstanding water needed to contain a warehouse fire
-  // Legacy price-overlay field, discarded during migration.
-  baseMarket?: CityMarket;
+
 }
 
 // Инвентарь (локальный, без сервера)
@@ -56,13 +45,7 @@ export interface Player {
   inv: Inventory;
   reports?: RadioReport[]; // intercepted, dated observations
   journal?: JournalEntry[];
-  journalVersion?: 2;
-  legacyRadio?: RadioReport[]; // old reports whose reception date cannot be recovered
-  tradeLimits?: {
-    boughtItems: Partial<Record<GoodId, number>>;  // how many of each item bought in current city
-    soldItems: Partial<Record<GoodId, number>>;    // how many of each item sold in current city
-    lastCityId: string;                             // last city where trade occurred
-  };
+
 }
 
 interface EventTiming {
@@ -89,7 +72,7 @@ export interface PatrolEvent extends EventTiming {
   kind: "patrol";
   from: string;
   to: string;
-  routine?: true; // older patrols followed a defeated raider gang
+  routine?: true;
 }
 // A failure ends when actual replacement parts and labour have been supplied.
 export interface BreakdownEvent {
@@ -143,7 +126,7 @@ export interface Caravan {
   good: GoodId;
   quantity: number;
   cityId: string; // last settlement reached, or start of current leg
-  escorted?: boolean; // legacy convoys retain basic escort
+  escorted?: boolean;
   waitingDays?: number; // days queued at a full destination
   leg?: { to: string; length: number; remaining: number; exposure?: number; departedAt?: number };
 }
@@ -186,8 +169,8 @@ export interface World {
   cities: City[];
   roads: Road[];          // не обязателен для MVP логики, но нужен для UI
   cityStates: Record<string, CityState>;
-  events?: WorldEvent[]; // optional for saves predating world events
-  caravans?: Caravan[]; // optional for saves before freight
+  events?: WorldEvent[];
+  caravans?: Caravan[];
   radioReports?: RadioReport[]; // bounded broadcast queue
   freightLosses?: FreightLoss[]; // recent reports, not cargo in storage
   deliveries?: FreightDelivery[]; // accepted at warehouses during current day
@@ -195,7 +178,6 @@ export interface World {
   freightOrders?: { day: number; orders: FreightOrder[] };
   freightExpenses?: FreightExpense[]; // actual resources spent this day
   roadActivity?: Record<string, { trips: number; cargoValue: number }>; // recent physical movements
-  washoutIntroduced?: boolean; // legacy saves get first road event on next day
 }
 
 // Reports are historical observations, never a live reference to a world event.
@@ -233,10 +215,10 @@ export interface CaravanSighting extends RadioObservation {
 
 export interface JournalEntry {
   day: number;
-  cityId?: string; // where the note was made; optional for legacy saves
+  cityId?: string; // where the note was made; 
   report?: RadioReport; // immutable observation, ready for future audio playback
   localObservation?: true; // first-hand crisis detail fixed on the reception day
-  kind: 'start' | 'wait' | 'barter' | 'travel' | 'radio';
+  kind: 'start' | 'wait' | 'travel' | 'radio';
   title: string;
   detail: string;
 }

@@ -17,37 +17,28 @@ test('every economic settlement has a recognizable place and a sound profile', (
 
 test('a local drought dries the oasis sound, and the sound returns when it ends', () => {
   const world = w([event('drought','dusty_oasis',{endsAt:4})]);
-  assert.equal(ambienceScene(world,'dusty_oasis','city').track,'wind');
-  assert.equal(ambienceScene({...world,tick:4},'dusty_oasis','city').track,'oasis');
-  assert.equal(ambienceScene(world,'iron_wells','city').track,'oasis');
+  assert.equal(ambienceScene(world,'dusty_oasis',true).track,'wind');
+  assert.equal(ambienceScene({...world,tick:4},'dusty_oasis',true).track,'oasis');
+  assert.equal(ambienceScene(world,'iron_wells',true).track,'oasis');
 });
 
 test('local breakdown reduces industrial noise, and severe illness quiets the town', () => {
-  const normal = ambienceScene(w(),'rust_town','city');
-  assert.ok(ambienceScene(w([event('breakdown','rust_town')]),'rust_town','city').volume < normal.volume);
-  assert.equal(ambienceScene(w([event('epidemic','rust_town',{severity:4})]),'rust_town','city').track,'wind');
-  assert.deepEqual(ambienceScene(w([event('epidemic','metal_hill',{severity:4})]),'rust_town','city'),normal);
+  const normal = ambienceScene(w(),'rust_town',true);
+  assert.ok(ambienceScene(w([event('breakdown','rust_town')]),'rust_town',true).volume < normal.volume);
+  assert.equal(ambienceScene(w([event('epidemic','rust_town',{severity:4})]),'rust_town',true).track,'wind');
+  assert.deepEqual(ambienceScene(w([event('epidemic','metal_hill',{severity:4})]),'rust_town',true),normal);
 });
 
 test('fire is audible only in the affected settlement while active, with no secret cues on other screens', () => {
   const world = w([event('fire','ash_depot')]);
-  assert.equal(ambienceScene(world,'ash_depot','city').fire,true);
-  assert.equal(ambienceScene(world,'rust_town','city').fire,false);
-  assert.equal(ambienceScene(w([event('fire','ash_depot',{endsAt:2})]),'ash_depot','city').fire,false);
-  for (const screen of ['map','guards','travel','robbed']) {
-    assert.deepEqual(ambienceScene(world,'ash_depot',screen),ambienceScene(w(),'ash_depot',screen));
-  }
-});
-
-test('all eight settlements have individual WebP city scenes and map icons', () => {
-  for (const id of Object.keys(ECONOMIES)) {
-    assert.ok(existsSync(new URL(`../public/assets/cities/${id}.webp`, import.meta.url)));
-    assert.ok(existsSync(new URL(`../public/assets/city_icons/icon_${id}.webp`, import.meta.url)));
-  }
+  assert.equal(ambienceScene(world,'ash_depot',true).fire,true);
+  assert.equal(ambienceScene(world,'rust_town',true).fire,false);
+  assert.equal(ambienceScene(w([event('fire','ash_depot',{endsAt:2})]),'ash_depot',true).fire,false);
+  assert.deepEqual(ambienceScene(world,'ash_depot',false),ambienceScene(w(),'ash_depot',false));
 });
 
 test('successful barter includes a mixed confirmation voice and keeps the original click assets', () => {
-  for (const file of ['trade-success','item-select','trade-deal']) {
+  for (const file of ['item-select','trade-deal']) {
     const asset = new URL(`../public/assets/barter/${file}.mp3`, import.meta.url);
     assert.ok(existsSync(asset));
     assert.ok(statSync(asset).size > 1000);

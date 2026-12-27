@@ -1,7 +1,7 @@
 // No-player world simulation: measure observation coverage, not UI omniscience.
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
-import { unreadReports } from '../src/lib/radio.ts';
+import { unreadReports } from '../src/lib/intelligence.ts';
 
 const seeds=Number(process.argv[2] ?? 50), days=Number(process.argv[3] ?? 60);
 if (![seeds,days].every(n=>Number.isSafeInteger(n)&&n>0)) throw new Error('Expected positive seeds and days');

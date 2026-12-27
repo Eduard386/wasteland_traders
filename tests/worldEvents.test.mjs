@@ -15,7 +15,7 @@ function makeWorld(seed) {
   const { cities, roads } = createWorldGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, {
     cityId: city.id,
-    market: { mode: 'CHEAP_EXP', cheap: ['water'], exp: ['ammo'] },
+    stock: {water:12,food:6,fuel:6,ammo:2,scrap:6,medicine:6},
     updatedAtTick: 0,
   }]));
   return { seed, tick: 0, cities, roads, cityStates };
@@ -66,15 +66,6 @@ test('initial cause is reproducible, local, persists, and ends without magically
   }
 });
 
-test('old saved world receives a cause only as time advances', () => {
-  const oldSave = makeWorld(1234);
-  const next = advanceWorld(oldSave);
-  assert.equal(next.tick, 1);
-  assert.ok(activeDrought(next));
-  assert.equal(oldSave.events, undefined);
-  assert.equal(oldSave.tick, 0);
-});
-
 test('expiry restores normal production, not lost reserves', () => {
   const source = ensureEconomy({ ...makeWorld(7), roads: [] });
   const eventWorld = initializeEvents(source, source.cities[0].id);
@@ -122,11 +113,3 @@ test('washout is deterministic and closes a single edge until it reopens', () =>
   }
 });
 
-test('legacy save introduces the first washout without changing existing day until advance', () => {
-  const source = makeWorld(42);
-  const next = advanceWorld(source);
-  assert.ok(activeWashout(next));
-  assert.equal(next.washoutIntroduced, true);
-  assert.equal(source.tick, 0);
-  assert.equal(next.tick, 1);
-});

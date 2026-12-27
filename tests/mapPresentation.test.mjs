@@ -80,7 +80,6 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.match(marked, /opacity:0.61/);
     assert.doesNotMatch(marked, /Check passage|Closure reported/); // No automatic disclosure.
     assert.doesNotMatch(marked, /data-note-kind="washout"/);
-    snapshot.currentScreen='travel';
     snapshot.trip={from,to,duration:1,departedAt:4,departureWorld:world,departureInventory:{food:3},departureReports:reports};
     const transit=renderToStaticMarkup(createElement(MapScreen));
     assert.match(transit,/class="journey-marker"/);
@@ -89,7 +88,6 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.match(transit,/Benton → Mill Creek/);
     assert.match(transit,/class="btn travel-btn" disabled/);
     assert.doesNotMatch(transit,/travel-screen/);
-    snapshot.currentScreen='city';
     snapshot.trip=null;
     snapshot.player={...snapshot.player,cityId:to};
     snapshot.selectedCityId=null;
@@ -141,7 +139,6 @@ test('bankruptcy uses the same dialog above the complete game desk and only allo
     assert.match(html,/>New Game<\/button>/);
     assert.doesNotMatch(html,/bankruptcy-screen|Close encounter/);
     // A fatal loss must still finish its road encounter before showing game over.
-    snapshot.currentScreen='travel';
     snapshot.trip={from:player.cityId,to:world.cities.find(c=>c.id===player.cityId).neighbors[0],duration:1,departedAt:0,departureWorld:world,departureInventory:{food:1},encounter:{guarded:false,returned:false,phase:'paused',stolenItems:{food:1}}};
     const transit=renderToStaticMarkup(createElement(App));
     assert.match(transit,/You were robbed!/);
@@ -157,7 +154,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const {world,player}=newGame(123);
     const snapshot=useGameStore.getInitialState();
-    Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',currentScreen:'city'});
+    Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',escortOpen:false});
     const html=renderToStaticMarkup(createElement(App));
     assert.match(html,/journal-day-heading">Day 1\. <strong>Benton<\/strong>\./);
     assert.equal((html.match(/Scrapyards among the rusted ruins/g)??[]).length,1);
@@ -174,7 +171,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.doesNotMatch(html,/>Barter<\/button>/);
     assert.match(html,/<audio src="[^"]*barter\/trade-deal\.mp3" preload="auto"/);
     assert.match(html,/<audio src="[^"]*barter\/item-select\.mp3" preload="auto"/);
-    snapshot.currentScreen='guards';
+    snapshot.escortOpen=true;
     const escort=renderToStaticMarkup(createElement(App));
     assert.match(escort,/Escort payment/);
     assert.match(escort,/class="escort-payment"/);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
-import { GOOD_IDS, WAREHOUSE_CAPACITY, initialCityState, dailyStockUpdate, stockPrice, marketFromStock, stockOf, withStock, quoteItem, exchangeStock, dailyDemand, dailyProduction } from '../src/lib/markets.ts';
+import { GOOD_IDS, WAREHOUSE_CAPACITY, initialCityState, dailyStockUpdate, stockPrice, stockOf, withStock, quoteItem, exchangeStock, dailyDemand, dailyProduction } from '../src/lib/markets.ts';
 import { getAllPrices } from '../src/lib/values.ts';
 import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
 
@@ -43,11 +43,11 @@ test('seeded daily economy stays bounded, reproducible and derives all prices fr
     for (let day = 0; day < 60; day++) {
       for (const state of Object.values(world.cityStates)) {
         assert.equal(state.updatedAtTick, world.tick);
-        assert.deepEqual(state.market, marketFromStock(state.cityId, stockOf(state), state.repairParts ?? 0, state.clinicDemand ?? 0, state.fireWater ?? 0));
+        assert.equal(Object.hasOwn(state, 'market'), false);
         for (const good of GOOD_IDS) {
           const quantity = state.stock[good];
           assert.ok(Number.isInteger(quantity) && quantity >= 0 && quantity <= WAREHOUSE_CAPACITY);
-          assert.equal(getAllPrices(state.market)[good], stockPrice(state.cityId, good, quantity, state.repairParts ?? 0, state.clinicDemand ?? 0, state.fireWater ?? 0));
+          assert.equal(getAllPrices(state)[good], stockPrice(state.cityId, good, quantity, state.repairParts ?? 0, state.clinicDemand ?? 0, state.fireWater ?? 0));
         }
       }
       const next = advanceWorld(world);

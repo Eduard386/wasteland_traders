@@ -14,10 +14,9 @@ test('the notebook renders a single day and town heading, news then concise acti
     const cityId='bottle_cap_canyon';
     const barter='Exchanged Food ×1, Ammo ×1 for Medicine ×4.';
     let player={cityId,inv:{},journal:[
-      {day:0,cityId:'rust_town',kind:'barter',title:'',detail:'Exchanged Scrap ×1 for Ammo ×1.'},
+      {day:0,cityId:'rust_town',kind:'start',title:'',detail:''},
       {day:1,cityId:'dusty_oasis',kind:'wait',title:'',detail:'Rested for a day.'},
-      {day:2,cityId,kind:'travel',title:'Cottonwood → Fairview',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'},
-      {day:2,cityId,kind:'barter',title:'Barter · Fairview',detail:barter}
+      {day:2,cityId,kind:'travel',title:'Cottonwood → Fairview',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'}
     ]};
     player=recordReport(world,player,{id:'market',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'medicine',condition:'abundant'});
     player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});

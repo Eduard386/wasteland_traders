@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph, getRoad } from '../src/lib/graph.ts';
-import { expandWorld } from '../src/lib/migration.ts';
-import { stockOf } from '../src/lib/markets.ts';
-import { getAllPrices, inventoryValue } from '../src/lib/values.ts';
+import { inventoryValue } from '../src/lib/values.ts';
 import { consumeRations, rationCount, quoteGuards, resolveTrip, travelSuppliesPerDay, travelSupplyCost } from '../src/lib/travel.ts';
 import { roadRisk, guardedRisk } from '../src/lib/roadThreat.ts';
 import { advanceWorld } from '../src/lib/worldEvents.ts';
@@ -12,7 +10,7 @@ import { recordTraffic } from '../src/lib/roadActivity.ts';
 function makeWorld(seed = 7) {
   const { cities, roads } = createWorldGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, {
-    cityId: city.id, market: { mode: 'ALL2' }, updatedAtTick: 0,
+    cityId: city.id, stock: Object.fromEntries(['water','food','fuel','ammo','scrap','medicine'].map(g=>[g,6])), updatedAtTick: 0,
   }]));
   return { seed, tick: 0, cities, roads, cityStates, events: [] };
 }
@@ -41,27 +39,6 @@ test('eight settlements, thirteen undirected roads, no bridge isolates a settlem
   }
 });
 
-test('migration preserves existing markets, time and events, creates the missing cities', () => {
-  const world = makeWorld();
-  const oldIds = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon'];
-  const old = {
-    ...world, tick: 12, cities: world.cities.filter(c => oldIds.includes(c.id)),
-    roads: world.roads.filter(r => oldIds.includes(r.from) && oldIds.includes(r.to)),
-    cityStates: Object.fromEntries(oldIds.map(id => [id, world.cityStates[id]])),
-    events: [{ id: 'drought:11:metal_hill', kind: 'drought', cityId: 'metal_hill', startsAt: 11, endsAt: 14 }],
-  };
-  const migrated = expandWorld(old);
-  assert.equal(migrated.cities.length, 8);
-  assert.equal(migrated.tick, 12);
-  assert.deepEqual(migrated.events, old.events);
-  for (const id of oldIds) {
-    assert.deepEqual(migrated.cityStates[id].stock, stockOf(old.cityStates[id]));
-    assert.deepEqual(getAllPrices(migrated.cityStates[id].market), getAllPrices(old.cityStates[id].market));
-  }
-  assert.equal(Object.keys(migrated.cityStates).length, 8);
-  assert.deepEqual(expandWorld(migrated), migrated);
-});
-
 test('ration consumption is deterministic and refuses insufficient stock', () => {
   const inv = { food: 2, water: 1, ammo: 5 };
   assert.deepEqual(consumeRations(inv, 3, 7, 10), { ammo: 5 });
@@ -83,7 +60,7 @@ test('every route spends its length in rations and elapsed days', () => {
       assert.equal(result.world.tick, road.length);
       assert.equal(rationCount(result.player.inv), 10 - road.length);
       assert.equal(result.player.inv.scrap, 5);
-      let expected = recordTraffic(safe,road,inventoryValue(result.player.inv,safe.cityStates[from].market));
+      let expected = recordTraffic(safe,road,inventoryValue(result.player.inv,safe.cityStates[from]));
       for (let i = 0; i < road.length; i++) expected = advanceWorld(expected);
       assert.deepEqual(result.world, expected);
       assert.equal(resolveTrip(safe, { ...player, inv: { water: road.length - 1 } }, to), null);
@@ -203,4 +180,31 @@ test('large loads spend extra provisions per travel day; escort quote reserves t
     assert.equal(trip.world.tick,2);
     assert.equal(trip.player.inv.medicine,25-(guarded?quote.items.medicine??0:0));
   }
+});
+
+test('active gangs cause more severe cargo loss than ordinary opportunistic robbery', () => {
+  for (let seed = 0; seed < 30; seed++) {
+    const world = makeWorld(seed);
+    const road = world.roads.find(r => r.length === 1);
+    const dangerous = {...world, roads: world.roads.map(r => ({...r, risk: 1}))};
+    const raid = {kind:'raiders', id:'test-raid', from:road.from, to:road.to, startsAt:0, endsAt:4};
+    const player = {cityId:road.from, inv:{food:1, ammo:24}};
+    const ordinary = resolveTrip(dangerous, player, road.to);
+    const occupied = resolveTrip({...dangerous, events:[raid]}, player, road.to);
+    assert.ok(ordinary.ambushed && occupied.ambushed);
+    assert.ok(ordinary.stolenItems.ammo >= 12 && ordinary.stolenItems.ammo <= 19);
+    assert.ok(occupied.stolenItems.ammo >= 18 && occupied.stolenItems.ammo <= 24);
+    assert.ok(occupied.stolenItems.ammo >= ordinary.stolenItems.ammo);
+  }
+});
+
+test('escort tender minimizes overpayment without taking reserved provisions', () => {
+  const world = makeWorld(2);
+  const road = world.roads.find(r=>r.length===1);
+  const player = {cityId:road.from, inv:{food:1, ammo:2, scrap:2}};
+  const quote = quoteGuards(world,player,road.to);
+  assert.ok(quote);
+  assert.equal(rationCount(quote.items),0);
+  assert.equal(quote.value,2);
+  assert.equal(Object.values(quote.items).reduce((a,b)=>a+b,0),1);
 });

@@ -1,5 +1,5 @@
 import { getRoad } from './graph.ts';
-import { estimatedRoadRisk } from './radio.ts';
+import { estimatedRoadRisk } from './intelligence.ts';
 import { roadRisk, guardedRisk, activeRaid } from './roadThreat.ts';
 import { createRNG } from './random.ts';
 import { recordTraffic } from './roadActivity.ts';
@@ -39,7 +39,7 @@ export interface GuardQuote { items: Inventory; value: number; risk: number; ung
 // the rations reserved for the trip. The same quote is deducted on consent.
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
   const road = getRoad(player.cityId, target, world.roads);
-  const market = world.cityStates[player.cityId]?.market;
+  const market = world.cityStates[player.cityId];
   if (!road || !market) return null;
   const cargo = consumeRations(player.inv, travelSupplyCost(player.inv, road.length), world.seed, world.tick);
   if (!cargo) return null;
@@ -48,23 +48,30 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   const cost = guardCost(cargoValue, road.length, road.risk);
   if (cargoValue < cost) return null;
   const prices = getAllPrices(market);
-  const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
-  const items: Inventory = {};
-  let value = 0;
+  // Small integer barter fee: minimize overpayment, then avoid paying with
+  // provisions and prefer fewer cards. No charge depends on hidden danger.
+  const goods = Object.keys(GOODS) as GoodId[];
+  const tenders = new Map<number, {items: Inventory; provisionUnits: number; units: number}>();
+  tenders.set(0, {items: {}, provisionUnits: 0, units: 0});
   for (const good of goods) {
-    const count = Math.min(cargo[good] ?? 0, Math.floor((cost - value) / prices[good]));
-    if (count > 0) {
-      items[good] = count;
-      value += count * prices[good];
+    const price = prices[good];
+    for (let i = 0; i < Math.min(cargo[good] ?? 0, Math.ceil((cost+3)/price)); i++) {
+      for (const [value, tender] of [...tenders].sort((a,b)=>b[0]-a[0])) {
+        const next = value + price;
+        if (next > cost + 3) continue;
+        const provisionUnits = tender.provisionUnits + Number(good === 'food' || good === 'water');
+        const units = tender.units + 1;
+        const existing = tenders.get(next);
+        if (existing && (existing.provisionUnits < provisionUnits ||
+          (existing.provisionUnits === provisionUnits && existing.units <= units))) continue;
+        tenders.set(next, { items: { ...tender.items, [good]: (tender.items[good] ?? 0)+1 }, provisionUnits, units });
+      }
     }
   }
-  if (value < cost) {
-    const good = [...goods].reverse().find(g => (cargo[g] ?? 0) > (items[g] ?? 0));
-    if (!good) return null;
-    items[good] = (items[good] ?? 0) + 1;
-    value += prices[good];
-  }
-  return { items, value, risk: guardedRisk(risk), unguardedRisk: risk };
+  const value = [...tenders.keys()].filter(n=>n>=cost).sort((a,b)=>a-b)[0];
+  if (value === undefined) return null;
+  return { items: tenders.get(value)!.items, value, risk: guardedRisk(risk), unguardedRisk: risk };
+
 }
 
 export interface TripResult {
@@ -76,7 +83,7 @@ export interface TripResult {
 // days. Escorts repel any attempted robbery, but cannot repair a blocked road.
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
   const road = getRoad(player.cityId, target, world.roads);
-  const market = world.cityStates[player.cityId]?.market;
+  const market = world.cityStates[player.cityId];
   if (!road || !market || !world.cityStates[target]) return null;
   const inv = consumeRations(player.inv, travelSupplyCost(player.inv, road.length), world.seed, world.tick);
   if (!inv) return null;
@@ -110,7 +117,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     const prices = getAllPrices(market);
     // Variable loss size from the same seeded encounter for unescorted cargo.
     const raid = !!activeRaid(world, road);
-    const severity = raid ? .60 + .35 * roll.next() : .30 + .30 * roll.next();
+    const severity = raid ? .75 + .25 * roll.next() : .50 + .30 * roll.next();
     const targetValue = Math.floor(inventoryValue(inv, market) * severity);
     const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
     let stolenValue = 0;
@@ -134,7 +141,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   const destination = blockedOn !== undefined || returnedAfterAmbush ? player.cityId : target;
   return {
     world: nextWorld,
-    player: { ...player, cityId: destination, inv, tradeLimits: { boughtItems: {}, soldItems: {}, lastCityId: destination } },
+    player: { ...player, cityId: destination, inv },
     stolenItems, ambushed, returnedAfterAmbush, blockedOn, guardPayment,
   };
 }

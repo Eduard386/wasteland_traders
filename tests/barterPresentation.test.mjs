@@ -41,7 +41,7 @@ test('photographic goods show exact quantities and bounded stacks without price 
 test('the tabletop groups the market, exchange and inventory and hides rejection copy', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
   try {
-    const { default: CityScreen } = await vite.ssrLoadModule('/src/components/CityScreen.tsx');
+    const { default: BarterPanel } = await vite.ssrLoadModule('/src/components/BarterPanel.tsx');
     const { useGameStore } = await vite.ssrLoadModule('/src/state/store.ts');
     const { newGame } = await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const { world, player } = newGame(1);
@@ -57,7 +57,7 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
     player.reports = [{id:'inbound',kind:'caravan',day:0,availableAt:0,from,to:cityId,good:'medicine'}];
     world.deliveries = [{cityId,good:'water',count:2}];
     Object.assign(useGameStore.getInitialState(), { world, player });
-    const html = renderToStaticMarkup(createElement(CityScreen));
+    const html = renderToStaticMarkup(createElement(BarterPanel));
     const top = html.indexOf('class="city-market-area"');
     const middle = html.indexOf('class="city-exchange-area"');
     const bottom = html.indexOf('class="inventory-section"');
