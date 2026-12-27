@@ -1,8 +1,8 @@
-/* All trading panels participate in normal document flow. No fixed inventory
-   or viewport-dependent offsets can cover the Barter button. */
+/* The goods and offer areas sit directly on the shared wooden table.
+   Normal document flow keeps the exchange button usable in all layouts. */
 .city-screen {
   width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
-  position: relative; color: #fff; background-color: #28241f;
+  position: relative; color: #fff4df; background: transparent;
   transition: opacity .25s ease-in-out;
 }
 .city-content {
@@ -21,7 +21,7 @@
 .city-screen .items-row, .city-screen .trade-zone {
   display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
   gap: 7px; padding: 9px; min-width: 0; max-width: 100%;
-  border: 1px solid #a590655c; border-radius: 9px; background: #1b1813a6;
+  border: 1px solid transparent; border-radius: 9px; background: transparent;
 }
 .city-screen .items-row { width: fit-content; min-height: calc(var(--item-size) + 20px); }
 .city-screen .items-row:empty { min-height: 0; padding: 0; border: 0; }
@@ -29,6 +29,8 @@
   width: var(--item-size); height: var(--item-size); margin: 0; padding: 6px;
   border-radius: 7px; flex: 0 0 auto;
 }
+.city-screen .good-item:not(.cheap):not(.exp) { background: #241a128f; box-shadow: 0 2px 5px #160d095e; }
+.city-screen .good-item:not(.cheap):not(.exp):hover { background: #6c543fa6; }
 .city-screen .good-image { width: 100%; height: 100%; object-fit: contain; margin: 0; }
 .city-screen .trade-zones {
   width: min(850px, 100%); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -37,16 +39,26 @@
 .city-screen .trade-zone-container { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .city-screen .trade-zone-title { text-transform: uppercase; text-align: center; }
 .city-screen .trade-zone { width: 100%; min-height: calc(var(--item-size) + 20px); }
-.city-screen .trade-zone:empty { border-style: dashed; background: #17140c66; }
+.city-screen .trade-zone:empty { border: 1px dashed #d3bc8c87; }
 .city-screen .trade-summary {
   display: flex; align-items: center; flex-direction: column; gap: 4px;
   width: 100%; margin: 0; padding: 0; position: relative;
 }
 .city-screen .trade-btn {
-  min-width: 154px; min-height: 44px; background: #d59a56; color: #24190e;
-  cursor: pointer; font-weight: 800; border: 1px solid #f2c189; padding: 8px 28px;
+  display: grid; place-items: center; width: 88px; min-height: 56px;
+  padding: 8px 18px; border: 1px solid #e7be86; border-radius: 7px;
+  color: #332217; background: linear-gradient(165deg, #e3b976, #b7834d);
+  box-shadow: 0 3px 0 #664326, 0 5px 8px #140b07ad, inset 0 1px 1px #f4d6a9;
+  cursor: pointer;
 }
-.city-screen .trade-btn:disabled { background: #494644; color: #d1cbc3; border-color: #69635b; cursor: not-allowed; }
+.city-screen .trade-btn svg { width: 48px; height: 38px; display: block; pointer-events: none; }
+.city-screen .trade-btn:hover:not(:disabled) { background: #efca91; color: #332217; }
+.city-screen .trade-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 2px #140b07ad; }
+.city-screen .trade-btn:focus-visible { outline: 2px solid #ffe5b6; outline-offset: 3px; }
+.city-screen .trade-btn:disabled {
+  background: #32251bc7; color: #d0b693; border-color: #967854;
+  box-shadow: 0 1px 3px #140b0780; cursor: not-allowed; opacity: .65;
+}
 .city-screen .trade-feedback { font-size: .85rem; color: #f6dfbc; text-shadow: 0 1px 3px #000; }
 .city-screen .inventory-section { position: static; flex-shrink: 0; padding-bottom: 10px; }
 .world-news {

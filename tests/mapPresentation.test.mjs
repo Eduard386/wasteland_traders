@@ -155,6 +155,12 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.doesNotMatch(html,/city-background|background-image:|Typically produces/);
     assert.match(html,/Market Goods/);
     assert.match(html,/Your Goods/);
+    // The visible label is a handshake; the accessible name and native
+    // disabled-state remain intact, and the composite audio is preloaded.
+    assert.match(html,/<button class="btn trade-btn" type="button" aria-label="Barter" disabled=""><svg class="handshake-icon"/);
+    assert.doesNotMatch(html,/>Barter<\/button>/);
+    assert.match(html,/<audio src="[^"]*barter\/trade-deal\.mp3" preload="auto"/);
+    assert.match(html,/<audio src="[^"]*barter\/item-select\.mp3" preload="auto"/);
     snapshot.currentScreen='guards';
     const escort=renderToStaticMarkup(createElement(App));
     assert.match(escort,/Escort payment/);

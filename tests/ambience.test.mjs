@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { SETTLEMENTS, ambienceScene } from '../src/lib/ambience.ts';
 import { ECONOMIES } from '../src/lib/markets.ts';
 const w = (events = [], tick = 2) => ({tick,events});
@@ -46,8 +46,12 @@ test('all eight settlements have individual WebP city scenes and map icons', () 
   }
 });
 
-test('successful barter has its own preloaded non-musical sound asset', () => {
-  assert.ok(existsSync(new URL('../public/assets/barter/trade-success.mp3', import.meta.url)));
+test('successful barter includes a mixed confirmation voice and keeps the original click assets', () => {
+  for (const file of ['trade-success','item-select','trade-deal']) {
+    const asset = new URL(`../public/assets/barter/${file}.mp3`, import.meta.url);
+    assert.ok(existsSync(asset));
+    assert.ok(statSync(asset).size > 1000);
+  }
 });
 test('both road encounters have separate sound scenes', () => {
   for (const file of ['ambush-robbed','ambush-guarded']) {

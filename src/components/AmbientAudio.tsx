@@ -168,7 +168,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     <audio ref={bookClose} src={getAssetPath('notebook/book-close.mp3?v=2')} preload="auto" />
     <audio ref={bookOpen} src={getAssetPath('notebook/book-open.mp3?v=2')} preload="auto" />
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
-    <audio ref={tradeSuccess} src={getAssetPath('barter/trade-success.mp3')} preload="auto" />
+    <audio ref={tradeSuccess} src={getAssetPath('barter/trade-deal.mp3')} preload="auto" />
     <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3')} preload="auto" />
     <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3')} preload="auto" />
     {children}

@@ -57,8 +57,8 @@ body {
 }
 .barter-pane {
   align-self: stretch; margin: 2.5dvh 1.1vw 2.5dvh 0.5vw;
-  border: 1px solid #8c6845; border-radius: 4px;
-  box-shadow: 0 7px 20px #170d08ae, 0 0 0 3px #493121;
+  /* The barter area has no separate surface: the table is the backdrop. */
+  background: transparent; border: 0; box-shadow: none;
 }
 .barter-pane[inert] { opacity: .7; }
 /* On narrower screens keep the same table and full map, with trade below. */

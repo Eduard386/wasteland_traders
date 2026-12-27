@@ -289,10 +289,16 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
         <div className="trade-summary">
           <button
             className="btn trade-btn"
+            type="button"
+            aria-label="Barter"
             onClick={handleTrade}
             disabled={!isValidTrade}
           >
-            Barter
+            <svg className="handshake-icon" viewBox="0 0 32 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M2 5l5 1 2 2-5 9-3-1zM30 5l-5 1-2 2 5 9 3-1z" />
+              <path d="M9 8l3-2c1.2-.8 2.6-.6 4 .2M23 8l-5-2.5a3.2 3.2 0 0 0-3.7.8L11 9.7a2.1 2.1 0 0 0 2.9 3l2.9-2.4 8 6.9" />
+              <path d="M5 16l6.7 6a2 2 0 0 0 2.8-2.8l-1.4-1.5M14.5 19.2l.8.8a2 2 0 0 0 2.9-2.8l-1.8-1.8M18.2 17.2l.8.8a2 2 0 0 0 2.8-2.8M21.8 15.2l.9.9a2 2 0 0 0 2.9-2.8M26 16l1-1" />
+            </svg>
           </button>
           {feedback && <span className="trade-feedback" aria-live="polite">{feedback}</span>}
         </div>

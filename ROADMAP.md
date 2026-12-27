@@ -653,3 +653,14 @@ local event notices and goods retained. Market bulletins use shorter,
 day-stable varied sentences for shortages, surplus and recovery, including
 grouped goods and historical reports. Ranger announcements describe
 patrolling without explaining the gameplay risk modifier.
+
+## Iteration 34 — trading directly on the tabletop
+
+The barter area has no solid surface, frame or shadow of its own; stock
+and inventory sit on the shared wood, with unobtrusive empty offer zones.
+This is preparation for illustrated trade cards, not a change to the
+goods or the rules. The exchange button shows a handshake instead of
+visible text, with its accessible name and validation preserved. A
+successful exchange plays the original click and the spoken "Deal!"
+together from a single preloaded effect. Invalid offers produce no
+confirmation; item-selection sounds and the main sound toggle remain.
