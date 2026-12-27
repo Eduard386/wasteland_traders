@@ -158,12 +158,14 @@ test('a long-running crisis remains available and is not reannounced as active a
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const cityId='rust_town';
-  const event={id:'long',kind:'breakdown',cityId,good:'fuel',startsAt:0,endsAt:null,partsRequired:10};
+  const event={id:'long',kind:'breakdown',cityId,good:'fuel',startsAt:0,endsAt:null,partsRequired:10,remainingParts:3,workDaysRemaining:2};
   const world=publishRadio({...createWorldGraph(),seed:1,tick:20,cityStates:{},events:[event]});
   const player={cityId,inv:{},journal:[],reports:[]};
   const heard=receiveJournalRadio(world,player);
   assert.equal(heard.reports[0].id,'long:started');
-  assert.deepEqual(heard.journal,[]);
+  assert.equal(heard.journal.length,1);
+  assert.equal(heard.journal[0].localObservation,true);
+  assert.match(heard.journal[0].detail,/Mechanics still need Scrap ×3/);
   const ended=publishRadio({...world,events:[{...event,endsAt:20}]});
   assert.deepEqual(receiveJournalRadio(ended,player).journal.map(e=>e.report.id),['long:ended']);
 });

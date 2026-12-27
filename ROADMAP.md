@@ -697,3 +697,15 @@ Reports from other settlements and local incidents remain available.
 Sound is enabled by default, attempts autoplay where permitted, and starts
 on the first ordinary game interaction otherwise. An explicit mute choice
 is remembered across reloads.
+
+## Iteration 38 — the notebook is the news source
+
+Move the local crisis details (drought, workshops, epidemics, fires,
+harvests and their recovery) out of the barter area. Local first-hand
+observations record the actual needs, treatment or damage on arrival and
+after resting, even if the event began earlier. Neighboring settlements
+provide only their radio reports, including previously unheard ongoing
+crises explicitly dated to their original broadcast. No remote stock or
+private event progress is revealed. Keep historical observations fixed.
+Remove inbound and warehouse-delivery banners from the trading table;
+road/caravan reports remain in the notebook.

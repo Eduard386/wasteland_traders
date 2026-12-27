@@ -4,14 +4,8 @@ import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import { deskView } from '../lib/tripPresentation';
 import { travelSuppliesPerDay } from '../lib/travel';
-import { GOODS, type GoodId } from '../lib/types';
+import type { GoodId } from '../lib/types';
 import { GOOD_IDS, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
-import { activeDrought, endedDrought } from '../lib/worldEvents';
-import { knownCaravans } from '../lib/radio';
-import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
-import { activeHarvest, endedHarvest } from '../lib/harvest';
-import { activeFire, endedFire } from '../lib/fire';
-import { activeBreakdown, endedBreakdown } from '../lib/industry';
 import './GoodItem.css';
 import './CityScreen.css';
 
@@ -158,26 +152,6 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
     return <div>Loading...</div>;
   }
 
-  const drought = activeDrought(world, currentCity.id);
-  const relief = endedDrought(world);
-  const ended = relief?.cityId === currentCity.id ? relief : undefined;
-  const reportedEvent = drought ?? ended;
-  const reportedCity = world.cities.find(city => city.id === reportedEvent?.cityId);
-
-  const failure = activeBreakdown(world, currentCity.id);
-  const recovered = endedBreakdown(world, currentCity.id);
-  const outbreak = activeEpidemic(world, currentCity.id);
-  const reliefFromSickness = endedEpidemic(world, currentCity.id);
-
-  const harvest = activeHarvest(world, currentCity.id);
-  const harvestEnd = endedHarvest(world, currentCity.id);
-  const harvestConstraint = { drought: 'Drought prevents the extra harvest.', fire: 'The burning food warehouse cannot safely accept extra crops.', labour: 'Not enough healthy workers for the full harvest.', water: 'Water reserves are too low. Traders can bring more water.', storage: 'Warehouse space limits the extra harvest.' };
-  const fire = activeFire(world, currentCity.id);
-  const fireRelief = endedFire(world, currentCity.id);
-
-  const inbound = knownCaravans(world, player).filter(c => c.to === currentCity.id);
-  const delivered = (world.deliveries ?? []).filter(d => d.cityId === currentCity.id);
-  const goodsNamed = (items: {good: GoodId}[]) => [...new Set(items.map(c => GOODS[c.good]))].join(', ');
   const isValidTrade = proposeTrade(giveItems, takeItems);
 
   const handleTrade = () => {
@@ -213,54 +187,9 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
             Wait (1 water or 1 food)
           </button>
 
-          {reportedCity && reportedEvent && (
-            <div className={`world-news ${ended ? 'world-news-ended' : ''}`} role="status">
-              <strong>{ended ? 'Relief' : 'Drought'} · {reportedCity.name}</strong>
-              {' — '}{ended
-                ? 'Rain has returned. Production recovers, but depleted stocks need time to rebuild.'
-                : 'Wells are drying up and crops are failing. Water and food reserves are depleted; production is reduced. End date unknown.'}
-            </div>
-          )}
-
-          {(failure || recovered) && <div className={`world-news workshop-news ${recovered ? 'world-news-ended' : ''}`} role="status">
-            <strong>{failure ? `Workshop silent · ${GOODS[failure.good]} production halted` : `Workshop running · ${GOODS[recovered!.good]}`}</strong>
-            <span>{failure ? failure.remainingParts > 0
-              ? `Mechanics need Scrap ×${failure.remainingParts} more. Traders can sell scrap here; supplies will be installed over the coming days.`
-              : 'Replacement parts have been installed. Mechanics are rebuilding the machinery; exports are suspended until repairs are complete.'
-              : 'The machinery is working again. Production and exports can recover as stocks rebuild.'}</span>
-          </div>}
-
-          {(outbreak || reliefFromSickness) && <div className={`world-news clinic-news ${reliefFromSickness ? 'world-news-ended' : ''}`} role="status">
-            <strong>{outbreak ? `Clinic overwhelmed · ${outbreak.severity >= 4 ? 'Severe outbreak' : 'Outbreak'}` : 'Clinic quiet again'}</strong>
-            <span>{outbreak ? 'Shutters are closed. Workers are absent; local output is reduced.' : 'Workers are returning. Empty shelves will take time to refill.'}</span>
-            {outbreak && <span>Clinic needs Medicine ×2 each day · {outbreak.startsAt === world.tick ? 'New cases reported' : `Last treatment: ${outbreak.treatedToday}/2 supplied`} · Stock: {stock?.medicine ?? 0}. Traders can supply the clinic through barter.</span>}
-          </div>}
-
-          {(fire || fireRelief) && <div className={`world-news fire-news ${fireRelief ? 'world-news-ended' : ''}`} role="status">
-            <strong>{fire ? 'Warehouse burning' : 'Fire extinguished'} · {(fire ?? fireRelief)!.goods.map(g => GOODS[g]).join(', ')}</strong>
-            <span>Destroyed: {(fire ?? fireRelief)!.goods.map(g => `${GOODS[g]} ×${(fire ?? fireRelief)!.destroyed[g] ?? 0}`).join(', ')}.</span>
-            <span>{fire
-              ? `Fire crews need Water ×${fire.remainingWater} more · Stock: ${stock?.water ?? 0}. Until contained, supplies keep burning and exports stop. Sell water here to help.`
-              : 'The fire is out, but lost supplies must be replaced through production and imports.'}</span>
-          </div>}
-
-          {(harvest || harvestEnd) && <div className="world-news harvest-news" role="status">
-            <strong>{harvest ? 'Good harvest window' : 'Harvest season ends'}</strong>
-            {harvest ? <>
-              <span>Extra food stored today: {harvest.lastYield?.food ?? 0} · Water used: {harvest.lastYield?.water ?? 0}.</span>
-              {harvest.lastYield?.constraint && <span>{harvestConstraint[harvest.lastYield.constraint]}</span>}
-            </> : <span>Ordinary production resumes. Unsold food remains available; caravans continue their journeys.</span>}
-          </div>}
-
           {/* Market Goods (Top Row) */}
           <div className="market-section">
             <h3>Market Goods</h3>
-            {(inbound.length > 0 || delivered.length > 0) && (
-              <div className="market-freight" aria-live="polite">
-                {delivered.length > 0 && <span>Warehouse received: <strong>{goodsNamed(delivered)}</strong></span>}
-                {inbound.length > 0 && <span>Reported inbound: <strong>{goodsNamed(inbound)}</strong> · Arrival unconfirmed</span>}
-              </div>
-            )}
             <div className="items-row">
               {renderMarketItems()}
             </div>

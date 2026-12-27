@@ -2,6 +2,7 @@ import { GOODS, type Inventory, type GoodId, type JournalEntry, type MarketRumor
 import { inRadioRange, latestThreatReport, lastWashoutReport, localReports, marketReportDetail, receiveReports, reportDescription } from './radio.ts';
 import { dayLabel } from './reportDates.ts';
 import { renameLegacyPlaceNames } from './graph.ts';
+import { isCityCrisisReport, localCityNews } from './localNews.ts';
 
 export const cityName = (world: World, id: string) => world.cities.find(c => c.id === id)?.name ?? id;
 export const manifest = (inv: Inventory): string =>
@@ -56,7 +57,32 @@ export function receiveJournalRadio(world: World, player: Player): Player {
           (previous?.kind === latest.kind && previous.change === 'started')) bulletin.push(latest);
     }
   }
-  return bulletin.reduce((next, report) => recordReport(world, next, report), receiveReports(world, player));
+  // Catch up on a nearby ongoing crisis only once, from the available
+  // broadcasts, and label its original date. Never announce a superseded start.
+  const available = new Set(local.map(report => report.id));
+  for (const report of local) {
+    if (!isCityCrisisReport(report) || report.cityId === player.cityId ||
+        report.day >= world.tick || recorded.has(report.id)) continue;
+    const startId = report.id.replace(/:ended$/, ':started');
+    const endId = report.id.replace(/:started$/, ':ended');
+    if ((report.change === 'started' && !available.has(endId)) ||
+        (report.change === 'ended' && recorded.has(startId))) bulletin.push(report);
+  }
+  let next = bulletin.reduce((next, report) => recordReport(world, next, report), receiveReports(world, player));
+  for (const { report, detail } of localCityNews(world, player.cityId)) {
+    const entries = next.journal ?? [];
+    const index = entries.findIndex(entry => entry.day === world.tick && entry.cityId === player.cityId && entry.report?.id === report.id);
+    if (index >= 0) {
+      // Upgrade same-day general news to a first-hand observation, including
+      // old saves. Reloads and later trades never rewrite the recorded snapshot.
+      if (!entries[index].localObservation) {
+        next = { ...next, journal: entries.map((entry, i) => i === index ? { ...entry, localObservation: true, detail } : entry) };
+      }
+    } else {
+      next = addJournal(next, { day: world.tick, kind: 'radio', title: '', detail, report, localObservation: true });
+    }
+  }
+  return next;
 }
 
 export interface JournalNewsGroup {
@@ -69,11 +95,11 @@ export interface JournalNewsGroup {
 // Road intelligence belongs to one undirected road, with sighting directions
 // preserved. Summarize repeated routine sightings without hiding incidents.
 export function journalNewsGroups(world: World, entries: readonly JournalEntry[], home?: string): JournalNewsGroup[] {
-  const groups = new Map<string, { heading: string; reports: { report: RadioReport; receptionDay: number }[]; road: boolean; cityId?: string }>();
+  const groups = new Map<string, { heading: string; reports: { report: RadioReport; receptionDay: number; localDetail?: string }[]; road: boolean; cityId?: string }>();
   for (const entry of entries) {
     const report = entry.report;
     if (entry.kind !== 'radio' || !report || report.day > entry.day ||
-        (report.day !== entry.day && !isRoadThreat(report))) continue;
+        (report.day !== entry.day && !isRoadThreat(report) && !isCityCrisisReport(report))) continue;
     // Also hide redundant entries in existing saves; use the location of the
     // dated observation, not the player's current location on a later day.
     if (report.kind === 'market' && report.cityId === (entry.cityId ?? home)) continue;
@@ -81,7 +107,7 @@ export function journalNewsGroups(world: World, entries: readonly JournalEntry[]
     const ids = road ? [report.from, report.to].sort() : [report.cityId];
     const key = (road ? 'road:' : 'city:') + ids.join(':');
     const group = groups.get(key) ?? { heading: ids.map(id => cityName(world, id)).join(' — '), road, reports: [], cityId: road ? undefined : ids[0] };
-    if (!group.reports.some(r => r.report.id === report.id)) group.reports.push({ report, receptionDay: entry.day });
+    if (!group.reports.some(r => r.report.id === report.id)) group.reports.push({ report, receptionDay: entry.day, ...(entry.localObservation ? { localDetail: entry.detail } : {}) });
     groups.set(key, group);
   }
   return [...groups.entries()].sort(([,a], [,b]) => Number(a.road) - Number(b.road) ||
@@ -90,7 +116,8 @@ export function journalNewsGroups(world: World, entries: readonly JournalEntry[]
     const market = new Map<string, MarketRumor[]>();
     const sightings = new Map<string, CaravanSighting[]>();
     const losses: Extract<RadioReport, { kind: 'freight_loss' }>[] = [];
-    for (const { report, receptionDay } of group.reports) {
+    for (const { report, receptionDay, localDetail } of group.reports) {
+      if (localDetail !== undefined) { lines.push(localDetail); continue; }
       if (report.kind === 'market') {
         const condition = report.condition === 'adequate' ? `adequate:${report.previous}` : report.condition;
         const reports = market.get(condition) ?? [];

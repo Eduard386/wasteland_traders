@@ -235,6 +235,7 @@ export interface JournalEntry {
   day: number;
   cityId?: string; // where the note was made; optional for legacy saves
   report?: RadioReport; // immutable observation, ready for future audio playback
+  localObservation?: true; // first-hand crisis detail fixed on the reception day
   kind: 'start' | 'wait' | 'barter' | 'travel' | 'radio';
   title: string;
   detail: string;

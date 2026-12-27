@@ -41,6 +41,17 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
     const { useGameStore } = await vite.ssrLoadModule('/src/state/store.ts');
     const { newGame } = await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const { world, player } = newGame(1);
+    const cityId = player.cityId;
+    const from = world.cities.find(c => c.id === cityId).neighbors[0];
+    world.events = [
+      {id:'outbreak',kind:'epidemic',cityId,startsAt:0,endsAt:null,severity:4,treatedToday:0},
+      {id:'fire',kind:'fire',cityId,startsAt:0,endsAt:null,goods:['food'],remainingWater:3,destroyed:{food:2}},
+      {id:'failure',kind:'breakdown',cityId,startsAt:0,endsAt:null,good:'fuel',remainingParts:4},
+      {id:'drought',kind:'drought',cityId,startsAt:0,endsAt:3},
+      {id:'harvest',kind:'harvest',cityId,startsAt:0,endsAt:3},
+    ];
+    player.reports = [{id:'inbound',kind:'caravan',day:0,availableAt:0,from,to:cityId,good:'medicine'}];
+    world.deliveries = [{cityId,good:'water',count:2}];
     Object.assign(useGameStore.getInitialState(), { world, player });
     const html = renderToStaticMarkup(createElement(CityScreen));
     const top = html.indexOf('class="city-market-area"');
@@ -50,7 +61,7 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
     const market = html.slice(top, middle);
     assert.match(market, />Market Goods<\/h3>/);
     assert.equal((market.match(/class="good-item market[^"]*"/g) ?? []).length, 6);
-    assert.doesNotMatch(market, /\bcheap\b|\bexp\b|price-indicator/);
+    assert.doesNotMatch(market, /\bcheap\b|\bexp\b|price-indicator|world-news|market-freight|Clinic overwhelmed|Workshop silent|Warehouse burning|Drought|Good harvest window|Reported inbound|Warehouse received|Arrival unconfirmed/);
     const exchange = html.slice(middle, bottom);
     assert.match(exchange, /role="group" aria-label="Goods to take"/);
     assert.match(exchange, /role="group" aria-label="Goods to give"/);

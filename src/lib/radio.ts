@@ -3,6 +3,7 @@ import { createRNG } from './random.ts';
 import { getRoad } from './graph.ts';
 import { latestMarketRumors, freshMarketRumor, marketRumorLabel } from './marketRumors.ts';
 import { patrolledRisk, raisedRaidRisk } from './roadThreat.ts';
+import { cityCrisisReport } from './localNews.ts';
 
 const RETENTION_DAYS = 14;
 const MAX_RECEIVED = 200;
@@ -20,15 +21,9 @@ export function publishRadio(world: World): World {
       const id = `${event.id}:${change}`;
       if (reports.has(id)) continue;
       const timing = { id, day, availableAt: day };
-      const report: RadioReport = event.kind === 'drought' || event.kind === 'harvest'
-        ? { ...timing, kind: event.kind, change, cityId: event.cityId }
-        : event.kind === 'breakdown'
-          ? { ...timing, kind: event.kind, change, cityId: event.cityId, good: event.good, partsRequired: event.partsRequired }
-          : event.kind === 'epidemic'
-            ? { ...timing, kind: event.kind, change, cityId: event.cityId, ...(event.sourceCityId ? { sourceCityId: event.sourceCityId } : {}) }
-            : event.kind === 'fire'
-              ? { ...timing, kind: event.kind, change, cityId: event.cityId, goods: [...event.goods] }
-              : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}) };
+      const report: RadioReport = 'cityId' in event
+        ? cityCrisisReport(event, change)
+        : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}) };
       reports.set(id, report);
     }
   }

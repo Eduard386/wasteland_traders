@@ -1,6 +1,6 @@
 /* The goods and offer areas sit directly on the shared wooden table.
    Balanced outer tracks center the exchange area without positioning overlays;
-   large notices or wrapped goods grow the layout and remain scrollable. */
+   Wrapped goods grow the layout and remain scrollable. */
 .city-screen {
   width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
   position: relative; color: #fff4df; background: transparent;
@@ -59,13 +59,6 @@
   box-shadow: 0 1px 3px #140b0780; cursor: not-allowed; opacity: .65;
 }
 .city-screen .inventory-section { align-self: end; padding-bottom: 10px; }
-.world-news {
-  width: fit-content; max-width: min(850px, 100%);
-  margin: 0 auto; padding: 6px 12px; border: 1px solid #c79d51;
-  border-radius: 6px; background: #16110ae6; color: #ffdb9b;
-  font-size: .85rem; text-align: center;
-}
-.world-news-ended { border-color: #789b72; color: #bfe0ba; }
 @container (max-width: 500px) {
   .city-content { gap: 6px; }
   .city-screen .items-row { gap: 5px; }
@@ -78,26 +71,6 @@
   text-shadow: 0 1px 4px #000; padding: 2px 6px;
   background: #1d1910ac; border-radius: 4px;
 }
-.market-freight {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px;
-  color: #e8d8b4; background: #211c12dc; border: 1px solid #8e7951;
-  border-radius: 5px; padding: 4px 9px; font-size: .78rem; text-align: center;
-}
-.freight-delay { color: #ffb49b; }
-.workshop-news { display: flex; flex-direction: column; gap: 3px; border-color: #c68451; background: #2a1b12ef; }
-.workshop-news span { color: #f4d5ae; }
-.workshop-news.world-news-ended { border-color: #789b72; background: #18231aef; }
-.workshop-news.world-news-ended span { color: #c1dbba; }
-
-.clinic-news { display: flex; flex-direction: column; gap: 3px; color: #e5e8cc; border-color: #a6b981; background: #222c20f2; }
-.clinic-news.world-news-ended { color: #c1dbba; border-color: #789b72; }
-
-.fire-news { display: flex; flex-direction: column; gap: 3px; border-color: #d88b55; color: #ffdfbd; background: #392219f2; }
-.fire-news.world-news-ended { color: #c1dbba; border-color: #789b72; background: #18231aef; }
-
-.harvest-news { display: flex; flex-direction: column; gap: 3px; border-color: #8caa65; color: #e5eec7; background: #242e1cf2; }
-
-
 /* Keep the six resource types usable in the narrower permanent trade pane. */
 .city-content {
   gap: clamp(7px, 1.6cqw, 13px);
