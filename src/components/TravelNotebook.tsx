@@ -49,7 +49,7 @@ export default function TravelNotebook({ world, player, pageIndex = 0, onBack, o
                 </section>
               ))}
               <ul className="journal-notes">
-                {page.entries.filter(entry => entry.kind !== 'radio').map((entry, i) => {
+                {page.entries.filter(entry => entry.kind !== 'radio' && entry.kind !== 'barter').map((entry, i) => {
                   const text = noteText(entry);
                   return text && <JournalNote key={i}>{text}</JournalNote>;
                 })}

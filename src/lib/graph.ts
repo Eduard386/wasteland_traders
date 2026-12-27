@@ -41,20 +41,20 @@ export function refreshCityNames(cities: City[]): City[] {
 
 const routes: Road[] = [
   // Outer alternatives.
-  { from: 'rust_town', to: 'iron_wells', length: 3, risk: 0.10 },
-  { from: 'iron_wells', to: 'ash_depot', length: 2, risk: 0.13 },
-  { from: 'ash_depot', to: 'cinder_crossing', length: 1, risk: 0.19 },
-  { from: 'cinder_crossing', to: 'salt_flats', length: 1, risk: 0.15 },
-  { from: 'salt_flats', to: 'bottle_cap_canyon', length: 2, risk: 0.17 },
-  { from: 'bottle_cap_canyon', to: 'dusty_oasis', length: 1, risk: 0.19 },
-  { from: 'dusty_oasis', to: 'rust_town', length: 1, risk: 0.17 },
+  { from: 'rust_town', to: 'iron_wells', length: 3, risk: 0.12 },
+  { from: 'iron_wells', to: 'ash_depot', length: 2, risk: 0.15 },
+  { from: 'ash_depot', to: 'cinder_crossing', length: 1, risk: 0.21 },
+  { from: 'cinder_crossing', to: 'salt_flats', length: 1, risk: 0.17 },
+  { from: 'salt_flats', to: 'bottle_cap_canyon', length: 2, risk: 0.19 },
+  { from: 'bottle_cap_canyon', to: 'dusty_oasis', length: 1, risk: 0.21 },
+  { from: 'dusty_oasis', to: 'rust_town', length: 1, risk: 0.19 },
   // Interior junctions and shortcuts.
-  { from: 'rust_town', to: 'metal_hill', length: 1, risk: 0.12 },
-  { from: 'metal_hill', to: 'bottle_cap_canyon', length: 1, risk: 0.13 },
-  { from: 'metal_hill', to: 'iron_wells', length: 1, risk: 0.17 },
-  { from: 'metal_hill', to: 'salt_flats', length: 3, risk: 0.11 },
-  { from: 'rust_town', to: 'bottle_cap_canyon', length: 2, risk: 0.10 },
-  { from: 'iron_wells', to: 'cinder_crossing', length: 2, risk: 0.12 },
+  { from: 'rust_town', to: 'metal_hill', length: 1, risk: 0.14 },
+  { from: 'metal_hill', to: 'bottle_cap_canyon', length: 1, risk: 0.15 },
+  { from: 'metal_hill', to: 'iron_wells', length: 1, risk: 0.19 },
+  { from: 'metal_hill', to: 'salt_flats', length: 3, risk: 0.13 },
+  { from: 'rust_town', to: 'bottle_cap_canyon', length: 2, risk: 0.12 },
+  { from: 'iron_wells', to: 'cinder_crossing', length: 2, risk: 0.14 },
 ];
 
 export function createWorldGraph(): { cities: City[]; roads: Road[] } {

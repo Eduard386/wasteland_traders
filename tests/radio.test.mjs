@@ -21,7 +21,12 @@ test('new game has genuine day zero broadcasts; no future expiry or duplicate br
   const { world } = fixture(0);
   const initial = initializeEvents({ ...world, events: [] }, world.cities[0].id);
   const events = initial.radioReports.filter(r=>r.kind!=='caravan' && r.kind!=='market');
-  assert.equal(events.length, 2);
+  assert.equal(events.length, 3);
+  const patrol=events.find(e=>e.kind==='patrol');
+  assert.ok(patrol?.routine);
+  assert.ok(patrol.from===world.cities[0].id||patrol.to===world.cities[0].id);
+  assert.match(reportDescription(initial,patrol).detail,/Rangers are patrolling the road/);
+  assert.doesNotMatch(reportDescription(initial,patrol).detail,/defeated/);
   assert.ok(initial.radioReports.every(r => r.day === 0 && r.availableAt === 0 && (r.kind === 'caravan' || r.kind === 'market' || r.change === 'started')));
   assert.ok(initial.radioReports.every(r => !Object.hasOwn(r, 'endsAt')));
   assert.deepEqual(publishRadio(initial), initial);
@@ -160,10 +165,10 @@ test('real ranger success reduces actual risk below baseline, report changes est
   let w;
   for(let seed=0;seed<100;seed++){
     const candidate=advanceWorld({...world,seed,tick:5,events:[raid]});
-    if(candidate.events.some(e=>e.kind==='patrol')) {w=candidate;break;}
+    if(candidate.events.some(e=>e.kind==='patrol' && !e.routine && e.from===raid.from && e.to===raid.to)) {w=candidate;break;}
   }
   assert.ok(w);
-  const patrol=w.events.find(e=>e.kind==='patrol');
+  const patrol=w.events.find(e=>e.kind==='patrol'&&!e.routine);
   assert.equal(patrol.startsAt,6);
   assert.equal(roadRisk(w,road),patrolledRisk(road.risk));
   assert.equal(roadRisk(w,{...road,from:road.to,to:road.from}),patrolledRisk(road.risk));

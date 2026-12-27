@@ -167,3 +167,23 @@ Starting settlements are randomized in iteration 30. Future strategy
 benchmarks therefore include all eight towns; the fixed-cycle strategy
 first takes a shortest route to its original loop. Earlier numerical
 benchmarks used a fixed starting city.
+
+### Routine patrol and road-risk update (iteration 32)
+
+Road baseline risk rises from 10–19% to 12–21%. Daily raid chance starts
+at 7.5% (up from 5.5%), with a 34% cap. Ranger patrols last 4–7 days,
+max three active, and reduce risk by 65% on their roads as before.
+
+Paired comparison of 40 seeded worlds over 35 days, with a stationary
+listener at the random starting town: average active patrols rose from
+0.33 to 2.18; unique patrol starts received locally from 27 to 163 in total.
+Worlds with a patrol report in the first week rose from 1/40 to 40/40
+(the new initial patrol guarantees a day-one report). Average actual
+road risk across roads and days rose from 16.01% to 16.51%; empty market
+stock slots changed from 2.22% to 2.14%, freight units delivered from
+12,561 to 12,588, freight units lost from 2,134 to 2,254.
+
+A smaller paired 40-day strategy benchmark (24 seeds per strategy) gave
+survivors before → after: cautious 13→15, aggressive 14→15, uninformed
+5→3, fixed-cycle 5→4, random 0→0. This is a directional check, not a
+long-run balance guarantee; playtesting remains necessary.

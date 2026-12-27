@@ -254,3 +254,19 @@ test('a closure experienced on the journey and a later reopening are both availa
   assert.ok(journalNewsGroups(world,received.journal,from).some(g=>g.lines.some(l=>l.includes('has reopened'))));
   assert.deepEqual(receiveJournalRadio(world,received),received);
 });
+
+test('a newly heard routine patrol is dated correctly, not described as a victory over a gang',async()=>{
+  const {receiveJournalRadio,journalNewsGroups}=await import('../src/lib/journal.ts');
+  const {createWorldGraph}=await import('../src/lib/graph.ts');
+  const graph=createWorldGraph();
+  const {from,to}=graph.roads[0];
+  const report={id:'routine:start',day:4,availableAt:4,kind:'patrol',routine:true,change:'started',from,to};
+  const world={...graph,tick:6,radioReports:[report]};
+  const heard=receiveJournalRadio(world,{cityId:from,inv:{},journal:[],reports:[]});
+  assert.equal(heard.journal[0].report.id,report.id);
+  const line=journalNewsGroups(world,heard.journal,from)[0].lines[0];
+  assert.match(line,/^Report from Day 5: Rangers are patrolling the road/);
+  assert.match(line,/risk of attack is lower/);
+  assert.doesNotMatch(line,/defeated/);
+  assert.equal(receiveJournalRadio(world,heard),heard);
+});

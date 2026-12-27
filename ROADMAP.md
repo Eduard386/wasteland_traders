@@ -630,3 +630,15 @@ longer display numeric ambush estimates; travel supplies, duration and
 escort payment are still shown, and the internal risk model is unchanged.
 The harvest forecast retains its conditional wording but drops the
 redundant final disclaimer, including on older journal pages.
+
+## Iteration 32 — routine ranger patrols and notebook relevance
+
+New games start with a reported patrol along a road adjacent to the starting
+town. Rangers independently patrol eligible roads as well as responding to
+ended raids; no more than three patrols coexist. Road baseline risk rises by
+two percentage points, with patrols retaining their 65% risk reduction.
+Reports are local and dated, and the player still places map tokens manually.
+Successful barter no longer creates notebook entries; older barter entries
+are hidden without deleting saved history. The market's static production
+and import labels move into natural-language settlement descriptions in
+the notebook. Map specialization icons and live market conditions remain.

@@ -28,7 +28,7 @@ export function publishRadio(world: World): World {
             ? { ...timing, kind: event.kind, change, cityId: event.cityId, ...(event.sourceCityId ? { sourceCityId: event.sourceCityId } : {}) }
             : event.kind === 'fire'
               ? { ...timing, kind: event.kind, change, cityId: event.cityId, goods: [...event.goods] }
-              : { ...timing, kind: event.kind, change, from: event.from, to: event.to };
+              : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}) };
       reports.set(id, report);
     }
   }
@@ -186,7 +186,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,
     detail: `A caravan carrying ${GOODS[r.good]} was spotted travelling from ${name(r.from)} to ${name(r.to)}.` };
   if (r.kind === 'patrol') return r.change === 'started'
-    ? { title: `Rangers secured the road · ${road}`, detail: `Rangers defeated the raider gang and are patrolling the road ${between}. The risk of attack is lower while they remain.` }
+    ? { title: `Rangers secured the road · ${road}`, detail: `${r.routine ? 'Rangers are patrolling' : 'Rangers defeated the raider gang and are patrolling'} the road ${between}. The risk of attack is lower while they remain.` }
     : { title: `Ranger patrol has withdrawn · ${road}`, detail: `Rangers have stopped patrolling the road ${between}. Their protection is no longer available.` };
   if (r.kind === 'washout' && r.source === 'inspection') return r.change === 'started'
     ? { title: `Road checked · ${road}`, detail: `Found flood damage blocking the road ${between}.` }

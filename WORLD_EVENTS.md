@@ -179,7 +179,14 @@ intercepted observations. Original event artwork and audio remain planned.
 
 ## Ranger patrols and bidirectional risk reports
 
-When a raid ends, a seeded ranger victory (75% chance) may secure that road for 3–6 days.
+Rangers patrol independently of raids. A new game starts with one patrol
+on an open road adjacent to the starting settlement. On later days, with
+fewer than three active patrols, a routine patrol may start (always if none
+exist, otherwise 42% per day). Open roads without raids or patrols are
+eligible; traffic gently weights the selection. When a raid ends, a seeded
+ranger victory (90% chance, subject to the same cap and eligibility) may
+secure the road. Patrols last 4–7 days. Routine reports announce patrols,
+not victories over raiders.
 While occupied, the road cannot receive a new raid and its actual ambush
 risk is 35% of its normal value (both directions, freight and solo trader).
 Withdrawal restores baseline danger without refunding lost cargo. Both
@@ -263,12 +270,12 @@ with their actual dates. Freight still waits physically at blocked edges.
 The real activity of both players and freight accumulates per undirected
 road on actual departure / first open movement. Daily memory decay (25%)
 causes unused routes to lose attractiveness. The new raid spawn chance is
-5.5% plus 2.2 percentage points per maximum eligible corridor pressure
-(trips + half the square root of cargo value, capped at 12; maximum 32%).
+7.5% plus 2.2 percentage points per maximum eligible corridor pressure
+(trips + half the square root of cargo value, capped at 12; maximum 34%).
 A raid chooses a road with weight 0.25 + pressure^1.6; no patrolled,
 already raided or closed road is eligible, and at most two gangs coexist. Actual risk increases only
 when a raid occurs. The player learns it through the same local reports,
-not hidden live activity. Ordinary road hazards were reduced; an active
+not hidden live activity. Ordinary road hazards range from 12% to 21% before modifiers; an active
 raid still raises probability and conditional loss substantially.
 
 Drought and washout recurrence are 16% and 12% on eligible days after the

@@ -24,20 +24,20 @@ test('the notebook renders a single day and town heading, news then concise acti
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.match(html, /Day 3\. <strong>Fairview<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
-    assert.match(html, /<p class="journal-landmark">Sheltered farms and a canyon clinic<\/p>/);
+    assert.match(html, /<p class="journal-landmark">Sheltered farms and a canyon clinic, both dependent on fuel<\/p>/);
     assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol|Benton|Cottonwood|Travel log/);
     assert.match(html, /aria-label="Back"><span aria-hidden="true">←<\/span>/);
     assert.doesNotMatch(html, /aria-label="Next"/);
     assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
     assert.match(middle,/Day 2\. <strong>Cottonwood<\/strong>\./);
-    assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs<\/p>/);
+    assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs; pumps need scrap<\/p>/);
     assert.match(middle,/aria-label="Back"/);
     assert.match(middle,/aria-label="Next"><span aria-hidden="true">→<\/span>/);
     assert.doesNotMatch(middle,/Fairview|Benton/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
     assert.match(oldest,/Day 1\. <strong>Benton<\/strong>\./);
-    assert.match(oldest, /<p class="journal-landmark">Scrapyards among the rusted ruins<\/p>/);
+    assert.match(oldest, /<p class="journal-landmark">Scrapyards among the rusted ruins, reliant on imported fuel<\/p>/);
     assert.match(oldest,/aria-label="Next"/);
     assert.doesNotMatch(oldest,/aria-label="Back"|Cottonwood|Fairview/);
     const first=renderToStaticMarkup(createElement(TravelNotebook,{world:{...world,tick:0},player:{cityId:'rust_town',inv:{},journal:[]}}));
@@ -54,10 +54,12 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.match(withShortage,/Merchants reported a shortage of Fuel in Fairview/);
     const news1=html.indexOf('Merchants reported plentiful Medicine supplies in Fairview.');
     const news2=html.indexOf('Flood damage has blocked the road between Mill Creek and Fairview.');
-    assert.ok(news1>=0 && news1<news2 && news2<html.indexOf(barter));
+    assert.ok(news1>=0 && news1<news2);
+    assert.ok(!html.includes(barter));
+    assert.doesNotMatch(oldest,/Exchanged Scrap|<li class="journal-note">/);
     assert.match(html, /class="journal-group-heading">Fairview<\/h4>/);
     assert.match(html, /class="journal-group-heading">Fairview — Mill Creek<\/h4>/);
-    for (const pageHtml of [html, middle, oldest, withShortage]) {
+    for (const pageHtml of [html, middle, withShortage]) {
       const notes = [...pageHtml.matchAll(/<li class="journal-note">(.*?)<\/li>/g)];
       assert.ok(notes.length > 0);
       assert.ok(notes.every(note => note[1].startsWith('<span aria-hidden="true">—</span><span>')));

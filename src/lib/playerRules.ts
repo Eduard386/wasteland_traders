@@ -58,7 +58,7 @@ export function barter(world: World, player: Player, give: Inventory, take: Inve
     if (count) inv[good] = count; else delete inv[good];
   }
   return { world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: exchangeStock(world.cityStates[player.cityId], give, take) } },
-    player: addJournal({ ...player, inv }, { day: world.tick, kind: 'barter', title: '', detail: `Exchanged ${manifest(give)} for ${manifest(take)}.` }) };
+    player: { ...player, inv } };
 }
 
 export function rest(world: World, player: Player) {

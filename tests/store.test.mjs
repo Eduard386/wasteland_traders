@@ -98,9 +98,7 @@ test('equal-value barter works; invalid offers cannot alter inventory', () => {
   assert.equal(store.getState().executeTrade({ ammo: 1 }, { food: 1 }), true);
   assert.deepEqual(store.getState().player.inv, { ammo: 3, food: 2 });
   assert.equal(store.getState().world.tick, 0);
-  assert.equal(store.getState().player.journal.at(-1).kind, 'barter');
-  assert.equal(store.getState().player.journal.length, before.journal.length + 1);
-  assert.equal(store.getState().player.journal.at(-1).detail, 'Exchanged Ammo ×1 for Food ×1.');
+  assert.deepEqual(store.getState().player.journal,before.journal);
 });
 
 test('barter uses finite stock, warehouse capacity, and immediately reprices while conserving goods', () => {

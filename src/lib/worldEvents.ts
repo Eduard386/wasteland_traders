@@ -1,5 +1,5 @@
 import { createRNG } from './random.ts';
-import { decayTraffic, raidRouteWeight, raidSpawnChance, weightedChoice } from './roadActivity.ts';
+import { activityKey, decayTraffic, raidPressure, raidRouteWeight, raidSpawnChance, weightedChoice } from './roadActivity.ts';
 import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
 import { advanceHarvest } from './harvest.ts';
@@ -9,7 +9,7 @@ import { publishMarketRumors } from './marketRumors.ts';
 import { publishRadio } from './radio.ts';
 import { advanceFreight } from './freight.ts';
 import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
-import type { World, DroughtEvent, WashoutEvent, RaidEvent, Road } from './types.ts';
+import type { World, DroughtEvent, WashoutEvent, RaidEvent, PatrolEvent, Road } from './types.ts';
 
 export function activeDrought(world: World, cityId?: string): DroughtEvent | undefined {
   return world.events?.find((event): event is DroughtEvent =>
@@ -79,7 +79,24 @@ function createRaid(world: World): RaidEvent | undefined {
   };
 }
 
-// A fresh game starts with reports outside the player's starting city.
+// Rangers have their own patrol schedule, not just a response to gangs.
+// A limited force prioritizes busy corridors without securing every road.
+const MAX_PATROLS = 3;
+const patrolCount = (world: World) =>
+  (world.events ?? []).filter(e => e.kind === 'patrol' && e.startsAt <= world.tick && e.endsAt > world.tick).length;
+
+function createRoutinePatrol(world: World, startingCityId?: string): PatrolEvent | undefined {
+  const eligible = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
+  const local = startingCityId ? eligible.filter(r => r.from === startingCityId || r.to === startingCityId) : [];
+  const rng = createRNG(world.seed, world.tick, 'event:patrol:routine');
+  const road = weightedChoice(rng, local.length ? local : eligible, r => 1 + Math.sqrt(raidPressure(world, r)));
+  return road ? {
+    kind: 'patrol', id: `patrol:routine:${world.tick}:${activityKey(road)}`, routine: true,
+    from: road.from, to: road.to, startsAt: world.tick, endsAt: world.tick + rng.int(4, 8),
+  } : undefined;
+}
+
+// A fresh game has local road intelligence as well as reports about other towns.
 export function initializeEvents(world: World, startingCityId?: string): World {
   const drought = createDrought(world, startingCityId);
   const washout = createWashout(world);
@@ -89,6 +106,8 @@ export function initializeEvents(world: World, startingCityId?: string): World {
     ...initial, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
     washoutIntroduced: true, caravans: [], deliveries: [], freightLosses: [], radioReports: [],
   };
+  const patrol = createRoutinePatrol(started, startingCityId);
+  if (patrol) started.events!.push(patrol);
   return publishRadio(publishMarketRumors(advanceFreight(started, road => isRoadClosed(started, road))));
 }
 
@@ -115,8 +134,15 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
   // The reduction applies to NPCs and players before any broadcast is heard.
   for (const raid of events.filter((e): e is RaidEvent => e.kind === 'raiders' && e.endsAt === tick)) {
     const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);
-    if (rng.bool(.75)) events.push({ kind: 'patrol', id: `patrol:${raid.id}`,
-      from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(3, 7) });
+    if (patrolCount(nextWorld) < MAX_PATROLS && !isRoadClosed(nextWorld, raid) && !activePatrol(nextWorld, raid) && !activeRaid(nextWorld, raid) && rng.bool(.9)) {
+      events.push({ kind: 'patrol', id: `patrol:${raid.id}`,
+        from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(4, 8) });
+    }
+  }
+  const patrolling = patrolCount(nextWorld);
+  if (patrolling < MAX_PATROLS && (patrolling === 0 || createRNG(world.seed, tick, 'event:spawn:patrol').bool(.42))) {
+    const patrol = createRoutinePatrol(nextWorld);
+    if (patrol) events.push(patrol);
   }
   if (events.filter(event => event.kind === 'raiders' && event.endsAt > tick).length < 2 &&
       createRNG(world.seed, tick, 'event:spawn:raiders').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road) && !activeRaid(nextWorld, road))))) {

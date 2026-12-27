@@ -5,7 +5,7 @@ import GoodItem from './GoodItem';
 import { deskView } from '../lib/tripPresentation';
 import { travelSuppliesPerDay } from '../lib/travel';
 import { GOODS, type GoodId } from '../lib/types';
-import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
+import { GOOD_IDS, quoteItem, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import { activeDrought, endedDrought } from '../lib/worldEvents';
 import { knownCaravans } from '../lib/radio';
 import { activeEpidemic, endedEpidemic } from '../lib/epidemic';
@@ -270,7 +270,6 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
           {/* Market Goods (Top Row) */}
           <div className="market-section">
             <h3>Market Goods</h3>
-            <span className="market-specialty">Produces: {ECONOMIES[currentCity.id]?.produces.map(good => good === failure?.good ? `${GOODS[good]} (offline)` : outbreak ? `${GOODS[good]} (reduced)` : GOODS[good]).join(', ')} · Needs: {ECONOMIES[currentCity.id]?.needs.map(good => GOODS[good]).join(', ')}</span>
             {(inbound.length > 0 || delivered.length > 0) && (
               <div className="market-freight" aria-live="polite">
                 {delivered.length > 0 && <span>Warehouse received: <strong>{goodsNamed(delivered)}</strong></span>}

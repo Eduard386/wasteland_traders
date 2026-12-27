@@ -89,6 +89,7 @@ export interface PatrolEvent extends EventTiming {
   kind: "patrol";
   from: string;
   to: string;
+  routine?: true; // older patrols followed a defeated raider gang
 }
 // A failure ends when actual replacement parts and labour have been supplied.
 export interface BreakdownEvent {
@@ -219,7 +220,7 @@ export type RadioReport =
   | (RadioObservation & { kind: 'fire'; change: 'started' | 'ended'; cityId: string; goods: GoodId[] })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'harvest'; change: 'started' | 'ended'; cityId: string })
-  | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string })
+  | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string; routine?: true })
   | CaravanSighting
   | MarketRumor
   | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId });

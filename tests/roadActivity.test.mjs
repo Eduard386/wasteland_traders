@@ -94,3 +94,53 @@ test('fixed-cycle benchmark reaches its loop from every random starting city',as
     assert.equal(next[0].from===city?next[0].to:next[0].from,cycle[(cycle.indexOf(city)+1)%cycle.length]);
   }
 });
+
+test('routine patrols exist without raider victories, remain bounded, and leave unprotected routes', async()=>{
+  const {newGame}=await import('../src/lib/playerRules.ts');
+  const {roadRisk,activePatrol}=await import('../src/lib/roadThreat.ts');
+  const {receiveJournalRadio}=await import('../src/lib/journal.ts');
+  const {isRoadClosed}=await import('../src/lib/worldEvents.ts');
+  let routineStarts=0,raidStarts=0,localStarts=0;
+  for(let seed=0;seed<24;seed++){
+    let {world,player}=newGame(seed);
+    const routine=world.events.find(e=>e.kind==='patrol'&&e.routine);
+    assert.ok(routine);
+    assert.ok(routine.from===player.cityId||routine.to===player.cityId);
+    assert.ok(player.journal.some(e=>e.report?.kind==='patrol'&&e.report.routine&&e.report.change==='started'));
+    for(let day=0;day<22;day++){
+      const active=world.events.filter(e=>e.startsAt<=world.tick&&e.endsAt>world.tick);
+      const patrols=active.filter(e=>e.kind==='patrol'),raids=active.filter(e=>e.kind==='raiders');
+      assert.ok(patrols.length<=3);
+      assert.ok(raids.length<=2);
+      assert.equal(new Set([...patrols,...raids].map(activityKey)).size,patrols.length+raids.length);
+      for(const patrol of patrols){
+        const road=world.roads.find(r=>activityKey(r)===activityKey(patrol));
+        assert.ok(road);
+        assert.equal(roadRisk(world,road),road.risk*.35);
+        if(patrol.startsAt===world.tick){
+          assert.equal(isRoadClosed(world,road),false);
+          if(patrol.routine)routineStarts++;
+        }
+      }
+      raidStarts+=raids.filter(e=>e.startsAt===world.tick).length;
+      localStarts+=player.journal.filter(e=>e.day===world.tick&&e.report?.kind==='patrol'&&e.report.change==='started').length;
+      assert.ok(world.roads.some(r=>!activePatrol(world,r)));
+      if(day===5)assert.deepEqual(advanceWorld(world),advanceWorld(JSON.parse(JSON.stringify(world))));
+      world=advanceWorld(world);
+      player=receiveJournalRadio(world,player);
+    }
+  }
+  assert.ok(routineStarts>100);
+  assert.ok(raidStarts>25);
+  assert.ok(localStarts>40);
+});
+
+test('an old world without any road patrols gets a routine patrol on its next simulated day',async()=>{
+  const graph=createWorldGraph();
+  const world={...graph,seed:99,tick:20,cityStates:{},events:[],washoutIntroduced:true};
+  const next=advanceWorld(world);
+  const patrol=next.events.find(e=>e.kind==='patrol'&&e.routine);
+  assert.ok(patrol);
+  assert.equal(patrol.startsAt,21);
+  assert.ok(next.radioReports.some(r=>r.kind==='patrol'&&r.routine&&r.change==='started'));
+});
