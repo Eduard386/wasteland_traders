@@ -39,8 +39,7 @@ export default function ContractDesk({world,player,locked}:{world:World;player:P
       </article>;
     })}
     {offers.length>0&&active.length<MAX_ACTIVE_CONTRACTS&&<><h4>Delivery requests</h4>
-      {offerSlip(offers[0])}
-      {offers.length>1&&<details className="more-contracts"><summary>Other requests ({offers.length-1})</summary>{offers.slice(1).map(offerSlip)}</details>}
+      {offers.map(offerSlip)}
     </>}
   </section>;
 }

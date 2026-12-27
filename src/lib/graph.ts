@@ -1,20 +1,20 @@
 import type { City, Road } from './types.ts';
 
-// Portrait atlas: two columns of settlements, six staggered rows. The
-// existing coordinate convention is rotated by portraitPoint at render time.
+// Portrait atlas: irregular settlements on two sides of a north/south
+// frontier. The existing coordinate convention is rotated by portraitPoint.
 const settlements: Omit<City, 'neighbors'>[] = [
-  { id: 'rust_town', name: 'Benton', x: .22, y: .77 },
-  { id: 'metal_hill', name: 'Mill Creek', x: .38, y: .76 },
-  { id: 'iron_wells', name: 'Wells', x: .55, y: .77 },
-  { id: 'ash_depot', name: 'Hawthorne', x: .70, y: .76 },
-  { id: 'dusty_oasis', name: 'Cottonwood', x: .07, y: .75 },
-  { id: 'bottle_cap_canyon', name: 'Fairview', x: .38, y: .24 },
-  { id: 'salt_flats', name: 'Alkali', x: .55, y: .24 },
-  { id: 'cinder_crossing', name: 'Cedar Junction', x: .70, y: .24 },
-  { id: 'dunham', name: 'Dunham', x: .07, y: .23 },
-  { id: 'marlow', name: 'Marlow', x: .22, y: .24 },
-  { id: 'brookfield', name: 'Brookfield', x: .87, y: .75 },
-  { id: 'garrison', name: 'Garrison', x: .87, y: .23 },
+  { id: 'rust_town', name: 'Benton', x: .235, y: .82 },
+  { id: 'metal_hill', name: 'Mill Creek', x: .395, y: .69 },
+  { id: 'iron_wells', name: 'Wells', x: .535, y: .78 },
+  { id: 'ash_depot', name: 'Hawthorne', x: .715, y: .66 },
+  { id: 'dusty_oasis', name: 'Cottonwood', x: .075, y: .71 },
+  { id: 'bottle_cap_canyon', name: 'Fairview', x: .360, y: .30 },
+  { id: 'salt_flats', name: 'Alkali', x: .575, y: .20 },
+  { id: 'cinder_crossing', name: 'Cedar Junction', x: .685, y: .32 },
+  { id: 'dunham', name: 'Dunham', x: .105, y: .22 },
+  { id: 'marlow', name: 'Marlow', x: .205, y: .27 },
+  { id: 'brookfield', name: 'Brookfield', x: .860, y: .77 },
+  { id: 'garrison', name: 'Garrison', x: .895, y: .19 },
 ];
 
 const routes: Road[] = [

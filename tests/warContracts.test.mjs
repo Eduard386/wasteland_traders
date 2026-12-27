@@ -41,6 +41,14 @@ test('two connected six-city sides have all goods, no neutral city, and a portra
     const ys=own.map(c=>portraitPoint(c).y);
     assert.ok(f==='north'?Math.max(...ys)<.5:Math.min(...ys)>.5);
   }
+  // An irregular portrait atlas: unique town positions, both sides stacked
+  // north/south, with enough width variation to avoid a rigid two-row grid.
+  const points=world.cities.map(portraitPoint);
+  assert.equal(new Set(points.map(p=>p.x.toFixed(2))).size,12);
+  for(const side of [points.filter(p=>p.x<.5),points.filter(p=>p.x>.5)]){
+    assert.equal(side.length,6);
+    assert.ok(Math.max(...side.map(p=>p.x))-Math.min(...side.map(p=>p.x))>=.12);
+  }
   assert.equal(world.cities.filter(c=>!world.war.owners[c.id]).length,0);
   assert.ok(world.roads.some(r=>!sameFaction(world,r.from,r.to)));
   assert.ok(world.caravans.every(c=>sameFaction(world,c.origin,c.destination)&&(!c.leg||sameFaction(world,c.cityId,c.leg.to))));

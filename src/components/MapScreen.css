@@ -1,8 +1,3 @@
-/* Caveat: SIL Open Font License, self-hosted (assets/fonts/Caveat-OFL.txt). */
-@font-face {
-  font-family: 'Caveat'; src: url('/assets/fonts/caveat-latin-regular.woff') format('woff');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
 /* A worn printed road-atlas sheet under the notebook. The cartography
    shares the paper's rotation; the controls remain comfortably upright. */
 .map-screen {
@@ -107,6 +102,8 @@
 .pencil-ghost { opacity: .28; stroke-width: .8; }
 .pencil-label { fill: #25221d; font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive; font-weight: 400; white-space: pre; }
 .pencil-note[data-note-kind="raiders"] .pencil-label { fill: #a22b24; font-weight: 600; font-synthesis: weight; }
+.pencil-note[data-note-kind="raiders"] :is(.pencil-line, .pencil-head) { stroke: #a22b24; stroke-width: 1.9; }
+.pencil-note[data-note-kind="raiders"] .pencil-ghost { stroke-width: .9; }
 .road-note-menu {
   position: fixed; z-index: 10000; width: 196px; padding: 5px 7px;
   color: #332c23; background: #e9dec0; border: 1px solid #8d8066; border-radius: 3px;
@@ -181,23 +178,25 @@
 
 /* Settlement allegiance survives selection and the player's location ring.
    Hostile gates are red; the thin colored rim still identifies ownership. */
-[data-faction="north"] { --faction-ink: #376c8b; --faction-paper: #b9d6e1; }
-[data-faction="south"] { --faction-ink: #416b42; --faction-paper: #c2d7b5; }
+[data-faction="north"] { --faction-ink: #163d85; --faction-marker: #285fb6; }
+[data-faction="south"] { --faction-ink: #245b21; --faction-marker: #3c872b; }
 .map-city[data-faction] .map-marker {
-  background: var(--faction-paper); border-color: var(--faction-ink);
+  width: 15px; height: 15px; background: var(--faction-marker); border-color: var(--faction-ink);
 }
-.map-city[data-faction] .map-city-label { color: var(--faction-ink); font-weight: 700; }
+.map-city[data-faction] .map-city-label { color: var(--faction-ink); font-weight: 800; }
 .map-city[data-relation="hostile"] .map-marker { background: #b25045; border-color: var(--faction-ink); }
 .map-city[data-relation="hostile"] .map-city-label { color: #942c24; }
 .map-city.current[data-faction] .map-marker {
-  background: var(--faction-ink); border-color: #f8f0d8;
+  width: 22px; height: 22px; background: var(--faction-ink); border-color: #f8f0d8;
   box-shadow: 0 0 0 3px var(--faction-ink),0 0 0 5px #e8e3cb;
 }
 .map-city.current[data-relation="hostile"] .map-marker { background: #b25045; box-shadow: 0 0 0 3px #942c24,0 0 0 5px #e8e3cb; }
+.map-city.current[data-faction] .map-here { background: var(--faction-ink); }
+.map-city.current[data-relation="hostile"] .map-here { background: #942c24; }
 .map-road.frontier:not(.selected) { stroke: #d3a66e; stroke-dasharray: 5 3; }
 .faction-legend { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding-bottom:4px; border-bottom:1px solid #78817455; }
-.faction-status { display:grid; grid-template-columns:10px 1fr; column-gap:5px; align-items:center; color:var(--faction-ink); font-size:11px; line-height:1.2; }
-.faction-status i { width:9px; height:9px; background:var(--faction-paper); border:1.5px solid var(--faction-ink); border-radius:50%; }
+.faction-status { display:grid; grid-template-columns:12px 1fr; column-gap:5px; align-items:center; color:var(--faction-ink); font-size:11px; line-height:1.2; }
+.faction-status i { width:12px; height:12px; background:var(--faction-marker); border:1.5px solid var(--faction-ink); border-radius:50%; }
 .faction-status small { grid-column:2; font-size:10px; color:#525b51; }
 .faction-status b { font-weight:800; }
 .faction-status[data-relation="hostile"] small { color:#942c24; font-weight:700; }

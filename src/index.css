@@ -1,3 +1,8 @@
+/* Caveat: SIL Open Font License, self-hosted (assets/fonts/Caveat-OFL.txt). */
+@font-face {
+  font-family: 'Caveat'; src: url('/assets/fonts/caveat-latin-regular.woff') format('woff');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;

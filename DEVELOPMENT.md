@@ -34,7 +34,7 @@ The game has no server and makes no network requests for simulation data.
   handle the offer. Each commodity has one photographic card face and
   retains its deterministic individual tilt; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
   `mapGeometry` and `JourneyMarker` handle marking and travel. Twelve towns
-  occupy two narrow vertical columns on the atlas; faction colors convey
+  occupy an irregular north/south layout on the narrow vertical atlas; faction colors convey
   ownership and hostility. `ContractDesk` handles delivery slips on today’s
   notebook page; `CampaignDialog` renders conquest or exile. Pencil notes
   are player-authored, with collision-aware label placement; click a road
@@ -58,8 +58,8 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v5 namespace resets older entries
-for territorial ownership, contracts, escrow and reputation. The internal commodity key remains
+Only the current schema is supported. The v6 namespace resets older entries
+for the updated atlas coordinates. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
 must not reroll an encounter, duplicate payment, progress time, or rewrite

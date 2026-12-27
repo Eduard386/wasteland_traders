@@ -187,6 +187,14 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   assert.equal(font.subarray(0,4).toString(),'wOFF');
   const license=await readFile(new URL('../public/assets/fonts/Caveat-OFL.txt',import.meta.url),'utf8');
   assert.match(license,/SIL OPEN FONT LICENSE/);
+  const globalCss=await readFile(new URL('../src/index.css',import.meta.url),'utf8');
+  const journalCss=await readFile(new URL('../src/components/FieldDesk.css',import.meta.url),'utf8');
+  const mapCss=await readFile(new URL('../src/components/MapScreen.css',import.meta.url),'utf8');
+  assert.match(globalCss,/font-family: 'Caveat';/);
+  assert.match(journalCss,/\.journal-sheet \{[\s\S]*?font: 24px\/var\(--line\) 'Caveat'/);
+  assert.match(journalCss,/\.journal-day \.journal-day-heading \{[\s\S]*?font: 600 29px\/var\(--line\) 'Caveat'/);
+  assert.match(mapCss,/\.pencil-label \{[^}]*font-family: 'Caveat'/);
+  assert.doesNotMatch(journalCss,/Alegreya/);
 });
 
 
@@ -198,6 +206,7 @@ test('new map notes write one letter at a time, then draw the arrow; restored no
     assert.equal(NOTE_LABELS.raiders,'Danger!');
     const css = await (await import('node:fs/promises')).readFile(new URL('../src/components/MapScreen.css', import.meta.url), 'utf8');
     assert.match(css, /\.pencil-note\[data-note-kind="raiders"\] \.pencil-label \{ fill: #a22b24; font-weight: 600; font-synthesis: weight; \}/);
+    assert.match(css,/\.pencil-note\[data-note-kind="raiders"\] :is\(\.pencil-line, \.pencil-head\) \{ stroke: #a22b24;/);
     assert.equal(MAP_WRITE_MS,1550);
     assert.ok(MAP_LABEL_MS+MAP_SHAFT_MS<MAP_WRITE_MS);
     const note={roadId:'a:b',kind:'raiders',markedAt:0};
@@ -229,7 +238,9 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     const {world,player}=newGame(123);
     const snapshot=useGameStore.getInitialState();
     const cityId='iron_wells',offer={id:'test-order',cityId,faction:'south',good:'food',quantity:3,rewardGood:'water',rewardQuantity:5,offeredAt:0,expiresAt:4,strategic:false};
-    world.war.offers=[offer];
+    const secondOffer={...offer,id:'test-order-2',cityId:'rust_town',faction:'north',good:'fuel',rewardGood:'scrap'};
+    world.war.offers=[offer,secondOffer];
+    world.cityStates.rust_town.stock.scrap=20;
     world.cityStates[cityId].stock.water=20;
     Object.assign(snapshot,{world,player:{...player,cityId:'metal_hill',inv:{food:8},reputation:{north:30,south:0}},selectedCityId:cityId});
     const neutral=renderToStaticMarkup(createElement(App));
@@ -238,14 +249,16 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
     assert.match(neutral,/aria-label="Faction territories and relations"/);
     assert.match(neutral,/Delivery requests/);
-    assert.match(neutral,/>Accept delivery<\/button>/);
+    assert.equal((neutral.match(/>Accept delivery<\/button>/g)??[]).length,2);
+    assert.doesNotMatch(neutral,/Other requests|more-contracts/);
     assert.match(neutral,/Food ×3 needed. Payment: Water ×5/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30}};
     const hostile=renderToStaticMarkup(createElement(App));
     assert.match(hostile,/data-faction="south" data-relation="hostile"/);
     assert.match(hostile,/Hostile faction — entry denied/);
     assert.match(hostile,/class="btn travel-btn" disabled/);
-    assert.doesNotMatch(hostile,/>Accept delivery<\/button>/);
+    assert.equal((hostile.match(/>Accept delivery<\/button>/g)??[]).length,1);
+    assert.doesNotMatch(hostile,/Food ×3 needed. Payment: Water ×5/);
     snapshot.world={...world,war:{...world.war,winner:'north',owners:Object.fromEntries(world.cities.map(c=>[c.id,'north']))}};
     const won=renderToStaticMarkup(createElement(App));
     assert.match(won,/Northern Union prevails/);
