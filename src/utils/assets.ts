@@ -10,8 +10,8 @@ export const getAssetPath = (path: string): string => {
   return `./assets/${path}`;
 };
 
-export const getGoodCard = (goodId: string): string =>
-  getAssetPath(`goods/cards/${goodId}.webp`);
+export const getGoodCard = (goodId: string, variant = 1): string =>
+  getAssetPath(`goods/cards/${goodId}-${variant}.webp`);
 
 const cityArt = ['rust_town', 'metal_hill', 'dusty_oasis', 'bottle_cap_canyon',
   'iron_wells', 'ash_depot', 'salt_flats', 'cinder_crossing'];

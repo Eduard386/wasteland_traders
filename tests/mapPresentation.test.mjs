@@ -103,8 +103,8 @@ test('the encounter overlay lists stolen goods, or reports a successful escort',
     assert.match(robbed,/aria-label="Close encounter"/);
     assert.match(robbed,/Ammo<\/span><strong>×2/);
     assert.match(robbed,/Food<\/span><strong>×1/);
-    assert.match(robbed,/goods\/cards\/ammo\.webp/);
-    assert.match(robbed,/goods\/cards\/food\.webp/);
+    assert.match(robbed,/goods\/cards\/ammo-[123]\.webp/);
+    assert.match(robbed,/goods\/cards\/food-[123]\.webp/);
     assert.doesNotMatch(robbed,/goods\/[^/]+\.png/);
     const guarded=renderToStaticMarkup(createElement(RoadEncounterDialog,{guarded:true,stolenItems:{},onDismiss:()=>{}}));
     assert.match(guarded,/Attack repelled!/);

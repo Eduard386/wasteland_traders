@@ -709,3 +709,14 @@ crises explicitly dated to their original broadcast. No remote stock or
 private event progress is revealed. Keep historical observations fixed.
 Remove inbound and warehouse-delivery banners from the trading table;
 road/caravan reports remain in the notebook.
+
+## Iteration 39 — varied found-supply photographs
+
+Replace the six labeled commodity card faces with eighteen distinct
+photographs of worn, recognizable supplies (three per good). All variants
+are economically identical. Give each physical card a small left/right
+tilt and an artwork choice derived from its pile and unit index, independent
+of simulation RNG. Moving cards into an offer keeps their appearance and
+reveals the next card. Increase the face size within the existing trading
+pane, keeping exact stack counts in the upper corner and readable accessible
+names/tooltips. Use the same new artwork for compact escort and loss lists.

@@ -37,6 +37,8 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
   const stock = currentCityState ? stockOf(currentCityState) : null;
+  const marketPile = `${world.seed}:market:${player.cityId}`;
+  const inventoryPile = `${world.seed}:inventory`;
 
   // Вычисляем доступный инвентарь (исключая товары в Give Items)
   const getAvailableInventory = () => {
@@ -117,7 +119,7 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
       const remaining = (stock?.[goodId] ?? 0) - (takeItems[goodId] ?? 0);
       const disabled = !canBuyItem(goodId, 1);
       return (
-        <GoodItem key={goodId} goodId={goodId} count={remaining}
+        <GoodItem key={goodId} goodId={goodId} count={remaining} pile={marketPile}
           isMarket isLimitReached={disabled}
           statusLabel={remaining === 0 ? 'Sold out' : giveItems[goodId] ? 'Already offering this good' : undefined}
           onClick={disabled ? undefined : () => handleMarketItemClick(goodId)} />
@@ -132,17 +134,19 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
       const full = (stock?.[goodId] ?? 0) + (giveItems[goodId] ?? 0) >= WAREHOUSE_CAPACITY;
       const disabled = !canSellItem(goodId, 1);
       return (
-        <GoodItem key={goodId} goodId={goodId} count={count}
+        <GoodItem key={goodId} goodId={goodId} count={count} pile={inventoryPile}
           isLimitReached={disabled} statusLabel={full ? 'Storage full' : takeItems[goodId] ? 'Already taking this good' : undefined}
           onClick={disabled ? undefined : () => handleInventoryItemClick(goodId)} />
       );
     });
 
-  const renderTradeZone = (items: Record<GoodId, number>, onClickHandler: (goodId: GoodId) => void) => (
+  const renderTradeZone = (items: Record<GoodId, number>, onClickHandler: (goodId: GoodId) => void, taking: boolean) => (
     <div className="trade-zone">
       {Object.entries(items).map(([id, count]) => {
         const goodId = id as GoodId;
         return <GoodItem key={id} goodId={goodId} count={count}
+          pile={taking ? marketPile : inventoryPile} reverse
+          cardOffset={Math.max(0, (taking ? stock?.[goodId] ?? 0 : player.inv[goodId] ?? 0) - count)}
           onClick={() => onClickHandler(goodId)} />;
       })}
     </div>
@@ -202,10 +206,10 @@ const CityScreen = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => v
           {/* Trade Zones */}
           <div className="trade-zones">
             <div className="trade-zone-container" role="group" aria-label="Goods to take">
-              {renderTradeZone(takeItems, handleTakeItemClick)}
+              {renderTradeZone(takeItems, handleTakeItemClick, true)}
             </div>
             <div className="trade-zone-container" role="group" aria-label="Goods to give">
-              {renderTradeZone(giveItems, handleGiveItemClick)}
+              {renderTradeZone(giveItems, handleGiveItemClick, false)}
             </div>
           </div>
 

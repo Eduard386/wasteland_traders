@@ -1,15 +1,15 @@
-/* A real card face, with a compact stack of the same card behind it.
+/* Individually photographed, slightly tilted cards in a compact pile.
    The reserved footprint keeps adjacent stacks separate as counts change. */
 .good-item {
-  --stack-step: 1.7px;
+  --stack-step: 1.3px;
   --stack-space: calc(5 * var(--stack-step));
-  --card-width: var(--item-size, 100px);
+  --card-width: var(--item-size, 110px);
   --face-width: calc(var(--card-width) - var(--stack-space));
   position: relative;
   display: block;
   flex: 0 0 auto;
   width: var(--card-width);
-  height: calc(var(--face-width) * 1.63 + var(--stack-space));
+  height: calc(var(--face-width) * 1.6 + var(--stack-space));
   padding: 0;
   margin: 0;
   box-sizing: border-box;
@@ -22,7 +22,7 @@
   isolation: isolate;
   transition: transform 140ms ease;
 }
-.good-item:not(:disabled):hover { transform: translateY(-3px); }
+.good-item:not(:disabled):hover { transform: translateY(-3px); z-index: 2; }
 .good-item:not(:disabled):active { transform: translateY(1px); }
 .good-item:focus-visible { outline: 2px solid #f8ddb1; outline-offset: 3px; border-radius: 5px; }
 .good-item:disabled { cursor: default; }
@@ -32,8 +32,12 @@
   display: block;
   position: absolute;
   width: var(--face-width);
-  height: calc(var(--face-width) * 1.63);
-  object-fit: fill;
+  height: calc(var(--face-width) * 1.6);
+  object-fit: cover;
+  box-sizing: border-box;
+  border: 2px solid #b6a18a;
+  background: #9b8872;
+  overflow: hidden;
   top: 0;
   left: 0;
   border-radius: 4%;
@@ -42,15 +46,16 @@
   user-select: none;
 }
 .good-card-layer {
-  transform: translate(calc(var(--layer) * var(--stack-step)), calc(var(--layer) * var(--stack-step)));
+  transform: translate(calc(var(--layer) * var(--stack-step)), calc(var(--layer) * var(--stack-step))) rotate(var(--card-angle, 0deg));
   /* A slight darkened edge differentiates individual cardboard layers. */
   filter: brightness(.87);
 }
-.good-card-face { box-shadow: 0 2px 4px #170c08bb; }
+.good-card-face { transform: rotate(var(--card-angle, 0deg)); box-shadow: 0 2px 4px #170c08bb; }
+.good-card-art { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; pointer-events: none; }
 .good-count {
   position: absolute;
   top: 2px;
-  right: calc(var(--stack-space) + 2px);
+  right: 2px;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;

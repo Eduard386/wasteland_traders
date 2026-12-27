@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { readFile } from 'node:fs/promises';
+import { cardAppearance } from '../src/lib/cardAppearance.ts';
 
 test('photographic goods show exact quantities and bounded stacks without price cues', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
@@ -12,9 +14,11 @@ test('photographic goods show exact quantities and bounded stacks without price 
       const html = renderToStaticMarkup(createElement(GoodItem, { goodId: 'food', count, onClick: () => {} }));
       assert.match(html, new RegExp(`title="Food: ${count} available"`));
       assert.match(html, new RegExp(`class="good-count">${count}</span>`));
-      assert.match(html, /goods\/cards\/food\.webp/);
+      assert.match(html, /goods\/cards\/food-[123]\.webp/);
       assert.equal((html.match(/class="good-card-layer"/g) ?? []).length, layers);
       assert.equal((html.match(/class="good-card-face"/g) ?? []).length, 1);
+      assert.equal((html.match(/--card-angle:-?\d+(?:\.\d+)?deg/g) ?? []).length, layers + 1);
+      assert.doesNotMatch(html, /good-card-title|good-name|>Food</);
       assert.doesNotMatch(html, /cheap|\bexp\b|price-indicator|good-quote|Buy ·|Sell ·|Value ·|<button[^>]*disabled/i);
     }
     const disabled = renderToStaticMarkup(createElement(GoodItem, {
@@ -27,7 +31,7 @@ test('photographic goods show exact quantities and bounded stacks without price 
     assert.doesNotMatch(disabled, /good-card-layer/);
     for (const goodId of ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine']) {
       const html = renderToStaticMarkup(createElement(GoodItem, { goodId, count: 2, onClick: () => {} }));
-      assert.ok(html.includes(`goods/cards/${goodId}.webp`));
+      assert.match(html, new RegExp(`goods/cards/${goodId}-[123]\\.webp`));
     }
   } finally {
     await vite.close();
@@ -71,6 +75,49 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
     assert.match(exchange, /class="handshake-icon"/);
     assert.match(html.slice(bottom), />Your Goods<\/h3>/);
     assert.doesNotMatch(html, /trade-feedback|The trader won.t accept this offer/);
+  } finally {
+    await vite.close();
+  }
+});
+
+test('all eighteen distinct unlabeled card images exist and appearances are stable, varied and tilted', async () => {
+  const images = [];
+  const signs = new Set();
+  for (const goodId of ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine']) {
+    for (let variant = 1; variant <= 3; variant++) {
+      const bytes = await readFile(new URL(`../public/assets/goods/cards/${goodId}-${variant}.webp`, import.meta.url));
+      assert.ok(bytes.length > 1000);
+      assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+      images.push(bytes.toString('base64'));
+    }
+    for (const pile of ['market:Benton','market:Fairview','inventory']) {
+      const appearances = Array.from({length: 9}, (_, unit) => cardAppearance(goodId, pile, unit));
+      assert.equal(new Set(appearances.slice(0,3).map(card=>card.variant)).size,3);
+      appearances.forEach((card, unit) => {
+        assert.deepEqual(cardAppearance(goodId,pile,unit),card);
+        assert.ok(Math.abs(card.angle) >= 1.2 && Math.abs(card.angle) <= 4);
+        signs.add(Math.sign(card.angle));
+      });
+    }
+  }
+  assert.equal(new Set(images).size,18);
+  assert.deepEqual([...signs].sort(),[-1,1]);
+});
+
+test('the last selected card keeps its artwork and tilt when it moves to the offer', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
+  try {
+    const { default: GoodItem } = await vite.ssrLoadModule('/src/components/GoodItem.tsx');
+    const render = props => renderToStaticMarkup(createElement(GoodItem,{goodId:'scrap',pile:'market:Benton',onClick:()=>{},...props}));
+    const appearance = html => html.match(/class="good-card-face" style="--card-angle:([^"]+)"><img class="good-card-art" src="([^"]+)"/)?.slice(1);
+    const before = render({count:7});
+    const one = render({count:1,cardOffset:6,reverse:true});
+    assert.ok(appearance(before));
+    assert.deepEqual(appearance(before),appearance(one));
+    const remaining = render({count:6});
+    const two = render({count:2,cardOffset:5,reverse:true});
+    assert.deepEqual(appearance(remaining),appearance(two));
+    assert.notDeepEqual(appearance(before),appearance(two));
   } finally {
     await vite.close();
   }
