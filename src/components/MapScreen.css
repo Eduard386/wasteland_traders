@@ -54,11 +54,6 @@
   background: #e9e5d9; border: 2px solid #424741;
   box-shadow: 0 0 0 1px #e9e5d9;
 }
-.map-city.current .map-marker {
-  background: #414b44; border-color: #f0eee3;
-  box-shadow: 0 0 0 2px #414b44;
-  width: 15px; height: 15px;
-}
 .map-city.selected .map-marker, .map-city:hover .map-marker {
   box-shadow: 0 0 0 3px #e6d4a7, 0 0 0 5px #ad5630;
   background: #ac542f; border-color: #fff3d3;
@@ -68,16 +63,36 @@
   box-shadow: 0 0 0 3px #e6d4a7, 0 0 0 5px #ad5630;
 }
 .map-city.selected { z-index: 3; }
-.map-city-label, .map-goods { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.map-city-label, .map-here { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .map-city-label {
   top: calc(50% + 12px); font: 600 clamp(11px, 3.2cqw, 15px)/1.1 Arial, sans-serif;
   color: #383f38; text-shadow: 1px 0 2px #f5f1df, -1px 0 2px #f5f1df, 0 1px 2px #f5f1df, 0 -1px 2px #f5f1df;
 }
-.map-city.current .map-city-label { color: #26392f; font-weight: 800; }
 .map-city.selected .map-city-label { color: #953a20; font-weight: 800; }
-.map-goods { bottom: calc(50% + 11px); display: flex; gap: 2px; align-items: center; }
-.map-good { display: flex; align-items: center; padding: 0 2px; }
-.map-good img { width: clamp(17px, 4.5cqw, 23px); height: clamp(17px, 4.5cqw, 23px); object-fit: contain; filter: drop-shadow(0 1px 1px #595b5265); }
+/* A single unmistakable location mark, distinct from an orange destination.
+   Keep the mark even when the player clicks or hovers their own city. */
+.map-city.current { z-index: 4; }
+.map-city.current .map-marker {
+  width: 22px; height: 22px;
+  background: #245b49; border: 3px solid #f8f0d8;
+  box-shadow: 0 0 0 3px #245b49, 0 0 0 5px #e8e3cb;
+}
+.map-city.current .map-marker::after {
+  content: ''; position: absolute; inset: 4px; border-radius: 50%;
+  background: #f8f0d8;
+}
+.map-city.current:focus-visible .map-marker {
+  box-shadow: 0 0 0 3px #245b49, 0 0 0 5px #e8e3cb, 0 0 0 7px #245b49;
+}
+.map-city.current .map-city-label {
+  top: calc(50% + 18px); color: #194b3b; font-weight: 800;
+}
+.map-here {
+  bottom: calc(50% + 19px); padding: 3px 6px;
+  border-radius: 3px; background: #245b49; color: #fff4db;
+  font: 700 clamp(10px, 2.5cqw, 12px)/1.2 Arial, sans-serif;
+  box-shadow: 0 1px 2px #233c3166;
+}
 
 /* The player's physical map tokens, visually distinct from the city pins. */
 .token-raiders { --token-color: #f4ad8e; --token-ground: #64382d; }

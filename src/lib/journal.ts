@@ -1,5 +1,5 @@
 import { GOODS, type Inventory, type GoodId, type JournalEntry, type MarketRumor, type Player, type RadioReport, type CaravanSighting, type World } from './types.ts';
-import { inRadioRange, latestThreatReport, lastWashoutReport, localReports, receiveReports, reportDescription } from './radio.ts';
+import { inRadioRange, latestThreatReport, lastWashoutReport, localReports, marketReportDetail, receiveReports, reportDescription } from './radio.ts';
 import { dayLabel } from './reportDates.ts';
 import { renameLegacyPlaceNames } from './graph.ts';
 
@@ -111,19 +111,7 @@ export function journalNewsGroups(world: World, entries: readonly JournalEntry[]
     }
     for (const reports of market.values()) {
       const first = reports[0];
-      if (reports.length === 1) {
-        lines.push(reportDescription(world, first).detail);
-        continue;
-      }
-      const goods = goodsList(reports);
-      const city = cityName(world, first.cityId);
-      lines.push(first.condition === 'scarce'
-        ? `Merchants reported shortages of ${goods} in ${city}.`
-        : first.condition === 'abundant'
-          ? `Merchants reported plentiful supplies of ${goods} in ${city}.`
-          : first.previous === 'scarce'
-            ? `Merchants reported that shortages of ${goods} in ${city} had eased.`
-            : `Merchants reported that surpluses of ${goods} in ${city} had diminished.`);
+      lines.push(marketReportDetail(world, first, reports.map(report => report.good)));
     }
     for (const reports of sightings.values()) {
       const first = reports[0];

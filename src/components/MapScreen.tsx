@@ -4,7 +4,6 @@ import { useGameStore } from '../state/store';
 import { GOODS, type City, type GoodId, type Road } from '../lib/types';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
-import { ECONOMIES } from '../lib/markets';
 import { getGoodImage } from '../utils/assets';
 import { deskView, journeyPosition, type TripPresentation } from '../lib/tripPresentation';
 import { dayLabel } from '../lib/reportDates';
@@ -213,23 +212,19 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             const point = portraitPoint(city);
             const neighboring = !!getRoad(player.cityId, city.id, world.roads);
             const isCurrent = city.id === player.cityId;
+            const isHere = isCurrent && !traveling;
             const isSelected = city.id === selectedId;
             return (
               <button type="button" key={city.id}
-                className={`map-city ${isCurrent ? 'current' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
+                className={`map-city ${isHere ? 'current' : isCurrent ? 'departure' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
                 style={{ left: `${point.x*100}%`, top: `${point.y*100}%` }}
                 onClick={() => selectCity(city.id)} disabled={traveling}
-                aria-label={city.name + (isCurrent ? ', current city' : neighboring ? ', direct road' : '')}
+                aria-label={city.name + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '')}
+                aria-current={isHere ? 'location' : undefined}
                 aria-pressed={isSelected}>
                 <span className="map-marker" aria-hidden="true" />
                 <span className="map-city-label">{city.name}</span>
-                <span className="map-goods">
-                  {(ECONOMIES[city.id]?.produces ?? []).map(id => (
-                    <span key={id} className="map-good specialty" title={`Typically produces ${GOODS[id]}`}>
-                      <img src={getGoodImage(id)} alt={GOODS[id]} />
-                    </span>
-                  ))}
-                </span>
+                {isHere && <span className="map-here" aria-hidden="true">You are here</span>}
               </button>
             );
           })}

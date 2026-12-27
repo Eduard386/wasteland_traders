@@ -21,7 +21,12 @@ test('the notebook renders a single day and town heading, news then concise acti
     ]};
     player=recordReport(world,player,{id:'market',day:2,availableAt:2,kind:'market',cityId,good:'medicine',condition:'abundant'});
     player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});
+    player=recordReport(world,player,{id:'patrol',day:2,availableAt:2,kind:'patrol',from:'metal_hill',to:cityId,change:'started',routine:true});
+    player={...player,journal:player.journal.map(entry=>entry.report?.id==='patrol' ? {...entry,detail:entry.detail+' The risk of attack is lower while they remain.'} :
+      entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medicine supplies in Fairview.'} : entry)};
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
+    assert.match(html,/Rangers are patrolling the road between Mill Creek and Fairview\./);
+    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain/);
     assert.match(html, /Day 3\. <strong>Fairview<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
     assert.match(html, /<p class="journal-landmark">Sheltered farms and a canyon clinic, both dependent on fuel<\/p>/);
@@ -51,8 +56,8 @@ test('the notebook renders a single day and town heading, news then concise acti
     assert.doesNotMatch(controls,/<dialog|>Journal<\/button>|Close journal/);
     player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId,good:'fuel',condition:'scarce'});
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.match(withShortage,/Merchants reported a shortage of Fuel in Fairview/);
-    const news1=html.indexOf('Merchants reported plentiful Medicine supplies in Fairview.');
+    assert.match(withShortage,/Supplies of Fuel are limited in Fairview/);
+    const news1=html.indexOf('Supplies of Medicine are abundant in Fairview.');
     const news2=html.indexOf('Flood damage has blocked the road between Mill Creek and Fairview.');
     assert.ok(news1>=0 && news1<news2);
     assert.ok(!html.includes(barter));

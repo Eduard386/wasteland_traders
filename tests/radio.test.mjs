@@ -26,7 +26,7 @@ test('new game has genuine day zero broadcasts; no future expiry or duplicate br
   assert.ok(patrol?.routine);
   assert.ok(patrol.from===world.cities[0].id||patrol.to===world.cities[0].id);
   assert.match(reportDescription(initial,patrol).detail,/Rangers are patrolling the road/);
-  assert.doesNotMatch(reportDescription(initial,patrol).detail,/defeated/);
+  assert.doesNotMatch(reportDescription(initial,patrol).detail,/defeated|The risk of attack is lower/);
   assert.ok(initial.radioReports.every(r => r.day === 0 && r.availableAt === 0 && (r.kind === 'caravan' || r.kind === 'market' || r.change === 'started')));
   assert.ok(initial.radioReports.every(r => !Object.hasOwn(r, 'endsAt')));
   assert.deepEqual(publishRadio(initial), initial);

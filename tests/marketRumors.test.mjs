@@ -98,7 +98,7 @@ test('same-day market intelligence is geographically limited and changes only wh
   assert.equal(known.length,1);
   assert.equal(known[0].condition,'scarce');
   assert.equal(marketCondition(w.cityStates[target],'food'),'abundant');
-  assert.equal(reportDescription(w,known[0]).detail,`Merchants reported a shortage of Food in ${w.cities.find(c=>c.id===target).name}.`);
+  assert.equal(reportDescription(w,known[0]).detail,`${w.cities.find(c=>c.id===target).name} is short of Food.`);
   assert.deepEqual(knownMarketRumors({tick:2},informed,target),known);
   assert.deepEqual(knownMarketRumors({tick:6},informed,target),[]);
   assert.ok(informed.reports.includes(known[0]));
@@ -172,4 +172,43 @@ test('daily engine samples after freight; report generation is deterministic and
     }
   }
   assert.ok(starts>0);
+});
+
+test('market prose rotates by observation day, handles grouped goods and stays independent of live stock', async()=>{
+  const { marketReportDetail } = await import('../src/lib/radio.ts');
+  const world=fixture();
+  const initial={kind:'market',cityId:target,good:'fuel',id:'test',day:0,availableAt:0};
+  const variants=[
+    ['scarce',undefined,[
+      'Fuel is scarce in Mill Creek.',
+      'Mill Creek is short of Fuel.',
+      'Supplies of Fuel are limited in Mill Creek.',
+    ]],
+    ['abundant',undefined,[
+      'Fuel is plentiful in Mill Creek.',
+      'Mill Creek has ample Fuel.',
+      'Supplies of Fuel are abundant in Mill Creek.',
+    ]],
+    ['adequate','scarce',[
+      'The Fuel shortage has eased in Mill Creek.',
+      'Mill Creek is no longer short of Fuel.',
+      'Supplies of Fuel have recovered in Mill Creek.',
+    ]],
+    ['adequate','abundant',[
+      'The Fuel surplus has diminished in Mill Creek.',
+      'Mill Creek no longer has a surplus of Fuel.',
+      'Fuel supplies are back to normal in Mill Creek.',
+    ]],
+  ];
+  for(const [condition,previous,phrases] of variants) {
+    for(const [day,expected] of phrases.entries()){
+      const report={...initial,day,condition,previous};
+      assert.equal(reportDescription(world,report).detail,expected);
+      assert.equal(reportDescription({...world,tick:99,cityStates:{}},report).detail,expected);
+      assert.equal(reportDescription(world,{...report,day:day+3}).detail,expected);
+    }
+  }
+  assert.equal(marketReportDetail(world,{...initial,condition:'scarce'},['water','food','water']),'Water and Food are scarce in Mill Creek.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'scarce'},['water','food']),'The Water and Food shortages have eased in Mill Creek.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'abundant'},['water','food']),'The Water and Food surpluses have diminished in Mill Creek.');
 });

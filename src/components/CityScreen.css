@@ -2,20 +2,14 @@
    or viewport-dependent offsets can cover the Barter button. */
 .city-screen {
   width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
-  position: relative; color: #fff;
+  position: relative; color: #fff; background-color: #28241f;
   transition: opacity .25s ease-in-out;
 }
-.city-background {
-  min-height: 100%; width: 100%; display: flex;
-  background-size: cover; background-position: center;
-  background-color: #342b20;
-}
-.city-overlay {
+.city-content {
   --item-size: clamp(64px, min(11vmin, 11cqw), 112px);
   flex: 1; min-height: 100%; width: 100%; padding: clamp(10px, 2vmin, 26px);
   display: flex; flex-direction: column; align-items: center;
   gap: clamp(8px, 1.6vmin, 19px);
-  background: linear-gradient(#0c0b09a0, #17140b24 40%, #100e0950);
 }
 .city-screen .action-btn { background: #31514b; color: white; padding: 9px 17px; }
 .city-screen .action-btn:disabled { background: #555; cursor: not-allowed; }
@@ -63,7 +57,7 @@
 }
 .world-news-ended { border-color: #789b72; color: #bfe0ba; }
 @container (max-width: 500px) {
-  .city-overlay { --item-size: clamp(44px, calc((100cqw - 73px) / 6), 65px); gap: 6px; padding: 9px; }
+  .city-content { --item-size: clamp(44px, calc((100cqw - 73px) / 6), 65px); gap: 6px; padding: 9px; }
   .city-screen .items-row { gap: 5px; }
   .city-screen .trade-zones { gap: 8px; }
   .city-screen .trade-zone { gap: 4px; }
@@ -86,15 +80,9 @@
 .workshop-news.world-news-ended { border-color: #789b72; background: #18231aef; }
 .workshop-news.world-news-ended span { color: #c1dbba; }
 
-/* Only the local outbreak drives the scene state; no random overlay. */
-.city-harvest { background-blend-mode: multiply; background-color: #e0e5b4; }
-.city-sickness { background-blend-mode: multiply; background-color: #bfc5a8; }
-.city-sickness-severe { background-color: #8c9c87; }
 .clinic-news { display: flex; flex-direction: column; gap: 3px; color: #e5e8cc; border-color: #a6b981; background: #222c20f2; }
 .clinic-news.world-news-ended { color: #c1dbba; border-color: #789b72; }
 
-/* Smoke and ember tones change the actual affected location, not remote cities. */
-.city-fire { background-blend-mode: multiply; background-color: #b78c72; }
 .fire-news { display: flex; flex-direction: column; gap: 3px; border-color: #d88b55; color: #ffdfbd; background: #392219f2; }
 .fire-news.world-news-ended { color: #c1dbba; border-color: #789b72; background: #18231aef; }
 
@@ -102,7 +90,7 @@
 
 
 /* Keep the six resource types usable in the narrower permanent trade pane. */
-.city-overlay {
+.city-content {
   --item-size: clamp(44px, calc((100cqw - 80px) / 6), 96px);
   padding: clamp(8px, 1.7cqw, 18px);
   gap: clamp(7px, 1.6cqw, 13px);

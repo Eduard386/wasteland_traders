@@ -642,3 +642,14 @@ Successful barter no longer creates notebook entries; older barter entries
 are hidden without deleting saved history. The market's static production
 and import labels move into natural-language settlement descriptions in
 the notebook. Map specialization icons and live market conditions remain.
+
+## Iteration 33 — map and notebook clarity
+
+The current city has an unmistakable green location mark; the orange
+selection remains the destination and the travelling dot takes over while
+on the road. The map no longer exposes settlement production icons. The
+barter pane uses a solid dark surface instead of settlement artwork, with
+local event notices and goods retained. Market bulletins use shorter,
+day-stable varied sentences for shortages, surplus and recovery, including
+grouped goods and historical reports. Ranger announcements describe
+patrolling without explaining the gameplay risk modifier.

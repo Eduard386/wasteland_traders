@@ -1,4 +1,4 @@
-import { GOODS, type CaravanSighting, type Player, type RadioReport, type Road, type World } from './types.ts';
+import { GOODS, type CaravanSighting, type GoodId, type MarketRumor, type Player, type RadioReport, type Road, type World } from './types.ts';
 import { createRNG } from './random.ts';
 import { getRoad } from './graph.ts';
 import { latestMarketRumors, freshMarketRumor, marketRumorLabel } from './marketRumors.ts';
@@ -154,6 +154,37 @@ export function estimatedRoadRisk(player: Player, road: Road): number {
   return report?.kind === 'raiders' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
 }
 
+// Render the observation, not the live warehouse state. Rotate phrases by
+// the report's day, so historical pages stay stable and no RNG is consumed.
+export function marketReportDetail(world: World, report: MarketRumor, goods: readonly GoodId[] = [report.good]): string {
+  const city = world.cities.find(c => c.id === report.cityId)?.name ?? report.cityId;
+  const names = [...new Set(goods)].map(good => GOODS[good]);
+  const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(names);
+  const plural = names.length > 1;
+  const verb = plural ? 'are' : 'is';
+  const variant = report.day % 3;
+  if (report.condition === 'scarce') return [
+    `${list} ${verb} scarce in ${city}.`,
+    `${city} is short of ${list}.`,
+    `Supplies of ${list} are limited in ${city}.`,
+  ][variant];
+  if (report.condition === 'abundant') return [
+    `${list} ${verb} plentiful in ${city}.`,
+    `${city} has ample ${list}.`,
+    `Supplies of ${list} are abundant in ${city}.`,
+  ][variant];
+  if (report.previous === 'scarce') return [
+    `The ${list} shortage${plural ? 's have' : ' has'} eased in ${city}.`,
+    `${city} is no longer short of ${list}.`,
+    `Supplies of ${list} have recovered in ${city}.`,
+  ][variant];
+  return [
+    `The ${list} surplus${plural ? 'es have' : ' has'} diminished in ${city}.`,
+    `${city} no longer has a surplus of ${list}.`,
+    `${list} supplies are back to normal in ${city}.`,
+  ][variant];
+}
+
 export function reportDescription(world: World, r: RadioReport): { title: string; detail: string } {
   const name = (id: string) => world.cities.find(c => c.id === id)?.name ?? id;
   if (r.kind === 'drought') return r.change === 'started'
@@ -170,13 +201,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
     : { title: `Harvest season ends · ${name(r.cityId)}`, detail: `The extra growing season in ${name(r.cityId)} has ended.` };
   if (r.kind === 'market') return {
     title: `${marketRumorLabel(r)} · ${GOODS[r.good]} · ${name(r.cityId)}`,
-    detail: r.condition === 'scarce'
-      ? `Merchants reported a shortage of ${GOODS[r.good]} in ${name(r.cityId)}.`
-      : r.condition === 'abundant'
-        ? `Merchants reported plentiful ${GOODS[r.good]} supplies in ${name(r.cityId)}.`
-        : r.previous === 'scarce'
-          ? `Merchants reported that the ${GOODS[r.good]} shortage in ${name(r.cityId)} had eased.`
-          : `Merchants reported that the ${GOODS[r.good]} surplus in ${name(r.cityId)} had diminished.`,
+    detail: marketReportDetail(world, r),
   };
   if (r.kind === 'fire') return r.change === 'started'
     ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `A warehouse fire in ${name(r.cityId)} is destroying ${r.goods.map(g => GOODS[g]).join(' and ')}. Water is urgently needed; exports of affected goods have stopped.` }
@@ -186,7 +211,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,
     detail: `A caravan carrying ${GOODS[r.good]} was spotted travelling from ${name(r.from)} to ${name(r.to)}.` };
   if (r.kind === 'patrol') return r.change === 'started'
-    ? { title: `Rangers secured the road · ${road}`, detail: `${r.routine ? 'Rangers are patrolling' : 'Rangers defeated the raider gang and are patrolling'} the road ${between}. The risk of attack is lower while they remain.` }
+    ? { title: `Rangers secured the road · ${road}`, detail: `${r.routine ? 'Rangers are patrolling' : 'Rangers defeated the raider gang and are patrolling'} the road ${between}.` }
     : { title: `Ranger patrol has withdrawn · ${road}`, detail: `Rangers have stopped patrolling the road ${between}. Their protection is no longer available.` };
   if (r.kind === 'washout' && r.source === 'inspection') return r.change === 'started'
     ? { title: `Road checked · ${road}`, detail: `Found flood damage blocking the road ${between}.` }

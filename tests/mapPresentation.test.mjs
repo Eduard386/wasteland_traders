@@ -4,14 +4,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-test('the map displays permanent settlement specialties, not journal news or caravan reports', async () => {
+test('the map highlights the current city without exposing specialties, journal news or caravan reports', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
   try {
     const { default: MapScreen } = await vite.ssrLoadModule('/src/components/MapScreen.tsx');
     const { useGameStore } = await vite.ssrLoadModule('/src/state/store.ts');
     const { createWorldGraph } = await vite.ssrLoadModule('/src/lib/graph.ts');
-    const { ECONOMIES } = await vite.ssrLoadModule('/src/lib/markets.ts');
-    const { GOODS } = await vite.ssrLoadModule('/src/lib/types.ts');
     const graph = createWorldGraph();
     const from = 'rust_town', to = 'metal_hill';
     const reports = [
@@ -36,9 +34,14 @@ test('the map displays permanent settlement specialties, not journal news or car
       const label = city.name + (city.id === from ? ', current city' : city.neighbors.includes(from) ? ', direct road' : '');
       const cityButton = html.split(`aria-label="${label}"`)[1]?.split('</button>')[0];
       assert.ok(cityButton, city.name);
-      const specialties = [...cityButton.matchAll(/class="map-good specialty" title="Typically produces ([^"]+)"/g)].map(match => match[1]);
-      assert.deepEqual(specialties, ECONOMIES[city.id].produces.map(good => GOODS[good]), city.name);
+      assert.doesNotMatch(cityButton, /<img|Typically produces|map-good/);
+      assert.equal(cityButton.includes('You are here'),city.id===from);
+      assert.equal(cityButton.includes('aria-current="location"'),city.id===from);
     }
+    assert.equal((html.match(/You are here/g)??[]).length,1);
+    assert.match(html,/class="map-city current /);
+    assert.match(html,/class="map-city neighbor selected"/);
+    assert.doesNotMatch(html,/Typically produces|map-good/);
     assert.match(html, /1 Food or Water per day/);
     assert.doesNotMatch(html, /estimated ambush risk|Estimated risk/i);
     assert.match(html, /Travel \(1 day\)/);
@@ -72,9 +75,18 @@ test('the map displays permanent settlement specialties, not journal news or car
     snapshot.trip={from,to,duration:1,departedAt:4,departureWorld:world,departureInventory:{food:3},departureReports:reports};
     const transit=renderToStaticMarkup(createElement(MapScreen));
     assert.match(transit,/class="journey-marker"/);
+    assert.match(transit,/aria-label="Benton, departure city"/);
+    assert.doesNotMatch(transit,/You are here|aria-current="location"/);
     assert.match(transit,/Benton → Mill Creek/);
     assert.match(transit,/class="btn travel-btn" disabled/);
     assert.doesNotMatch(transit,/travel-screen/);
+    snapshot.currentScreen='city';
+    snapshot.trip=null;
+    snapshot.player={...snapshot.player,cityId:to};
+    snapshot.selectedCityId=null;
+    const arrived=renderToStaticMarkup(createElement(MapScreen));
+    assert.match(arrived,/aria-label="Mill Creek, current city" aria-current="location"/);
+    assert.equal((arrived.match(/You are here/g)??[]).length,1);
 
   } finally {
     await vite.close();
@@ -139,6 +151,10 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.equal((html.match(/Scrapyards among the rusted ruins/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
     assert.match(html,/Wait \(1 water or 1 food\)/);
+    assert.match(html,/class="city-content"/);
+    assert.doesNotMatch(html,/city-background|background-image:|Typically produces/);
+    assert.match(html,/Market Goods/);
+    assert.match(html,/Your Goods/);
     snapshot.currentScreen='guards';
     const escort=renderToStaticMarkup(createElement(App));
     assert.match(escort,/Escort payment/);

@@ -73,7 +73,7 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
   const world={...createWorldGraph(),tick:2};
   const base={id:'test',day:0,availableAt:1};
   for (const [report,expected] of [
-    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Merchants reported plentiful Medicine supplies in Fairview.'],
+    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Medicine is plentiful in Fairview.'],
     [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Wells. Harvests have failed.'],
     [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Cottonwood to Fairview.'],
     [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Mill Creek and Fairview.'],
@@ -189,8 +189,8 @@ test('journal groups affected cities and road routes, ignores backdated radio en
   const before=structuredClone(entries);
   const groups=journalNewsGroups(world,entries,cityId);
   assert.deepEqual(groups.map(g=>g.heading),['Alkali','Fairview','Fairview — Alkali']);
-  assert.deepEqual(groups[0].lines,['Merchants reported shortages of Water and Food in Alkali.']);
-  assert.deepEqual(groups[1].lines,['Merchants reported plentiful Scrap supplies in Fairview.']);
+  assert.deepEqual(groups[0].lines,['Alkali is short of Water and Food.']);
+  assert.deepEqual(groups[1].lines,['Fairview has ample Scrap.']);
   assert.deepEqual(groups[2].lines,[
     'Convoys carrying Fuel were attacked on the road between Alkali and Fairview.',
     'Caravans carrying Ammo and Fuel were spotted travelling from Alkali to Fairview.',
@@ -215,7 +215,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const heard = receiveJournalRadio(world, player);
   assert.deepEqual(heard.journal.map(e => [e.day, e.report.id, e.report.day]), [[6, start.id, 5]]);
   assert.match(journalNewsGroups(world, heard.journal, from)[0].lines[0],
-    /^Report from Day 6: Rangers defeated the raider gang.*The risk of attack is lower while they remain\.$/);
+    /^Report from Day 6: Rangers defeated the raider gang and are patrolling the road between Benton and Wells\.$/);
   assert.equal(estimatedRoadRisk(heard, road), road.risk * .35);
   assert.equal(receiveJournalRadio(world, heard), heard);
   assert.equal(receiveJournalRadio({ ...world, tick: 7 }, heard), heard);
@@ -266,7 +266,7 @@ test('a newly heard routine patrol is dated correctly, not described as a victor
   assert.equal(heard.journal[0].report.id,report.id);
   const line=journalNewsGroups(world,heard.journal,from)[0].lines[0];
   assert.match(line,/^Report from Day 5: Rangers are patrolling the road/);
-  assert.match(line,/risk of attack is lower/);
+  assert.doesNotMatch(line,/risk of attack is lower/);
   assert.doesNotMatch(line,/defeated/);
   assert.equal(receiveJournalRadio(world,heard),heard);
 });
