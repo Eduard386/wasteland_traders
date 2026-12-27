@@ -7,6 +7,20 @@ import { estimatedRoadRisk, lastWashoutReport, notebookKnowledge, latestThreatRe
 import { createRNG } from '../src/lib/random.ts';
 import { receiveJournalRadio } from '../src/lib/journal.ts';
 const FOOD = ['food','water'];
+const COMMERCIAL = GOOD_IDS.filter(g=>!FOOD.includes(g));
+
+// The ablation benchmark changes one explicit policy setting at a time.
+// These are decision heuristics, not extra game rules.
+export const FULL_POLICY = Object.freeze({marketNews:true, roadNews:true, guards:true, reserve:2, detours:true, diversity:.75, strictAvoid:false});
+export function cargoConcentration(inv) {
+  const units=COMMERCIAL.map(g=>qty(inv,g)), total=units.reduce((a,b)=>a+b,0);
+  return total ? units.reduce((sum,n)=>sum+(n/total)**2,0) : 0;
+}
+function diversityCost(inv,weight) {
+  if(!weight)return 0;
+  const commercial=COMMERCIAL.reduce((sum,g)=>sum+qty(inv,g),0);
+  return weight*commercial*Math.max(0,cargoConcentration(inv)-1/COMMERCIAL.length);
+}
 export const STRATEGIES = ['cautious', 'aggressive', 'random', 'fixed-cycle', 'uninformed'];
 const CYCLE = ['rust_town','metal_hill','bottle_cap_canyon','dusty_oasis'];
 const qty = (inv,g)=>inv[g]??0;
@@ -102,15 +116,18 @@ function provision(state,desired,metrics,target,forecast) {
 // Bounded lookahead in the current market, using only dated intelligence.
 // The result contains actual executable local transactions, not a quote
 // from a hidden destination. A policy may choose a poor route anyway.
-function plan(state,road,strategy,memory) {
-  const to=side(road,state.player.cityId), reserve=strategy==='cautious'?2:1;
+export function plan(state,road,strategy,memory,policy) {
+  const to=side(road,state.player.cityId), reserve=policy?.reserve??(strategy==='cautious'?2:1);
   const m={trades:0};
   const informed=strategy!=='fixed-cycle'&&strategy!=='uninformed';
-  const forecast=forecastFor(informed?notebookKnowledge(state.player):{...state.player,reports:[]},to,state.world.tick,memory);
+  const notes=notebookKnowledge(state.player);
+  const marketNews=policy?.marketNews??informed, roadNews=policy?.roadNews??informed;
+  const diversity=policy?.diversity??0;
+  const forecast=forecastFor(marketNews?notes:{...state.player,reports:[]},to,state.world.tick,memory);
   let next=provision(state,travelSupplyCost(state.player.inv,road.length)+reserve,m,to,forecast);
   if(rationCount(next.player.inv)<travelSupplyCost(next.player.inv,road.length))return null;
   for(let exchange=0;exchange<2;exchange++){
-    const {world,player}=next, baseline=valueAt(player.inv,to,forecast);
+    const {world,player}=next, baseline=valueAt(player.inv,to,forecast)-diversityCost(player.inv,diversity);
     let best=null,bestValue=baseline+.1;
     for(const g of GOOD_IDS){
       const stock=stockOf(world.cityStates[player.cityId])[g];
@@ -123,20 +140,20 @@ function plan(state,road,strategy,memory) {
         const worth=valueAt(inv,to,forecast)-2*Math.max(0,travelSupplyCost(inv,road.length)-travelSupplyCost(player.inv,road.length));
         // Preserve diverse goods for barter and the reserve as the
         // portfolio grows; selling a crate in a full city has limited value.
-        const score=worth;
+        const score=worth-diversityCost(inv,diversity);
         if(score>bestValue){bestValue=score;best=offer;}
       }
     }
     if(!best)break;
     next=barter(next.world,next.player,best.give,best.take);m.trades++;
   }
-  const {world,player}=next, knowledge=notebookKnowledge(player);
+  const {world,player}=next, knowledge=roadNews?notes:{...player,reports:[]};
   // A human cannot know the precise physical road hazard. Use an ordinary
   // baseline and the latest dated notebook report, with stale reports fading.
   const threat=latestThreatReport(knowledge,road), age=threat?world.tick-threat.day:Infinity;
   const prior={...road,risk:.17};
-  const risk=informed && age<=6 ? estimatedRoadRisk(knowledge,prior) : prior.risk;
-  const quote=quoteGuards(world,player,to);
+  const risk=roadNews && age<=6 ? estimatedRoadRisk(knowledge,prior) : prior.risk;
+  const quote=(policy?.guards??informed)?quoteGuards(world,player,to):null;
   const before=valueAt(player.inv,to,forecast);
   const charge=quote?valueAt(quote.items,to,forecast):Infinity;
   const severity=threat?.kind==='raiders'&&threat.change==='started'&&age<=6?.875:.65;
@@ -144,21 +161,33 @@ function plan(state,road,strategy,memory) {
   // Catastrophic inventory loss and a forced return matter more to a
   // survival-first trader than marginal expected trading profit.
   const benefit=before*risk*(severity+.15);
-  const guarded=informed&&!!quote&&rationCount(player.inv)-rationCount(quote.items)>=travelSupplyCost(player.inv,road.length)+Math.min(reserve,1)&&charge<=benefit*(cautious?1.05:.16)&&(!cautious||risk>=.12);
-  const remaining=before-(guarded?charge:0)-2*travelSupplyCost(player.inv,road.length);
-  const score=remaining*(1-(informed?risk:0)*(guarded?0:cautious?1.3:severity*.55))-
+  const guarded=(policy?.guards??informed)&&!!quote&&rationCount(player.inv)-rationCount(quote.items)>=travelSupplyCost(player.inv,road.length)+Math.min(reserve,1)&&charge<=benefit*(cautious?1.05:.16)&&(!cautious||risk>=.12);
+  const remaining=before-(guarded?charge:0)-2*travelSupplyCost(player.inv,road.length)-diversityCost(player.inv,diversity);
+  const detours=policy?.detours??informed;
+  const score=remaining*(1-(detours?risk:0)*(guarded?0:cautious?1.3:severity*.55))-
     road.length*(cautious?1.4:.4)-
-    (informed&&reportedClosed(knowledge,road,world.tick)?(cautious?80:20):0);
+    (detours&&reportedClosed(knowledge,road,world.tick)?(cautious?80:20):0);
   return {state:next,to,guarded,score,trades:m.trades};
 }
 
-export function simulatePlayer(seed, strategy, horizon=60) {
+export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[]) {
   if (!STRATEGIES.includes(strategy)) throw Error('Unknown strategy');
   let state=newGame(seed), end='horizon';
   const memory={};
   const startWorth=meanWorth(state.player.inv);
   const metrics={trades:0,trips:0,ambushes:0,blocked:0,guards:0,guardGoods:0,losses:0,rests:0,days:0,emptySlots:0,slots:0,reports:0,raids:0};
   const seen=new Set();
+  const visited=new Set([state.player.cityId]);
+  const snapshots={};
+  const checkpoint=()=>{
+    for(const day of checkpoints) if(state.world.tick>=day&&!snapshots[day]) snapshots[day]={
+      arrivedAt:state.world.tick, alive:!isBankrupt(state.world,state.player), goods:count(state.player.inv),
+      rations:rationCount(state.player.inv), trips:metrics.trips, trades:metrics.trades, rests:metrics.rests, cities:visited.size,
+      concentration:cargoConcentration(state.player.inv),
+    };
+  };
+  let reserveSum=0, concentrationSum=0, commercialTrips=0, varietySum=0, robberies=0, lossEpisodes=0,
+    paidProvisions=0, actualRaidTrips=0, patrolledTrips=0, knownDangerTrips=0, knownClosedTrips=0;
   while(state.world.tick<horizon) {
     let {world,player}=state;
     if(isBankrupt(world,player)){end='bankruptcy';break;}
@@ -185,7 +214,17 @@ export function simulatePlayer(seed, strategy, horizon=60) {
       }
     }else{
       const eligible=strategy==='fixed-cycle'?fixedCycleRoads(world,player.cityId,roads):roads;
-      const alternatives=eligible.map(road=>plan(state,road,strategy,memory)).filter(Boolean).sort((a,b)=>b.score-a.score);
+      let alternatives=eligible.map(road=>plan(state,road,strategy,memory,policy)).filter(Boolean).sort((a,b)=>b.score-a.score);
+      if(policy?.strictAvoid&&policy.roadNews){
+        const notes=notebookKnowledge(player);
+        const safer=alternatives.filter(candidate=>{
+          const road=eligible.find(r=>side(r,player.cityId)===candidate.to);
+          const threat=latestThreatReport(notes,road);
+          return !reportedClosed(notes,road,world.tick)&&
+            !(threat?.kind==='raiders'&&threat.change==='started'&&world.tick-threat.day<=6);
+        });
+        if(safer.length)alternatives=safer;
+      }
       if(alternatives.length){
         const best=alternatives[0];state=best.state;choice=best;guarded=best.guarded;metrics.trades+=best.trades;
       }
@@ -194,23 +233,52 @@ export function simulatePlayer(seed, strategy, horizon=60) {
       state=provision(state,1,metrics);
       if(isBankrupt(state.world,state.player)){end='bankruptcy';break;}
       const next=rest(state.world,state.player);if(!next){end='stranded';break;}
-      metrics.rests++;state=next;continue;
+      metrics.rests++;state=next;checkpoint();continue;
     }
     ({world,player}=state);
     memory[player.cityId]={stock:{...stockOf(world.cityStates[player.cityId])},day:world.tick};
+    const route=roads.find(r=>side(r,player.cityId)===choice.to);
+    const report=latestThreatReport(notebookKnowledge(player),route);
+    if(report?.kind==='raiders'&&report.change==='started'&&world.tick-report.day<=6)knownDangerTrips++;
+    if(reportedClosed(notebookKnowledge(player),route,world.tick))knownClosedTrips++;
+    const physical=(kind)=>world.events?.some(e=>e.kind===kind&&e.startsAt<=world.tick&&world.tick<e.endsAt&&
+      ((e.from===route.from&&e.to===route.to)||(e.from===route.to&&e.to===route.from)));
+    if(physical('raiders'))actualRaidTrips++;
+    if(physical('patrol'))patrolledTrips++;
+    reserveSum+=rationCount(player.inv)-travelSupplyCost(player.inv,route.length);
+    const variety=COMMERCIAL.filter(g=>qty(player.inv,g)>0).length;
+    if(variety){commercialTrips++;concentrationSum+=cargoConcentration(player.inv);varietySum+=variety;}
     const result=journey(world,player,choice.to,guarded);
     if(!result)throw Error('Policy attempted invalid trip');
     metrics.trips++;
-    if(guarded){metrics.guards++;metrics.guardGoods+=count(result.guardPayment);}
-    if(result.ambushed){metrics.ambushes++;metrics.losses+=count(result.stolenItems);}
+    if(guarded){metrics.guards++;metrics.guardGoods+=count(result.guardPayment);paidProvisions+=rationCount(result.guardPayment);}
+    if(result.ambushed){metrics.ambushes++;metrics.losses+=count(result.stolenItems);if(!guarded)robberies++;if(count(result.stolenItems)>0)lossEpisodes++;}
     if(result.blockedOn!==undefined)metrics.blocked++;
     // Identical journal and radio reception to the actual game.
     state={world:result.world,player:receiveJournalRadio(result.world,result.player)};
+    visited.add(state.player.cityId);checkpoint();
     for(const event of state.world.events??[])if(event.kind==='raiders'&&!seen.has(event.id)){seen.add(event.id);metrics.raids++;}
     for(const city of Object.values(state.world.cityStates))for(const good of GOOD_IDS){metrics.slots++;if(stockOf(city)[good]===0)metrics.emptySlots++;}
   }
   if(isBankrupt(state.world,state.player))end='bankruptcy';
   metrics.days=state.world.tick;
   metrics.reports=state.player.reports?.length??0;
-  return {seed,strategy,end,alive:end==='horizon',startWorth,worth:meanWorth(state.player.inv),rations:rationCount(state.player.inv),...metrics};
+  return {seed,strategy,end,alive:end==='horizon',startWorth,worth:meanWorth(state.player.inv),rations:rationCount(state.player.inv),...metrics,snapshots,visited:visited.size,
+    reserveSum,concentrationSum,commercialTrips,varietySum,robberies,lossEpisodes,paidProvisions,actualRaidTrips,patrolledTrips,knownDangerTrips,knownClosedTrips};
+}
+
+// A lower bound on the exploitability of a pure survival deadline: stay in
+// the starting town, buy only the immediately needed provisions when empty,
+// and wait. No profit-seeking barter, travel or notebook use.
+export function simulateStationary(seed,horizon=66,checkpoints=[]) {
+  let state=newGame(seed);
+  const snapshots={},metrics={trades:0};
+  for(let day=0;day<horizon;day++){
+    state=provision(state,1,metrics);
+    const next=rest(state.world,state.player);
+    if(!next)break;
+    state=next;
+    for(const mark of checkpoints)if(state.world.tick===mark)snapshots[mark]={alive:!isBankrupt(state.world,state.player),goods:count(state.player.inv)};
+  }
+  return {seed,days:state.world.tick,alive:state.world.tick===horizon&&!isBankrupt(state.world,state.player),snapshots,trades:metrics.trades};
 }

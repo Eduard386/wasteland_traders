@@ -8,13 +8,17 @@ uncertainty rather than additional screens or cosmetic complexity.
 1. **P0 — Validate survival balance in real play.** Compare cautious and
    profit-first routes and a repeated loop over a long game; evaluate recovery
    after loss, accessibility of provisions and cost of escorts. Seeded
-   strategy checks are a baseline, not a substitute for human play.
+   strategy checks and paired single-habit ablations are implemented (see
+   BALANCE.md). Actual human play and dynamic reserve/escort policies remain
+   to be tested.
 2. **P0 — Browser regression coverage.** Automate card exchange, invalid
    offers, figure drag/click placement, two-way travel, interruption and
    reload at encounter, bankruptcy/new game, and narrow tabletop layouts.
-3. **P1 — Meaningful long-term progression.** Decide what the player is
-   trying to achieve beyond surviving and amassing goods. Test possible
-   goals against the existing physical economy before adding mechanics.
+3. **P1 — Meaningful long-term progression.** Decide on a finite trader expedition versus endless survival. The 15–20
+   elapsed-day diagnostic in BALANCE.md suggests a playable initial target
+   range; confirm actual 15–30 minute sessions. A purely passive survival
+   deadline is insufficient. Test a tangible physical-goods objective
+   rather than arbitrary score before implementing a win condition.
 4. **P1 — Deepen existing causal relationships.** Validate freight outfit
    failure and replacement, persistent local shortages, cascade recovery and
    the player's influence as a resource supplier. Avoid adding event types
