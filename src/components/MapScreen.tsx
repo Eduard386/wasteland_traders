@@ -5,6 +5,7 @@ import { GOODS, type City, type GoodId, type Road } from '../lib/types';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost, travelSuppliesPerDay } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
+import { getAssetPath } from '../utils/assets';
 import { deskView, journeyPosition, type TripPresentation } from '../lib/tripPresentation';
 import { dayLabel } from '../lib/reportDates';
 import { MAP_NOTE_KINDS, roadKey, type MapNoteKind } from '../lib/mapNotes';
@@ -13,7 +14,7 @@ import './MapScreen.css';
 type Point = Pick<City, 'x' | 'y'>;
 type PickedNote = { kind: MapNoteKind; roadId?: string };
 type RoadDrawing = { road: Road; id: string; points: Point[]; label: string };
-type DragState = { note: PickedNote; x: number; y: number; moved: boolean };
+type DragState = { note: PickedNote; x: number; y: number; moved: boolean; pointerId: number };
 const NOTE_LABELS: Record<MapNoteKind, string> = {
   raiders: 'Raiders', rangers: 'Rangers', washout: 'Washout', caravan: 'Caravan',
 };
@@ -38,15 +39,9 @@ function segmentDistance(x: number, y: number, a: Point, b: Point): number {
   return Math.hypot(x-a.x-t*dx, y-a.y-t*dy);
 }
 
-function NoteGlyph({ kind }: { kind: MapNoteKind }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-      {kind === 'raiders' && <><path d="M7 14a9 9 0 1 1 18 0c0 4-3 6-4 7v4H11v-4c-1-1-4-3-4-7Z"/><path d="M13 24v-3m6 3v-3M16 17l-1 2h2"/><circle cx="12" cy="13" r="2" fill="currentColor"/><circle cx="20" cy="13" r="2" fill="currentColor"/></>}
-      {kind === 'rangers' && <><path d="M16 3 21 7l7 1-2 7c-1 7-5 10-10 14C11 25 7 22 6 15L4 8l7-1Z"/><path d="m16 9 2 4 5 .7-3.5 3.3.8 4.6-4.3-2.3-4.3 2.3.8-4.6L9 13.7l5-.7Z" fill="currentColor" strokeWidth="1"/></>}
-      {kind === 'washout' && <><path d="M12 3 8 12m12-9 4 9M8 21 4 29m20-8 4 8M16 4v5m0 15v4"/><path d="M3 15c4-4 5 4 9 0s5 4 9 0 5 4 8 0M3 20c4-4 5 4 9 0s5 4 9 0 5 4 8 0"/></>}
-      {kind === 'caravan' && <><path d="M3 22h26M5 22V9h15v13M20 15h6l3 5v2M8 8l5-4 5 4M8 12h9v6H8Z"/><circle cx="9" cy="24" r="3" fill="currentColor"/><circle cx="24" cy="24" r="3" fill="currentColor"/></>}
-    </svg>
-  );
+function NoteFigure({ kind }: { kind: MapNoteKind }) {
+  return <img className="note-figure" src={getAssetPath(`map_figures/${kind}.webp`)}
+    alt="" aria-hidden="true" draggable={false} />;
 }
 
 function JourneyMarker({drawing, trip, onMidpoint, onComplete}: {drawing: RoadDrawing; trip: TripPresentation; onMidpoint: () => void; onComplete: () => void}) {
@@ -89,7 +84,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const trayRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const [picked, setPicked] = useState<PickedNote | null>(null);
-  const [ghost, setGhost] = useState<{kind: MapNoteKind; x: number; y: number} | null>(null);
+  const [ghost, setGhost] = useState<(PickedNote & {x: number; y: number}) | null>(null);
   const [dropRoad, setDropRoad] = useState<string | null>(null);
   const current = world.cities.find(c => c.id === player.cityId);
   const currentX = current && 1-current.y, currentY = current?.x;
@@ -145,21 +140,22 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const clearDrag = () => { dragRef.current = null; setGhost(null); setDropRoad(null); };
   const tokenEvents = (note: PickedNote) => ({
     onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || !e.isPrimary || dragRef.current) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      dragRef.current = { note, x: e.clientX, y: e.clientY, moved: false };
+      dragRef.current = { note, x: e.clientX, y: e.clientY, moved: false, pointerId: e.pointerId };
     },
     onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
       const drag = dragRef.current;
-      if (!drag) return;
+      if (!drag || drag.pointerId !== e.pointerId) return;
       if (!drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) < 6) return;
+      if (!drag.moved) setPicked(null);
       drag.moved = true;
-      setGhost({ kind: drag.note.kind, x: e.clientX, y: e.clientY });
+      setGhost({ ...drag.note, x: e.clientX, y: e.clientY });
       setDropRoad(nearRoad(e.clientX, e.clientY));
     },
     onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => {
       const drag = dragRef.current;
-      if (!drag) return;
+      if (!drag || drag.pointerId !== e.pointerId) return;
       if (!drag.moved) pick(drag.note);
       else {
         const id = nearRoad(e.clientX, e.clientY);
@@ -173,8 +169,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
       }
       clearDrag();
     },
-    onPointerCancel: clearDrag,
-    onLostPointerCapture: clearDrag,
+    onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => { if (dragRef.current?.pointerId === e.pointerId) clearDrag(); },
+    onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) => { if (dragRef.current?.pointerId === e.pointerId) clearDrag(); },
     // Pointer clicks are handled on pointer-up; keyboard and assistive
     // technology clicks have no pointer sequence.
     onClick: (e: React.MouseEvent<HTMLButtonElement>) => { if (e.detail === 0) pick(note); },
@@ -187,13 +183,15 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const selectCity = (id: string) => {
     if (traveling) return;
     if (escortOpen) setScreen('city');
+    setPicked(null);
     setSelectedCity(id);
   };
 
   return (
     <div className="map-screen" onKeyDown={e => { if (e.key === 'Escape') { setPicked(null); clearDrag(); } }}>
       <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map">
-        <div ref={canvasRef} className={`world-map ${!traveling && (picked || ghost) ? 'placing-note' : ''}`}>
+        <div ref={canvasRef} className={`world-map ${!traveling && picked ? 'placing-note' : ''}`}
+          onClick={e => { if (e.target === e.currentTarget || e.target === roadsRef.current) setPicked(null); }}>
           <svg ref={roadsRef} className="map-roads" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
             {drawings.map(({road, id, points, label}) => {
               const isNear = road.from === player.cityId || road.to === player.cityId;
@@ -237,11 +235,11 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
                 const active = picked?.kind === note.kind && picked.roadId === id;
                 const description = `${NOTE_LABELS[note.kind]} · ${label} · marked ${dayLabel(note.markedAt)}`;
                 return <button type="button" key={note.kind} data-note-road={id} data-note-kind={note.kind}
-                  className={`map-token placed-token token-${note.kind} ${active ? 'picked' : ''}`}
+                  className={`map-token placed-token token-${note.kind} ${active ? 'picked' : ''} ${ghost?.kind === note.kind && ghost.roadId === id ? 'drag-source' : ''}`}
                   style={{ opacity: active ? 1 : Math.max(.48, 1-age*.13) }}
-                  aria-label={description} aria-pressed={active} disabled={traveling} title={description}
+                  aria-label={description} aria-pressed={active} disabled={traveling}
                   {...tokenEvents({kind: note.kind, roadId: id})}>
-                  <NoteGlyph kind={note.kind} />
+                  <NoteFigure kind={note.kind} />
                 </button>;
               })}
             </div>;
@@ -252,18 +250,12 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
       <div ref={trayRef} className="map-note-tray" aria-label="Personal map notes">
         <div className="token-palette">
           {MAP_NOTE_KINDS.map(kind => <button type="button" key={kind}
-            disabled={traveling} className={`palette-token token-${kind} ${picked?.kind === kind && !picked.roadId ? 'picked' : ''}`}
+            disabled={traveling} className={`palette-token token-${kind} ${picked?.kind === kind && !picked.roadId ? 'picked' : ''} ${ghost?.kind === kind && !ghost.roadId ? 'drag-source' : ''}`}
             aria-label={`Add ${NOTE_LABELS[kind]} note`} aria-pressed={picked?.kind === kind && !picked.roadId}
-            title={`Drag or select to mark a road: ${NOTE_LABELS[kind]}`}
             {...tokenEvents({kind})}>
-            <span className="map-token"><NoteGlyph kind={kind} /></span>
+            <span className="map-token"><NoteFigure kind={kind} /></span>
             <span>{NOTE_LABELS[kind]}</span>
           </button>)}
-        </div>
-        <div className="note-instructions" aria-live="polite">
-          <span>{traveling ? trip?.encounter?.phase === 'paused' ? 'Caravan stopped.' : 'Travelling…' : picked ? (picked.roadId ? `Move ${NOTE_LABELS[picked.kind]} to another road.` : `Choose a road for ${NOTE_LABELS[picked.kind]}.`) : 'Drag a token to a road, or select and click.'}</span>
-          {!traveling && picked?.roadId && <button type="button" onClick={() => { removeNote(picked.kind, picked.roadId!); setPicked(null); }}>Remove</button>}
-          {!traveling && picked && <button type="button" onClick={() => setPicked(null)}>Cancel</button>}
         </div>
       </div>
       <section className="map-footer">
@@ -299,7 +291,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           </button>
         </div>}
       </section>
-      {!traveling && ghost && createPortal(<div className={`map-token drag-token token-${ghost.kind}`} style={{left: ghost.x, top: ghost.y}} aria-hidden="true"><NoteGlyph kind={ghost.kind}/></div>, document.body)}
+      {!traveling && ghost && createPortal(<div className={`map-token drag-token token-${ghost.kind}`} style={{left: ghost.x, top: ghost.y}} aria-hidden="true"><NoteFigure kind={ghost.kind}/></div>, document.body)}
     </div>
   );
 }

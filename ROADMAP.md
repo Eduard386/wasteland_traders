@@ -720,3 +720,14 @@ of simulation RNG. Moving cards into an offer keeps their appearance and
 reveals the next card. Increase the face size within the existing trading
 pane, keeping exact stack counts in the upper corner and readable accessible
 names/tooltips. Use the same new artwork for compact escort and loss lists.
+
+## Iteration 40 — physical map miniatures
+
+Replace the four personal road-note badges with transparent painted
+miniatures: a bandit, ranger, broken road segment and cargo truck.
+They cast a small shadow on the atlas and in the tray. Keep both drag/drop
+and select-and-click placement or corrections; click again or press Escape
+to deselect, drag an existing figure back to the tray to remove it.
+Remove the explanatory prompt line, cancel/remove buttons, and instruction
+tooltips. Maintain keyboard access to click placement, road-note age,
+persistence and the separation between notes and actual world events.

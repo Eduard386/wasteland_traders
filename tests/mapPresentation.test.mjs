@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { readFile } from 'node:fs/promises';
 
 test('the map highlights the current city without exposing specialties, journal news or caravan reports', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
@@ -26,6 +27,12 @@ test('the map highlights the current city without exposing specialties, journal 
     const html = renderToStaticMarkup(createElement(MapScreen));
     assert.match(html, /class="map-note-tray"/);
     assert.equal((html.match(/class="palette-token /g) ?? []).length, 4);
+    assert.equal((html.match(/class="note-figure"/g) ?? []).length, 4);
+    for (const kind of ['raiders','rangers','washout','caravan']) {
+      assert.ok(html.includes(`map_figures/${kind}.webp`));
+    }
+    assert.doesNotMatch(html, /note-instructions|Choose a road for|Drag or select|>Remove<|>Cancel</);
+    assert.match(html, /class="road-hit"[^>]*role="button" aria-label="Place note on/);
     assert.equal((html.match(/class="map-marker"/g) ?? []).length, graph.cities.length);
     assert.equal((html.match(/class="map-road-outline"/g) ?? []).length, graph.roads.length);
     assert.doesNotMatch(html, /town-drawing|map-initials|settlements\.webp/);
@@ -67,6 +74,8 @@ test('the map highlights the current city without exposing specialties, journal 
     snapshot.mapNotes = [{ roadId: [from, to].sort().join(':'), kind: 'rangers', markedAt: 1 }];
     const marked = renderToStaticMarkup(createElement(MapScreen));
     assert.match(marked, /data-note-kind="rangers"/);
+    assert.equal((marked.match(/class="note-figure"/g) ?? []).length, 5);
+    assert.doesNotMatch(marked, /note-instructions|>Remove<|>Cancel</);
     assert.match(marked, /marked Day 2/);
     assert.match(marked, /opacity:0.61/);
     assert.doesNotMatch(marked, /Check passage|Closure reported/); // No automatic disclosure.
@@ -174,4 +183,18 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.match(escort,/Agree &amp; travel/);
     assert.doesNotMatch(escort,/estimated risk|ambush risk|\d+%\s*→/i);
   }finally{await vite.close();}
+});
+
+test('each personal note has its own transparent WebP miniature', async () => {
+  const figures = [];
+  for (const kind of ['raiders','rangers','washout','caravan']) {
+    const bytes = await readFile(new URL(`../public/assets/map_figures/${kind}.webp`, import.meta.url));
+    assert.ok(bytes.length > 1000);
+    assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+    // WebP extended header flags include alpha; transparent edges are required.
+    assert.equal(bytes.subarray(12,16).toString(),'VP8X');
+    assert.ok(bytes[20] & 0x10);
+    figures.push(bytes.toString('base64'));
+  }
+  assert.equal(new Set(figures).size,4);
 });

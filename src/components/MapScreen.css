@@ -94,25 +94,26 @@
   box-shadow: 0 1px 2px #233c3166;
 }
 
-/* The player's physical map tokens, visually distinct from the city pins. */
-.token-raiders { --token-color: #f4ad8e; --token-ground: #64382d; }
-.token-rangers { --token-color: #d8e4ab; --token-ground: #384d35; }
-.token-washout { --token-color: #b9d7e3; --token-ground: #36515b; }
-.token-caravan { --token-color: #f2da99; --token-ground: #695032; }
+/* Small painted resin figures sit on the actual printed atlas, without
+   the former colored square token backgrounds. All pieces share one scale. */
 .map-token {
-  display: grid; place-items: center; width: 36px; height: 36px; padding: 4px;
-  background: radial-gradient(circle at 32% 20%, #ffffff1a, transparent 65%), var(--token-ground);
-  color: var(--token-color); border: 1px solid var(--token-color); border-radius: 7px;
-  box-shadow: 1px 2px 0 #1a1510, 1px 3px 4px #000b;
+  display: grid; place-items: center; width: 54px; height: 54px; padding: 0;
+  background: transparent; border: 0; border-radius: 0;
+  box-shadow: none; appearance: none;
 }
-.map-token svg { width: 100%; height: 100%; pointer-events: none; }
+.note-figure {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  pointer-events: none; user-select: none;
+  filter: drop-shadow(1px 2px 1.5px #30271e65);
+  transition: filter .14s ease, transform .14s ease;
+}
 .road-notes {
   position: absolute; z-index: 5; transform: translate(-50%, -50%);
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 63px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; max-width: 89px;
   width: max-content; pointer-events: none;
 }
 .placed-token {
-  width: 28px; height: 28px; padding: 3px; border-radius: 5px; cursor: grab;
+  width: 43px; height: 43px; cursor: grab;
   pointer-events: auto; touch-action: none;
 }
 .placed-token:active, .palette-token:active { cursor: grabbing; }
@@ -124,25 +125,28 @@
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
 }
 .palette-token {
-  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
   background: none; border: 0; color: #3c453b;
-  padding: 5px 2px; font: 700 12px/1.15 'Alegreya', Georgia, serif;
-  cursor: grab; touch-action: none;
+  padding: 3px 2px; font: 700 12px/1.15 'Alegreya', Georgia, serif;
+  cursor: grab; touch-action: none; user-select: none;
 }
 .palette-token .map-token { pointer-events: none; }
 .palette-token:focus, .placed-token:focus { outline: none; }
-.palette-token:hover .map-token, .placed-token:hover { filter: brightness(1.15); }
-.palette-token.picked .map-token, .placed-token.picked,
-.palette-token:focus-visible .map-token, .placed-token:focus-visible {
-  border-color: #fff0bd; filter: brightness(1.16);
-  box-shadow: 0 0 0 2px #9a652a, 1px 3px 4px #000b;
+.palette-token:not(:disabled):hover .note-figure, .placed-token:not(:disabled):hover .note-figure {
+  transform: translateY(-2px);
+  filter: drop-shadow(1px 3px 2px #30271e80);
 }
-.note-instructions {
-  display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
-  min-height: 25px; gap: 5px; padding-top: 4px; color: #3e483e; font-size: 11px; text-align: center;
+.palette-token.picked .note-figure, .placed-token.picked .note-figure,
+.palette-token:focus-visible .note-figure, .placed-token:focus-visible .note-figure {
+  transform: translateY(-3px);
+  filter: drop-shadow(0 0 2px #fff6c9) drop-shadow(0 0 2px #9d6c34) drop-shadow(1px 3px 2px #30271e80);
 }
-.note-instructions button { color: #ffe0a2; background: #51402a; border: 1px solid #8e7045; padding: 3px 6px; border-radius: 3px; cursor: pointer; }
-.drag-token { position: fixed; z-index: 10000; transform: translate(-50%, -50%); pointer-events: none; width: 44px; height: 44px; }
+.drag-source .note-figure { opacity: .3; }
+.drag-token {
+  position: fixed; z-index: 10000; transform: translate(-50%, -50%);
+  pointer-events: none; width: 58px; height: 58px;
+}
+.drag-token .note-figure { filter: drop-shadow(2px 4px 2px #30271e70); }
 
 .map-footer {
   flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px;
@@ -164,8 +168,9 @@
 .escort-payment span { display: flex; align-items: center; background: #ddbf8b; border-radius: 4px; padding: 3px 5px; }
 .escort-payment img { width: 30px; height: 49px; object-fit: contain; }
 @media (max-width: 620px) {
-  .map-token { width: 32px; height: 32px; }
-  .placed-token { width: 26px; height: 26px; }
+  .map-token { width: 46px; height: 46px; }
+  .placed-token { width: 36px; height: 36px; }
+  .road-notes { max-width: 74px; }
   .map-actions .btn { font-size: 12px; padding: 8px 5px; }
 }
 
