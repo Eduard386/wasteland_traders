@@ -1,5 +1,5 @@
-import { canEnter, factionOf, FACTION_NAMES, relation, sameFaction } from '../lib/war';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { canEnter, factionOf, FACTION_NAMES, relation } from '../lib/war';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type GoodId } from '../lib/types';
 import { getRoad } from '../lib/graph';
@@ -9,6 +9,7 @@ import { deskView } from '../lib/tripPresentation';
 import { roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
 import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
+import { atlasFieldStyle, cityLabelGap } from '../lib/atlasLayout';
 import { annotationMinHeight, layoutPencilNotes, MAP_WRITE_MS } from '../lib/pencilMapNotes';
 import { AmbienceContext } from '../context/ambience';
 import RoadNoteMenu from './RoadNoteMenu';
@@ -54,8 +55,9 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   useEffect(() => {
     const pane = scrollRef.current, canvas = canvasRef.current;
     if (!pane || !canvas || currentX === undefined || currentY === undefined) return;
-    pane.scrollTo({ left: currentX * canvas.clientWidth - pane.clientWidth / 2,
-      top: currentY * canvas.clientHeight - pane.clientHeight / 2 });
+    const sheet = canvas.parentElement;
+    pane.scrollTo({ left: (sheet?.offsetLeft ?? 0) + canvas.offsetLeft + currentX * canvas.clientWidth - pane.clientWidth / 2,
+      top: (sheet?.offsetTop ?? 0) + canvas.offsetTop + currentY * canvas.clientHeight - pane.clientHeight / 2 });
   }, [currentX, currentY]);
 
   const drawings: RoadDrawing[] = useMemo(()=>world.roads.flatMap(road => {
@@ -146,18 +148,27 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     setSelectedCity(id === player.cityId ? null : id);
   };
 
+  const minFieldHeight = Math.max(world.war ? 590 : 490, annotationMinHeight(mapNotes.length + erasing.length));
   return (
     <div className="map-screen">
       <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map" onScroll={closeMenu}>
-        <div ref={canvasRef} className="world-map" style={{minHeight:Math.max(world.war?680:490,annotationMinHeight(mapNotes.length + erasing.length))}}
+        <div className="atlas-sheet" style={atlasFieldStyle(minFieldHeight) as CSSProperties}>
+        <div ref={canvasRef} className="world-map"
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
           <svg ref={roadsRef} className={`map-roads${traveling?' travelling':''}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
+            <defs>
+              <mask id="atlas-town-gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+                <rect width="1000" height="1000" fill="white"/>
+                {world.cities.map(city => {
+                  const gap = cityLabelGap(city);
+                  return <rect key={city.id} x={gap.x*1000} y={gap.y*1000} width={gap.width*1000} height={gap.height*1000} fill="black"/>;
+                })}
+              </mask>
+            </defs>
             {drawings.map(({road, id, points, label}) => {
-              const isNear = road.from === player.cityId || road.to === player.cityId;
               const path = roadPath(points);
               return <g key={id} className={`road-group${menu?.roadId===id?' menu-open':''}`}>
-                <path d={path} className="map-road-outline" vectorEffect="non-scaling-stroke" aria-hidden="true" />
-                <path d={path} className={`map-road ${isNear ? 'nearby' : ''} ${route === road ? 'selected' : ''}${!sameFaction(world,road.from,road.to)?' frontier':''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
+                <path d={path} className={`road-highlight${route === road ? ' selected' : ''}`} mask="url(#atlas-town-gaps)" vectorEffect="non-scaling-stroke" aria-hidden="true" />
                 <path d={path} className="road-hit" vectorEffect="non-scaling-stroke" data-road-id={id}
                   tabIndex={traveling ? -1 : 0} role="button" aria-label={`Mark road ${label}`} aria-haspopup="dialog" aria-expanded={menu?.roadId===id}
                   onClick={e=>openMenu(id,e.clientX,e.clientY)}
@@ -188,7 +199,6 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
                 aria-label={city.name + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '') + (faction ? `, ${FACTION_NAMES[faction]}, ${standing}` : '')}
                 aria-current={isHere ? 'location' : undefined}
                 aria-pressed={isSelected}>
-                <span className="map-marker" aria-hidden="true" />
                 <span className="map-city-label">{city.name}</span>
                 {isHere && <span className="map-here" aria-hidden="true">
                   <span className="map-here-label">I'm here</span>
@@ -201,6 +211,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           })}
           <PencilNotes writing={writing} notes={pencilNotes.filter(pencil=>!isErasing(pencil.note))} erasing={pencilNotes.filter(pencil=>isErasing(pencil.note))} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
           {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={completeTravel} />}
+        </div>
         </div>
       </div>
       <section className="map-footer">

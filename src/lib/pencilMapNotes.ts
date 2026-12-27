@@ -1,6 +1,7 @@
 import { MAP_NOTE_KINDS, type MapNote, type MapNoteKind } from './mapNotes.ts';
 import { portraitPoint, segmentDistance, type Point, type RoadDrawing } from './mapGeometry.ts';
 import type { City } from './types.ts';
+import { cityLabelGap } from './atlasLayout.ts';
 
 export const NOTE_LABELS: Record<MapNoteKind, string> = {
   raiders: 'Danger!', rangers: 'Rangers', washout: 'Blocked road', caravan: 'Caravan',
@@ -50,7 +51,7 @@ function labelStart(rect: Rect,target: Point): Point {
 
 function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cities: readonly City[], width: number, height: number, fontSize: number): PencilNote[] | null {
   const obstacles: Rect[]=cities.map(city=>{
-    const p=xy(portraitPoint(city),width,height),w=Math.max(116,city.name.length*9+12);
+    const p=xy(portraitPoint(city),width,height),w=Math.max(116,city.name.length*9+12,Math.min(cityLabelGap(city).width*width,city.name.length*11+12));
     // Leave space above every town for the moving "I'm here" handwriting.
     // Keeping these reserves static prevents existing road notes shifting
     // when the player travels to another settlement.

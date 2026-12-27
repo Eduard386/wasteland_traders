@@ -29,8 +29,11 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.doesNotMatch(html, /note-instructions|Choose a road for|Drag or select|>Remove<|>Cancel</);
     assert.match(html, /class="road-hit"[^>]*role="button" aria-label="Mark road/);
     assert.equal((html.match(/aria-haspopup="dialog"/g)??[]).length,graph.roads.length);
-    assert.equal((html.match(/class="map-marker"/g) ?? []).length, graph.cities.length);
-    assert.equal((html.match(/class="map-road-outline"/g) ?? []).length, graph.roads.length);
+    assert.equal((html.match(/class="map-city-label"/g) ?? []).length, graph.cities.length);
+    assert.doesNotMatch(html,/map-marker|map-road-outline|class="map-road /);
+    assert.match(html,/class="atlas-sheet"/);
+    assert.equal((html.match(/class="road-highlight(?: selected)?"/g) ?? []).length, graph.roads.length);
+    assert.equal((html.match(/class="road-highlight selected"/g) ?? []).length, 1);
     assert.doesNotMatch(html, /town-drawing|map-initials|settlements\.webp/);
     assert.doesNotMatch(html, /data-note-road=|Return to City|map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
     for (const city of graph.cities) {
@@ -201,7 +204,11 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   assert.match(mapCss,/\.map-city-label \{[^}]*font: 600[^}]*'Caveat'/);
   assert.match(mapCss,/\.map-here \{[^}]*font: 900[^}]*'Caveat'/);
   assert.match(mapCss,/\.map-here-arrow \{[^}]*stroke-width: 2\.8/);
-  assert.doesNotMatch(mapCss,/\.map-city\.current[^\{]*\.map-marker/);
+  assert.doesNotMatch(mapCss,/map-marker|map-road-outline/);
+  assert.match(mapCss,/\.road-highlight \{[^}]*opacity: 0/);
+  assert.match(mapCss,/atlas-desktop\.webp/);
+  assert.match(mapCss,/atlas-phone\.webp/);
+  assert.match(mapCss,/\.map-city\[data-relation="hostile"\] \.map-city-label \{ color: #942c24/);
   assert.doesNotMatch(journalCss,/Alegreya/);
 });
 
@@ -252,7 +259,8 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     world.cityStates[cityId].stock.water=20;
     Object.assign(snapshot,{world,player:{...player,cityId:'metal_hill',inv:{food:8},reputation:{north:30,south:0}},selectedCityId:cityId});
     const neutral=renderToStaticMarkup(createElement(App));
-    assert.equal((neutral.match(/class="map-marker"/g)??[]).length,12);
+    assert.equal((neutral.match(/class="map-city-label"/g)??[]).length,12);
+    assert.doesNotMatch(neutral,/map-marker|map-road-outline/);
     assert.match(neutral,/data-faction="north" data-relation="trusted"/);
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
     assert.doesNotMatch(neutral,/aria-label="Faction territories and relations"|faction-legend|map-route-info|Select a settlement to inspect its route/);
@@ -267,6 +275,11 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(hostile,/class="btn travel-btn" disabled/);
     assert.equal((hostile.match(/>Accept delivery<\/button>/g)??[]).length,1);
     assert.doesNotMatch(hostile,/Food ×3 needed. Payment: Water ×5/);
+    // Conquest changes only the town's live ink, not the baked road plate.
+    snapshot.world={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};
+    const captured=renderToStaticMarkup(createElement(App));
+    assert.match(captured,/data-faction="north" data-relation="trusted"[^>]*aria-label="Wells, direct road, Northern Union, trusted"/);
+    assert.doesNotMatch(captured,/map-marker|map-road-outline|road-highlight frontier/);
     snapshot.world={...world,war:{...world.war,winner:'north',owners:Object.fromEntries(world.cities.map(c=>[c.id,'north']))}};
     const won=renderToStaticMarkup(createElement(App));
     assert.match(won,/Northern Union prevails/);

@@ -36,8 +36,13 @@ The game has no server and makes no network requests for simulation data.
   retains its deterministic individual tilt; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
   `mapGeometry` and `JourneyMarker` handle marking and travel. Twelve towns
   occupy an irregular north/south layout on the narrow vertical atlas; handwritten
-  town names and marker colors convey ownership and hostility without a faction
-  summary. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
+  town names alone convey ownership and hostility through their ink color (no
+  settlement circles or faction legend). The desktop and phone atlas images
+  are preprinted from the exact road geometry using `node scripts/bake-atlas.mjs`
+  (Node 24, Inkscape and ImageMagick 7); the source is the weathered blank
+  `road-atlas.webp` sheet. `atlasLayout.ts` aligns the clickable field and
+  label gaps with both images, and the manifest regression test detects stale
+  plates. Only hover/selection highlights, names, animation and notes are live. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
   road-note layout reserves this space above each town. Travel duration is
   shown only on the Travel button, with actionable warnings when necessary. `ContractDesk` handles delivery slips on today’s
   notebook page; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
