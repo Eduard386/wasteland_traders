@@ -36,7 +36,7 @@ const surveyed: Record<string, [number,number][]> = {
 export function roadPoints(from: Point, to: Point, road: Road): Point[] {
   const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy);
   if(!length)return [from,to];
-  const direct=surveyed[road.from+':'+road.to],reverse=surveyed[road.to+':'+road.from];
+  const direct=surveyed[`${road.from}:${road.to}`],reverse=surveyed[`${road.to}:${road.from}`];
   const controls=direct??(reverse?[...reverse].reverse():[
     [from.x+dx*.34-dy*.07,from.y+dy*.34+dx*.07],
     [from.x+dx*.68+dy*.04,from.y+dy*.68-dx*.04],

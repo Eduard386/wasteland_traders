@@ -74,7 +74,7 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
     const [a,b]=segment;
     for(let x=Math.floor(Math.min(a.x,b.x)/cellSize);x<=Math.floor(Math.max(a.x,b.x)/cellSize);x++)
       for(let y=Math.floor(Math.min(a.y,b.y)/cellSize);y<=Math.floor(Math.max(a.y,b.y)/cellSize);y++){
-        const key=x+':'+y;
+        const key=`${x}:${y}`;
         const existing=cells.get(key);
         if(existing)existing.push(segment);else cells.set(key,[segment]);
       }
@@ -82,7 +82,7 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
   const overlapsRoad=(rect:Rect)=>{
     for(let x=Math.floor(rect.x/cellSize);x<=Math.floor((rect.x+rect.w)/cellSize);x++)
       for(let y=Math.floor(rect.y/cellSize);y<=Math.floor((rect.y+rect.h)/cellSize);y++)
-        if(cells.get(x+':'+y)?.some(([a,b])=>lineHitsRect(a,b,rect)))return true;
+        if(cells.get(`${x}:${y}`)?.some(([a,b])=>lineHitsRect(a,b,rect)))return true;
     return false;
   };
   const result: PencilNote[]=[];
