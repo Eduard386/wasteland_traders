@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
@@ -207,4 +208,34 @@ test('an accepted request has one checkbox in every city; only the destination p
     const reloaded=render(delivered.world,JSON.parse(JSON.stringify(delivered.player)),{1:Date.now()});
     assert.match(reloaded,/<span class="delivery-payment">Payment received\.<\/span>/);
   }finally{await vite.close();}
+});
+
+test('photographic journal keeps a transparent physical frame and rotates the entire interactive notebook',async()=>{
+  const asset=await readFile(new URL('../public/assets/desk/field-notebook.webp',import.meta.url));
+  assert.equal(asset.subarray(0,4).toString(),'RIFF');
+  assert.equal(asset.subarray(8,12).toString(),'WEBP');
+  assert.equal(asset.subarray(12,16).toString(),'VP8X');
+  assert.ok(asset[20]&0x10,'notebook silhouette must have alpha');
+  const css=await readFile(new URL('../src/components/FieldDesk.css',import.meta.url),'utf8');
+  const app=await readFile(new URL('../src/App.css',import.meta.url),'utf8');
+  assert.match(css,/\.field-desk \{[^}]*--notebook-tilt: -3deg;[^}]*border-image: url\('\/assets\/desk\/field-notebook\.webp'\) 75 100 135 115 fill stretch;[^}]*transform: rotate\(var\(--notebook-tilt\)\)/);
+  assert.match(css,/@media \(max-width: 620px\) \{\s*\.field-desk \{ --notebook-tilt: -1deg/);
+  assert.match(css,/\.field-entries \{[^}]*overflow-y: auto/);
+  assert.doesNotMatch(css,/notebook-paper\.webp|\.journal-layout::after/);
+  assert.match(app,/left: max\(16px, 2\.1%, 2\.3dvh\)/);
+  assert.match(app,/right: calc\(100% - var\(--journal-area\) \+ max\(16px, 1\.5%, 2\.3dvh\)\)/);
+  // The rotated bounding rectangle stays in the available blank left region
+  // for representative desktop and tablet aspect ratios.
+  const angle=3*Math.PI/180;
+  for(const [width,height] of [[1920,1080],[1366,768],[1024,1000],[980,1300],[768,1024],[621,500]]){
+    const deskWidth=width>980?Math.min(width*.64,width-340):width;
+    const deskHeight=width>980?height:Math.max(700,height);
+    const left=Math.max(16,deskWidth*.021,height*.023);
+    const right=deskWidth*.43-Math.max(16,deskWidth*.015,height*.023);
+    const bookWidth=right-left,bookHeight=deskHeight*.8;
+    const rotatedWidth=bookWidth*Math.cos(angle)+bookHeight*Math.sin(angle);
+    const center=(left+right)/2;
+    assert.ok(center-rotatedWidth/2>=0,'left edge must not clip at '+width+'x'+height);
+    assert.ok(center+rotatedWidth/2<=deskWidth*.43,'must not cover live map at '+width+'x'+height);
+  }
 });

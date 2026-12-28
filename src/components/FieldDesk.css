@@ -1,55 +1,45 @@
-/* A used bound notebook: rubbed leather, uneven page edges and lightly
-   worn paper. The paper footer remains visible while notes scroll. */
+/* Photographic notebook, sliced into nine regions so the canvas spine,
+   layered page edges and bent corners keep their proportions at every size.
+   The same transform rotates the physical object and its live controls. */
 .field-desk {
+  --notebook-tilt: -3deg;
+  --book-scale: clamp(.25px, .025vw, .50px);
   min-width: 0; min-height: 0; display: flex; flex-direction: column;
-  padding: 4px 6px 6px 4px;
-  border-radius: 7px 11px 8px 5px / 10px 6px 13px 5px;
-  background:
-    radial-gradient(ellipse at 3% 0%, #c2a07b 0, #a57b51ad 4%, transparent 16%),
-    radial-gradient(ellipse at 100% 96%, #a88159d9 0, transparent 18%),
-    repeating-linear-gradient(106deg, #d6ad781a 0 1px, transparent 1px 5px),
-    linear-gradient(100deg, #583a28, #815a3c 75%, #432b20);
-  box-shadow: 2px 5px 5px #40261185, 6px 10px 17px #3b28165c, inset 1px 1px 2px #af8a5e, inset -2px -1px 2px #2d1b12;
-  color: #352e27; color-scheme: light; text-shadow: none;
+  border: solid transparent;
+  border-width: calc(75 * var(--book-scale)) calc(100 * var(--book-scale))
+    calc(135 * var(--book-scale)) calc(115 * var(--book-scale));
+  border-image: url('/assets/desk/field-notebook.webp') 75 100 135 115 fill stretch;
+  transform: rotate(var(--notebook-tilt));
+  transform-origin: center;
+  filter: drop-shadow(1px 2px 1px #30251983) drop-shadow(3px 6px 5px #241b156b);
+  color: #38332e; color-scheme: light; text-shadow: none;
 }
 .field-desk .journal-layout {
-  flex: 1; border: 1px solid #b9a67f;
-  border-radius: 4px 7px 12px 3px / 7px 4px 7px 4px;
-  box-shadow: 1px 2px 0 #cbb998, 2px 3px 0 #a68d6d, 3px 4px 0 #c7b695, 4px 5px 0 #8c775c, 0 4px 9px #0004;
+  flex: 1;
   overflow: hidden;
 }
 .journal-layout {
   --line: 27px;
-  --margin: clamp(18px, 2vw, 32px);
-  --sheet-left: calc(var(--margin) + 10px);
-  --sheet-right: clamp(12px, 1.4vw, 21px);
+  --margin: clamp(12px, 1.1vw, 21px);
+  --sheet-left: calc(var(--margin) + 8px);
+  --sheet-right: clamp(7px, .75vw, 14px);
   position: relative; display: flex; flex-direction: column;
   box-sizing: border-box; height: 100%; min-height: 0;
-  background:
-    linear-gradient(90deg, #7960433b 0, transparent 15px, transparent 95%, #806a4530 100%),
-    url('/assets/desk/notebook-paper.webp') center / 100% 100% no-repeat,
-    #f3e5c5;
-}
-.journal-layout::after {
-  content: ''; position: absolute; pointer-events: none; z-index: 2;
-  right: 0; bottom: 0; width: 14px; height: 16px;
-  background: linear-gradient(135deg, transparent 0 45%, #c7ad80 49%, #ede1c3 54%, #d2c09c 82%, #9b835f 100%);
-  clip-path: polygon(0 100%, 100% 0, 100% 100%);
-  filter: drop-shadow(-1px -1px 1px #6b543b65);
+  background: transparent;
 }
 .journal-navigation button:hover { color: #2c221a; background: #a2773e16; }
 .journal-navigation button:focus-visible { outline: 2px solid #84633c; outline-offset: -3px; }
 .field-entries {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-color: #a58c62 #efdfba;
+  scrollbar-width: thin; scrollbar-color: #a29988 transparent;
 }
 .field-entries:focus-visible { outline: 2px solid #b8a071; outline-offset: -2px; }
 .journal-sheet {
   box-sizing: border-box; min-height: 100%;
-  padding: var(--line) var(--sheet-right) var(--line) var(--sheet-left);
+  padding: 0 var(--sheet-right) var(--line) var(--sheet-left);
   background:
-    linear-gradient(90deg, transparent calc(var(--margin) - 1px), #ad634d80 calc(var(--margin) - 1px), #ad634d80 var(--margin), transparent var(--margin)),
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), #8b9aa65c calc(var(--line) - 1px), #8b9aa65c var(--line));
+    linear-gradient(90deg, transparent calc(var(--margin) - 1px), #a6696060 calc(var(--margin) - 1px), #a6696060 var(--margin), transparent var(--margin)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), #788c9e44 calc(var(--line) - 1px), #788c9e44 var(--line));
   font: 24px/var(--line) 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
   font-synthesis: weight;
   overflow-wrap: anywhere;
@@ -93,7 +83,7 @@
 .journal-navigation {
   flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   min-height: 49px; padding: 3px 8px; align-items: center;
-  border-top: 1px solid #8b9aa65c;
+  border-top: 1px solid #788c9e44;
 }
 .journal-navigation button {
   padding: 7px 10px; min-height: 40px; color: #693d2e; background: transparent;
@@ -120,12 +110,15 @@
 .journal-navigation .sound-btn[aria-pressed="true"] { color: #435b35; }
 .journal-back, .journal-next { grid-row: 1; }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
-  .field-desk { padding: 4px 6px 6px 4px; }
-  .journal-layout { --margin: 23px; --line: 25px; }
+  .journal-layout { --margin: 13px; --line: 25px; }
   .journal-sheet { padding-top: 0; font-size: 22px; }
   .journal-day .journal-day-heading { font-size: 27px; margin-bottom: 0; }
   .journal-landmark { font-size: 21px; }
   .journal-navigation { min-height: 43px; padding-block: 0; }
+}
+
+@media (max-width: 620px) {
+  .field-desk { --notebook-tilt: -1deg; --book-scale: .25px; }
 }
 
 /* Contracts are entries on the very same lined paper, never separate cards. */

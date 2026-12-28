@@ -49,7 +49,10 @@ body {
 .map-pane { height: 100%; }
 .planning-desk > .field-desk {
   position: absolute; z-index: 10;
-  left: 2.1%; width: calc(var(--journal-area) - 3.6%);
+  /* A -3deg rotation adds about 2.1vh horizontally to either edge.
+     Reserve that space inside the atlas' left, deliberately blank area. */
+  left: max(16px, 2.1%, 2.3dvh);
+  right: calc(100% - var(--journal-area) + max(16px, 1.5%, 2.3dvh));
   top: 10%; bottom: 10%;
 }
 .barter-pane {
@@ -74,7 +77,7 @@ body {
   .game-desk { display: flex; flex-direction: column; }
   .planning-desk { display: flex; flex-direction: column; --journal-area: 0%; }
   .planning-desk > .field-desk {
-    order: -1; position: relative; left: auto; top: auto; bottom: auto;
+    order: -1; position: relative; left: auto; right: auto; top: auto; bottom: auto;
     width: auto; height: clamp(290px, 42dvh, 390px); margin: 16px 16px 6px;
   }
   .map-pane { height: max(690px, 94dvh); }

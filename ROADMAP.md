@@ -9,13 +9,13 @@ The goal is a single, credible top-down physical tabletop, not three adjacent
 web panels. Keep the current atlas, notebook and barter mechanics; polish their
 presentation without adding screens or changing the economy.
 
-1. **P0 — Realistic notebook.** Replace the flat paper texture and CSS-style
-   cover with a photographed or generated, worn everyday notebook: cloth
-   cover, visible binding and page edges, small creases and realistic stains.
-   Avoid the ancient parchment look. Rotate the entire interactive notebook
-   about 3 degrees counterclockwise, including handwriting, ruled lines, checkboxes,
-   radio controls and page navigation. Check clipping, scrolling, readability and
-   hit targets; reduce the tilt on narrow layouts if needed.
+1. **P0 — Realistic notebook (implemented).** A photorealistic, worn clothbound
+   notebook with visible binding, page edges, creases and stains replaces
+   the old CSS-style cover. Its nine-slice photographic asset keeps corners
+   and edges proportional. The entire interactive object rotates 3 degrees
+   counterclockwise (1 degree on phones), including handwriting, ruled lines,
+   checkboxes, radio controls and page navigation. Space for the rotation is
+   reserved within the atlas' blank margin; scrolling remains internal.
 2. **P0 — Twelve settlement-specific table surfaces.** Give each settlement a
    distinct realistic, directly overhead trading surface suited to its character.
    Examples: Benton's oily metal workbench, Cottonwood's faded rough boards,

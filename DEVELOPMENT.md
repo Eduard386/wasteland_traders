@@ -55,7 +55,13 @@ The game has no server and makes no network requests for simulation data.
   are player-authored, with collision-aware label placement on a fixed-size atlas. Dense handwriting scales down rather than creating a scrolling sheet. Barter cards fit both pane dimensions; only the notebook scrolls internally. Click a road
   to add or erase one of the four note types. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
-  immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes.
+  immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes. The journal is a real-looking
+  clothbound notebook asset (`desk/field-notebook.webp`, transparent 992×1586),
+  rendered with nine-slice CSS border-image (75/100/135/115 source pixels) so
+  the spine, layered paper edges and corners remain proportional. The layout
+  and dynamic lines, handwriting and controls are inside the same rotated
+  outer object (-3° desktop, -1° phone). Reserved space accounts for the
+  rotation; the journal still scrolls independently.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useWritingSound` follows the actual typed letters and punctuation pauses.
   Road encounters use separately AI-generated dry English dialogue and gunshot Foley, mixed into two prerecorded scenes. The encounter channel is independent of ordinary UI effects. Contract acceptance and delivery play separate AI-recorded English dialogue after the successful store action; departure and committed arrival (including returning to the origin) play recorded engine ignition/shutdown on a separate channel.
