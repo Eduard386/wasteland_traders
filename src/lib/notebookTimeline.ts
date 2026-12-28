@@ -1,5 +1,6 @@
 // The clock controls presentation only, never day progression or world RNG.
 import type { NotebookItem } from './notebook.ts';
+import { newsSpeechDuration } from './newsSpeech.ts';
 
 export const NEWS_INTERVAL_MS = 10_000;
 export const LETTER_MS = 36;
@@ -10,6 +11,7 @@ export type ScheduledNote = NotebookItem & {
   startsAt: number;
   endsAt: number;
   lettersAt: number[];
+  speechAt?: number;
 }
 
 // Use one handwriting clock for ordinary notes and immediate annotations.
@@ -30,8 +32,10 @@ export function notebookTimeline(items: readonly NotebookItem[], receivedAt: num
   return items.map(item => {
     // Previously accepted contracts do not consume time or pencil strokes.
     if(item.kind==='delivery'&&item.prewritten)return {...item,startsAt:-Infinity,endsAt:-Infinity,lettersAt:[]};
-    const scheduled = scheduleNotebookNote(item, startsAt);
-    startsAt = Math.max(startsAt + NEWS_INTERVAL_MS, scheduled.endsAt);
+    const speech = item.kind==='text' ? item.speech : undefined;
+    const writingAt = speech ? startsAt + Math.round(newsSpeechDuration(speech)*1000) + 2000 : startsAt;
+    const scheduled = {...scheduleNotebookNote(item, writingAt), ...(speech ? {speechAt:startsAt} : {})};
+    startsAt = Math.max(writingAt + NEWS_INTERVAL_MS, scheduled.endsAt);
     return scheduled;
   });
 }

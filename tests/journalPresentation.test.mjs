@@ -35,14 +35,14 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
     assert.match(html, /<p class="journal-landmark">Sheltered farms and a canyon clinic, both dependent on fuel<\/p>/);
     assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol|Benton|Cottonwood|Travel log/);
-    assert.match(html, /aria-label="Back"><span aria-hidden="true">←<\/span>/);
+    assert.match(html, /aria-label="Back"><span aria-hidden="true">↑<\/span>/);
     assert.doesNotMatch(html, /aria-label="Next"/);
     assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
     assert.match(middle,/Day 2\. <strong>Cottonwood<\/strong>\./);
     assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs; pumps need spare parts<\/p>/);
     assert.match(middle,/aria-label="Back"/);
-    assert.match(middle,/aria-label="Next"><span aria-hidden="true">→<\/span>/);
+    assert.match(middle,/aria-label="Next"><span aria-hidden="true">↓<\/span>/);
     assert.doesNotMatch(middle,/Fairview|Benton|Cottonwood has ample Water/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
     assert.match(oldest,/Day 1\. <strong>Benton<\/strong>\./);
@@ -218,7 +218,7 @@ test('photographic journal keeps a transparent physical frame and rotates the en
   assert.ok(asset[20]&0x10,'notebook silhouette must have alpha');
   const css=await readFile(new URL('../src/components/FieldDesk.css',import.meta.url),'utf8');
   const app=await readFile(new URL('../src/App.css',import.meta.url),'utf8');
-  assert.match(css,/\.field-desk \{[^}]*--notebook-tilt: -3deg;[^}]*border-image: url\('\/assets\/desk\/field-notebook\.webp'\) 75 100 135 115 fill stretch;[^}]*transform: rotate\(var\(--notebook-tilt\)\)/);
+  assert.match(css,/\.field-desk \{[^}]*--notebook-tilt: -3deg;[^}]*border-image: url\('\/assets\/desk\/field-notebook\.webp'\) 115 33 80 33 fill stretch;[^}]*transform: rotate\(var\(--notebook-tilt\)\)/);
   assert.match(css,/@media \(max-width: 620px\) \{\s*\.field-desk \{ --notebook-tilt: -1deg/);
   assert.match(css,/\.field-entries \{[^}]*overflow-y: auto/);
   assert.doesNotMatch(css,/notebook-paper\.webp|\.journal-layout::after/);
@@ -231,11 +231,11 @@ test('photographic journal keeps a transparent physical frame and rotates the en
     const deskWidth=width>980?Math.min(width*.64,width-340):width;
     const deskHeight=width>980?height:Math.max(700,height);
     const left=Math.max(16,deskWidth*.021,height*.023);
-    const right=deskWidth*.43-Math.max(16,deskWidth*.015,height*.023);
+    const right=deskWidth*.48-Math.max(16,deskWidth*.015,height*.023);
     const bookWidth=right-left,bookHeight=deskHeight*.8;
     const rotatedWidth=bookWidth*Math.cos(angle)+bookHeight*Math.sin(angle);
     const center=(left+right)/2;
     assert.ok(center-rotatedWidth/2>=0,'left edge must not clip at '+width+'x'+height);
-    assert.ok(center+rotatedWidth/2<=deskWidth*.43,'must not cover live map at '+width+'x'+height);
+    assert.ok(center+rotatedWidth/2<=deskWidth*.48,'must not cover live map at '+width+'x'+height);
   }
 });

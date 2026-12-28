@@ -109,3 +109,18 @@ test('writing sound follows actual letter strokes, remains silent at punctuation
   assert.equal(isNotebookWriting(queue, queue[1].startsAt), false);
   assert.equal(isNotebookWriting(notebookTimeline([text], -Infinity), 0), false);
 });
+
+test('voice precedes the first letter by exactly two seconds, and radio remains standalone', async()=>{
+  const {newsSpeech,newsSpeechDuration}=await import('../src/lib/newsSpeech.ts');
+  const {NEWS_SPEECH_BANK}=await import('../src/lib/newsSpeechBank.ts');
+  const report={id:'shortage',day:4,kind:'market',cityId:'rust_town',good:'food',condition:'scarce'};
+  const speech=newsSpeech(report);
+  assert.ok(speech);
+  assert.deepEqual(speech.parts,['heard','city-rust_town','good-food','scarce']);
+  for(const voice of ['male','female'])assert.ok(speech.parts.every(part=>NEWS_SPEECH_BANK[voice][part][1]>0));
+  const q=notebookTimeline([{...text,speech},radio],0);
+  assert.equal(q[0].speechAt,NEWS_INTERVAL_MS);
+  assert.equal(q[0].startsAt,q[0].speechAt+Math.round(newsSpeechDuration(speech)*1000)+2000);
+  assert.equal(revealedNotes(q,q[0].startsAt-1).length,0);
+  assert.equal(q[1].speechAt,undefined);
+});

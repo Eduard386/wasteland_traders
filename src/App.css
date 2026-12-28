@@ -36,10 +36,11 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 64fr) minmax(340px, 36fr);
   width: 100%; height: 100dvh; overflow: hidden;
+  position: relative; isolation: isolate;
   background: #513521 url('/assets/desk/wood.webp') center / cover;
 }
 .planning-desk {
-  --journal-area: 43%;
+  --journal-area: 48%;
   position: relative; min-width: 0; min-height: 0;
 }
 .game-scene {
@@ -117,3 +118,11 @@ body {
 @media (max-width: 768px) {
   .btn { padding: 10px 20px; font-size: 14px; }
 }
+
+/* A single physical surface behind every interactive object. */
+.table-surfaces { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.table-surface { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.25s ease; }
+.table-surface.active { opacity: 1; z-index: 1; }
+.table-light { position: absolute; z-index: 2; inset: 0; background: radial-gradient(ellipse at 37% 25%, #f9dfb714, transparent 67%), linear-gradient(120deg, transparent 60%, #231c182a); animation: desk-light-drift 22s ease-in-out infinite alternate; }
+@keyframes desk-light-drift { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .table-light { animation: none; } .table-surface { transition: none; } }

@@ -4,13 +4,14 @@ import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
 import { FACTION_NAMES } from './war.ts';
 import { syncDailyDeliveries } from './journal.ts';
+import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 function isRoadThreat(report: RadioReport): boolean {
   return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
 }
 export type NotebookItem = {
   key: string;
   text: string;
-} & ({kind: 'text'|'radio'} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true});
+} & ({kind: 'text'|'radio';speech?:NewsSpeech} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true});
 
 export function deliveryText(world: World, offer: ContractOffer): string {
   return [
@@ -59,6 +60,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       key: `report:${report.id}`,
       kind: isRoadThreat(report) || report.kind === 'freight_loss' ? 'radio' : 'text',
       text: entry.localObservation ? entry.detail : journalReportText(world, report, entry.day),
+      ...(!isRoadThreat(report) && report.kind!=='freight_loss' && !(entry.localObservation && report.kind==='breakdown' && entry.detail.includes('Replacement parts are installed')) ? {speech:newsSpeech(report)} : {}),
     });
   });
   // Stable partition: carried contracts precede fresh reception without

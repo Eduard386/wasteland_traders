@@ -42,13 +42,14 @@ These numbers are tuning parameters, not displayed in the game.
    later on the original dated archive page, never on the current page.
    Superseded starts are not caught up. First-hand city crisis observations
    contain actual treatment/repair/containment details at reception.
-4. Each observation day has a flat chronological list within two channels:
+4. Each observation day has a flat list of entries in seeded random reception order:
    captures, road warnings, raids on freight, patrols and washout/reopening reports
-   arrive as playable radio recordings before ordinary written news. There
+   arrive as playable radio recordings with a short arrival squelch. There
    are no headings by city or road. Ordinary reports are written letter by
-   letter, with graphite sound that pauses at punctuation. The first note starts ten real seconds
-   after arrival/rest; subsequent notes start at least ten seconds apart
-   and never interrupt unfinished writing. The audio tracks are on-demand
+   letter, with graphite sound that pauses at punctuation. Ordinary reports are
+   voiced by one of two traders before the handwritten entry starts two seconds later.
+   Reception starts ten real seconds after arrival/rest; the queue does not
+   interrupt unfinished writing or narration. The audio tracks are on-demand
    AI-recorded English speech from an offline voice bank with receiver noise and squelch. No text or
    duplicate date caption accompanies the tracks: the original date of a late
    report is spoken in the audio itself. An intentional click can play a track

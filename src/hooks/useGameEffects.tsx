@@ -15,15 +15,16 @@ export function useGameEffects(enabled: boolean) {
   const contractDelivered = useRef<HTMLAudioElement>(null);
   const engineStart = useRef<HTMLAudioElement>(null);
   const engineStop = useRef<HTMLAudioElement>(null);
+  const radioArrival = useRef<HTMLAudioElement>(null);
   const effects = useMemo(() => ({ 'page-turn': pageTurn, 'item-select': itemSelect, 'trade-success': tradeSuccess,
-    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'engine-start': engineStart, 'engine-stop': engineStop }), []);
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival }), []);
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   // Map Foley and ordinary UI sounds use independent channels: making an
   // offer must not cut short a two-second erasure. Encounter dialogue has
   // its own channel so a quick barter or page turn cannot interrupt it.
   const activeEffects = useRef(new Map<string, AudioBufferSourceNode>());
-  const channel = (effect: GameEffect) => effect.startsWith('map-') ? effect : effect.startsWith('ambush-') ? 'encounter' : effect.startsWith('contract-') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
+  const channel = (effect: GameEffect) => effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : effect.startsWith('contract-') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
   const prepareEffects = useCallback(() => {
     // Unlock on the first user gesture. Decode once, before journal clicks;
     // don't wait for an asynchronous decode in the page-turn handler.
@@ -63,7 +64,7 @@ export function useGameEffects(enabled: boolean) {
     for (const [key, ref] of Object.entries(effects)) {
       if (channel(key as GameEffect) === effectChannel) ref.current?.pause();
     }
-    const volume = effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : effect.startsWith('engine-') ? .75 : 1;
+    const volume = effect === 'radio-arrival' ? .45 : effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : effect.startsWith('engine-') ? .75 : 1;
     const context = effectContext.current;
     const buffer = effectBuffers.current.get(effect);
     if (context?.state === 'running' && buffer) {
@@ -103,6 +104,7 @@ export function useGameEffects(enabled: boolean) {
         contractDelivered.current?.pause();
         engineStart.current?.pause();
         engineStop.current?.pause();
+        radioArrival.current?.pause();
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
@@ -126,6 +128,7 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={contractAccepted} src={getAssetPath('contracts/accepted.mp3')} preload="auto" />
     <audio ref={contractDelivered} src={getAssetPath('contracts/delivered.mp3')} preload="auto" />
     <audio ref={engineStart} src={getAssetPath('travel/engine-start.mp3')} preload="auto" />
+    <audio ref={radioArrival} src={getAssetPath('notebook/radio-arrival.mp3')} preload="auto" />
     <audio ref={engineStop} src={getAssetPath('travel/engine-stop.mp3')} preload="auto" />
   </>;
   return { prepareEffects, stopEffects, playEffect, audioElements };

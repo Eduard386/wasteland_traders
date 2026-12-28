@@ -4,7 +4,7 @@ import {createWorldGraph,getRoad} from '../src/lib/graph.ts';
 import {newGame,canTrade,rest} from '../src/lib/playerRules.ts';
 import {advanceWorld} from '../src/lib/worldEvents.ts';
 import {advanceWar,initialWar,ownsCount,FACTIONS,relation,canEnter,isExiled,sameFaction,readiness} from '../src/lib/war.ts';
-import {acceptContract,deliverContract,settleContracts,refreshContracts,availableContracts,canDeliver} from '../src/lib/contracts.ts';
+import {acceptContract,deliverContract,settleContracts,refreshContracts,availableContracts,canDeliver,deliveryReach,postedContracts} from '../src/lib/contracts.ts';
 import {GOOD_IDS, ECONOMIES} from '../src/lib/markets.ts';
 import {advanceFreight} from '../src/lib/freight.ts';
 import {resolveTrip} from '../src/lib/travel.ts';
@@ -113,7 +113,8 @@ test('posted contracts are funded by stock and accepted rewards are physical esc
   w=withOffers(w,[offer(w)]);
   const p=trader(),before=totals(w,p);
   assert.equal(availableContracts(w,p).length,1);
-  assert.equal(acceptContract(w,trader('garrison'),w.war.offers[0].id),null);
+  assert.ok(acceptContract(w,trader('garrison'),w.war.offers[0].id)); // a four-day, multi-leg route
+  assert.equal(acceptContract(w,{...trader('garrison'),reputation:{north:-40,south:0}},w.war.offers[0].id),null);
   const a=acceptContract(w,p,w.war.offers[0].id);
   assert.ok(a);
   assert.deepEqual(totals(a.world,a.player),before);
@@ -194,4 +195,22 @@ test('winning ownership locks campaign time and player actions',()=>{
   assert.equal(rest(won,trader()),null);
   assert.equal(resolveTrip(won,trader(),'iron_wells'),null);
   assert.deepEqual(refreshContracts(won),won);
+});
+
+test('multi-leg delivery reach uses road lengths and refuses hostile transit',()=>{
+  const w=base();
+  assert.equal(deliveryReach(w,trader('garrison')).get('metal_hill'),4);
+  assert.equal(deliveryReach(w,trader('rust_town')).get('garrison'),undefined);
+  const denied={...trader('garrison'),reputation:{north:-40,south:0}};
+  assert.equal(deliveryReach(w,denied).get('metal_hill'),undefined);
+});
+
+test('reception advertises at most three offers and reserves space for a multi-leg destination',()=>{
+  let w=base();
+  const p=trader('rust_town'), direct=w.cities.find(c=>c.id===p.cityId).neighbors;
+  w=withOffers(w,w.cities.filter(c=>c.id!==p.cityId).map(c=>offer(w,c.id)));
+  const posted=postedContracts(w,p);
+  assert.equal(posted.length,3);
+  assert.ok(posted.some(o=>!direct.includes(o.cityId)));
+  assert.ok(posted.every(o=>deliveryReach(w,p).has(o.cityId)));
 });

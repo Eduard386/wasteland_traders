@@ -33,7 +33,8 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.doesNotMatch(html,/map-marker|map-road-outline|class="map-road /);
     assert.match(html,/class="atlas-sheet"/);
     assert.equal((html.match(/class="road-highlight(?: selected)?"/g) ?? []).length, graph.roads.length);
-    assert.equal((html.match(/class="road-highlight selected"/g) ?? []).length, 1);
+    assert.equal((html.match(/class="road-highlight selected"/g) ?? []).length, 0);
+    assert.equal((html.match(/class="map-target drawing"/g) ?? []).length,1);
     assert.doesNotMatch(html, /town-drawing|map-initials|settlements\.webp/);
     assert.doesNotMatch(html, /data-note-road=|Return to City|map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
     for (const city of graph.cities) {
@@ -168,7 +169,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.match(html,/Wait \(1 water or 1 food\)/);
     assert.match(html,/aria-pressed="true" aria-label="Game sound"[^>]*>Sound on<\/button>/);
     assert.match(html,/class="city-content"/);
-    assert.doesNotMatch(html,/city-background|background-image:|Typically produces/);
+    assert.doesNotMatch(html,/city-background|Typically produces/);
     assert.match(html,/Market Goods/);
     assert.match(html,/Your Goods/);
     // The visible label is a handshake; the accessible name and native

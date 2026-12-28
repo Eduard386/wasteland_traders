@@ -9,22 +9,13 @@ The goal is a single, credible top-down physical tabletop, not three adjacent
 web panels. Keep the current atlas, notebook and barter mechanics; polish their
 presentation without adding screens or changing the economy.
 
-1. **P0 — Realistic notebook (implemented).** A photorealistic, worn clothbound
-   notebook with visible binding, page edges, creases and stains replaces
-   the old CSS-style cover. Its nine-slice photographic asset keeps corners
-   and edges proportional. The entire interactive object rotates 3 degrees
-   counterclockwise (1 degree on phones), including handwriting, ruled lines,
-   checkboxes, radio controls and page navigation. Space for the rotation is
-   reserved within the atlas' blank margin; scrolling remains internal.
-2. **P0 — Twelve settlement-specific table surfaces.** Give each settlement a
-   distinct realistic, directly overhead trading surface suited to its character.
-   Examples: Benton's oily metal workbench, Cottonwood's faded rough boards,
-   Mill Creek's scratched steel, Fairview's worn pale wood, Wells' water-stained
-   concrete, Hawthorne's peeling painted metal, Garrison's military desk and
-   Alkali's salt-stained rusty metal. Design matching distinct surfaces for
-   Cedar Junction, Dunham, Marlow and Brookfield. Change the surface smoothly
-   on committed arrival; retain the same atlas, notebook and commodity cards.
-   Surface choice follows the settlement, not its current faction.
+1. **P0 — Realistic notebook (implemented).** Photographic worn top-bound
+   spiral notebook, approximately 15% wider, tilted along with the live
+   writing and controls; up/down page navigation. Reprinted atlas reserves
+   the matching blank area.
+2. **P0 — Twelve settlement-specific table surfaces (implemented).** One
+   photographic surface per city, independent of faction ownership; fades
+   on committed arrival while illustrations, map and cards remain in place.
 3. **P0 — Unified scale, lighting and composition.** Use realistic material
    scale, common light direction, consistent contact shadows and natural
    overlapping edges. Avoid stretching the printed atlas; preserve its
@@ -40,6 +31,21 @@ presentation without adding screens or changing the economy.
    with the handshake. The animation is presentation only: the successful
    exchange is committed once, no duplicate trading, no separate screen, and
    no animation on rejected offers. More sleeve/hand variants can follow later.
+
+5. **P1 — Daylight cycle.** Advance morning/day/evening/night at committed
+   intercity arrival. Reflect the time of day in the shared table lighting;
+   at night, warm localized lamp light falls mostly on the atlas and notebook.
+   Preserve readable cards and map; no simulated time passes while browsing.
+6. **P1 — Tabletop animation and audible news (first pass implemented).**
+   Independent card slides, drawn destination crosses/erasures, animated
+   arrival annotation, subtle lighting, two trader voices, radio arrival cue,
+   and occasional frontier-only distant combat Foley. Validate natural
+   speech joins and tune the journal reception cadence in real play.
+7. **P1 — Multi-leg deliveries (implemented).** Contracts can reach towns
+   within four travel days through accessible settlements, leaving two days
+   of slack within the existing six-day deadline. At most three new offers per
+   reception batch, favoring at least one multi-leg destination when available.
+   Validate contract volume.
 
 ## Remaining gameplay and engineering roadmap (existing order)
 

@@ -6,6 +6,7 @@ import GoodItem from './GoodItem';
 import { deskView } from '../lib/tripPresentation';
 import { travelSuppliesPerDay } from '../lib/travel';
 import { useTradeDraft } from '../hooks/useTradeDraft';
+import { useCardFlights } from '../hooks/useCardFlights';
 import type { GoodId, Inventory } from '../lib/types';
 import { GOOD_IDS, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import './GoodItem.css';
@@ -16,6 +17,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
   const { doTick, executeTrade, proposeTrade } = state;
   const { world, player } = deskView(state.world, state.player, state.trip);
   const sound = useContext(AmbienceContext);
+  const flight = useCardFlights();
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
   const closed = !canEnter(world,player,player.cityId);
@@ -36,10 +38,10 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
       const remaining = (stock?.[goodId] ?? 0) - (takeItems[goodId] ?? 0);
       const disabled = closed || !canBuyItem(goodId, 1);
       return (
-        <GoodItem key={goodId} goodId={goodId} count={remaining} pile={marketPile}
+        <GoodItem key={goodId} goodId={goodId} count={remaining} pile={marketPile} zone="market" pending={flight.pending("market",goodId)}
           isMarket isLimitReached={disabled}
           statusLabel={remaining === 0 ? 'Sold out' : giveItems[goodId] ? 'Already offering this good' : undefined}
-          onClick={disabled ? undefined : () => handleMarketItemClick(goodId)} />
+          onClick={disabled ? undefined : event => flight.move(event,goodId,"take",()=>handleMarketItemClick(goodId))} />
       );
     });
   };
@@ -51,20 +53,20 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
       const full = (stock?.[goodId] ?? 0) + (giveItems[goodId] ?? 0) >= WAREHOUSE_CAPACITY;
       const disabled = closed || !canSellItem(goodId, 1);
       return (
-        <GoodItem key={goodId} goodId={goodId} count={count} pile={inventoryPile}
+        <GoodItem key={goodId} goodId={goodId} count={count} pile={inventoryPile} zone="inventory" pending={flight.pending("inventory",goodId)}
           isLimitReached={disabled} statusLabel={full ? 'Storage full' : takeItems[goodId] ? 'Already taking this good' : undefined}
-          onClick={disabled ? undefined : () => handleInventoryItemClick(goodId)} />
+          onClick={disabled ? undefined : event => flight.move(event,goodId,"give",()=>handleInventoryItemClick(goodId))} />
       );
     });
 
   const renderTradeZone = (items: Inventory, onClickHandler: (goodId: GoodId) => void, taking: boolean) => (
-    <div className="trade-zone">
+    <div className="trade-zone" data-pile-zone={taking ? "take" : "give"}>
       {Object.entries(items).map(([id, count]) => {
         const goodId = id as GoodId;
         return <GoodItem key={id} goodId={goodId} count={count}
-          pile={taking ? marketPile : inventoryPile} reverse
+          pile={taking ? marketPile : inventoryPile} reverse zone={taking ? "take" : "give"} pending={flight.pending(taking ? "take" : "give",goodId)}
           cardOffset={Math.max(0, (taking ? stock?.[goodId] ?? 0 : player.inv[goodId] ?? 0) - count)}
-          onClick={() => onClickHandler(goodId)} />;
+          onClick={event => flight.move(event,goodId,taking ? "market" : "inventory",()=>onClickHandler(goodId))} />;
       })}
     </div>
   );
@@ -78,6 +80,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
   const handleTrade = () => {
     if (executeTrade(giveItems, takeItems)) {
       sound.playEffect('trade-success');
+      flight.cancel();
       clear();
     }
   };
@@ -89,8 +92,9 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
 
   return (
     <div
-      className="city-screen"
+      className="city-screen" ref={flight.scope}
     >
+      {flight.overlay}
       <div className="city-content">
         <div className="city-market-area">
           <button
@@ -98,6 +102,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
             disabled={!hasResources}
             onClick={() => {
               if (doTick()) {
+                flight.cancel();
                 clear();
               }
             }}
@@ -109,7 +114,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
           <div className="market-section">
             <h3>Market Goods</h3>
             {closed && <p className="market-specialty">Hostile faction — market closed to you. Seek safe passage.</p>}
-            <div className="items-row">
+            <div className="items-row" data-pile-zone="market">
               {renderMarketItems()}
             </div>
           </div>
@@ -151,7 +156,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
         <div className="inventory-section">
           <h3>Your Goods</h3>
           {travelSuppliesPerDay(player.inv) > 1 && <p className="market-specialty">Heavy cargo: {travelSuppliesPerDay(player.inv)} Food or Water per travel day</p>}
-          <div className="items-row">
+          <div className="items-row" data-pile-zone="inventory">
             {renderInventoryItems()}
           </div>
         </div>

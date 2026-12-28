@@ -8,6 +8,8 @@ import BankruptcyDialog from './components/BankruptcyDialog';
 import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
 import FieldDesk from './components/FieldDesk';
+import TableSurface from './components/TableSurface';
+import { deskView } from './lib/tripPresentation';
 import './App.css';
 
 function App() {
@@ -24,6 +26,7 @@ function App() {
     <div className="app">
       <AmbientAudio>
         <main className="game-desk" key={world.seed} inert={ended || phase === 'encounter' || phase === 'briefing'}>
+          <TableSurface cityId={deskView(world, state.player, trip).player.cityId} />
           <div className="planning-desk">
             <section className="game-scene map-pane" aria-label="World map">
               <MapScreen pendingTrade={pendingTrade} />

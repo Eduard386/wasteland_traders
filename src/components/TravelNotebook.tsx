@@ -8,6 +8,7 @@ import { dayLabel } from '../lib/reportDates';
 import { SETTLEMENTS } from '../lib/ambience';
 import { AmbienceContext } from '../context/ambience';
 import { useWritingSound } from '../hooks/useWritingSound';
+import { useIncomingAudio } from '../hooks/useIncomingAudio';
 import { useRadioPlayback, type RadioPlayback } from '../hooks/useRadioPlayback';
 
 interface NotebookProps {
@@ -68,6 +69,8 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   const revealed = revealedNotes(timeline, now);
   const radio = useRadioPlayback(page.day, radioBlocked);
   const sound = useContext(AmbienceContext);
+  useIncomingAudio(timeline, now, sound.enabled && index===0 && !radioBlocked && !radio.active && !receptionPaused,
+    () => sound.playEffect('radio-arrival'));
   const paymentText = revealedNotes(paymentTimeline, now)[0]?.text ?? '';
   const paymentVisible = payment?.day === page.day && revealed.some(item => item.key === payment.key && item.kind === 'delivery' && item.delivery.resolution?.kind === 'delivered');
   // One pencil recording serves both channels, so a receipt and incoming
@@ -116,7 +119,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
           followLatest.current = sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop <= 12;
         }}>
         <div className="journal-sheet">
-          <article className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
+          <article key={page.day} className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
             <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
             {landmark && <p className="journal-landmark">{landmark}</p>}
             <ul className="journal-notes" key={page.day}>
@@ -131,9 +134,9 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
         </div>
       </section>
       <nav className="journal-navigation" aria-label="Journal pages">
-        {index < pages.length - 1 && <button type="button" className="journal-back" aria-label="Back" onClick={onBack}><span aria-hidden="true">←</span></button>}
+        {index < pages.length - 1 && <button type="button" className="journal-back" aria-label="Back" onClick={onBack}><span aria-hidden="true">↑</span></button>}
         {footerControl}
-        {index > 0 && <button type="button" className="journal-next" aria-label="Next" onClick={onNext}><span aria-hidden="true">→</span></button>}
+        {index > 0 && <button type="button" className="journal-next" aria-label="Next" onClick={onNext}><span aria-hidden="true">↓</span></button>}
       </nav>
     </div>
   );

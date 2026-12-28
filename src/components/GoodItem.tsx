@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { GOODS, type GoodId } from '../lib/types';
 import { getGoodCard } from '../utils/assets';
 import { cardAppearance } from '../lib/cardAppearance';
@@ -9,7 +9,9 @@ interface GoodItemProps {
   count: number;
   isMarket?: boolean;
   isLimitReached?: boolean;
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  zone?: string;
+  pending?: number;
   statusLabel?: string;
   pile?: string; // logical source of the cards, shared with the offer tray
   cardOffset?: number; // first unit in this visible portion of the pile
@@ -30,17 +32,20 @@ export default function GoodItem({
   pile = isMarket ? 'market' : 'inventory',
   cardOffset = 0,
   reverse = false,
+  zone, pending = 0,
 }: GoodItemProps) {
   const name = GOODS[goodId];
   const label = `${name}: ${count} available${statusLabel ? ` · ${statusLabel}` : ''}`;
-  const layers = Math.min(MAX_BACK_CARDS, Math.max(0, count - 1));
+  const visibleCount = Math.max(0, count - pending);
+  const layers = Math.min(MAX_BACK_CARDS, Math.max(0, visibleCount - 1));
   const topUnit = cardOffset + (reverse ? 0 : Math.max(0, count - 1));
   const face = cardAppearance(goodId, pile, topUnit);
 
   return (
     <button
       type="button"
-      className={`good-item ${isMarket ? 'market' : 'inventory'}${isLimitReached ? ' limit-reached' : ''}`}
+      data-card-pile={zone} data-good={goodId}
+      className={`good-item ${isMarket ? 'market' : 'inventory'}${isLimitReached ? ' limit-reached' : ''}${pending > 0 && visibleCount === 0 ? ' receiving' : ''}`}
       title={label}
       aria-label={label}
       disabled={isLimitReached || !onClick}
@@ -63,7 +68,7 @@ export default function GoodItem({
       })}
       <span className="good-card-face" style={{ '--card-angle': `${face.angle}deg` } as CSSProperties}>
         <img className="good-card-art" src={getGoodCard(goodId)} alt="" draggable={false} />
-        <span className="good-count">{count}</span>
+        <span className="good-count">{visibleCount}</span>
       </span>
     </button>
   );

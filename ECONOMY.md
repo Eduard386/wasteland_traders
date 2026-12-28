@@ -70,7 +70,7 @@ Cedar Junction, Brookfield and Garrison. Both produce all six goods. No neutral
 territory exists; the trader starts independently in a random town with both
 reputations at zero.
 
-A neighboring settlement can post a request for 3–5 units of a genuinely
+A settlement reachable within four travel days through accessible towns can post a request for 3–5 units of a genuinely
 needed good when its local specialty surplus can cover the payment. Requests
 expire, may be ignored without penalty, and at most two can be accepted at once.
 Acceptance sets physical reward goods aside. The trader has six game days to

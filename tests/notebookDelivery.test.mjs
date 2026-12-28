@@ -59,7 +59,7 @@ test('a delivery writes in the same timed queue, including its heading and label
   const {world,player}=scenario();
   const items=itemsFor(world,receiveNotebook(world,player));
   const queue=notebookTimeline(items,1000);
-  assert.equal(queue[0].startsAt,1000+NEWS_INTERVAL_MS);
+  assert.equal(queue[0].speechAt ?? queue[0].startsAt,1000+NEWS_INTERVAL_MS);
   for(let i=1;i<queue.length;i++)assert.ok(queue[i].startsAt>=Math.max(queue[i-1].startsAt+NEWS_INTERVAL_MS,queue[i-1].endsAt));
   const index=queue.findIndex(i=>i.kind==='delivery');
   const request=queue[index];

@@ -57,3 +57,10 @@ test('the two contract voices and two engine events ship as separate recorded cl
     assert.ok(statSync(file).size>10000);
   }
 });
+
+test('all twelve trading surfaces and generated frontier and radio effects are bundled',async()=>{
+  const {stat}=await import('node:fs/promises');
+  for(const id of Object.keys(SETTLEMENTS))assert.ok((await stat(new URL('../public/assets/desk/tables/'+id+'.webp',import.meta.url))).size>10000);
+  for(const id of ['gunfire','bullet','explosion'])assert.ok((await stat(new URL('../public/assets/ambience/frontier-'+id+'.mp3',import.meta.url))).size>1000);
+  for(const file of ['radio-arrival','news-male','news-female'])assert.ok((await stat(new URL('../public/assets/notebook/'+file+'.mp3',import.meta.url))).size>1000);
+});

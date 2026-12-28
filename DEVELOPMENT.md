@@ -44,7 +44,7 @@ The game has no server and makes no network requests for simulation data.
   survey: river/floodplain, topographic contours from an elevation field, woods, farmland,
   highway classifications, bridges, rail and faint historical minor roads and ghost settlements.
   Historic infrastructure is print only, never an additional game route. `atlasLayout.ts` aligns the clickable field and
-  adjacent label anchors with both images, and the manifest regression test checks geographic source, substrate and output plates. Only hover/selection highlights, names, animation and notes are live. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
+  adjacent label anchors with both images, and the manifest regression test checks geographic source, substrate and output plates. Only road hover/travel highlights, names, graphite target marks, animation and notes are live. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
   road-note layout reserves this space above each town. Travel duration is
   shown only on the Travel button, with actionable warnings when necessary. `notebookReception.ts` snapshots available and active deliveries with news, then
   assigns a seeded mixed receipt order once per day. `DeliveryNote` reveals its
@@ -56,8 +56,8 @@ The game has no server and makes no network requests for simulation data.
   to add or erase one of the four note types. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
   immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes. The journal is a real-looking
-  clothbound notebook asset (`desk/field-notebook.webp`, transparent 992×1586),
-  rendered with nine-slice CSS border-image (75/100/135/115 source pixels) so
+  top-bound spiral notebook asset (`desk/field-notebook.webp`, transparent 760×1110),
+  rendered with nine-slice CSS border-image (115/33/80/33 source pixels) so
   the spine, layered paper edges and corners remain proportional. The layout
   and dynamic lines, handwriting and controls are inside the same rotated
   outer object (-3° desktop, -1° phone). Reserved space accounts for the
@@ -98,3 +98,7 @@ interaction and visual/audio checks. Review tabletop layout at desktop and
 narrow widths, card clicks, road hover, note menu add/erase, multiple annotations, escape/close dialogs,
 travel marker pause/resume and audio activation. Run the seeded balance
 benchmark after changing physical rules; use a separate holdout seed range.
+
+### Tabletop reception and animation
+
+The top-bound photographic notebook and atlas use matching wider blank space. Twelve city-specific surfaces crossfade only after the committed arrival; deskView freezes the departure surface during a trip. useCardFlights maintains independent presentation-only card movements with logical trade draft quantities remaining authoritative. The selected direct road destination is marked by a drawn graphite cross; switching targets or arriving erases it over two seconds. newsSpeech builds spoken reports from immutable report data and two generated voice banks, then the reception clock starts handwritten notes two seconds after the spoken report; radio plays independently and sounds a short arrival cue. Frontier Foley runs only in a settlement with a road to the opposing faction. Runtime presentation never advances the simulation.

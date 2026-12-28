@@ -23,14 +23,29 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const traveling = !!trip;
   const sound = useContext(AmbienceContext);
   const [erasing, setErasing] = useState<{note:MapNote;position:number}[]>([]);
+  const [fadingTargets, setFadingTargets] = useState<{id:string; serial:number}[]>([]);
+  const [targetSerial, setTargetSerial] = useState(0);
+  const [arrivalSerial, setArrivalSerial] = useState(0);
+  const targetTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const targetSequence = useRef(0);
+  const fadeTarget = useCallback((id: string) => {
+    const marker = { id, serial: ++targetSequence.current };
+    setFadingTargets(previous => [...previous.filter(mark => mark.id !== id), marker]);
+    const timer = setTimeout(() => {
+      targetTimers.current.delete(timer);
+      setFadingTargets(previous => previous.filter(mark => mark !== marker));
+    }, 2000);
+    targetTimers.current.add(timer);
+  }, []);
   const [writing, setWriting] = useState<ReadonlySet<string>>(() => new Set());
   const writingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const eraseTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
-    const timers = eraseTimers.current, pencilTimers = writingTimers.current;
+    const timers = eraseTimers.current, pencilTimers = writingTimers.current, targets = targetTimers.current;
     return () => {
       timers.forEach(clearTimeout); timers.clear();
       pencilTimers.forEach(clearTimeout); pencilTimers.clear();
+      targets.forEach(clearTimeout); targets.clear();
     };
   }, []);
   const selectedId = trip?.to ?? selectedCityId;
@@ -108,8 +123,16 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const soundRef=useRef(sound);
   useEffect(()=>{soundRef.current=sound;},[sound]);
   const finishTravel=useCallback(()=>{
-    if(completeTravel())soundRef.current.playEffect('engine-stop');
-  },[completeTravel]);
+    if(completeTravel()){
+      soundRef.current.playEffect('engine-stop');
+      if(trip?.to) {
+        fadeTarget(trip.to);
+        soundRef.current.playEffect('map-eraser');
+      }
+      setArrivalSerial(previous=>previous+1);
+      soundRef.current.playEffect('map-pencil');
+    }
+  },[completeTravel,trip?.to,fadeTarget]);
   const depart=(id:string,guarded=false)=>{
     if(!startTravel(id,guarded))return false;
     sound.playEffect('engine-start');
@@ -139,7 +162,18 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     if (traveling) return;
     if (escortOpen) setEscortOpen(false);
     closeMenu();
-    setSelectedCity(id === player.cityId ? null : id);
+    const target = id !== player.cityId && getRoad(player.cityId,id,world.roads) ? id : null;
+    if (target === selectedId) return;
+    if (selectedId && getRoad(player.cityId,selectedId,world.roads)) {
+      fadeTarget(selectedId);
+      sound.playEffect('map-eraser');
+    }
+    if (target) {
+      setFadingTargets(previous => previous.filter(mark=>mark.id!==target));
+      setTargetSerial(previous=>previous+1);
+      sound.playEffect('map-pencil');
+    }
+    setSelectedCity(target);
   };
 
   return (
@@ -152,7 +186,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             {drawings.map(({road, id, points, label}) => {
               const path = roadPath(points);
               return <g key={id} className={`road-group${menu?.roadId===id?' menu-open':''}`}>
-                <path d={path} className={`road-highlight${route === road ? ' selected' : ''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
+                <path d={path} className={`road-highlight${traveling && route === road ? ' selected' : ''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
                 <path d={path} className="road-hit" vectorEffect="non-scaling-stroke" data-road-id={id}
                   tabIndex={traveling ? -1 : 0} role="button" aria-label={`Mark road ${label}`} aria-haspopup="dialog" aria-expanded={menu?.roadId===id}
                   onClick={e=>openMenu(id,e.clientX,e.clientY)}
@@ -185,10 +219,14 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
                 aria-current={isHere ? 'location' : undefined}
                 aria-pressed={isSelected}>
                 <span className="map-city-label" data-two-lines={city.name.length>12||undefined} style={{left: `${50+(town.label.x-point.x)/town.width*100}%`, top: `${50+(town.label.y-point.y)/town.height*100}%`}}>{city.name}</span>
-                {isHere && <span className="map-here" aria-hidden="true">
-                  <span className="map-here-label">I'm here</span>
+                {fadingTargets.filter(mark => mark.id === city.id).map(mark => <svg key={mark.serial} className="map-target erasing" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 6 Q20 20 34 34 M34 5 Q19 21 5 34" /></svg>)}
+                {isSelected && (neighboring || traveling) && <svg key={targetSerial} className="map-target drawing" viewBox="0 0 40 40" aria-hidden="true">
+                  <path pathLength="1" d="M6 6 Q20 20 34 34" /><path pathLength="1" d="M34 5 Q19 21 5 34" />
+                </svg>}
+                {isHere && <span key={arrivalSerial} className={`map-here${arrivalSerial ? ' writing' : ''}`} aria-hidden="true">
+                  <span className="map-here-label">{arrivalSerial ? [..."I'm here"].map((letter,i)=><span key={i} style={{animationDelay:`${i*85}ms`}}>{letter}</span>) : "I'm here"}</span>
                   <svg className="map-here-arrow" viewBox="0 0 38 24" aria-hidden="true">
-                    <path d="M 33 2 Q 22 7 19 21 M 12 13 L 19 21 L 27 13" />
+                    <path pathLength="1" d="M 33 2 Q 22 7 19 21 M 12 13 L 19 21 L 27 13" />
                   </svg>
                 </span>}
               </button>

@@ -1,6 +1,6 @@
 # Wasteland Traders
 
-A single-player post-nuclear barter and survival game played on a wooden table.
+A single-player post-nuclear barter and survival game played on a physical trading table with a different material in each settlement.
 The atlas, notebook and market are always present. Curving roads and distinct settlement footprints are printed into the
 weathered atlas; adjacent town names change ink color with territorial ownership and
 hostility, without city pins. Trade physical goods, read
@@ -34,8 +34,9 @@ settlement on Day 1. The current version saves the active run in local storage,
 including a journey already resolved before its animation. Old versions'
 saves are deliberately unsupported; a schema/rules release can change
 `SAVE_KEY` to start fresh. Sound is on by default, subject to browser audio
-activation. Notebook notes start appearing ten real seconds after Begin journey or later arrivals, with
+activation. Notebook reception starts ten real seconds after Begin journey or later arrivals, with
 delivery requests, radio recordings and handwritten news mixed in a saved random order at paced intervals. Requests are written in place, with a checked Accept delivery box that changes to Deliver at the destination; accepted contracts cannot be abandoned, and deadlines still apply; open contracts are copied fully written to the top of the next day’s notebook, without delaying incoming news. Successful delivery checks Deliver and writes Payment received. on the next line with pencil sound and the recipient voice. Accepted orders are recovered from the active contracts if a saved notebook snapshot is missing; orders resolved while travelling remain visible on arrival. Contract actions have distinct spoken confirmations, and travel plays engine ignition and shutdown. The atlas and market fit the screen without internal scrolling; the notebook remains scrollable.
+Ordinary reported news is spoken in one of two AI-recorded trader voices before the short handwritten note appears two seconds later. Three new requests at most are posted per reception, including a multi-leg destination when available within four travel days. The spiral notebook, card slides, graphite target marks and surface crossfades keep the tabletop continuous.
 Radio uses standalone, playable English voice recordings with static, including spoken dates for older reports. No text duplicates the tracks; playback is independent of the ambient sound toggle.
 
 ## Design and development

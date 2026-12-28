@@ -1,4 +1,4 @@
-/* Photographic notebook, sliced into nine regions so the canvas spine,
+/* Photographic notebook, sliced into nine regions so the top-facing metal coils,
    layered page edges and bent corners keep their proportions at every size.
    The same transform rotates the physical object and its live controls. */
 .field-desk {
@@ -6,9 +6,9 @@
   --book-scale: clamp(.25px, .025vw, .50px);
   min-width: 0; min-height: 0; display: flex; flex-direction: column;
   border: solid transparent;
-  border-width: calc(75 * var(--book-scale)) calc(100 * var(--book-scale))
-    calc(135 * var(--book-scale)) calc(115 * var(--book-scale));
-  border-image: url('/assets/desk/field-notebook.webp') 75 100 135 115 fill stretch;
+  border-width: calc(115 * var(--book-scale)) calc(33 * var(--book-scale))
+    calc(80 * var(--book-scale)) calc(33 * var(--book-scale));
+  border-image: url('/assets/desk/field-notebook.webp') 115 33 80 33 fill stretch;
   transform: rotate(var(--notebook-tilt));
   transform-origin: center;
   filter: drop-shadow(1px 2px 1px #30251983) drop-shadow(3px 6px 5px #241b156b);
@@ -146,3 +146,7 @@
   transform:rotate(37deg); border-radius:1px;
 }
 .contract-accept input:focus-visible { outline:2px dashed #84633c; outline-offset:3px; }
+
+.journal-day { transform-origin: top center; animation: spiral-page-in 260ms ease-out both; }
+@keyframes spiral-page-in { from { opacity: .35; transform: perspective(800px) rotateX(-12deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .journal-day { animation: none; } }

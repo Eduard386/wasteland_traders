@@ -50,15 +50,46 @@ export function refreshContracts(world:World):World {
   return {...world,war:{...war,offers}};
 }
 
-// Posted slips at the current town's market concern neighboring settlements.
+// Reachable destinations within four travel days leave at least two days of
+// slack on the six-day contract. Don't use hidden road hazards in this search.
+export const CONTRACT_TRAVEL_BUDGET = 4;
+export function deliveryReach(world: World, player: Player): Map<string, number> {
+  const distance = new Map<string, number>([[player.cityId, 0]]);
+  const visited = new Set<string>();
+  while (true) {
+    const next = [...distance].filter(([id]) => !visited.has(id)).sort((a,b) => a[1]-b[1])[0];
+    if (!next) break;
+    const [id, days] = next;
+    visited.add(id);
+    for (const road of world.roads) {
+      const destination = road.from === id ? road.to : road.to === id ? road.from : undefined;
+      if (!destination || !canEnter(world, player, destination)) continue;
+      const cost = days + road.length;
+      if (cost <= CONTRACT_TRAVEL_BUDGET && cost < (distance.get(destination) ?? Infinity)) distance.set(destination, cost);
+    }
+  }
+  distance.delete(player.cityId);
+  return distance;
+}
+
 // Accepting is deliberately explicit; an ignored offer never harms reputation.
 export function availableContracts(world:World,player:Player):ContractOffer[]{
   if(!world.war||world.war.winner||!canEnter(world,player,player.cityId))return [];
-  const neighbors=world.cities.find(c=>c.id===player.cityId)?.neighbors??[];
-  return world.war.offers.filter(o=>neighbors.includes(o.cityId)&&o.expiresAt>=world.tick&&
+  const reachable=deliveryReach(world,player);
+  return world.war.offers.filter(o=>reachable.has(o.cityId)&&o.expiresAt>=world.tick&&
     factionOf(world,o.cityId)===o.faction&&canEnter(world,player,o.cityId)&&
     !player.contracts?.some(c=>c.cityId===o.cityId)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2)
-    .sort((a,b)=>Number(b.strategic)-Number(a.strategic)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
+    .sort((a,b)=>Number(b.strategic)-Number(a.strategic)||(reachable.get(a.cityId)!-reachable.get(b.cityId)!)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
+}
+// Keep the reception queue readable. Reserve at least one advertised slot
+// for a genuine multi-leg route when one is available.
+export function postedContracts(world:World,player:Player):ContractOffer[]{
+  const offers=availableContracts(world,player);
+  const direct=world.cities.find(city=>city.id===player.cityId)?.neighbors??[];
+  const distant=offers.find(offer=>!direct.includes(offer.cityId));
+  const selected=offers.slice(0,3);
+  if(distant&&selected.length===3&&!selected.some(offer=>!direct.includes(offer.cityId)))selected[2]=distant;
+  return selected;
 }
 export function acceptContract(world:World,player:Player,id:string){
   if((player.contracts?.length??0)>=MAX_ACTIVE_CONTRACTS)return null;

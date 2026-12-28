@@ -4,7 +4,7 @@ import type { City, Road } from './types.ts';
 // Both baked atlas plates and their interactive field use these exact fractions
 // of the paper. The phone plate reserves no space for the separate notebook.
 export const ATLAS_FIELDS = {
-  desktop: { left: .465, top: .06, width: .5, height: .88 },
+  desktop: { left: .515, top: .06, width: .45, height: .88 },
   phone: { left: .055, top: .06, width: .89, height: .88 },
 } as const;
 

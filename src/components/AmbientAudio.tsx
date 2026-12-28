@@ -4,6 +4,8 @@ import { ambienceScene } from '../lib/ambience';
 import { gamePhase, useGameStore } from '../state/store';
 import { useGameEffects } from '../hooks/useGameEffects';
 import { getAssetPath } from '../utils/assets';
+import { isFront } from '../lib/war';
+import { useFrontierAudio } from '../hooks/useFrontierAudio';
 
 export default function AmbientAudio({ children }: { children: ReactNode }) {
   const state = useGameStore();
@@ -18,6 +20,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLAudioElement>(null);
   const { prepareEffects, stopEffects, playEffect, audioElements } = useGameEffects(enabled);
   const { track, volume, fire } = ambienceScene(world, player.cityId, inSettlement);
+  useFrontierAudio(enabled && inSettlement && isFront(world, player.cityId), player.cityId);
   const baseSrc = getAssetPath(`ambience/${track}.mp3`);
   const overlaySrc = fire ? getAssetPath('ambience/fire.mp3') : undefined;
 

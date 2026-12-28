@@ -71,3 +71,6 @@
   line-height: 1;
   pointer-events: none;
 }
+.good-item.receiving .good-card-face, .good-item.receiving .good-card-layer { visibility:hidden; }
+.card-flights { position: fixed; inset:0; pointer-events:none; z-index:50; }
+.card-flights img { position:fixed; object-fit:cover; border:2px solid #b6a18a; border-radius:4%; pointer-events:none; }
