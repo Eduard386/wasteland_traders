@@ -265,7 +265,8 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
     assert.doesNotMatch(neutral,/aria-label="Faction territories and relations"|faction-legend|map-route-info|Select a settlement to inspect its route/);
     assert.match(neutral,/Delivery requests/);
-    assert.equal((neutral.match(/>Accept delivery<\/button>/g)??[]).length,2);
+    assert.equal((neutral.match(/class="contract-accept"/g)??[]).length,2);
+    assert.equal((neutral.match(/<input type="checkbox"\/>/g)??[]).length,2);
     assert.doesNotMatch(neutral,/Other requests|more-contracts/);
     assert.match(neutral,/Food ×3 needed. Payment: Water ×5/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30}};
@@ -273,8 +274,13 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(hostile,/data-faction="south" data-relation="hostile"/);
     assert.match(hostile,/Hostile faction — entry denied/);
     assert.match(hostile,/class="btn travel-btn" disabled/);
-    assert.equal((hostile.match(/>Accept delivery<\/button>/g)??[]).length,1);
+    assert.equal((hostile.match(/class="contract-accept"/g)??[]).length,1);
     assert.doesNotMatch(hostile,/Food ×3 needed. Payment: Water ×5/);
+    snapshot.player={...snapshot.player,reputation:{north:30,south:0},contracts:[{...offer,acceptedAt:0,dueAt:6}]};
+    const accepted=renderToStaticMarkup(createElement(App));
+    assert.match(accepted,/Accepted deliveries/);
+    assert.match(accepted,/<label class="contract-accept"><span>Accept delivery<\/span><input[^>]*type="checkbox"[^>]*disabled=""[^>]*checked=""/);
+    snapshot.player={...snapshot.player,reputation:{north:30,south:-30},contracts:[]};
     // Conquest changes only the town's live ink, not the baked road plate.
     snapshot.world={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};
     const captured=renderToStaticMarkup(createElement(App));

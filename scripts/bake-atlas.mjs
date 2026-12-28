@@ -25,13 +25,24 @@ try {
     const paths=geometry.roads.map(road=>{
       return '<path d="'+road.points.map((p,i)=>`${i?'L':'M'} ${xy(p).join(' ')}`).join(' ')+'"/>';
     }).join('');
-    const gaps=geometry.towns.map(({gap})=>{
-      const [x,y]=xy(gap);
-      return `<rect x="${x}" y="${y}" width="${gap.width*frame.width*size}" height="${gap.height*frame.height*size}" fill="#ffffff"/>`;
+    // Irregular settlement silhouettes represent built-up land, with
+    // individual blocks and local streets clipped into every footprint.
+    // The roads connect through their centers, as on a printed street atlas.
+    const towns=geometry.towns.map((town,index)=>{
+      const polygon=town.outline.map(p=>xy(p).join(',')).join(' ');
+      const [left,top]=xy({x:town.center.x-town.width/2,y:town.center.y-town.height/2});
+      const w=town.width*frame.width*size,h=town.height*frame.height*size;
+      const clip='built-'+index;
+      const blocks=[];
+      for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+        const shift=((row+col+index)%3-1)*.014;
+        blocks.push(`<rect x="${left+w*(.02+col*.2+shift)}" y="${top+h*(.015+row*.2)}" width="${w*(.13+(index+row+col)%3*.012)}" height="${h*(.12+(index+col)%3*.013)}" fill="${(row+col+index)%4===0?'#a9afa6':'#c5c4b9'}"/>`);
+      }
+      return `<defs><clipPath id="${clip}"><polygon points="${polygon}"/></clipPath></defs><polygon points="${polygon}" fill="#f1eee4" stroke="#797e73" stroke-width="1.25" stroke-linejoin="round"/><g clip-path="url(#${clip})" opacity=".72">${blocks.join('')}</g>`;
     }).join('');
-    // Muted double-line highway ink; white is neutral in Multiply, including
-    // the gaps. Both printing and the original paper's wear remain visible.
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="#fff"/><g fill="none" stroke="#8c795f" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9">${paths}</g><g fill="none" stroke="#d6bf99" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">${paths}</g>${gaps}</svg>`;
+    // White remains neutral in Multiply. The ink is muted and fine, so the
+    // existing paper's folds and wear remain visible even inside town areas.
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="#fff"/>${towns}<g fill="none" stroke="#8e826e" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round" opacity=".93">${paths}</g><g fill="none" stroke="#dcc8a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
     const plate=join(work,key+'.svg'),ink=join(work,key+'.png');
     writeFileSync(plate,svg);
     execFileSync('inkscape',[plate,'--export-type=png','--export-filename='+ink],{stdio:'inherit'});

@@ -9,7 +9,7 @@ import { deskView } from '../lib/tripPresentation';
 import { roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
 import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
-import { atlasFieldStyle, cityLabelGap } from '../lib/atlasLayout';
+import { atlasFieldStyle, townLayout } from '../lib/atlasLayout';
 import { annotationMinHeight, layoutPencilNotes, MAP_WRITE_MS } from '../lib/pencilMapNotes';
 import { AmbienceContext } from '../context/ambience';
 import RoadNoteMenu from './RoadNoteMenu';
@@ -156,19 +156,10 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
         <div ref={canvasRef} className="world-map"
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
           <svg ref={roadsRef} className={`map-roads${traveling?' travelling':''}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
-            <defs>
-              <mask id="atlas-town-gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
-                <rect width="1000" height="1000" fill="white"/>
-                {world.cities.map(city => {
-                  const gap = cityLabelGap(city);
-                  return <rect key={city.id} x={gap.x*1000} y={gap.y*1000} width={gap.width*1000} height={gap.height*1000} fill="black"/>;
-                })}
-              </mask>
-            </defs>
             {drawings.map(({road, id, points, label}) => {
               const path = roadPath(points);
               return <g key={id} className={`road-group${menu?.roadId===id?' menu-open':''}`}>
-                <path d={path} className={`road-highlight${route === road ? ' selected' : ''}`} mask="url(#atlas-town-gaps)" vectorEffect="non-scaling-stroke" aria-hidden="true" />
+                <path d={path} className={`road-highlight${route === road ? ' selected' : ''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
                 <path d={path} className="road-hit" vectorEffect="non-scaling-stroke" data-road-id={id}
                   tabIndex={traveling ? -1 : 0} role="button" aria-label={`Mark road ${label}`} aria-haspopup="dialog" aria-expanded={menu?.roadId===id}
                   onClick={e=>openMenu(id,e.clientX,e.clientY)}
@@ -183,7 +174,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             })}
           </svg>
           {world.cities.map(city => {
-            const point = portraitPoint(city);
+            const town = townLayout(city);
+            const point = town.center;
             const neighboring = !!getRoad(player.cityId, city.id, world.roads);
             const isCurrent = city.id === player.cityId;
             const isHere = isCurrent && !traveling;
@@ -194,12 +186,12 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
               <button type="button" key={city.id}
                 className={`map-city ${isHere ? 'current' : isCurrent ? 'departure' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
                 data-faction={faction} data-relation={standing}
-                style={{ left: `${point.x*100}%`, top: `${point.y*100}%` }}
+                style={{ left: `${point.x*100}%`, top: `${point.y*100}%`, width: `${town.width*100}%`, height: `${town.height*100}%` }}
                 onClick={() => selectCity(city.id)} disabled={traveling}
                 aria-label={city.name + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '') + (faction ? `, ${FACTION_NAMES[faction]}, ${standing}` : '')}
                 aria-current={isHere ? 'location' : undefined}
                 aria-pressed={isSelected}>
-                <span className="map-city-label">{city.name}</span>
+                <span className="map-city-label" data-two-lines={city.name.length>12||undefined} style={{left: `${50+(town.label.x-point.x)/town.width*100}%`, top: `${50+(town.label.y-point.y)/town.height*100}%`}}>{city.name}</span>
                 {isHere && <span className="map-here" aria-hidden="true">
                   <span className="map-here-label">I'm here</span>
                   <svg className="map-here-arrow" viewBox="0 0 38 24" aria-hidden="true">

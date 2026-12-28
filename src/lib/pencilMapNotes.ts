@@ -1,7 +1,7 @@
 import { MAP_NOTE_KINDS, type MapNote, type MapNoteKind } from './mapNotes.ts';
-import { portraitPoint, segmentDistance, type Point, type RoadDrawing } from './mapGeometry.ts';
+import { pointAlongRoad, segmentDistance, type Point, type RoadDrawing } from './mapGeometry.ts';
 import type { City } from './types.ts';
-import { cityLabelGap } from './atlasLayout.ts';
+import { townLayout } from './atlasLayout.ts';
 
 export const NOTE_LABELS: Record<MapNoteKind, string> = {
   raiders: 'Danger!', rangers: 'Rangers', washout: 'Blocked road', caravan: 'Caravan',
@@ -39,6 +39,7 @@ const intersects = (a: Point,b: Point,c: Point,d: Point) => {
   return cross(a,b,c)*cross(a,b,d)<0 && cross(c,d,a)*cross(c,d,b)<0;
 };
 function lineHitsRect(a: Point,b: Point,rect: Rect) {
+  if(Math.max(a.x,b.x)<rect.x||Math.min(a.x,b.x)>rect.x+rect.w||Math.max(a.y,b.y)<rect.y||Math.min(a.y,b.y)>rect.y+rect.h)return false;
   const corners=[{x:rect.x,y:rect.y},{x:rect.x+rect.w,y:rect.y},{x:rect.x+rect.w,y:rect.y+rect.h},{x:rect.x,y:rect.y+rect.h}];
   const inside=(p:Point)=>p.x>rect.x&&p.x<rect.x+rect.w&&p.y>rect.y&&p.y<rect.y+rect.h;
   return inside(a)||inside(b)||corners.some((p,i)=>intersects(a,b,p,corners[(i+1)%4]));
@@ -50,26 +51,50 @@ function labelStart(rect: Rect,target: Point): Point {
 }
 
 function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cities: readonly City[], width: number, height: number, fontSize: number): PencilNote[] | null {
-  const obstacles: Rect[]=cities.map(city=>{
-    const p=xy(portraitPoint(city),width,height),w=Math.max(116,city.name.length*9+12,Math.min(cityLabelGap(city).width*width,city.name.length*11+12));
-    // Leave space above every town for the moving "I'm here" handwriting.
-    // Keeping these reserves static prevents existing road notes shifting
-    // when the player travels to another settlement.
-    return {x:p.x-w/2,y:p.y-52,w,h:94};
+  const townObstacles: Rect[]=cities.flatMap(city=>{
+    const town=townLayout(city),p=xy(town.center,width,height),label=xy(town.label,width,height);
+    const fontSize=Math.max(18,Math.min(27,width*.051));
+    const w=(city.name.length>12?4.3*fontSize:city.name.length*fontSize*.47)+10;
+    const townW=town.width*width,townH=town.height*height;
+    // Label and printed outline are separate obstacles. Reserve the arrow
+    // above each footprint so notes do not shift as the player travels.
+    return [
+      {x:p.x-58,y:p.y-Math.max(56, townH/2+47),w:116,h:Math.max(56,townH/2+47)},
+      {x:p.x-townW/2-5,y:p.y-townH/2-4,w:townW+10,h:townH+8},
+      {x:label.x-w/2,y:label.y-(city.name.length>12?fontSize:17),w,h:city.name.length>12?2*fontSize:34},
+    ];
   });
+  const obstacles=[...townObstacles];
   const roadSegments=drawings.flatMap(d=>d.points.slice(1).map((p,i)=>[xy(d.points[i],width,height),xy(p,width,height)] as const));
+  // Spatial buckets keep the extra curved-road samples cheap even when the
+  // player has annotated every road. Exact segment/rectangle tests follow.
+  const cells=new Map<string,(typeof roadSegments)[number][]>();
+  const cellSize=48;
+  for(const segment of roadSegments){
+    const [a,b]=segment;
+    for(let x=Math.floor(Math.min(a.x,b.x)/cellSize);x<=Math.floor(Math.max(a.x,b.x)/cellSize);x++)
+      for(let y=Math.floor(Math.min(a.y,b.y)/cellSize);y<=Math.floor(Math.max(a.y,b.y)/cellSize);y++){
+        const key=x+':'+y;
+        const existing=cells.get(key);
+        if(existing)existing.push(segment);else cells.set(key,[segment]);
+      }
+  }
+  const overlapsRoad=(rect:Rect)=>{
+    for(let x=Math.floor(rect.x/cellSize);x<=Math.floor((rect.x+rect.w)/cellSize);x++)
+      for(let y=Math.floor(rect.y/cellSize);y<=Math.floor((rect.y+rect.h)/cellSize);y++)
+        if(cells.get(x+':'+y)?.some(([a,b])=>lineHitsRect(a,b,rect)))return true;
+    return false;
+  };
   const result: PencilNote[]=[];
   for(const note of notes){
     const drawing=drawings.find(d=>d.id===note.roadId);
     if(!drawing)continue;
     const label=NOTE_LABELS[note.kind];
-    const mid=xy(drawing.points[2],width,height);
-    const before=xy(drawing.points[1],width,height),after=xy(drawing.points[3],width,height);
+    const pixelPath=drawing.points.map(p=>xy(p,width,height));
+    const length=pixelPath.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-pixelPath[i].x,p.y-pixelPath[i].y),0);
     const siblings=MAP_NOTE_KINDS.filter(kind=>notes.some(n=>n.roadId===note.roadId&&n.kind===kind));
     const offset=(siblings.indexOf(note.kind)-(siblings.length-1)/2)*8;
-    const end=offset<0?before:after, dx=end.x-mid.x,dy=end.y-mid.y,len=Math.hypot(dx,dy)||1;
-    const distance=Math.min(Math.abs(offset),len*.9);
-    const target={x:mid.x+dx/len*distance,y:mid.y+dy/len*distance};
+    const target=pointAlongRoad(pixelPath,.5+offset/Math.max(1,length));
     const textWidth=Math.ceil(label.length*fontSize*.48);
     const w=textWidth+10,h=fontSize+9;
     let best: {rect:Rect;start:Point;score:number}|undefined;
@@ -82,8 +107,8 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
       const distance=Math.hypot(cx-target.x,cy-target.y);
       const hitsLabels=result.filter(p=>lineHitsRect(start,target,p.bounds)||lineHitsRect(p.start,p.target,rect)).length;
       const hitsArrows=result.filter(p=>intersects(start,target,p.start,p.target)).length;
-      const overRoad=roadSegments.some(([a,b])=>lineHitsRect(a,b,rect));
-      const hitsTowns=obstacles.slice(0,cities.length).filter(r=>lineHitsRect(start,target,r)).length;
+      const overRoad=overlapsRoad(rect);
+      const hitsTowns=townObstacles.filter(r=>lineHitsRect(start,target,r)).length;
       const score=distance+hitsLabels*1500+hitsArrows*750+hitsTowns*200+(overRoad?80:0);
       if(!best||score<best.score)best={rect,start,score};
     };

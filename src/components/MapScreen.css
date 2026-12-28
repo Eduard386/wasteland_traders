@@ -41,21 +41,23 @@
 .road-group:has(.road-hit:focus-visible) .road-highlight,
 .road-group.menu-open .road-highlight { stroke: #ae7538; opacity: .8; }
 .road-group:has(.road-highlight.selected) .road-highlight { stroke: #ae512a; }
-/* Only the town's name is visible; the word itself is the click target.
+/* The printed built-up area and its adjacent live name are both click targets.
    Faction ink never changes to the route-selection color. */
 .map-city {
   position: absolute; transform: translate(-50%, -50%);
-  width: max-content; min-width: 40px; height: 38px;
-  padding: 0 3px; background: none; border: 0; cursor: pointer; overflow: visible;
+  min-width: 24px; min-height: 22px;
+  padding: 0; background: none; border: 0; cursor: pointer; overflow: visible;
   color: #363e37; z-index: 2; display: grid; place-items: center; isolation: isolate;
 }
 .map-city:focus { outline: none; }
 .map-city.selected { z-index: 3; }
 .map-city-label {
-  white-space: nowrap; font: 600 clamp(18px, 5.6cqw, 30px)/1.1 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  position: absolute; transform: translate(-50%, -50%);
+  white-space: nowrap; font: 600 clamp(18px, 5.1cqw, 27px)/1.1 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
   font-synthesis: weight; color: var(--faction-ink, #383f38);
-  text-shadow: 0 .5px 1px #f0e8d3a0;
+  text-shadow: .5px .5px 1px #e4e1cd, -.5px -.5px 1px #e4e1cd;
 }
+.map-city-label[data-two-lines="true"] { white-space: normal; width: 4.3em; text-align: center; line-height: .86; }
 .map-city.selected .map-city-label,
 .map-city:not(.current):hover .map-city-label,
 .map-city:focus-visible .map-city-label {
@@ -65,7 +67,7 @@
 .map-here { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 /* The location is a handwritten reminder on paper, not a UI badge. */
 .map-here {
-  bottom: calc(50% + 13px); width: 116px; height: 40px;
+  bottom: calc(100% + 2px); width: 116px; height: 40px;
   color: #28251f; pointer-events: none;
   font: 900 clamp(23px, 6.2cqw, 29px)/.9 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
   font-synthesis: weight;

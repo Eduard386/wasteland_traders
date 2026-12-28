@@ -1,12 +1,12 @@
 # Wasteland Traders
 
 A single-player post-nuclear barter and survival game played on a wooden table.
-The atlas, notebook and market are always present. Roads are printed into the
-weathered atlas; town names change ink color with territorial ownership and
+The atlas, notebook and market are always present. Curving roads and distinct settlement footprints are printed into the
+weathered atlas; adjacent town names change ink color with territorial ownership and
 hostility, without city pins. Trade physical goods, read
 local handwritten news, listen to delayed road broadcasts, annotate roads with handwritten pencil arrows, and choose when to travel or hire escorts.
 Twelve settlements belong to two rival factions. Their economies and frontier
-change through physical stock, freight and war. Accept delivery contracts for
+change through physical stock, freight and war. Tick the handwritten checkbox to accept delivery contracts for
 real goods, earn or lose trust independently with each side, and survive until
 one faction controls the entire atlas. Finish as its trusted ally or survive as
 an independent trader; bankruptcy, exile or an enemy victory ends the run in defeat.

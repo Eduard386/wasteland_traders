@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { MAP_NOTE_KINDS, roadKey } from '../src/lib/mapNotes.ts';
-import { portraitPoint, roadPoints } from '../src/lib/mapGeometry.ts';
+import { portraitPoint, roadPoints, pointAlongRoad } from '../src/lib/mapGeometry.ts';
 import { annotationMinHeight, layoutPencilNotes, rectanglesOverlap, distanceToRoad } from '../src/lib/pencilMapNotes.ts';
 const graph=createWorldGraph();
 const drawings=graph.roads.map(road=>{
@@ -21,7 +21,8 @@ function assertNoOverlap(result,width,height){
     assert.ok(note.shaft.includes(' Q ')&&note.head.includes(' L '));
     const drawing=drawings.find(d=>d.id===note.note.roadId);
     assert.ok(distanceToRoad(note.target,drawing,width,height)<3);
-    assert.ok(Math.hypot(note.target.x-drawing.points[2].x*width,note.target.y-drawing.points[2].y*height)<=13);
+    const midpoint=pointAlongRoad(drawing.points.map(p=>({x:p.x*width,y:p.y*height})),.5);
+    assert.ok(Math.hypot(note.target.x-midpoint.x,note.target.y-midpoint.y)<=13);
   }
 }
 test('four distinct handwritten entries on every individual road fan toward its midpoint without overlapping labels',()=>{
