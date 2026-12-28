@@ -3,7 +3,45 @@
 One tabletop, one economic simulation. Prioritize meaningful decisions under
 uncertainty rather than additional screens or cosmetic complexity.
 
-## Next, in order
+## Next: photorealistic tabletop pass (agreed order)
+
+The goal is a single, credible top-down physical tabletop, not three adjacent
+web panels. Keep the current atlas, notebook and barter mechanics; polish their
+presentation without adding screens or changing the economy.
+
+1. **P0 — Realistic notebook.** Replace the flat paper texture and CSS-style
+   cover with a photographed or generated, worn everyday notebook: cloth
+   cover, visible binding and page edges, small creases and realistic stains.
+   Avoid the ancient parchment look. Rotate the entire interactive notebook
+   about 3 degrees counterclockwise, including handwriting, ruled lines, checkboxes,
+   radio controls and page navigation. Check clipping, scrolling, readability and
+   hit targets; reduce the tilt on narrow layouts if needed.
+2. **P0 — Twelve settlement-specific table surfaces.** Give each settlement a
+   distinct realistic, directly overhead trading surface suited to its character.
+   Examples: Benton's oily metal workbench, Cottonwood's faded rough boards,
+   Mill Creek's scratched steel, Fairview's worn pale wood, Wells' water-stained
+   concrete, Hawthorne's peeling painted metal, Garrison's military desk and
+   Alkali's salt-stained rusty metal. Design matching distinct surfaces for
+   Cedar Junction, Dunham, Marlow and Brookfield. Change the surface smoothly
+   on committed arrival; retain the same atlas, notebook and commodity cards.
+   Surface choice follows the settlement, not its current faction.
+3. **P0 — Unified scale, lighting and composition.** Use realistic material
+   scale, common light direction, consistent contact shadows and natural
+   overlapping edges. Avoid stretching the printed atlas; preserve its
+   geometry, clickable roads and town labels, and leave room for the notebook
+   and cards. Eliminate the feeling of separate rectangular UI panels while
+   retaining readability, usable controls and the fixed desktop map/barter layout.
+4. **P1 — Photoreal animated handshake.** After a successful barter, show two
+   hands entering from the top (merchant) and bottom (player), briefly shaking
+   in the barter area and retracting. Aim for a 1–1.5 second top-down transparent
+   animation with coherent finger contact, lighting and sleeves; prefer a
+   pre-rendered paired sequence over two independently sliding pictures.
+   Preserve the click sound and synchronize the existing English "Deal!" voice
+   with the handshake. The animation is presentation only: the successful
+   exchange is committed once, no duplicate trading, no separate screen, and
+   no animation on rejected offers. More sleeve/hand variants can follow later.
+
+## Remaining gameplay and engineering roadmap (existing order)
 
 1. **P0 — Validate the faction campaign in real play.** Check whether contracts
    create meaningful choices between survival, access, profit and support for
