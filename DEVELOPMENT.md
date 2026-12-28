@@ -38,11 +38,13 @@ The game has no server and makes no network requests for simulation data.
   occupy an irregular north/south layout on the narrow vertical atlas; handwritten
   town names convey ownership and hostility through their ink color beside
   independently shaped built-up settlement outlines (no settlement circles or faction legend). The desktop and phone atlas images
-  are preprinted from the exact surveyed road curves and settlement footprints using `node scripts/bake-atlas.mjs`
-  (Node 24, Inkscape and ImageMagick 7); the source is the weathered blank
-  `road-atlas.webp` sheet. `atlasLayout.ts` aligns the clickable field and
-  adjacent label anchors with both images, and the manifest regression test detects stale
-  plates. Only hover/selection highlights, names, animation and notes are live. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
+  are preprinted from the exact surveyed road curves and varied settlement footprints using `node scripts/bake-atlas.mjs`
+  (Node 24, Inkscape, DejaVu fonts and ImageMagick 7). The source is the new weathered blank
+  `road-atlas.webp` sheet. `scripts/atlas-geography.mjs` defines the fictional Cedar Valley
+  survey: river/floodplain, topographic contours from an elevation field, woods, farmland,
+  highway classifications, bridges, rail and faint historical minor roads and ghost settlements.
+  Historic infrastructure is print only, never an additional game route. `atlasLayout.ts` aligns the clickable field and
+  adjacent label anchors with both images, and the manifest regression test checks geographic source, substrate and output plates. Only hover/selection highlights, names, animation and notes are live. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
   road-note layout reserves this space above each town. Travel duration is
   shown only on the Travel button, with actionable warnings when necessary. `notebookReception.ts` snapshots available and active deliveries with news, then
   assigns a seeded mixed receipt order once per day. `DeliveryNote` reveals its

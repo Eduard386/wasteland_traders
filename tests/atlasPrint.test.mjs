@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createWorldGraph } from '../src/lib/graph.ts';
+import { cartographicLayers, roadClass, watercourses } from '../scripts/atlas-geography.mjs';
 import { ATLAS_FIELDS, atlasFieldStyle, atlasPrintGeometry } from '../src/lib/atlasLayout.ts';
 
 const dir=new URL('../public/assets/desk/',import.meta.url);
@@ -12,6 +13,8 @@ test('both weathered atlas plates contain surveyed road curves and distinct buil
   const graph=createWorldGraph();
   const geometry=atlasPrintGeometry(graph);
   const manifest=JSON.parse(await readFile(new URL('atlas-manifest.json',dir),'utf8'));
+  assert.equal(manifest.survey,digest(await readFile(new URL('../scripts/atlas-geography.mjs',import.meta.url))));
+  assert.equal(manifest.substrate,digest(await readFile(new URL('road-atlas.webp',dir))));
   assert.equal(manifest.geometry,digest(JSON.stringify(geometry)),'Re-bake the atlas after altering the printed road geometry.');
   assert.equal(geometry.roads.length,21);
   assert.equal(geometry.towns.length,12);
@@ -43,5 +46,20 @@ test('interactive field uses the same exact paper fractions even when the atlas 
       for(const [k,v] of Object.entries(frame))assert.equal(parseFloat(style[`--atlas-${edition}-${k}`])/100,v);
       assert.ok(parseFloat(style[`--atlas-${edition}-min-height`])*frame.height>=h);
     }
+  }
+});
+
+test('fictional regional survey prints coherent natural and historic infrastructure with three traversable road classes',()=>{
+  const graph=createWorldGraph(), geometry=atlasPrintGeometry(graph);
+  assert.deepEqual(new Set(geometry.roads.map(roadClass)),new Set(['primary','secondary','unsealed']));
+  assert.ok(Math.max(...geometry.towns.map(t=>t.width*t.height)) / Math.min(...geometry.towns.map(t=>t.width*t.height)) > 4);
+  assert.ok(watercourses.some(r=>r.name==='Cedar River'&&r.coords.length>20));
+  for(const frame of Object.values(ATLAS_FIELDS)){
+    const svg=cartographicLayers(geometry,frame,1600);
+    for(const text of ['CEDAR VALLEY','Cedar River','Alkali Lake','8 km','REGIONAL HIGHWAY SURVEY','stroke-dasharray'])
+      assert.ok(svg.includes(text),text);
+    // Rendered historic features cannot expand the actual route graph.
+    assert.equal(geometry.roads.length,21);
+    assert.equal(geometry.towns.length,12);
   }
 });

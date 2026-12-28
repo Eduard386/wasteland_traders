@@ -1,7 +1,9 @@
 {
-  "geometry": "f6cb14025739dcb8e0fc587d9edad6672cf870ec09377979aa1135cf994ccc83",
+  "geometry": "8036c7266645a5a3e19949eb5c83b3b2be6dad336c911d328ecd3ebb57be865c",
+  "survey": "26b3acd912f41340b98a78da94cc3bbc7c5db43c3a933bf3f21163ee4d9f8673",
+  "substrate": "d465a5feec493f7dff5de76b37931376810b98b75660270809cc908bcb9003b2",
   "assets": {
-    "atlas-desktop.webp": "cb9ee99cc7309e93d259812fb86f4839917dc8e4d2c3e7324ba8d804db276c0f",
-    "atlas-phone.webp": "e6ab67c1a0e1f6984323e914602085bbbf555d3baee5e26fcb3b6bef270d3b41"
+    "atlas-desktop.webp": "f3ceee805fdb56402e4abdf58c724301c2777313ab135f6f9768cbfb6a1c4d36",
+    "atlas-phone.webp": "55a3581291c93fdacbc94adf336c675a356227ed0c5b2b1ae0fb07947e881220"
   }
 }
