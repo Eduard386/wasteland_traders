@@ -1,22 +1,45 @@
 // Notebook presentation reads immutable records; it does not receive news.
-import type { JournalEntry, Player, RadioReport, World } from './types.ts';
-import { journalReportText } from './newsText.ts';
+import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type Player, type RadioReport, type World } from './types.ts';
+import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
+import { FACTION_NAMES } from './war.ts';
+import { dayLabel } from './reportDates.ts';
 function isRoadThreat(report: RadioReport): boolean {
   return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
 }
-export interface NotebookItem {
+export type NotebookItem = {
   key: string;
-  kind: 'text' | 'radio';
   text: string;
+} & ({kind: 'text'|'radio'} | {kind:'delivery';delivery:DeliveryRecord});
+
+export function deliveryText(world: World, offer: ContractOffer): string {
+  return [
+    `Delivery (${cityName(world,offer.cityId)} · ${FACTION_NAMES[offer.faction]})`,
+    `${GOODS[offer.good]} ×${offer.quantity} needed. Payment: ${GOODS[offer.rewardGood]} ×${offer.rewardQuantity}.`,
+    `Six days to deliver · offer expires ${dayLabel(offer.expiresAt)}.`,
+    ...(offer.strategic?['Frontline supply; rival will object.']:[]),
+    'Accept delivery',
+  ].join('\n');
 }
 
-// Keep reception order within each channel instead of sorting by geography.
-// The original journal entries remain immutable.
+// The order is a persisted receipt sequence, NOT a channel sort. Entries
+// appended later (including late reports archived on earlier pages) follow
+// already written notes. Stable keys use the original record position.
 export function notebookItems(world: World, entries: readonly JournalEntry[], home?: string): NotebookItem[] {
   const seen = new Set<string>();
   const items: NotebookItem[] = [];
-  entries.forEach((entry, index) => {
+  const ordered=entries.map((entry,index)=>({entry,index})).sort((a,b)=>a.entry.day-b.entry.day||
+    (a.entry.notebookOrder??Infinity)-(b.entry.notebookOrder??Infinity)||a.index-b.index);
+  ordered.forEach(({entry,index}) => {
+    if(entry.kind==='delivery'&&entry.delivery){
+      // Keep acceptance/resolution on the record, but do not reveal any
+      // future outcome while the departure desk is frozen during a trip.
+      const {offer,acceptedAt,resolution}=entry.delivery;
+      const delivery={offer,...(acceptedAt!==undefined&&acceptedAt<=world.tick?{acceptedAt}:{}),
+        ...(resolution&&resolution.day<=world.tick?{resolution}:{})};
+      items.push({key:`delivery:${offer.id}`,kind:'delivery',delivery,text:deliveryText(world,offer)});
+      return;
+    }
     const report = entry.report;
     if (entry.kind !== 'radio') {
       const text = noteText(entry);
@@ -34,9 +57,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       text: entry.localObservation ? entry.detail : journalReportText(world, report, entry.day),
     });
   });
-  // A player should not need to wait through a minute of stock observations
-  // before hearing about a closed road. Preserve reception order in each channel.
-  return [...items.filter(item => item.kind === 'radio'), ...items.filter(item => item.kind === 'text')];
+  return items;
 }
 
 // An intercepted historical broadcast belongs to the day it describes, not
@@ -85,7 +106,7 @@ export function notebookPages(world: Pick<World, 'tick'>, player: Player): Noteb
 }
 
 export function noteText(entry: JournalEntry): string {
-  if (entry.kind === 'start') return '';
+  if (entry.kind === 'start' || entry.kind === 'delivery') return '';
   if (entry.kind === 'travel') {
     if (entry.detail.startsWith('Entry denied')) return entry.detail;
     if (entry.detail.startsWith('The road to ') && entry.detail.includes(' was washed out.')) return entry.detail;

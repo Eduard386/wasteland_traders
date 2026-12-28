@@ -1,7 +1,6 @@
 import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
-import { addJournal } from './journal.ts';
-import { dayLabel } from './reportDates.ts';
+import { addJournal, markDeliveryAccepted, markDeliveryResolved } from './journal.ts';
 import { canEnter, FACTION_NAMES, factionOf, isFront, relation, rival } from './war.ts';
 import { GOODS, type ActiveContract, type ContractOffer, type FactionId, type GoodId, type Player, type World } from './types.ts';
 
@@ -71,8 +70,7 @@ export function acceptContract(world:World,player:Player,id:string){
   // cannot make a promised reward evaporate.
   const next={...world,cityStates:{...world.cityStates,[offer.cityId]:withStock(state,{...state.stock,[offer.rewardGood]:state.stock[offer.rewardGood]-offer.rewardQuantity})},
     war:{...world.war,offers:world.war.offers.filter(o=>o.id!==id)}};
-  const updated=note(world,{...player,contracts:[...(player.contracts??[]),contract]},
-    `Accepted a ${FACTION_NAMES[offer.faction]} delivery to ${name(world,offer.cityId)}: ${GOODS[offer.good]} ×${offer.quantity} by ${dayLabel(contract.dueAt)}.`);
+  const updated=markDeliveryAccepted(world,{...player,contracts:[...(player.contracts??[]),contract]},offer);
   return {world:next,player:updated};
 }
 export function canDeliver(world:World,player:Player,contract:ActiveContract){
@@ -88,7 +86,7 @@ export function deliverContract(world:World,player:Player,id:string){
     [contract.rewardGood]:(player.inv[contract.rewardGood]??0)+contract.rewardQuantity};
   if(!inv[contract.good])delete inv[contract.good];
   const next={...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.good]:state.stock[contract.good]+contract.quantity})}};
-  let updated:Player=note(world,{...player,inv,contracts:player.contracts!.filter(c=>c.id!==id),completedContracts:(player.completedContracts??0)+1},
+  let updated:Player=note(world,markDeliveryResolved(world,{...player,inv,contracts:player.contracts!.filter(c=>c.id!==id),completedContracts:(player.completedContracts??0)+1},id,'delivered'),
     `Delivered ${GOODS[contract.good]} ×${contract.quantity} to ${name(world,contract.cityId)}. Received ${GOODS[contract.rewardGood]} ×${contract.rewardQuantity}.`);
   updated=changeReputation(world,updated,contract.faction,contract.strategic?12:10);
   if(contract.strategic)updated=changeReputation(world,updated,rival(contract.faction),-5);
@@ -103,8 +101,8 @@ function release(world:World,contract:ActiveContract){
   return {...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.rewardGood]:state.stock[contract.rewardGood]+n})}};
 }
 function fail(world:World,player:Player,contract:ActiveContract,captured:boolean){
-  const updated=note(world,{...player,contracts:player.contracts!.filter(c=>c.id!==contract.id),
-    failedContracts:(player.failedContracts??0)+Number(!captured)},captured?
+  const updated=note(world,markDeliveryResolved(world,{...player,contracts:player.contracts!.filter(c=>c.id!==contract.id),
+    failedContracts:(player.failedContracts??0)+Number(!captured)},contract.id,captured?'voided':'failed'),captured?
     `The contract in ${name(world,contract.cityId)} was voided after the town changed hands. No blame attached.`:
     `Failed to deliver ${GOODS[contract.good]} to ${name(world,contract.cityId)}. ${FACTION_NAMES[contract.faction]} has lost confidence in you.`);
   return {world:release(world,contract),player:captured?updated:changeReputation(world,updated,contract.faction,-failurePenalty)};

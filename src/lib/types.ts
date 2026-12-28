@@ -252,12 +252,22 @@ export interface CaravanSighting extends RadioObservation {
   good: GoodId;
 }
 
+export interface DeliveryRecord {
+  offer: ContractOffer;
+  acceptedAt?: number;
+  resolution?: { kind: 'delivered' | 'failed' | 'voided'; day: number };
+}
+
 export interface JournalEntry {
   day: number;
   cityId?: string; // where the note was made; 
   report?: RadioReport; // immutable observation, ready for future audio playback
   localObservation?: true; // first-hand crisis detail fixed on the reception day
-  kind: 'start' | 'wait' | 'travel' | 'radio' | 'contract';
+  // Receipt order is fixed once the day's batch has been mixed; later
+  // events append to the page and never displace handwritten entries.
+  notebookOrder?: number;
+  delivery?: DeliveryRecord;
+  kind: 'start' | 'wait' | 'travel' | 'radio' | 'contract' | 'delivery';
   title: string;
   detail: string;
 }

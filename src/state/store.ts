@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { World, Player, Inventory } from '../lib/types.ts';
 import { markNotebookArrival } from '../lib/notebookTimeline.ts';
-import { receiveJournalRadio } from '../lib/journal.ts';
+import { receiveNotebook } from '../lib/notebookReception.ts';
 import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/playerRules.ts';
 import { getRoad } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
@@ -51,7 +51,7 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v7';
+export const SAVE_KEY = 'wasteland-traders-save-v8';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -153,7 +153,7 @@ export const useGameStore = create<GameState>()(
       completeTravel: () => {
         const { world, player, trip, notebookArrivals } = get();
         if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return;
-        const arrived = receiveJournalRadio(world, player);
+        const arrived = receiveNotebook(world, player);
         set({ trip: null, player: arrived, notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
       },
     }),

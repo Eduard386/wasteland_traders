@@ -1,13 +1,36 @@
 // Journal records immutable local observations and dated received news.
-import type { JournalEntry, Player, RadioReport, World } from './types.ts';
+import type { ContractOffer, DeliveryRecord, JournalEntry, Player, RadioReport, World } from './types.ts';
 import { latestThreatReport, lastWashoutReport, localReports, receiveReports } from './intelligence.ts';
 import { journalReportText } from './newsText.ts';
 import { isCityCrisisReport, localCityNews } from './localNews.ts';
 export function addJournal(player: Player, entry: JournalEntry): Player {
-  const entries = [...(player.journal ?? []), { ...entry, cityId: entry.cityId ?? player.cityId }];
+  const previous = player.journal ?? [];
+  const maxOrder = previous.reduce((max,note)=>note.day===entry.day&&note.notebookOrder!==undefined?Math.max(max,note.notebookOrder):max,-1);
+  const entries = [...previous, { ...entry, cityId: entry.cityId ?? player.cityId,
+    ...(maxOrder>=0&&entry.notebookOrder===undefined?{notebookOrder:maxOrder+1}:{}) }];
   // Keep the existing retention target, but never split the oldest retained day.
   const boundary = entries[Math.max(0, entries.length - 300)].day;
   return { ...player, journal: entries.filter(item => item.day >= boundary) };
+}
+
+// A delivery request is written once per day, with the exact posted terms.
+// The same offer may be reprinted on a later day while it is still actionable.
+export function recordDelivery(world: World, player: Player, offer: ContractOffer, acceptedAt?: number): Player {
+  if ((player.journal??[]).some(entry=>entry.day===world.tick&&entry.delivery?.offer.id===offer.id)) return player;
+  const {id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic}=offer;
+  const snapshot={id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic};
+  return addJournal(player,{day:world.tick,kind:'delivery',title:'',detail:'',
+    delivery:{offer:snapshot,...(acceptedAt!==undefined?{acceptedAt}:{})}});
+}
+export function markDeliveryAccepted(world:World,player:Player,offer:ContractOffer):Player {
+  const recorded=player.journal?.some(entry=>entry.delivery?.offer.id===offer.id);
+  const next=recorded?player:recordDelivery(world,player,offer);
+  return {...next,journal:next.journal!.map(entry=>entry.delivery?.offer.id===offer.id?
+    {...entry,delivery:{...entry.delivery,acceptedAt:world.tick}}:entry)};
+}
+export function markDeliveryResolved(world:World,player:Player,id:string,kind:NonNullable<DeliveryRecord['resolution']>['kind']):Player {
+  return {...player,journal:(player.journal??[]).map(entry=>entry.delivery?.offer.id===id?
+    {...entry,delivery:{...entry.delivery,resolution:{kind,day:world.tick}}}:entry)};
 }
 
 export function recordReport(world: World, player: Player, report: RadioReport): Player {

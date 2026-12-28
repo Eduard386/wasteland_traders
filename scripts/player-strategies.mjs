@@ -6,7 +6,7 @@ import { rationCount, quoteGuards, travelSupplyCost } from '../src/lib/travel.ts
 import { estimatedRoadRisk, lastWashoutReport, notebookKnowledge, latestThreatReport } from '../src/lib/intelligence.ts';
 import { createRNG } from '../src/lib/random.ts';
 import { canEnter, isExiled } from '../src/lib/war.ts';
-import { receiveJournalRadio } from '../src/lib/journal.ts';
+import { receiveNotebook } from '../src/lib/notebookReception.ts';
 const FOOD = ['food','water'];
 const COMMERCIAL = GOOD_IDS.filter(g=>!FOOD.includes(g));
 
@@ -258,7 +258,7 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     if(result.ambushed){metrics.ambushes++;metrics.losses+=count(result.stolenItems);if(!guarded)robberies++;if(count(result.stolenItems)>0)lossEpisodes++;}
     if(result.blockedOn!==undefined)metrics.blocked++;
     // Identical journal and radio reception to the actual game.
-    state={world:result.world,player:receiveJournalRadio(result.world,result.player)};
+    state={world:result.world,player:receiveNotebook(result.world,result.player)};
     visited.add(state.player.cityId);checkpoint();
     for(const event of state.world.events??[])if(event.kind==='raiders'&&!seen.has(event.id)){seen.add(event.id);metrics.raids++;}
     for(const city of Object.values(state.world.cityStates))for(const good of GOOD_IDS){metrics.slots++;if(stockOf(city)[good]===0)metrics.emptySlots++;}

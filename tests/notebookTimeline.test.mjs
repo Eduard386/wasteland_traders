@@ -51,8 +51,8 @@ test('raiders, ranger arrivals and withdrawals, closures/reopenings and freight 
   ].map(report=>({...report,day:3,availableAt:3}));
   const entries=reports.map(report=>({day:3,kind:'radio',cityId:from,report,detail:''}));
   const items=notebookItems(world,entries,from);
-  assert.deepEqual(items.map(item=>item.kind),[...Array(7).fill('radio'),...Array(3).fill('text')]);
-  assert.deepEqual(items.slice(0,7).map(item=>item.key),[...roads.map(report=>'report:'+report.id),'report:loss']);
+  assert.deepEqual(items.map(item=>item.kind),['text','text',...Array(7).fill('radio'),'text']);
+  assert.deepEqual(items.slice(2,9).map(item=>item.key),[...roads.map(report=>'report:'+report.id),'report:loss']);
 });
 
 test('bundled voice bank covers every road, direction, incident variant, good and late report date', async()=>{

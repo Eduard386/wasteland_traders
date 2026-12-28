@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame } from '../src/lib/playerRules.ts';
+import { receiveNotebook } from '../src/lib/notebookReception.ts';
+import { addJournal } from '../src/lib/journal.ts';
+import { notebookItems, notebookPages } from '../src/lib/notebook.ts';
+import { notebookTimeline, revealedNotes, isNotebookWriting, NEWS_INTERVAL_MS } from '../src/lib/notebookTimeline.ts';
+import { acceptContract, deliverContract } from '../src/lib/contracts.ts';
+
+const cityId='metal_hill', destination='rust_town';
+const offer={id:'delivery-1',cityId:destination,faction:'north',good:'fuel',quantity:3,rewardGood:'scrap',rewardQuantity:4,offeredAt:0,expiresAt:5,strategic:false};
+const other={...offer,id:'delivery-2',cityId:'iron_wells',faction:'south',good:'food',rewardGood:'water'};
+function scenario(seed=123){
+  const {world,player}=newGame(seed);
+  const ready={...world,events:[],war:{...world.war,offers:[offer,other]},radioReports:[
+    {id:'danger',kind:'raiders',from:cityId,to:destination,change:'started',day:0,availableAt:0},
+    {id:'patrol',kind:'patrol',from:cityId,to:'iron_wells',change:'started',day:0,availableAt:0},
+    {id:'supply',kind:'market',cityId:destination,good:'water',condition:'scarce',day:0,availableAt:0},
+  ],cityStates:{...world.cityStates,
+    [destination]:{...world.cityStates[destination],stock:{...world.cityStates[destination].stock,scrap:20,fuel:3}},
+    iron_wells:{...world.cityStates.iron_wells,stock:{...world.cityStates.iron_wells.stock,water:20}},
+  }};
+  return {world:ready,player:{...player,cityId,inv:{food:5,water:4,fuel:5},reports:[],contracts:[],journal:[
+    {day:0,cityId,kind:'wait',title:'',detail:'Rested for a day.'},
+  ]}};
+}
+const itemsFor=(world,player,pageIndex=0)=>{
+  const page=notebookPages(world,player)[pageIndex];
+  return notebookItems(world,page.entries,page.cityId);
+};
+const signature=items=>items.map(({key,kind,text})=>({key,kind,text}));
+
+test('receipt shuffles all three channels together, once, with deterministic saved order',()=>{
+  const patterns=new Set();
+  let mixed=false;
+  for(let seed=1;seed<=30;seed++){
+    const {world,player}=scenario(seed);
+    const received=receiveNotebook(world,player);
+    const items=itemsFor(world,received);
+    assert.equal(items.filter(i=>i.kind==='delivery').length,2);
+    assert.equal(items.filter(i=>i.kind==='radio').length,2);
+    assert.equal(items.filter(i=>i.kind==='text').length,2);
+    const kinds=items.map(i=>i.kind);
+    patterns.add(kinds.join(','));
+    mixed ||= kinds.some((kind,i)=>kind==='delivery'&&i>0&&i<kinds.length-1&&kinds[i-1]!=='delivery'&&kinds[i+1]!=='delivery');
+    assert.deepEqual(receiveNotebook(world,player),received);
+    assert.deepEqual(itemsFor(world,JSON.parse(JSON.stringify(received))),items);
+    assert.deepEqual(receiveNotebook(world,received),received);
+    assert.equal(new Set(received.journal.map(e=>e.notebookOrder)).size,received.journal.length);
+    const later=addJournal(received,{day:0,kind:'contract',title:'',detail:'New outcome.'});
+    assert.deepEqual(signature(itemsFor(world,later).slice(0,items.length)),signature(items));
+    assert.equal(itemsFor(world,later).at(-1).text,'New outcome.');
+  }
+  assert.ok(patterns.size>10);
+  assert.ok(mixed);
+});
+
+test('a delivery writes in the same timed queue, including its heading and label',()=>{
+  const {world,player}=scenario();
+  const items=itemsFor(world,receiveNotebook(world,player));
+  const queue=notebookTimeline(items,1000);
+  assert.equal(queue[0].startsAt,1000+NEWS_INTERVAL_MS);
+  for(let i=1;i<queue.length;i++)assert.ok(queue[i].startsAt>=Math.max(queue[i-1].startsAt+NEWS_INTERVAL_MS,queue[i-1].endsAt));
+  const index=queue.findIndex(i=>i.kind==='delivery');
+  const request=queue[index];
+  assert.equal(revealedNotes(queue,request.startsAt-1).length,index);
+  const writing=revealedNotes(queue,request.startsAt).at(-1);
+  assert.equal(writing.kind,'delivery');
+  assert.equal(writing.text,'D');
+  assert.deepEqual(writing.delivery,request.delivery);
+  assert.equal(isNotebookWriting(queue,request.startsAt),true);
+  assert.match(request.text,/^Delivery \([^)]+\)\n/);
+  assert.match(request.text,/Accept delivery$/);
+  assert.equal(revealedNotes(queue,request.endsAt).find(i=>i.key===request.key).text,request.text);
+});
+
+test('acceptance annotates the exact recorded request, never reorders, rewrites or duplicates it',()=>{
+  const {world,player}=scenario();
+  const received=receiveNotebook(world,player);
+  const before=itemsFor(world,received);
+  const accepted=acceptContract(world,received,offer.id);
+  assert.ok(accepted);
+  const after=itemsFor(accepted.world,accepted.player);
+  assert.deepEqual(signature(after),signature(before));
+  assert.equal(after.find(i=>i.key==='delivery:'+offer.id).delivery.acceptedAt,0);
+  assert.equal(after.find(i=>i.key==='delivery:'+other.id).delivery.acceptedAt,undefined);
+  assert.equal(accepted.player.journal.length,received.journal.length);
+  assert.equal(accepted.world.cityStates[destination].stock.scrap,world.cityStates[destination].stock.scrap-offer.rewardQuantity);
+  assert.equal(acceptContract(accepted.world,accepted.player,offer.id),null);
+  assert.deepEqual(notebookTimeline(after,0).map(({startsAt,endsAt})=>[startsAt,endsAt]),notebookTimeline(before,0).map(({startsAt,endsAt})=>[startsAt,endsAt]));
+  const copy=JSON.parse(JSON.stringify(accepted.player));
+  assert.deepEqual(itemsFor(accepted.world,copy),after);
+  // A new day repeats only the currently actionable requests, retaining
+  // checked state and original terms; the earlier page stays where it was.
+  const nextWorld={...accepted.world,tick:1};
+  const arrival=receiveNotebook(nextWorld,{...copy,cityId:destination});
+  const dayOne=itemsFor(nextWorld,arrival);
+  assert.equal(dayOne.find(i=>i.key==='delivery:'+offer.id).delivery.acceptedAt,0);
+  assert.deepEqual(signature(itemsFor(nextWorld,arrival,1)),signature(before));
+  const delivered=deliverContract(nextWorld,arrival,offer.id);
+  assert.ok(delivered);
+  for(const index of [0,1]){
+    const request=itemsFor(delivered.world,delivered.player,index).find(i=>i.key==='delivery:'+offer.id);
+    assert.equal(request.delivery.acceptedAt,0);
+    assert.equal(request.delivery.resolution.kind,'delivered');
+    assert.equal(request.text,before.find(i=>i.key===request.key).text);
+  }
+});

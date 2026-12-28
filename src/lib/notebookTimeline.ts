@@ -5,7 +5,7 @@ export const NEWS_INTERVAL_MS = 10_000;
 export const LETTER_MS = 36;
 const pauseAfter = (char: string) => /[.!?]/.test(char) ? 280 : /[,;:—]/.test(char) ? 150 : 0;
 
-export interface ScheduledNote extends NotebookItem {
+export type ScheduledNote = NotebookItem & {
   startsAt: number;
   endsAt: number;
   lettersAt: number[];
@@ -16,7 +16,7 @@ export function notebookTimeline(items: readonly NotebookItem[], receivedAt: num
   return items.map(item => {
     const lettersAt: number[] = [];
     let cursor = startsAt;
-    if (item.kind === 'text') {
+    if (item.kind !== 'radio') {
       for (const char of item.text) {
         lettersAt.push(cursor);
         cursor += LETTER_MS + pauseAfter(char);
@@ -32,10 +32,11 @@ export function revealedNotes(timeline: readonly ScheduledNote[], now: number): 
   const visible: NotebookItem[] = [];
   for (const note of timeline) {
     if (now < note.startsAt) break;
-    const count = note.kind === 'text' && now < note.endsAt
+    const count = note.kind !== 'radio' && now < note.endsAt
       ? note.lettersAt.filter(time => time <= now).length
       : Array.from(note.text).length;
-    visible.push({ key: note.key, kind: note.kind, text: Array.from(note.text).slice(0, count).join('') });
+    const text=Array.from(note.text).slice(0,count).join('');
+    visible.push(note.kind==='delivery'?{key:note.key,kind:note.kind,text,delivery:note.delivery}:{key:note.key,kind:note.kind,text});
   }
   return visible;
 }
@@ -43,7 +44,7 @@ export function revealedNotes(timeline: readonly ScheduledNote[], now: number): 
 // Graphite is audible only during actual letter strokes, not punctuation
 // pauses, empty intervals, radio messages or already completed pages.
 export function isNotebookWriting(timeline: readonly ScheduledNote[], now: number): boolean {
-  return timeline.some(note => note.kind === 'text' && now >= note.startsAt && now < note.endsAt &&
+  return timeline.some(note => note.kind !== 'radio' && now >= note.startsAt && now < note.endsAt &&
     note.lettersAt.some(time => now >= time && now < time + LETTER_MS));
 }
 

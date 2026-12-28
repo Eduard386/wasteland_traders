@@ -44,8 +44,12 @@ The game has no server and makes no network requests for simulation data.
   adjacent label anchors with both images, and the manifest regression test detects stale
   plates. Only hover/selection highlights, names, animation and notes are live. A bold handwritten "I'm here" arrow is the sole location indicator (no extra marker rings); the
   road-note layout reserves this space above each town. Travel duration is
-  shown only on the Travel button, with actionable warnings when necessary. `ContractDesk` renders delivery requests on today’s
-  lined notebook page, with a controlled one-way acceptance checkbox; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
+  shown only on the Travel button, with actionable warnings when necessary. `notebookReception.ts` snapshots available and active deliveries with news, then
+  assigns a seeded mixed receipt order once per day. `DeliveryNote` reveals its
+  heading, immutable terms and one-way acceptance checkbox on the same timeline as
+  other notebook entries. Accepting or resolving a request annotates the saved
+  record rather than removing or relocating it; still-open contracts are recorded
+  on the next day as well. Later events append after the existing sequence; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
   are player-authored, with collision-aware label placement; click a road
   to add or erase one of the four note types. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark

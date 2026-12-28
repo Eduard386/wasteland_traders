@@ -6,7 +6,8 @@ import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREH
 import { advanceWorld, initializeEvents } from './worldEvents.ts';
 import { consumeRations, rationCount, resolveTrip } from './travel.ts';
 import { rememberPassage } from './intelligence.ts';
-import { addJournal, receiveJournalRadio, recordReport } from './journal.ts';
+import { addJournal, recordReport } from './journal.ts';
+import { receiveNotebook } from './notebookReception.ts';
 import { cityName } from './newsText.ts';
 import { GOODS, type Inventory, type GoodId, type Player, type World } from './types.ts';
 
@@ -25,7 +26,7 @@ export function newGame(seed: number): { world: World; player: Player } {
   const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
   const world = initializeEvents({ ...base, war: initialWar(base) }, cityId);
-  const player = receiveJournalRadio(world, { cityId, inv, reports: [], reputation: { north: 0, south: 0 }, contracts: [], 
+  const player = receiveNotebook(world, { cityId, inv, reports: [], reputation: { north: 0, south: 0 }, contracts: [], 
     journal: [{ day: 0, cityId, kind: 'start', title: '', detail: '' }] });
   return { world, player };
 }
@@ -74,7 +75,7 @@ export function rest(world: World, player: Player) {
   if (!inv) return null;
   const next = advanceWorld(world);
   const settled=settleContracts(next,{...player,inv});
-  return { world: settled.world, player: receiveJournalRadio(settled.world, addJournal(settled.player,
+  return { world: settled.world, player: receiveNotebook(settled.world, addJournal(settled.player,
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
 }
 

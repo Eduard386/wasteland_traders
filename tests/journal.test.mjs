@@ -128,7 +128,7 @@ test('a long-running crisis remains available and is not reannounced as active a
   assert.deepEqual(receiveJournalRadio(ended,player).journal.map(e=>e.report.id),['long:ended']);
 });
 
-test('flat notebook prioritizes road broadcasts, preserves order within each channel and ignores stale reports', async () => {
+test('flat notebook preserves the recorded mixed sequence and ignores stale reports', async () => {
   const { notebookItems } = await import('../src/lib/notebook.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const world = {...createWorldGraph(), tick:4};
@@ -150,13 +150,13 @@ test('flat notebook prioritizes road broadcasts, preserves order within each cha
   const before=structuredClone(entries);
   const groups=notebookItems(world,entries,cityId);
   assert.deepEqual(groups.map(item=>[item.key,item.kind]),[
-    ['report:l1','radio'],['report:l2','radio'],
     ['report:m2','text'],['report:m5','text'],['report:c1','text'],['report:c2','text'],['report:c3','text'],['report:c4','text'],
+    ['report:l1','radio'],['report:l2','radio'],
   ]);
-  assert.match(groups[0].text,/convoy carrying Fuel was attacked/);
-  assert.equal(groups[2].text,'Fairview has ample Spare Parts.');
-  assert.equal(groups[4].text,'A caravan carrying Ammo was spotted travelling from Alkali to Fairview.');
-  assert.equal(groups[6].text,'A caravan carrying Water was spotted travelling from Fairview to Alkali.');
+  assert.match(groups[6].text,/convoy carrying Fuel was attacked/);
+  assert.equal(groups[0].text,'Fairview has ample Spare Parts.');
+  assert.equal(groups[2].text,'A caravan carrying Ammo was spotted travelling from Alkali to Fairview.');
+  assert.equal(groups[4].text,'A caravan carrying Water was spotted travelling from Fairview to Alkali.');
   assert.deepEqual(entries,before);
 });
 

@@ -62,7 +62,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.match(withShortage,/Supplies of Fuel are limited in Mill Creek/);
     const news1=html.indexOf('Supplies of Medicine are abundant in Mill Creek.');
     const news2=html.indexOf('class="radio-track"');
-    assert.ok(news2>=0 && news2<news1);
+    assert.ok(news1>=0 && news1<news2);
     assert.ok(!html.includes(barter));
     assert.doesNotMatch(oldest,/Exchanged Spare Parts|<li class="journal-note">/);
     assert.doesNotMatch(html, /journal-group-heading|journal-news-group/);
@@ -107,4 +107,29 @@ test('the notebook renders a single day and town heading, a flat list of audio a
   } finally {
     await vite.close();
   }
+});
+
+test('delivery text writes inline and its checkbox appears only after the entire request',async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:TravelNotebook}=await vite.ssrLoadModule('/src/components/TravelNotebook.tsx');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const {recordDelivery}=await vite.ssrLoadModule('/src/lib/journal.ts');
+    const {notebookItems}=await vite.ssrLoadModule('/src/lib/notebook.ts');
+    const {notebookTimeline}=await vite.ssrLoadModule('/src/lib/notebookTimeline.ts');
+    const {world,player}=newGame(123);
+    const offer={id:'ui-test',cityId:'metal_hill',faction:'north',good:'food',quantity:3,rewardGood:'scrap',rewardQuantity:4,offeredAt:0,expiresAt:4,strategic:false};
+    const market={...world,war:{...world.war,offers:[offer]},cityStates:{...world.cityStates,metal_hill:{...world.cityStates.metal_hill,stock:{...world.cityStates.metal_hill.stock,scrap:20}}}};
+    const recorded=recordDelivery(market,{...player,journal:[]},offer);
+    const [scheduled]=notebookTimeline(notebookItems(market,recorded.journal),0);
+    const render=(elapsed)=>renderToStaticMarkup(createElement(TravelNotebook,{world:market,player:recorded,arrivals:{0:Date.now()-elapsed}}));
+    assert.doesNotMatch(render(0),/data-delivery-id|Accept delivery/);
+    const partial=render(scheduled.startsAt+850);
+    assert.match(partial,/data-delivery-id="ui-test"/);
+    assert.match(partial,/Delivery \(/);
+    assert.doesNotMatch(partial,/class="contract-accept"|Payment:/);
+    const complete=render(scheduled.endsAt+100);
+    assert.match(complete,/Delivery \(<strong>Mill Creek · Northern Union<\/strong>\)/);
+    assert.match(complete,/<span>Accept delivery<\/span><input type="checkbox"\/>/);
+  } finally{await vite.close();}
 });

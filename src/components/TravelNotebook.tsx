@@ -1,4 +1,4 @@
-import ContractDesk from './ContractDesk';
+import DeliveryNote from './DeliveryNote';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Player, World } from '../lib/types';
 import { cityName } from '../lib/newsText';
@@ -99,11 +99,12 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
           <article className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
             <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
             {landmark && <p className="journal-landmark">{landmark}</p>}
-            {index===0 && world.war && <ContractDesk world={world} player={player} locked={contractsLocked} />}
             <ul className="journal-notes" key={page.day}>
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />
-                : <li className="journal-note" key={item.key}>{item.text}</li>)}
+                : item.kind === 'delivery'
+                  ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} />
+                  : <li className="journal-note" key={item.key}>{item.text}</li>)}
             </ul>
           </article>
         </div>

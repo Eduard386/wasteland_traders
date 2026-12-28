@@ -35,7 +35,7 @@ including a journey already resolved before its animation. Old versions'
 saves are deliberately unsupported; a schema/rules release can change
 `SAVE_KEY` to start fresh. Sound is on by default, subject to browser audio
 activation. Notebook notes start appearing ten real seconds after Begin journey or later arrivals, with
-radio recordings first and handwritten text following at paced intervals.
+delivery requests, radio recordings and handwritten news mixed in a saved random order at paced intervals. Requests are written in place, with a permanent checked acceptance box; open contracts are copied to the next day’s notebook.
 Radio uses standalone, playable English voice recordings with static, including spoken dates for older reports. No text duplicates the tracks; playback is independent of the ambient sound toggle.
 
 ## Design and development
