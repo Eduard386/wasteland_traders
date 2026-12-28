@@ -1,0 +1,59 @@
+/* One transparent, 16-frame photographic strip (312×312 per frame).
+   Film the grip as a pair: no overlapping independent fingers. The separated
+   endpoint poses slide in/out independently to continue beyond the frame. */
+.trade-handshake {
+  --handshake-strip: url('/assets/barter/handshake-strip.webp');
+  position: absolute; z-index: 12;
+  top: 54%; left: 50%;
+  width: min(96cqw, 540px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none; user-select: none;
+  filter: drop-shadow(4px 7px 5px #21180f80);
+}
+@media (min-width: 981px) {
+  .trade-handshake { width: min(96cqw, 68cqh, 540px); }
+}
+.handshake-stage {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  /* Sleeves leave the visible play area without a hard cut across the table. */
+  mask-image: linear-gradient(to bottom, transparent, black 9%, black 91%, transparent);
+}
+.handshake-paired, .handshake-half {
+  position: absolute; left: 0; width: 100%;
+  background-image: var(--handshake-strip);
+  background-repeat: no-repeat;
+  visibility: hidden;
+}
+.handshake-paired {
+  inset: 0; height: 100%; background-size: 1600% 100%;
+  /* 16 equally timed frames, including both end poses. */
+  animation: handshake-film 1120ms steps(16, jump-none) 180ms;
+}
+.handshake-half {
+  height: 50%; background-size: 1600% 200%;
+}
+.handshake-upper { top: 0; --hand-offset: -100%; --hand-y: 0%; }
+.handshake-lower { bottom: 0; --hand-offset: 100%; --hand-y: 100%; }
+.handshake-enter {
+  background-position: 0% var(--hand-y);
+  animation: handshake-reach 180ms cubic-bezier(.18,.7,.4,1);
+}
+.handshake-exit {
+  background-position: 100% var(--hand-y);
+  animation: handshake-withdraw 180ms cubic-bezier(.45,0,.7,.55) 1300ms;
+}
+@keyframes handshake-reach {
+  from { visibility: visible; transform: translateY(var(--hand-offset)); }
+  to { visibility: visible; transform: translateY(0); }
+}
+@keyframes handshake-film {
+  from { visibility: visible; background-position: 0% 0%; }
+  to { visibility: visible; background-position: 100% 0%; }
+}
+@keyframes handshake-withdraw {
+  from { visibility: visible; transform: translateY(0); }
+  to { visibility: visible; transform: translateY(var(--hand-offset)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trade-handshake { display: none; }
+}

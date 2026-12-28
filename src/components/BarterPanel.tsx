@@ -1,8 +1,9 @@
 import { canEnter } from '../lib/war';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { AmbienceContext } from '../context/ambience';
-import { useGameStore } from '../state/store';
+import { gamePhase, useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
+import TradeHandshake, { HANDSHAKE_MS } from './TradeHandshake';
 import { deskView } from '../lib/tripPresentation';
 import { travelSuppliesPerDay } from '../lib/travel';
 import { useTradeDraft } from '../hooks/useTradeDraft';
@@ -18,6 +19,12 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
   const { world, player } = deskView(state.world, state.player, state.trip);
   const sound = useContext(AmbienceContext);
   const flight = useCardFlights();
+  const [shaking, setShaking] = useState(false);
+  const handshakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inMarket = gamePhase(state) === 'planning' && !state.escortOpen;
+  useEffect(() => () => {
+    if (handshakeTimer.current !== null) clearTimeout(handshakeTimer.current);
+  }, []);
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
   const closed = !canEnter(world,player,player.cityId);
@@ -78,11 +85,22 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
   const isValidTrade = proposeTrade(giveItems, takeItems);
 
   const handleTrade = () => {
-    if (executeTrade(giveItems, takeItems)) {
-      sound.playEffect('trade-success');
-      flight.cancel();
-      clear();
+    // The animation acknowledges an already-committed trade. A second
+    // activation cannot commit the same draft during the confirmation.
+    if (handshakeTimer.current !== null || !isValidTrade) return;
+    if (!executeTrade(giveItems, takeItems)) return;
+    sound.playEffect('trade-success');
+    flight.cancel();
+    clear();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Keep the immediate audio/quantity feedback without moving imagery.
+      return;
     }
+    setShaking(true);
+    handshakeTimer.current = setTimeout(() => {
+      handshakeTimer.current = null;
+      setShaking(false);
+    }, HANDSHAKE_MS);
   };
 
   // Проверяем наличие ресурсов для действий
@@ -95,6 +113,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
       className="city-screen" ref={flight.scope}
     >
       {flight.overlay}
+      <TradeHandshake active={shaking && inMarket} />
       <div className="city-content">
         <div className="city-market-area">
           <button
@@ -136,11 +155,11 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
           {/* Trade Summary */}
           <div className="trade-summary">
             <button
-              className="btn trade-btn"
+              className={`btn trade-btn${shaking ? ' is-confirming' : ''}`}
               type="button"
               aria-label="Barter"
               onClick={handleTrade}
-              disabled={!isValidTrade}
+              disabled={!isValidTrade || shaking}
             >
               <svg className="handshake-icon" viewBox="0 0 32 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
                 <path d="M2 5l5 1 2 2-5 9-3-1zM30 5l-5 1-2 2 5 9 3-1z" />

@@ -24,13 +24,14 @@ presentation without adding screens or changing the economy.
    independent card flights at their original aspect ratios under the same
    lighting. Preserve the fixed desktop and stacked narrow layout. Review
    real-play readability and spacing at different viewport sizes.
-4. **P1 — Photoreal animated handshake.** After a successful barter, show two
+4. **P1 — Photoreal animated handshake (implemented).** After a successful barter, show two
    hands entering from the top (merchant) and bottom (player), briefly shaking
-   in the barter area and retracting. Aim for a 1–1.5 second top-down transparent
-   animation with coherent finger contact, lighting and sleeves; prefer a
-   pre-rendered paired sequence over two independently sliding pictures.
-   Preserve the click sound and synchronize the existing English "Deal!" voice
-   with the handshake. The animation is presentation only: the successful
+   in the barter area and retracting. A 1.48-second top-down transparent photographic sequence uses 16 paired
+   frames for the grip and independent sliding only while the hands are
+   separated, with the shared desk lighting and soft cast shadow.
+   The existing click + English "Deal!" clip starts on confirmation, in its
+   own audio channel, with contact during the voice. Reduced motion skips
+   the visual sequence. The animation is presentation only: the successful
    exchange is committed once, no duplicate trading, no separate screen, and
    no animation on rejected offers. More sleeve/hand variants can follow later.
 

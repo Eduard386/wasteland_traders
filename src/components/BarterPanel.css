@@ -98,3 +98,6 @@
   .city-screen .trade-btn svg { height: 30px; }
   .city-screen .market-section, .city-screen .inventory-section { gap: 3px; }
 }
+
+/* The hands temporarily replace the deal control without shifting any piles. */
+.city-screen .trade-btn.is-confirming { opacity: 0; pointer-events: none; }
