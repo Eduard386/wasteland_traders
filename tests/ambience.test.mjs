@@ -59,8 +59,15 @@ test('the two contract voices and two engine events ship as separate recorded cl
 });
 
 test('all twelve trading surfaces and generated frontier and radio effects are bundled',async()=>{
-  const {stat}=await import('node:fs/promises');
-  for(const id of Object.keys(SETTLEMENTS))assert.ok((await stat(new URL('../public/assets/desk/tables/'+id+'.webp',import.meta.url))).size>10000);
+  const {stat,readFile}=await import('node:fs/promises');
+  for(const id of Object.keys(SETTLEMENTS)) {
+    const image=await readFile(new URL('../public/assets/desk/tables/'+id+'.webp',import.meta.url));
+    assert.equal(image.toString('ascii',8,12),'WEBP');
+    const chunk=image.toString('ascii',12,16);
+    const [width,height]=chunk==='VP8X' ? [image.readUIntLE(24,3)+1,image.readUIntLE(27,3)+1]
+      : [image.readUInt16LE(26)&0x3fff,image.readUInt16LE(28)&0x3fff];
+    assert.ok(width>=1500&&height>=900,`${id}: ${width}×${height} is too small for a full-screen surface`);
+  }
   for(const id of ['gunfire','bullet','explosion'])assert.ok((await stat(new URL('../public/assets/ambience/frontier-'+id+'.mp3',import.meta.url))).size>1000);
   for(const file of ['radio-arrival','news-male','news-female'])assert.ok((await stat(new URL('../public/assets/notebook/'+file+'.mp3',import.meta.url))).size>1000);
 });

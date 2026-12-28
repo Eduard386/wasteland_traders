@@ -37,7 +37,7 @@ body {
   grid-template-columns: minmax(0, 64fr) minmax(340px, 36fr);
   width: 100%; height: 100dvh; overflow: hidden;
   position: relative; isolation: isolate;
-  background: #513521 url('/assets/desk/wood.webp') center / cover;
+  background: #3f3933;
 }
 .planning-desk {
   --journal-area: 48%;

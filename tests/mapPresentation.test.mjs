@@ -35,6 +35,12 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.equal((html.match(/class="road-highlight(?: selected)?"/g) ?? []).length, graph.roads.length);
     assert.equal((html.match(/class="road-highlight selected"/g) ?? []).length, 0);
     assert.equal((html.match(/class="map-target drawing"/g) ?? []).length,1);
+    assert.equal((html.match(/class="map-route-ink drawing"/g) ?? []).length,1);
+    assert.ok((html.match(/--dash-delay:/g) ?? []).length > 2);
+    const draft=renderToStaticMarkup(createElement(MapScreen,{pendingTrade:true}));
+    assert.doesNotMatch(draft,/Finish or clear your barter before departure|class="map-warning"/);
+    assert.match(draft,/class="btn travel-btn" disabled/);
+    assert.match(draft,/class="btn guard-btn" disabled/);
     assert.doesNotMatch(html, /town-drawing|map-initials|settlements\.webp/);
     assert.doesNotMatch(html, /data-note-road=|Return to City|map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
     for (const city of graph.cities) {
@@ -88,6 +94,7 @@ test('the map highlights the current city without exposing specialties, journal 
     snapshot.trip={from,to,duration:1,departedAt:4,departureWorld:world,departureInventory:{food:3},departureReports:reports};
     const transit=renderToStaticMarkup(createElement(MapScreen));
     assert.match(transit,/class="journey-marker"/);
+    assert.match(transit,/class="map-route-ink"/); // restored trip is already traced
     assert.match(transit,/aria-label="Benton, departure city"/);
     assert.doesNotMatch(transit,/I(?:&#x27;|')m here|aria-current="location"/);
     assert.doesNotMatch(transit,/Benton → Mill Creek|Food or Water per day/);

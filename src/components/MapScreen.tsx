@@ -15,6 +15,8 @@ import { AmbienceContext } from '../context/ambience';
 import RoadNoteMenu from './RoadNoteMenu';
 import PencilNotes from './PencilNotes';
 import JourneyMarker from './JourneyMarker';
+import RouteInk from './RouteInk';
+import { ROUTE_DRAW_MS, TARGET_STROKE_MS, TARGET_STROKE_GAP_MS, TARGET_DRAW_MS, strokeProgress } from '../lib/routeInk';
 
 function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const state = useGameStore();
@@ -23,13 +25,16 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const traveling = !!trip;
   const sound = useContext(AmbienceContext);
   const [erasing, setErasing] = useState<{note:MapNote;position:number}[]>([]);
-  const [fadingTargets, setFadingTargets] = useState<{id:string; serial:number}[]>([]);
+  const [fadingTargets, setFadingTargets] = useState<{id:string; from:string; serial:number; elapsed:number}[]>([]);
   const [targetSerial, setTargetSerial] = useState(0);
+  const selectionStartedAt = useRef<number | null>(null);
   const [arrivalSerial, setArrivalSerial] = useState(0);
   const targetTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const targetSequence = useRef(0);
-  const fadeTarget = useCallback((id: string) => {
-    const marker = { id, serial: ++targetSequence.current };
+  const fadeTarget = useCallback((from: string, id: string) => {
+    const elapsed = selectionStartedAt.current === null ? TARGET_DRAW_MS
+      : Math.max(0, Math.min(TARGET_DRAW_MS, performance.now() - selectionStartedAt.current));
+    const marker = { id, from, elapsed, serial: ++targetSequence.current };
     setFadingTargets(previous => [...previous.filter(mark => mark.id !== id), marker]);
     const timer = setTimeout(() => {
       targetTimers.current.delete(timer);
@@ -126,13 +131,13 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     if(completeTravel()){
       soundRef.current.playEffect('engine-stop');
       if(trip?.to) {
-        fadeTarget(trip.to);
+        fadeTarget(trip.from, trip.to);
         soundRef.current.playEffect('map-eraser');
       }
       setArrivalSerial(previous=>previous+1);
       soundRef.current.playEffect('map-pencil');
     }
-  },[completeTravel,trip?.to,fadeTarget]);
+  },[completeTravel,trip?.from,trip?.to,fadeTarget]);
   const depart=(id:string,guarded=false)=>{
     if(!startTravel(id,guarded))return false;
     sound.playEffect('engine-start');
@@ -147,14 +152,15 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   }, [traveling, trip, tripDrawing, finishTravel, pauseEncounter]);
   const selected = world.cities.find(city => city.id === selectedId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
+  const selectedDrawing = route ? drawings.find(d => d.road === route) : undefined;
+  const animateSelection = !traveling || targetSerial > 0;
   const refused = !!selected && !canEnter(world,player,selected.id);
   const canTravel = !!route && !refused && rationCount(player.inv) >= travelSupplyCost(player.inv, route.length);
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
   // Do not duplicate the selected town or its journey length in the footer.
   // Only actionable blockers retain a visible warning.
   const routeWarning = traveling ? null : refused ? 'Hostile faction — entry denied.' :
-    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, route.length)})` :
-    route && pendingTrade ? 'Finish or clear your barter before departure.' : null;
+    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, route.length)})` : null;
   const travelLabel = traveling ? trip?.encounter?.phase === 'paused' ? 'Stopped…' :
     trip?.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning…' : 'Travelling…' :
     `Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`;
@@ -165,28 +171,34 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     const target = id !== player.cityId && getRoad(player.cityId,id,world.roads) ? id : null;
     if (target === selectedId) return;
     if (selectedId && getRoad(player.cityId,selectedId,world.roads)) {
-      fadeTarget(selectedId);
+      fadeTarget(player.cityId, selectedId);
       sound.playEffect('map-eraser');
     }
     if (target) {
       setFadingTargets(previous => previous.filter(mark=>mark.id!==target));
+      selectionStartedAt.current = performance.now();
       setTargetSerial(previous=>previous+1);
       sound.playEffect('map-pencil');
     }
+    if (!target) selectionStartedAt.current = null;
     setSelectedCity(target);
   };
 
   return (
-    <div className="map-screen">
+    <div className="map-screen" style={{
+      '--route-draw-ms': `${ROUTE_DRAW_MS}ms`,
+      '--cross-stroke-ms': `${TARGET_STROKE_MS}ms`,
+      '--cross-gap-ms': `${TARGET_STROKE_GAP_MS}ms`,
+    } as CSSProperties}>
       <div className="atlas-frame">
         <div className="atlas-sheet" style={atlasFieldStyle() as CSSProperties}>
         <div ref={canvasRef} className="world-map"
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
           <svg ref={roadsRef} className={`map-roads${traveling?' travelling':''}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
-            {drawings.map(({road, id, points, label}) => {
+            {drawings.map(({id, points, label}) => {
               const path = roadPath(points);
               return <g key={id} className={`road-group${menu?.roadId===id?' menu-open':''}`}>
-                <path d={path} className={`road-highlight${traveling && route === road ? ' selected' : ''}`} vectorEffect="non-scaling-stroke" aria-hidden="true" />
+                <path d={path} className="road-highlight" vectorEffect="non-scaling-stroke" aria-hidden="true" />
                 <path d={path} className="road-hit" vectorEffect="non-scaling-stroke" data-road-id={id}
                   tabIndex={traveling ? -1 : 0} role="button" aria-label={`Mark road ${label}`} aria-haspopup="dialog" aria-expanded={menu?.roadId===id}
                   onClick={e=>openMenu(id,e.clientX,e.clientY)}
@@ -200,6 +212,13 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
               </g>;
             })}
           </svg>
+          {fadingTargets.map(mark => {
+            const drawing = drawings.find(d => d.id === roadKey({from:mark.from,to:mark.id}));
+            return drawing ? <RouteInk key={`fade-${mark.serial}`} drawing={drawing} from={mark.from}
+              width={canvasSize.width} height={canvasSize.height} animate={false} eraseElapsed={mark.elapsed} /> : null;
+          })}
+          {selectedDrawing && <RouteInk key={`target-${targetSerial}`} drawing={selectedDrawing}
+            from={player.cityId} width={canvasSize.width} height={canvasSize.height} animate={animateSelection} />}
           {world.cities.map(city => {
             const town = townLayout(city);
             const point = town.center;
@@ -219,8 +238,14 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
                 aria-current={isHere ? 'location' : undefined}
                 aria-pressed={isSelected}>
                 <span className="map-city-label" data-two-lines={city.name.length>12||undefined} style={{left: `${50+(town.label.x-point.x)/town.width*100}%`, top: `${50+(town.label.y-point.y)/town.height*100}%`}}>{city.name}</span>
-                {fadingTargets.filter(mark => mark.id === city.id).map(mark => <svg key={mark.serial} className="map-target erasing" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 6 Q20 20 34 34 M34 5 Q19 21 5 34" /></svg>)}
-                {isSelected && (neighboring || traveling) && <svg key={targetSerial} className="map-target drawing" viewBox="0 0 40 40" aria-hidden="true">
+                {fadingTargets.filter(mark => mark.id === city.id && mark.elapsed > ROUTE_DRAW_MS).map(mark =>
+                  <svg key={mark.serial} className="map-target erasing" viewBox="0 0 40 40" aria-hidden="true">
+                    {['M6 6 Q20 20 34 34', 'M34 5 Q19 21 5 34'].map((path, i) => {
+                      const progress = strokeProgress(mark.elapsed, ROUTE_DRAW_MS + i * (TARGET_STROKE_MS + TARGET_STROKE_GAP_MS), TARGET_STROKE_MS);
+                      return progress > 0 ? <path key={i} pathLength={1} d={path} strokeDasharray={1} strokeDashoffset={1-progress} /> : null;
+                    })}
+                  </svg>)}
+                {isSelected && (neighboring || traveling) && <svg key={targetSerial} className={`map-target${animateSelection ? ' drawing' : ''}`} viewBox="0 0 40 40" aria-hidden="true">
                   <path pathLength="1" d="M6 6 Q20 20 34 34" /><path pathLength="1" d="M34 5 Q19 21 5 34" />
                 </svg>}
                 {isHere && <span key={arrivalSerial} className={`map-here${arrivalSerial ? ' writing' : ''}`} aria-hidden="true">

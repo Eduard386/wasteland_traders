@@ -23,20 +23,17 @@
   container-type: size; overflow: visible; isolation: isolate;
 }
 .map-roads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-/* No network is painted at runtime. Only a transient selection/hover stroke
-   can become visible above the already printed highway. */
+/* The network is printed; transient hover and hand-drawn route ink sit above it. */
 .road-highlight {
   fill: none; stroke: #ae512a; stroke-width: 5; opacity: 0;
   stroke-linejoin: round; stroke-linecap: round; pointer-events: none;
 }
-.road-highlight.selected { opacity: .9; }
 .road-hit { fill: none; stroke: transparent; stroke-width: 20; pointer-events: stroke; cursor: pointer; }
 .road-hit:focus { outline: none; }
 .map-roads.travelling .road-hit { pointer-events: none; cursor: default; }
 .road-group:has(.road-hit:hover) .road-highlight,
 .road-group:has(.road-hit:focus-visible) .road-highlight,
 .road-group.menu-open .road-highlight { stroke: #ae7538; opacity: .8; }
-.road-group:has(.road-highlight.selected) .road-highlight { stroke: #ae512a; }
 /* The printed built-up area and its adjacent live name are both click targets.
    Faction ink never changes to the route-selection color. */
 .map-city {
@@ -164,18 +161,25 @@
 [data-faction="south"] { --faction-ink: #245b21; }
 .map-city[data-relation="hostile"] .map-city-label { color: #942c24; }
 
+/* Trace each dash in travel direction, then draw the two cross strokes.
+   All three phases share a single pencil sound started by the city click. */
+.map-route-ink { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; overflow:visible;
+  fill:none; stroke:#27251f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.93; }
+.map-route-ink.drawing path { opacity:0; stroke-dasharray:1; stroke-dashoffset:1; animation:route-ink-stroke var(--dash-duration) var(--dash-delay) linear forwards; }
+.map-route-ink.erasing { animation:target-erase 2s linear forwards; }
 /* Selection is a pencil mark on the real printed settlement, not a UI box. */
 .map-target { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-5deg); width:clamp(28px, 10cqw, 44px); height:clamp(28px, 10cqw, 44px); pointer-events:none; fill:none; stroke:#282620; stroke-width:2.9; stroke-linecap:round; opacity:.94; }
-.map-target.drawing path { stroke-dasharray:1; stroke-dashoffset:1; animation:target-stroke .32s ease-out forwards; }
-.map-target.drawing path + path { animation-delay:.35s; }
+.map-target.drawing path { opacity:0; stroke-dasharray:1; stroke-dashoffset:1; animation:route-ink-stroke var(--cross-stroke-ms) var(--route-draw-ms) ease-out forwards; }
+.map-target.drawing path + path { animation-delay:calc(var(--route-draw-ms) + var(--cross-stroke-ms) + var(--cross-gap-ms)); }
 .map-target.erasing { animation:target-erase 2s linear forwards; }
+@keyframes route-ink-stroke { from { opacity:1; stroke-dashoffset:1; } to { opacity:1; stroke-dashoffset:0; } }
 @keyframes target-stroke { to { stroke-dashoffset:0; } }
 @keyframes target-erase { 0% { opacity:.94; } 30% { opacity:.68; } 75% { opacity:.24; } 100% { opacity:0; } }
 .map-here.writing .map-here-label span { animation:here-letter 160ms both; }
 .map-here.writing .map-here-arrow path { stroke-dasharray:1; stroke-dashoffset:1; animation:target-stroke .45s .7s forwards; }
 @keyframes here-letter { from { opacity:0; } to { opacity:1; } }
 @media(prefers-reduced-motion:reduce) {
-  .map-target.drawing path, .map-here.writing .map-here-arrow path { animation:none; stroke-dashoffset:0; }
-  .map-target.erasing { animation:none; opacity:0; }
+  .map-route-ink.drawing path, .map-target.drawing path, .map-here.writing .map-here-arrow path { animation:none; opacity:1; stroke-dashoffset:0; }
+  .map-route-ink.erasing, .map-target.erasing { animation:none; opacity:0; }
   .map-here.writing .map-here-label span { animation:none; }
 }
