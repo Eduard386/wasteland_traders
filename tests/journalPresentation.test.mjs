@@ -134,6 +134,15 @@ test('delivery text writes inline and its checkbox appears only after the entire
     assert.match(complete,/<span>Accept delivery<\/span><input type="checkbox"\/>/);
     assert.match(complete,/Six days to deliver\./);
     assert.doesNotMatch(complete,/offer expires|Due Day|Accepted delivery|>Deliver<|Abandon/);
+    // Hire Guards (and other transient modal actions) temporarily disables
+    // acceptance without adding a new line to the physical notebook.
+    const escortOpen=renderToStaticMarkup(createElement(TravelNotebook,{
+      world:market,player:recorded,arrivals:{0:Date.now()-scheduled.endsAt-100},
+      contractsLocked:true,acceptanceLocked:true
+    }));
+    assert.match(escortOpen,/<span>Accept delivery<\/span><input type="checkbox" disabled=""\/>/);
+    assert.doesNotMatch(escortOpen,/Finish your current action first/);
+    assert.equal(escortOpen.replace('type="checkbox" disabled=""','type="checkbox"'),complete);
     const nextWorld={...market,tick:1};
     const carried=recordDelivery(nextWorld,{...player,journal:[]},offer,0);
     const arrived=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:carried,arrivals:{1:Date.now()}}));

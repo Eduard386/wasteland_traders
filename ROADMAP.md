@@ -26,14 +26,15 @@ presentation without adding screens or changing the economy.
    real-play readability and spacing at different viewport sizes.
 4. **P1 — Photoreal animated handshake (implemented).** After a successful barter, hands
    enter through the actual top and bottom viewport edges and retract there. The
-   three-second sequence uses high-resolution full-length sleeves, separately
-   sliding open hands, intermediate contact and paired clasp photographs, with
-   a smooth subtle pump and the shared desk lighting. The original click is
+   three-second sequence uses three full 1024×1536 photographs, independently
+   curved approaches and retreats, wrist rotation, soft sleeve deformation and
+   a continuously moving clasp under the shared desk lighting. The original click is
    followed by a new, slower and gruffer English "Deal!" voice at contact; the
    confirmation has its own audio channel. Reduced motion skips
    the visual sequence. The animation is presentation only: the successful
    exchange is committed once, no duplicate trading, no separate screen, and
-   no animation on rejected offers. More sleeve/hand variants can follow later.
+   no animation on rejected offers. If photo interpolation still looks artificial in human play, replace it with
+   a high-resolution transparent video/motion-capture overlay.
 
 5. **P1 — Daylight cycle (implemented).** Preserve the existing day-based economy.
    On committed intercity arrival (including a return), choose one of the other

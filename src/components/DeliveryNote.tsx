@@ -34,7 +34,7 @@ export default function DeliveryNote({item,world,player,locked,acceptanceLocked=
   const available=availableContracts(world,player).some(c=>c.id===offer.id);
   const limit=(player.contracts?.length??0)>=MAX_ACTIVE_CONTRACTS;
   const canAccept=!acceptanceLocked&&!accepted&&!resolution&&!limit&&available;
-  const unavailable=world.tick>offer.expiresAt?'Offer expired.':limit?'Two deliveries already accepted.':!available?'Offer no longer available here.':acceptanceLocked?'Finish your current action first.':null;
+  const unavailable=world.tick>offer.expiresAt?'Offer expired.':limit?'Two deliveries already accepted.':!available?'Offer no longer available here.':null;
   const accept=()=>{if(acceptOrder(offer.id))sound.playEffect('contract-accepted');};
   const deliver=()=>{if(deliverOrder(offer.id))onDelivered(item.key);};
   const headingStart='Delivery (';
