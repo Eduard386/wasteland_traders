@@ -153,10 +153,3 @@
   transform:rotate(37deg); border-radius:1px;
 }
 .contract-accept input:focus-visible { outline:2px dashed #84633c; outline-offset:3px; }
-.contract-actions { display:flex; gap:12px; flex-wrap:wrap; margin:0; }
-.contract-actions button {
-  border:0; background:transparent; color:#443522; cursor:pointer; padding:0;
-  font:inherit; text-decoration:underline; text-underline-offset:3px;
-}
-.contract-actions button:disabled { opacity:.45;cursor:default; text-decoration:none; }
-.contract-actions .abandon-order { color:#85513a; }

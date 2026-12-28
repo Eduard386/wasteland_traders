@@ -1,4 +1,4 @@
-import { acceptContract, cancelContract, deliverContract } from '../lib/contracts.ts';
+import { acceptContract, deliverContract } from '../lib/contracts.ts';
 import { isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -26,7 +26,6 @@ interface GameState extends SavedGame {
   doTick: () => boolean;
   acceptOrder: (id: string) => boolean;
   deliverOrder: (id: string) => boolean;
-  cancelOrder: (id: string) => boolean;
   proposeTrade: (give: Inventory, take: Inventory) => boolean;
   executeTrade: (give: Inventory, take: Inventory) => boolean;
   setEscortOpen: (open: boolean) => void;
@@ -84,11 +83,6 @@ export const useGameStore = create<GameState>()(
       deliverOrder: (id) => {
         const state=get(); if(!canBarter(state))return false;
         const next=deliverContract(state.world,state.player,id);
-        if(!next)return false; set(next); return true;
-      },
-      cancelOrder: (id) => {
-        const state=get(); if(!canBarter(state))return false;
-        const next=cancelContract(state.world,state.player,id);
         if(!next)return false; set(next); return true;
       },
       proposeTrade: (give, take) => {

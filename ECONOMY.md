@@ -77,7 +77,7 @@ Acceptance sets physical reward goods aside. The trader has six game days to
 arrive and deliver the goods into the actual warehouse (capacity applies).
 Delivery pays the reserved goods. The requester gains 10 reputation, or 12
 for a frontline Fuel/Ammo delivery (which costs 5 reputation with its rival).
-Failure or abandonment costs 18 with the requester. If the destination falls
+Failure to deliver on time costs 18 with the requester. If the destination falls
 before the deadline, the order is voided without penalty. Unused escrow returns
 to the warehouse up to its capacity; overflow is discarded. There are no cash
 rewards or fictional strength points.

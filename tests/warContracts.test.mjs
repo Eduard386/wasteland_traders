@@ -4,7 +4,7 @@ import {createWorldGraph,getRoad} from '../src/lib/graph.ts';
 import {newGame,canTrade,rest} from '../src/lib/playerRules.ts';
 import {advanceWorld} from '../src/lib/worldEvents.ts';
 import {advanceWar,initialWar,ownsCount,FACTIONS,relation,canEnter,isExiled,sameFaction,readiness} from '../src/lib/war.ts';
-import {acceptContract,deliverContract,cancelContract,settleContracts,refreshContracts,availableContracts,canDeliver} from '../src/lib/contracts.ts';
+import {acceptContract,deliverContract,settleContracts,refreshContracts,availableContracts,canDeliver} from '../src/lib/contracts.ts';
 import {GOOD_IDS, ECONOMIES} from '../src/lib/markets.ts';
 import {advanceFreight} from '../src/lib/freight.ts';
 import {resolveTrip} from '../src/lib/travel.ts';
@@ -162,8 +162,6 @@ test('success, failure, capture and frontline contracts change independent reput
   assert.equal(voided.player.failedContracts,0);
   assert.equal(voided.world.cityStates[c.cityId].stock[c.rewardGood],w.cityStates[c.cityId].stock[c.rewardGood]);
   assert.match(voided.player.journal.at(-1).detail,/voided/);
-  const abandoned=cancelContract(a.world,a.player,c.id);
-  assert.equal(abandoned.player.reputation.north,2);
 });
 test('hostile access is enforced at the rule boundary, with departure allowed to a neutral town',()=>{
   const w=base(),p={...trader(),reputation:{north:-35,south:0}};

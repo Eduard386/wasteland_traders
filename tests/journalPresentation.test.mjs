@@ -131,14 +131,68 @@ test('delivery text writes inline and its checkbox appears only after the entire
     const complete=render(scheduled.endsAt+100);
     assert.match(complete,/Delivery \(<strong>Mill Creek · Northern Union<\/strong>\)/);
     assert.match(complete,/<span>Accept delivery<\/span><input type="checkbox"\/>/);
+    assert.match(complete,/Six days to deliver\./);
+    assert.doesNotMatch(complete,/offer expires|Due Day|Accepted delivery|>Deliver<|Abandon/);
     const nextWorld={...market,tick:1};
     const carried=recordDelivery(nextWorld,{...player,journal:[]},offer,0);
     const arrived=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:carried,arrivals:{1:Date.now()}}));
     assert.match(arrived,/Delivery \(<strong>Mill Creek · Northern Union<\/strong>\)/);
-    assert.match(arrived,/<span>Accepted delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
+    assert.match(arrived,/<span>Accept delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
     const resolved={...carried,journal:carried.journal.map(entry=>({...entry,delivery:{...entry.delivery,resolution:{kind:'delivered',day:1}}}))};
     const completed=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:resolved,arrivals:{1:Date.now()}}));
-    assert.match(completed,/Delivered\. Payment received\./);
+    assert.match(completed,/<span>Delivered\. Payment received\.<\/span><input type="checkbox" disabled="" checked=""\/>/);
+    assert.equal((completed.match(/type="checkbox"/g)??[]).length,1);
+    assert.doesNotMatch(completed,/Accept delivery|>Deliver<|Abandon/);
 
   } finally{await vite.close();}
+});
+
+test('an accepted request has one checkbox in every city; only the destination permits delivery',async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:TravelNotebook}=await vite.ssrLoadModule('/src/components/TravelNotebook.tsx');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const {recordDelivery}=await vite.ssrLoadModule('/src/lib/journal.ts');
+    const {acceptContract,deliverContract}=await vite.ssrLoadModule('/src/lib/contracts.ts');
+    const {world,player}=newGame(123);
+    const offer={id:'one-checkbox',cityId:'metal_hill',faction:'north',good:'food',quantity:3,rewardGood:'scrap',rewardQuantity:4,offeredAt:0,expiresAt:4,strategic:false};
+    const market={...world,war:{...world.war,offers:[offer]},cityStates:{...world.cityStates,metal_hill:{...world.cityStates.metal_hill,stock:{...world.cityStates.metal_hill.stock,scrap:20,food:5}}}};
+    const origin={...player,cityId:'rust_town',journal:[],inv:{food:5,water:4}};
+    const accepted=acceptContract(market,recordDelivery(market,origin,offer),offer.id);
+    assert.ok(accepted);
+    const active=accepted.player.contracts[0];
+    assert.equal(active.dueAt,6); // Removing the dates does not remove the deadline.
+    const render=(w,p,arrivals={})=>renderToStaticMarkup(createElement(TravelNotebook,{world:w,player:p,arrivals}));
+    const oneCheckbox=html=>{
+      assert.equal((html.match(/type="checkbox"/g)??[]).length,1);
+      assert.doesNotMatch(html,/Accepted delivery|offer expires|Due Day|Abandon/);
+    };
+    const away=render(accepted.world,accepted.player);
+    oneCheckbox(away);
+    assert.match(away,/<span>Accept delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
+    assert.doesNotMatch(away,/>Deliver</);
+    const nextWorld={...accepted.world,tick:1};
+    const arrived={...accepted.player,cityId:offer.cityId};
+    // The carried record is immediately visible, even if the arrival copy
+    // has not yet been written into the underlying journal.
+    const here=render(nextWorld,arrived,{1:Date.now()});
+    oneCheckbox(here);
+    assert.match(here,/<span>Deliver<\/span><input type="checkbox"\/>/);
+    assert.doesNotMatch(here,/Accept delivery/);
+    const lacking=render(nextWorld,{...arrived,inv:{food:1}},{1:Date.now()});
+    oneCheckbox(lacking);
+    assert.match(lacking,/<span>Deliver<\/span><input type="checkbox" disabled=""\/>/);
+    assert.match(lacking,/Not enough goods/);
+    assert.doesNotMatch(lacking,/Accept delivery/);
+    const departed=render(nextWorld,{...arrived,cityId:'rust_town'},{1:Date.now()});
+    oneCheckbox(departed);
+    assert.match(departed,/<span>Accept delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
+    assert.doesNotMatch(departed,/>Deliver</);
+    const delivered=deliverContract(nextWorld,arrived,offer.id);
+    assert.ok(delivered);
+    const paid=render(delivered.world,delivered.player,{1:Date.now()});
+    oneCheckbox(paid);
+    assert.match(paid,/<span>Delivered\. Payment received\.<\/span><input type="checkbox" disabled="" checked=""\/>/);
+    assert.doesNotMatch(paid,/Accept delivery|>Deliver</);
+  }finally{await vite.close();}
 });

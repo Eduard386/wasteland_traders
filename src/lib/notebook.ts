@@ -3,7 +3,6 @@ import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type
 import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
 import { FACTION_NAMES } from './war.ts';
-import { dayLabel } from './reportDates.ts';
 import { syncDailyDeliveries } from './journal.ts';
 function isRoadThreat(report: RadioReport): boolean {
   return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
@@ -17,7 +16,7 @@ export function deliveryText(world: World, offer: ContractOffer): string {
   return [
     `Delivery (${cityName(world,offer.cityId)} · ${FACTION_NAMES[offer.faction]})`,
     `${GOODS[offer.good]} ×${offer.quantity} needed. Payment: ${GOODS[offer.rewardGood]} ×${offer.rewardQuantity}.`,
-    `Six days to deliver · offer expires ${dayLabel(offer.expiresAt)}.`,
+    'Six days to deliver.',
     ...(offer.strategic?['Frontline supply; rival will object.']:[]),
     'Accept delivery',
   ].join('\n');

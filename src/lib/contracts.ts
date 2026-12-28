@@ -106,10 +106,6 @@ function fail(world:World,player:Player,contract:ActiveContract,captured:boolean
     `Failed to deliver ${GOODS[contract.good]} to ${name(world,contract.cityId)}. ${FACTION_NAMES[contract.faction]} has lost confidence in you.`);
   return {world:release(world,contract),player:captured?updated:changeReputation(world,updated,contract.faction,-failurePenalty)};
 }
-export function cancelContract(world:World,player:Player,id:string){
-  const contract=player.contracts?.find(c=>c.id===id);
-  return contract?fail(world,player,contract,false):null;
-}
 export function settleContracts(world:World,player:Player):{world:World;player:Player}{
   let result={world,player};
   for(const c of player.contracts??[]){

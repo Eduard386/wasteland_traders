@@ -292,9 +292,10 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     Object.assign(snapshot,acceptedState);
     const accepted=renderToStaticMarkup(createElement(App));
     assert.doesNotMatch(accepted,/Accepted deliveries|Delivery requests/);
-    assert.match(accepted,/Due Day 7/);
+    assert.doesNotMatch(accepted,/Due Day|offer expires|Accepted delivery|>Deliver<|Abandon/);
+    assert.equal((accepted.match(/class="contract-accept"/g)??[]).length,2);
     assert.deepEqual([...accepted.matchAll(/data-delivery-id="([^"]+)"/g)].map(m=>m[1]),[...neutral.matchAll(/data-delivery-id="([^"]+)"/g)].map(m=>m[1]));
-    assert.match(accepted,/<label class="contract-accept"><span>Accepted delivery<\/span><input[^>]*type="checkbox"[^>]*disabled=""[^>]*checked=""/);
+    assert.match(accepted,/<label class="contract-accept"><span>Accept delivery<\/span><input[^>]*type="checkbox"[^>]*disabled=""[^>]*checked=""/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30},contracts:[]};
     // Conquest changes only the town's live ink, not the baked road plate.
     snapshot.world={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};
