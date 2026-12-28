@@ -86,8 +86,7 @@ export function deliverContract(world:World,player:Player,id:string){
     [contract.rewardGood]:(player.inv[contract.rewardGood]??0)+contract.rewardQuantity};
   if(!inv[contract.good])delete inv[contract.good];
   const next={...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.good]:state.stock[contract.good]+contract.quantity})}};
-  let updated:Player=note(world,markDeliveryResolved(world,{...player,inv,contracts:player.contracts!.filter(c=>c.id!==id),completedContracts:(player.completedContracts??0)+1},id,'delivered'),
-    `Delivered ${GOODS[contract.good]} ×${contract.quantity} to ${name(world,contract.cityId)}. Received ${GOODS[contract.rewardGood]} ×${contract.rewardQuantity}.`);
+  let updated:Player=markDeliveryResolved(world,{...player,inv,contracts:player.contracts!.filter(c=>c.id!==id),completedContracts:(player.completedContracts??0)+1},id,'delivered');
   updated=changeReputation(world,updated,contract.faction,contract.strategic?12:10);
   if(contract.strategic)updated=changeReputation(world,updated,rival(contract.faction),-5);
   return {world:next,player:updated};

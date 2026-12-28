@@ -53,15 +53,15 @@ function labelStart(rect: Rect,target: Point): Point {
 function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cities: readonly City[], width: number, height: number, fontSize: number): PencilNote[] | null {
   const townObstacles: Rect[]=cities.flatMap(city=>{
     const town=townLayout(city),p=xy(town.center,width,height),label=xy(town.label,width,height);
-    const fontSize=Math.max(18,Math.min(27,width*.051));
-    const w=(city.name.length>12?4.3*fontSize:city.name.length*fontSize*.47)+10;
+    const fontSize=Math.max(13,Math.min(19,width*.035));
+    const w=(city.name.length>12?5.3*fontSize:city.name.length*fontSize*.6)+10;
     const townW=town.width*width,townH=town.height*height;
     // Label and printed outline are separate obstacles. Reserve the arrow
     // above each footprint so notes do not shift as the player travels.
     return [
       {x:p.x-58,y:p.y-Math.max(56, townH/2+47),w:116,h:Math.max(56,townH/2+47)},
       {x:p.x-townW/2-5,y:p.y-townH/2-4,w:townW+10,h:townH+8},
-      {x:label.x-w/2,y:label.y-(city.name.length>12?fontSize:17),w,h:city.name.length>12?2*fontSize:34},
+      {x:label.x-w/2,y:label.y-(city.name.length>12?1.08*fontSize+4:.54*fontSize+4),w,h:(city.name.length>12?2.16:1.08)*fontSize+8},
     ];
   });
   const obstacles=[...townObstacles];

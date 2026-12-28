@@ -33,7 +33,7 @@ export default function DeliveryNote({item,world,player,locked}:{item:DeliveryIt
     availableContracts(world,player).some(c=>c.id===offer.id);
   const headingStart='Delivery (';
   const namePart=heading.slice(headingStart.length);
-  const status=resolution?.kind==='delivered'?'Delivered.':resolution?.kind==='voided'?'Voided after capture.':resolution?.kind==='failed'?'Delivery failed.':null;
+  const status=resolution?.kind==='delivered'?'Delivered. Payment received.':resolution?.kind==='voided'?'Voided after capture.':resolution?.kind==='failed'?'Delivery failed.':null;
   return <li className="journal-note journal-delivery" data-delivery-id={offer.id} data-faction={offer.faction}>
     <article className="contract-slip">
       <h4 className="delivery-heading">{heading.slice(0,headingStart.length)}{namePart&&<strong>{namePart.endsWith(')')?namePart.slice(0,-1):namePart}</strong>}{namePart.endsWith(')')&&')'}</h4>

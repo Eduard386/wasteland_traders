@@ -16,9 +16,10 @@ export function useGameEffects(enabled: boolean) {
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   // Map Foley and ordinary UI sounds use independent channels: making an
-  // offer must not cut short a two-second erasure.
+  // offer must not cut short a two-second erasure. Encounter dialogue has
+  // its own channel so a quick barter or page turn cannot interrupt it.
   const activeEffects = useRef(new Map<string, AudioBufferSourceNode>());
-  const channel = (effect: GameEffect) => effect.startsWith('map-') ? effect : 'ui';
+  const channel = (effect: GameEffect) => effect.startsWith('map-') ? effect : effect.startsWith('ambush-') ? 'encounter' : 'ui';
   const prepareEffects = useCallback(() => {
     // Unlock on the first user gesture. Decode once, before journal clicks;
     // don't wait for an asynchronous decode in the page-turn handler.
@@ -110,8 +111,8 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3?v=2')} preload="auto" />
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
     <audio ref={tradeSuccess} src={getAssetPath('barter/trade-deal.mp3')} preload="auto" />
-    <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3')} preload="auto" />
-    <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3')} preload="auto" />
+    <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3?v=2')} preload="auto" />
+    <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3?v=2')} preload="auto" />
     <audio ref={mapPencil} src={getAssetPath('notebook/map-pencil.mp3')} preload="auto" />
     <audio ref={mapEraser} src={getAssetPath('notebook/map-eraser.mp3')} preload="auto" />
   </>;

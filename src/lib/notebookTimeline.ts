@@ -14,6 +14,8 @@ export type ScheduledNote = NotebookItem & {
 export function notebookTimeline(items: readonly NotebookItem[], receivedAt: number): ScheduledNote[] {
   let startsAt = receivedAt + NEWS_INTERVAL_MS;
   return items.map(item => {
+    // Previously accepted contracts do not consume time or pencil strokes.
+    if(item.kind==='delivery'&&item.prewritten)return {...item,startsAt:-Infinity,endsAt:-Infinity,lettersAt:[]};
     const lettersAt: number[] = [];
     let cursor = startsAt;
     if (item.kind !== 'radio') {
@@ -36,7 +38,7 @@ export function revealedNotes(timeline: readonly ScheduledNote[], now: number): 
       ? note.lettersAt.filter(time => time <= now).length
       : Array.from(note.text).length;
     const text=Array.from(note.text).slice(0,count).join('');
-    visible.push(note.kind==='delivery'?{key:note.key,kind:note.kind,text,delivery:note.delivery}:{key:note.key,kind:note.kind,text});
+    visible.push(note.kind==='delivery'?{key:note.key,kind:note.kind,text,delivery:note.delivery,...(note.prewritten?{prewritten:true as const}:{})}:{key:note.key,kind:note.kind,text});
   }
   return visible;
 }

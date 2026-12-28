@@ -201,7 +201,7 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   assert.match(journalCss,/\.journal-sheet \{[\s\S]*?font: 24px\/var\(--line\) 'Caveat'/);
   assert.match(journalCss,/\.journal-day \.journal-day-heading \{[\s\S]*?font: 600 29px\/var\(--line\) 'Caveat'/);
   assert.match(mapCss,/\.pencil-label \{[^}]*font-family: 'Caveat'/);
-  assert.match(mapCss,/\.map-city-label \{[^}]*font: 600[^}]*'Caveat'/);
+  assert.match(mapCss,/\.map-city-label \{[^}]*font: 600[^}]*Arial/);
   assert.match(mapCss,/\.map-here \{[^}]*font: 900[^}]*'Caveat'/);
   assert.match(mapCss,/\.map-here-arrow \{[^}]*stroke-width: 2\.8/);
   assert.doesNotMatch(mapCss,/map-marker|map-road-outline/);

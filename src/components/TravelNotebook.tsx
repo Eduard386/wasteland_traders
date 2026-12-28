@@ -79,7 +79,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
     if (!sheet) return;
     sheet.scrollTo({ top: 0 });
     followLatest.current = sheet.scrollHeight - sheet.clientHeight <= 12;
-  }, [index]);
+  }, [index, page.day]);
 
   const latest = revealed.at(-1);
   useEffect(() => {

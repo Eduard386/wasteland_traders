@@ -106,3 +106,32 @@ test('acceptance annotates the exact recorded request, never reorders, rewrites 
     assert.equal(request.text,before.find(i=>i.key===request.key).text);
   }
 });
+
+test('all carried active deliveries are visible immediately and never consume reception time',()=>{
+  const {world,player}=scenario();
+  const received=receiveNotebook(world,player);
+  const first=acceptContract(world,received,offer.id);
+  const second=acceptContract(first.world,first.player,other.id);
+  assert.ok(second);
+  const nextWorld={...second.world,tick:2};
+  const arrived=receiveNotebook(nextWorld,{...second.player,cityId:destination});
+  const items=itemsFor(nextWorld,arrived);
+  const carried=items.filter(item=>item.kind==='delivery'&&item.prewritten);
+  assert.equal(carried.length,2);
+  assert.deepEqual(items.slice(0,2),carried);
+  const withNews=addJournal(arrived,{day:2,kind:'contract',title:'',detail:'New report.'});
+  const before=itemsFor(nextWorld,withNews);
+  const queue=notebookTimeline(before,12345);
+  assert.deepEqual(revealedNotes(queue,12345),carried);
+  assert.equal(isNotebookWriting(queue,12345),false);
+  assert.equal(queue[2].startsAt,12345+NEWS_INTERVAL_MS);
+  assert.deepEqual(revealedNotes(queue,12345+NEWS_INTERVAL_MS-1),carried);
+  const delivered=deliverContract(nextWorld,withNews,offer.id);
+  assert.ok(delivered);
+  const after=itemsFor(delivered.world,delivered.player);
+  // The checked record changes status, not position; no success announcement.
+  assert.deepEqual(signature(after),signature(before));
+  assert.equal(after.find(item=>item.key==='delivery:'+offer.id).delivery.resolution.kind,'delivered');
+  assert.equal(delivered.player.journal.some(entry=>entry.kind==='contract'&&entry.detail.startsWith('Delivered ')),false);
+  assert.equal(revealedNotes(notebookTimeline(after,12345),12345).find(item=>item.key==='delivery:'+offer.id).delivery.resolution.kind,'delivered');
+});

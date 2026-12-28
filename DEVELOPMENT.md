@@ -35,7 +35,7 @@ The game has no server and makes no network requests for simulation data.
   handle the offer. Each commodity has one photographic card face and
   retains its deterministic individual tilt; `MapScreen`, `RoadNoteMenu`, `PencilNotes`, `pencilMapNotes`,
   `mapGeometry` and `JourneyMarker` handle marking and travel. Twelve towns
-  occupy an irregular north/south layout on the narrow vertical atlas; handwritten
+  occupy an irregular north/south layout on the narrow vertical atlas; printed
   town names convey ownership and hostility through their ink color beside
   independently shaped built-up settlement outlines (no settlement circles or faction legend). The desktop and phone atlas images
   are preprinted from the exact surveyed road curves and varied settlement footprints using `node scripts/bake-atlas.mjs`
@@ -51,13 +51,14 @@ The game has no server and makes no network requests for simulation data.
   heading, immutable terms and one-way acceptance checkbox on the same timeline as
   other notebook entries. Accepting or resolving a request annotates the saved
   record rather than removing or relocating it; still-open contracts are recorded
-  on the next day as well. Later events append after the existing sequence; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
+  on the next day as fully written entries above the new reception queue (no writing time or pencil sound); successful delivery is marked `Delivered. Payment received.` on the record without a duplicate note. Later events append after the existing sequence; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
   are player-authored, with collision-aware label placement; click a road
   to add or erase one of the four note types. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
   immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useWritingSound` follows the actual typed letters and punctuation pauses.
+  Road encounters use separately AI-generated dry English dialogue and gunshot Foley, mixed into two prerecorded scenes. The encounter channel is independent of ordinary UI effects.
   `useRadioPlayback` plays AI-recorded English voice snippets with band-limited
   speech and recorded receiver squelch/interference, without a duplicate transcript. Late broadcasts appear only on their original historical page; firsthand
   observations stay on their actual observation day. Dates of late reports are
@@ -73,8 +74,8 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v6 namespace resets older entries
-for the updated atlas coordinates. The internal commodity key remains
+Only the current schema is supported. The v10 namespace resets older entries
+so carried delivery records and inline completion statuses start consistently. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
 must not reroll an encounter, duplicate payment, progress time, or rewrite

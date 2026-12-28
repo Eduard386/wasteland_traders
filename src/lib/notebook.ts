@@ -10,7 +10,7 @@ function isRoadThreat(report: RadioReport): boolean {
 export type NotebookItem = {
   key: string;
   text: string;
-} & ({kind: 'text'|'radio'} | {kind:'delivery';delivery:DeliveryRecord});
+} & ({kind: 'text'|'radio'} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true});
 
 export function deliveryText(world: World, offer: ContractOffer): string {
   return [
@@ -37,7 +37,11 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       const {offer,acceptedAt,resolution}=entry.delivery;
       const delivery={offer,...(acceptedAt!==undefined&&acceptedAt<=world.tick?{acceptedAt}:{}),
         ...(resolution&&resolution.day<=world.tick?{resolution}:{})};
-      items.push({key:`delivery:${offer.id}`,kind:'delivery',delivery,text:deliveryText(world,offer)});
+      // A carried contract was already accepted before this day's page.
+      // Keep it fully written at the top even after it is resolved.
+      const prewritten=delivery.acceptedAt!==undefined&&delivery.acceptedAt<entry.day;
+      items.push({key:`delivery:${offer.id}`,kind:'delivery',delivery,text:deliveryText(world,offer),
+        ...(prewritten?{prewritten:true as const}:{})});
       return;
     }
     const report = entry.report;
@@ -57,7 +61,10 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       text: entry.localObservation ? entry.detail : journalReportText(world, report, entry.day),
     });
   });
-  return items;
+  // Stable partition: carried contracts precede fresh reception without
+  // changing the established relative order of either group.
+  const carried=(item:NotebookItem)=>item.kind==='delivery'&&item.prewritten===true;
+  return [...items.filter(carried),...items.filter(item=>!carried(item))];
 }
 
 // An intercepted historical broadcast belongs to the day it describes, not

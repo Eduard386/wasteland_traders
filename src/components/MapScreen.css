@@ -53,11 +53,11 @@
 .map-city.selected { z-index: 3; }
 .map-city-label {
   position: absolute; transform: translate(-50%, -50%);
-  white-space: nowrap; font: 600 clamp(18px, 5.1cqw, 27px)/1.1 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
-  font-synthesis: weight; color: var(--faction-ink, #383f38);
-  text-shadow: .5px .5px 1px #e4e1cd, -.5px -.5px 1px #e4e1cd;
+  white-space: nowrap; font: 600 clamp(13px, 3.5cqw, 19px)/1.08 Arial, 'Liberation Sans', sans-serif;
+  color: var(--faction-ink, #383f38);
+  text-shadow: 0 0 1px #e4e1cd;
 }
-.map-city-label[data-two-lines="true"] { white-space: normal; width: 4.3em; text-align: center; line-height: .86; }
+.map-city-label[data-two-lines="true"] { white-space: normal; width: 5.3em; text-align: center; line-height: 1.08; }
 .map-city.selected .map-city-label,
 .map-city:not(.current):hover .map-city-label,
 .map-city:focus-visible .map-city-label {
