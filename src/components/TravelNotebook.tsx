@@ -17,6 +17,7 @@ interface NotebookProps {
   receptionPaused?: boolean;
   radioBlocked?: boolean;
   contractsLocked?: boolean;
+  acceptanceLocked?: boolean;
   pageIndex?: number;
   onBack?: () => void;
   onNext?: () => void;
@@ -45,7 +46,7 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
   );
 }
 
-export default function TravelNotebook({ world, player, arrivals, receptionPaused = false, radioBlocked = false, contractsLocked = false, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
+export default function TravelNotebook({ world, player, arrivals, receptionPaused = false, radioBlocked = false, contractsLocked = false, acceptanceLocked = contractsLocked, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = useMemo(() => notebookPages(world, player), [world, player]);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
@@ -103,7 +104,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />
                 : item.kind === 'delivery'
-                  ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} />
+                  ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} acceptanceLocked={acceptanceLocked} />
                   : <li className="journal-note" key={item.key}>{item.text}</li>)}
             </ul>
           </article>

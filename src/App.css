@@ -58,6 +58,7 @@ body {
   background: transparent; border: 0; box-shadow: none;
 }
 .barter-pane[inert] { opacity: .7; }
+@media (min-width: 981px) { .barter-pane { container-type: size; } }
 /* On narrower screens keep the same table and full map, with trade below. */
 @media (max-width: 980px) {
   .game-desk {

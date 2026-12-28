@@ -4,6 +4,7 @@ import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
 import { FACTION_NAMES } from './war.ts';
 import { dayLabel } from './reportDates.ts';
+import { syncDailyDeliveries } from './journal.ts';
 function isRoadThreat(report: RadioReport): boolean {
   return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
 }
@@ -39,7 +40,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
         ...(resolution&&resolution.day<=world.tick?{resolution}:{})};
       // A carried contract was already accepted before this day's page.
       // Keep it fully written at the top even after it is resolved.
-      const prewritten=delivery.acceptedAt!==undefined&&delivery.acceptedAt<entry.day;
+      const prewritten=delivery.acceptedAt!==undefined&&(delivery.acceptedAt<entry.day||entry.delivery.copied===true);
       items.push({key:`delivery:${offer.id}`,kind:'delivery',delivery,text:deliveryText(world,offer),
         ...(prewritten?{prewritten:true as const}:{})});
       return;
@@ -102,7 +103,8 @@ export type NotebookPage =
 export function notebookPages(world: Pick<World, 'tick'>, player: Player): NotebookPage[] {
   // During the trip animation, the visible world is still at departure.
   // Filter by actual reception time before relocating late broadcasts.
-  const days = journalDays((player.journal ?? []).filter(entry => entry.day <= world.tick));
+  const received={...player,journal:(player.journal??[]).filter(entry=>entry.day<=world.tick)};
+  const days = journalDays(syncDailyDeliveries(world,received).journal??[]);
   if (days[0]?.day !== world.tick) {
     days.unshift({ day: world.tick, cityId: player.cityId, entries: [] });
   } else {

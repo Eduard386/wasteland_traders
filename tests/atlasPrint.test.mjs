@@ -39,13 +39,11 @@ test('both weathered atlas plates contain surveyed road curves and distinct buil
   }
   assert.notEqual(manifest.assets['atlas-desktop.webp'],manifest.assets['atlas-phone.webp']);
 });
-test('interactive field uses the same exact paper fractions even when the atlas needs to scroll',()=>{
-  for(const h of [590,680,1452]){
-    const style=atlasFieldStyle(h);
-    for(const [edition,frame] of Object.entries(ATLAS_FIELDS)){
-      for(const [k,v] of Object.entries(frame))assert.equal(parseFloat(style[`--atlas-${edition}-${k}`])/100,v);
-      assert.ok(parseFloat(style[`--atlas-${edition}-min-height`])*frame.height>=h);
-    }
+test('interactive field uses the same exact paper fractions on a fixed-size atlas',()=>{
+  const style=atlasFieldStyle();
+  for(const [edition,frame] of Object.entries(ATLAS_FIELDS)){
+    for(const [k,v] of Object.entries(frame))assert.equal(parseFloat(style[`--atlas-${edition}-${k}`])/100,v);
+    assert.equal(style[`--atlas-${edition}-min-height`],undefined);
   }
 });
 

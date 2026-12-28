@@ -135,3 +135,26 @@ test('all carried active deliveries are visible immediately and never consume re
   assert.equal(delivered.player.journal.some(entry=>entry.kind==='contract'&&entry.detail.startsWith('Delivered ')),false);
   assert.equal(revealedNotes(notebookTimeline(after,12345),12345).find(item=>item.key==='delivery:'+offer.id).delivery.resolution.kind,'delivered');
 });
+
+test('a missing or stale accepted snapshot is repaired from active contracts, and a closure in transit stays visible immediately',()=>{
+  const {world,player}=scenario();
+  const initial=receiveNotebook(world,player);
+  const accepted=acceptContract(world,initial,offer.id);
+  assert.ok(accepted);
+  const current={...accepted.world,tick:2};
+  const base={...accepted.player,cityId:destination};
+  // The active-contract state is the authority even if a daily notebook copy
+  // was missing or still looked unchecked.
+  const missing={...base,journal:base.journal.filter(e=>e.delivery?.offer.id!==offer.id)};
+  let items=itemsFor(current,missing);
+  assert.equal(items[0].delivery.acceptedAt,0);
+  assert.equal(revealedNotes(notebookTimeline(items,123),123)[0].key,'delivery:'+offer.id);
+  const stale={...base,journal:[...base.journal,{day:2,cityId:destination,kind:'delivery',title:'',detail:'',delivery:{offer}}]};
+  const repaired=receiveNotebook(current,stale);
+  assert.equal(repaired.journal.filter(e=>e.day===2&&e.delivery?.offer.id===offer.id).length,1);
+  items=itemsFor(current,repaired);
+  assert.equal(items[0].delivery.acceptedAt,0);
+  const failed={...base,contracts:[],journal:base.journal.map(e=>e.delivery?.offer.id===offer.id?{...e,delivery:{...e.delivery,resolution:{kind:'voided',day:2}}}:e)};
+  const page=itemsFor(current,receiveNotebook(current,failed));
+  assert.equal(revealedNotes(notebookTimeline(page,123),123)[0].delivery.resolution.kind,'voided');
+});

@@ -43,10 +43,9 @@ export function townLayout(city: Pick<City,'id'|'x'|'y'|'name'>) {
   return {center,width:spec.w,height:spec.h,outline,label:{x:center.x+spec.label[0],y:center.y+spec.label[1]}};
 }
 
-export function atlasFieldStyle(minFieldHeight: number): Record<string, string> {
+export function atlasFieldStyle(): Record<string, string> {
   return Object.fromEntries(Object.entries(ATLAS_FIELDS).flatMap(([key, frame]) => [
     ...Object.entries(frame).map(([property, value]) => [`--atlas-${key}-${property}`, `${value*100}%`]),
-    [`--atlas-${key}-min-height`, `${Math.ceil(minFieldHeight/frame.height)}px`],
   ]));
 }
 // The manifest verifies that the printed outline and curves are current.

@@ -49,3 +49,11 @@ test('both road encounters have separate sound scenes', () => {
     assert.ok(existsSync(new URL(`../public/assets/encounters/${file}.mp3`, import.meta.url)));
   }
 });
+
+test('the two contract voices and two engine events ship as separate recorded clips',()=>{
+  for(const path of ['contracts/accepted','contracts/delivered','travel/engine-start','travel/engine-stop']){
+    const file=new URL(`../public/assets/${path}.mp3`,import.meta.url);
+    assert.ok(existsSync(file));
+    assert.ok(statSync(file).size>10000);
+  }
+});

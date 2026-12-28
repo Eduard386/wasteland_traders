@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
+import { townLayout } from '../src/lib/atlasLayout.ts';
 import { MAP_NOTE_KINDS, roadKey } from '../src/lib/mapNotes.ts';
 import { portraitPoint, roadPoints, pointAlongRoad } from '../src/lib/mapGeometry.ts';
-import { annotationMinHeight, layoutPencilNotes, rectanglesOverlap, distanceToRoad } from '../src/lib/pencilMapNotes.ts';
+import { layoutPencilNotes, rectanglesOverlap, distanceToRoad } from '../src/lib/pencilMapNotes.ts';
 const graph=createWorldGraph();
 const drawings=graph.roads.map(road=>{
   const from=graph.cities.find(c=>c.id===road.from),to=graph.cities.find(c=>c.id===road.to);
@@ -16,7 +17,7 @@ function assertNoOverlap(result,width,height){
     assert.ok(!result.slice(i+1).some(other=>rectanglesOverlap(note.bounds,other.bounds)),note.label);
     for(const city of graph.cities){
       const p=portraitPoint(city);
-      assert.ok(!rectanglesOverlap(note.bounds,{x:p.x*width-58,y:p.y*height-52,w:116,h:52}),`location label: ${city.name}`);
+      assert.ok(!rectanglesOverlap(note.bounds,{x:p.x*width-48,y:p.y*height-(townLayout(city).height*height/2+42),w:96,h:townLayout(city).height*height/2+42}),`location label: ${city.name}`);
     }
     assert.ok(note.shaft.includes(' Q ')&&note.head.includes(' L '));
     const drawing=drawings.find(d=>d.id===note.note.roadId);
@@ -34,9 +35,9 @@ test('four distinct handwritten entries on every individual road fan toward its 
     assertNoOverlap(result,315,680);
   }
 });
-test('all personal annotations fit on narrow and wide scrollable maps, with deterministic placement',()=>{
-  const notes=drawings.flatMap(notesFor),height=annotationMinHeight(notes.length);
-  for(const width of [315,450,650]){
+test('all personal annotations fit on fixed-size maps with deterministic placement',()=>{
+  const notes=drawings.flatMap(notesFor);
+  for(const [width,height] of [[315,520],[450,700],[650,800]]){
     const result=layoutPencilNotes(drawings,notes,graph.cities,width,height);
     assert.equal(result.length,notes.length);
     assertNoOverlap(result,width,height);

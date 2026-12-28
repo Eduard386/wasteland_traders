@@ -202,6 +202,13 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   assert.match(journalCss,/\.journal-day \.journal-day-heading \{[\s\S]*?font: 600 29px\/var\(--line\) 'Caveat'/);
   assert.match(mapCss,/\.pencil-label \{[^}]*font-family: 'Caveat'/);
   assert.match(mapCss,/\.map-city-label \{[^}]*font: 600[^}]*Arial/);
+  assert.doesNotMatch(mapCss,/text-decoration:\s*underline/);
+  assert.match(mapCss,/\.atlas-frame \{[^}]*overflow: clip/);
+  const barterCss=await readFile(new URL('../src/components/BarterPanel.css',import.meta.url),'utf8');
+  assert.match(barterCss,/\.city-screen \{[^}]*overflow: clip/);
+  assert.match(barterCss,/100cqh/);
+  assert.match(journalCss,/\.field-entries \{[^}]*overflow-y: auto/);
+
   assert.match(mapCss,/\.map-here \{[^}]*font: 900[^}]*'Caveat'/);
   assert.match(mapCss,/\.map-here-arrow \{[^}]*stroke-width: 2\.8/);
   assert.doesNotMatch(mapCss,/map-marker|map-road-outline/);
@@ -287,7 +294,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.doesNotMatch(accepted,/Accepted deliveries|Delivery requests/);
     assert.match(accepted,/Due Day 7/);
     assert.deepEqual([...accepted.matchAll(/data-delivery-id="([^"]+)"/g)].map(m=>m[1]),[...neutral.matchAll(/data-delivery-id="([^"]+)"/g)].map(m=>m[1]));
-    assert.match(accepted,/<label class="contract-accept"><span>Accept delivery<\/span><input[^>]*type="checkbox"[^>]*disabled=""[^>]*checked=""/);
+    assert.match(accepted,/<label class="contract-accept"><span>Accepted delivery<\/span><input[^>]*type="checkbox"[^>]*disabled=""[^>]*checked=""/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30},contracts:[]};
     // Conquest changes only the town's live ink, not the baked road plate.
     snapshot.world={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};

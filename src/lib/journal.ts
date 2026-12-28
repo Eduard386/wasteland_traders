@@ -15,16 +15,43 @@ export function addJournal(player: Player, entry: JournalEntry): Player {
 
 // A delivery request is written once per day, with the exact posted terms.
 // The same offer may be reprinted on a later day while it is still actionable.
-export function recordDelivery(world: World, player: Player, offer: ContractOffer, acceptedAt?: number): Player {
-  if ((player.journal??[]).some(entry=>entry.day===world.tick&&entry.delivery?.offer.id===offer.id)) return player;
+export function recordDelivery(world: Pick<World,'tick'>, player: Player, offer: ContractOffer, acceptedAt?: number, resolution?:DeliveryRecord['resolution']): Player {
+  const existing=(player.journal??[]).find(entry=>entry.day===world.tick&&entry.delivery?.offer.id===offer.id);
+  if(existing?.delivery){
+    const prior=existing.delivery;
+    if((acceptedAt===undefined||existing.delivery.acceptedAt===acceptedAt)&&(!resolution||existing.delivery.resolution?.kind===resolution.kind&&existing.delivery.resolution.day===resolution.day))return player;
+    return {...player,journal:player.journal!.map(entry=>entry===existing?{...entry,delivery:{...prior,
+      ...(acceptedAt!==undefined?{acceptedAt}:{}),...(resolution?{resolution}:{})}}:entry)};
+  }
   const {id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic}=offer;
   const snapshot={id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic};
   return addJournal(player,{day:world.tick,kind:'delivery',title:'',detail:'',
-    delivery:{offer:snapshot,...(acceptedAt!==undefined?{acceptedAt}:{})}});
+    delivery:{offer:snapshot,...(acceptedAt!==undefined?{acceptedAt,copied:true as const}:{}),...(resolution?{resolution}:{})}});
 }
+// Active orders are authoritative. Restore a missing or stale daily snapshot
+// without changing its position. Closed orders from the journey remain visible
+// as already-written status updates, even when no longer in player.contracts.
+export function syncDailyDeliveries(world: Pick<World,'tick'>, player: Player): Player {
+  let next=player;
+  for(const active of player.contracts??[]){
+    next=recordDelivery(world,next,active,active.acceptedAt);
+    if(next.journal?.some(entry=>entry.delivery?.offer.id===active.id&&entry.delivery.acceptedAt!==active.acceptedAt)){
+      next={...next,journal:next.journal.map(entry=>entry.delivery?.offer.id===active.id?
+        {...entry,delivery:{...entry.delivery,acceptedAt:active.acceptedAt}}:entry)};
+    }
+  }
+  const resolved=new Set<string>();
+  for(const entry of player.journal??[]){
+    const delivery=entry.delivery;
+    if(!delivery?.resolution||delivery.resolution.day!==world.tick||delivery.acceptedAt===undefined||resolved.has(delivery.offer.id))continue;
+    resolved.add(delivery.offer.id);
+    next=recordDelivery(world,next,delivery.offer,delivery.acceptedAt,delivery.resolution);
+  }
+  return next;
+}
+
 export function markDeliveryAccepted(world:World,player:Player,offer:ContractOffer):Player {
-  const recorded=player.journal?.some(entry=>entry.delivery?.offer.id===offer.id);
-  const next=recorded?player:recordDelivery(world,player,offer);
+  const next=recordDelivery(world,player,offer,world.tick);
   return {...next,journal:next.journal!.map(entry=>entry.delivery?.offer.id===offer.id?
     {...entry,delivery:{...entry.delivery,acceptedAt:world.tick}}:entry)};
 }

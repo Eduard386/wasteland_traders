@@ -51,14 +51,14 @@ The game has no server and makes no network requests for simulation data.
   heading, immutable terms and one-way acceptance checkbox on the same timeline as
   other notebook entries. Accepting or resolving a request annotates the saved
   record rather than removing or relocating it; still-open contracts are recorded
-  on the next day as fully written entries above the new reception queue (no writing time or pencil sound); successful delivery is marked `Delivered. Payment received.` on the record without a duplicate note. Later events append after the existing sequence; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
-  are player-authored, with collision-aware label placement; click a road
+  on the next day as fully written entries above the new reception queue (no writing time or pencil sound). Active deliveries are authoritative; `syncDailyDeliveries` repairs missing snapshots and preserves contracts resolved en route. Acceptance and delivery each use a one-way checkbox; successful delivery is marked `Delivered. Payment received.` on the record without a duplicate note. Later events append after the existing sequence; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
+  are player-authored, with collision-aware label placement on a fixed-size atlas. Dense handwriting scales down rather than creating a scrolling sheet. Barter cards fit both pane dimensions; only the notebook scrolls internally. Click a road
   to add or erase one of the four note types. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
   immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useWritingSound` follows the actual typed letters and punctuation pauses.
-  Road encounters use separately AI-generated dry English dialogue and gunshot Foley, mixed into two prerecorded scenes. The encounter channel is independent of ordinary UI effects.
+  Road encounters use separately AI-generated dry English dialogue and gunshot Foley, mixed into two prerecorded scenes. The encounter channel is independent of ordinary UI effects. Contract acceptance and delivery play separate AI-recorded English dialogue after the successful store action; departure and committed arrival (including returning to the origin) play recorded engine ignition/shutdown on a separate channel.
   `useRadioPlayback` plays AI-recorded English voice snippets with band-limited
   speech and recorded receiver squelch/interference, without a duplicate transcript. Late broadcasts appear only on their original historical page; firsthand
   observations stay on their actual observation day. Dates of late reports are

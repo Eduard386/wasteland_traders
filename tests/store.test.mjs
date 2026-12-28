@@ -398,3 +398,54 @@ test('the new-campaign briefing blocks play, survives reload, and starts the rec
   assert.equal(gamePhase(store.getState()),'briefing');
   assert.deepEqual(store.getState().notebookArrivals,{});
 });
+
+test('accepted Mill Creek order stays checked across real store travel, reload and payment', async () => {
+  const store=useGameStore;
+  const {receiveNotebook}=await import('../src/lib/notebookReception.ts');
+  const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
+  const {notebookTimeline,revealedNotes}=await import('../src/lib/notebookTimeline.ts');
+  const {journey}=await import('../src/lib/playerRules.ts');
+  const {acceptContract}=await import('../src/lib/contracts.ts');
+  const {factionOf}=await import('../src/lib/war.ts');
+  const from='rust_town',to='metal_hill';
+  let fixture;
+  for(let seed=1;seed<100;seed++){
+    startGame(seed);
+    const state=store.getState();
+    const offer={id:'mill-creek-food',cityId:to,faction:factionOf(state.world,to),good:'food',quantity:5,rewardGood:'ammo',rewardQuantity:6,offeredAt:0,expiresAt:4,strategic:false};
+    const world={...state.world,events:[],roads:state.world.roads.map(r=>({...r,risk:0})),war:{...state.world.war,offers:[offer]},
+      cityStates:{...state.world.cityStates,[to]:{...state.world.cityStates[to],stock:{...state.world.cityStates[to].stock,food:2,ammo:20}}}};
+    const player=receiveNotebook(world,{...state.player,cityId:from,inv:{food:9,water:5},journal:[],contracts:[],reputation:{north:0,south:0}});
+    const accepted=acceptContract(world,player,offer.id);
+    if(!accepted)continue;
+    const result=journey(accepted.world,accepted.player,to);
+    if(result&&!result.ambushed&&!result.blockedOn&&!result.denied&&result.player.cityId===to&&result.player.contracts?.some(c=>c.id===offer.id)){
+      fixture={world,player,offer};break;
+    }
+  }
+  assert.ok(fixture);
+  const {world,player,offer}=fixture;
+  store.setState({world,player,trip:null,escortOpen:false,introPending:false});
+  assert.equal(store.getState().acceptOrder(offer.id),true);
+  assert.equal(store.getState().acceptOrder(offer.id),false);
+  const accepted=store.getState();
+  assert.equal(accepted.player.journal.find(e=>e.delivery?.offer.id===offer.id).delivery.acceptedAt,0);
+  await store.persist.rehydrate();
+  assert.equal(store.getState().player.contracts[0].id,offer.id);
+  assert.equal(store.getState().startTravel(to),true);
+  assert.equal(store.getState().player.cityId,to);
+  await store.persist.rehydrate();
+  assert.equal(store.getState().completeTravel(),true);
+  assert.equal(store.getState().completeTravel(),false);
+  const arrived=store.getState();
+  const page=notebookPages(arrived.world,arrived.player)[0];
+  const visible=revealedNotes(notebookTimeline(notebookItems(arrived.world,page.entries,page.cityId),arrived.notebookArrivals[page.day]),arrived.notebookArrivals[page.day]);
+  const request=visible.find(item=>item.key==='delivery:'+offer.id);
+  assert.equal(request.delivery.acceptedAt,0);
+  assert.equal(request.prewritten,true);
+  assert.equal(store.getState().deliverOrder(offer.id),true);
+  assert.equal(store.getState().deliverOrder(offer.id),false);
+  const delivered=store.getState();
+  assert.equal(delivered.player.journal.find(e=>e.day===delivered.world.tick&&e.delivery?.offer.id===offer.id).delivery.resolution.kind,'delivered');
+  assert.equal(delivered.player.inv.ammo,offer.rewardQuantity);
+});

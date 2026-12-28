@@ -35,7 +35,7 @@ including a journey already resolved before its animation. Old versions'
 saves are deliberately unsupported; a schema/rules release can change
 `SAVE_KEY` to start fresh. Sound is on by default, subject to browser audio
 activation. Notebook notes start appearing ten real seconds after Begin journey or later arrivals, with
-delivery requests, radio recordings and handwritten news mixed in a saved random order at paced intervals. Requests are written in place, with a permanent checked acceptance box; open contracts are copied fully written to the top of the next day’s notebook, without delaying incoming news. Successful delivery is marked on the request itself.
+delivery requests, radio recordings and handwritten news mixed in a saved random order at paced intervals. Requests are written in place, with a permanent checked acceptance box; open contracts are copied fully written to the top of the next day’s notebook, without delaying incoming news. Successful delivery is marked on the request itself. Accepted orders are recovered from the active contracts if a saved notebook snapshot is missing; orders resolved while travelling remain visible on arrival. Contract actions have distinct spoken confirmations, and travel plays engine ignition and shutdown. The atlas and market fit the screen without internal scrolling; the notebook remains scrollable.
 Radio uses standalone, playable English voice recordings with static, including spoken dates for older reports. No text duplicates the tracks; playback is independent of the ambient sound toggle.
 
 ## Design and development

@@ -5,6 +5,7 @@ import { persist } from 'zustand/middleware';
 import type { World, Player, Inventory } from '../lib/types.ts';
 import { markNotebookArrival } from '../lib/notebookTimeline.ts';
 import { receiveNotebook } from '../lib/notebookReception.ts';
+import { syncDailyDeliveries } from '../lib/journal.ts';
 import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/playerRules.ts';
 import { getRoad } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
@@ -35,7 +36,7 @@ interface GameState extends SavedGame {
   startTravel: (toCityId: string, guarded?: boolean) => boolean;
   pauseEncounter: () => void;
   dismissEncounter: () => void;
-  completeTravel: () => void;
+  completeTravel: () => boolean;
   initializeGame: (seed?: number) => void;
   beginCampaign: () => void;
 }
@@ -152,9 +153,10 @@ export const useGameStore = create<GameState>()(
       },
       completeTravel: () => {
         const { world, player, trip, notebookArrivals } = get();
-        if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return;
+        if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return false;
         const arrived = receiveNotebook(world, player);
         set({ trip: null, player: arrived, notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
+        return true;
       },
     }),
     {
@@ -164,7 +166,7 @@ export const useGameStore = create<GameState>()(
         const saved = persisted as SavedGame | undefined;
         if (!saved?.world?.cities.length || !saved.player || !saved.world.cityStates[saved.player.cityId]) return current;
         return { ...current,
-          world: saved.world, player: saved.player, trip: saved.trip ?? null,
+          world: saved.world, player: saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player), trip: saved.trip ?? null,
           notebookArrivals: saved.notebookArrivals ?? {}, introPending: saved.introPending === true,
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),
           selectedCityId: null, escortOpen: false,

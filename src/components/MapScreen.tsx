@@ -10,7 +10,7 @@ import { roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
 import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
 import { atlasFieldStyle, townLayout } from '../lib/atlasLayout';
-import { annotationMinHeight, layoutPencilNotes, MAP_WRITE_MS } from '../lib/pencilMapNotes';
+import { layoutPencilNotes, MAP_WRITE_MS } from '../lib/pencilMapNotes';
 import { AmbienceContext } from '../context/ambience';
 import RoadNoteMenu from './RoadNoteMenu';
 import PencilNotes from './PencilNotes';
@@ -34,7 +34,6 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     };
   }, []);
   const selectedId = trip?.to ?? selectedCityId;
-  const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const roadsRef = useRef<SVGSVGElement>(null);
   const [canvasSize,setCanvasSize] = useState({width:450,height:700});
@@ -50,16 +49,6 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     return ()=>resize.disconnect();
   },[]);
   useEffect(()=>{if(traveling)closeMenu();},[traveling,closeMenu]);
-  const current = world.cities.find(c => c.id === player.cityId);
-  const currentX = current && 1-current.y, currentY = current?.x;
-  useEffect(() => {
-    const pane = scrollRef.current, canvas = canvasRef.current;
-    if (!pane || !canvas || currentX === undefined || currentY === undefined) return;
-    const sheet = canvas.parentElement;
-    pane.scrollTo({ left: (sheet?.offsetLeft ?? 0) + canvas.offsetLeft + currentX * canvas.clientWidth - pane.clientWidth / 2,
-      top: (sheet?.offsetTop ?? 0) + canvas.offsetTop + currentY * canvas.clientHeight - pane.clientHeight / 2 });
-  }, [currentX, currentY]);
-
   const drawings: RoadDrawing[] = useMemo(()=>world.roads.flatMap(road => {
     const from = world.cities.find(c => c.id === road.from), to = world.cities.find(c => c.id === road.to);
     return from && to ? [{ road, id: roadKey(road), points: roadPoints(portraitPoint(from), portraitPoint(to), road), label: `${from.name} — ${to.name}` }] : [];
@@ -116,18 +105,23 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
   const openMenu=(roadId:string,x:number,y:number)=>{
     if(!traveling)setMenu(previous=>previous?.roadId===roadId?null:{roadId,x,y});
   };
-  useEffect(() => {
-    if (traveling && window.matchMedia('(max-width: 980px)').matches) {
-      scrollRef.current?.scrollIntoView({block:'center', inline:'nearest'});
-    }
-  }, [traveling]);
+  const soundRef=useRef(sound);
+  useEffect(()=>{soundRef.current=sound;},[sound]);
+  const finishTravel=useCallback(()=>{
+    if(completeTravel())soundRef.current.playEffect('engine-stop');
+  },[completeTravel]);
+  const depart=(id:string,guarded=false)=>{
+    if(!startTravel(id,guarded))return false;
+    sound.playEffect('engine-start');
+    return true;
+  };
   const tripDrawing = trip ? drawings.find(d => d.id === roadKey({from:trip.from,to:trip.to})) : undefined;
   useEffect(() => {
     if (traveling && trip && !tripDrawing) {
       if (trip.encounter?.phase === 'approaching') pauseEncounter();
-      else if (trip.encounter?.phase !== 'paused') completeTravel();
+      else if (trip.encounter?.phase !== 'paused') finishTravel();
     }
-  }, [traveling, trip, tripDrawing, completeTravel, pauseEncounter]);
+  }, [traveling, trip, tripDrawing, finishTravel, pauseEncounter]);
   const selected = world.cities.find(city => city.id === selectedId);
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const refused = !!selected && !canEnter(world,player,selected.id);
@@ -148,11 +142,10 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
     setSelectedCity(id === player.cityId ? null : id);
   };
 
-  const minFieldHeight = Math.max(world.war ? 590 : 490, annotationMinHeight(mapNotes.length + erasing.length));
   return (
     <div className="map-screen">
-      <div ref={scrollRef} className="map-scroll" tabIndex={0} aria-label="Scrollable world map" onScroll={closeMenu}>
-        <div className="atlas-sheet" style={atlasFieldStyle(minFieldHeight) as CSSProperties}>
+      <div className="atlas-frame">
+        <div className="atlas-sheet" style={atlasFieldStyle() as CSSProperties}>
         <div ref={canvasRef} className="world-map"
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
           <svg ref={roadsRef} className={`map-roads${traveling?' travelling':''}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Roads">
@@ -202,7 +195,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
             );
           })}
           <PencilNotes writing={writing} notes={pencilNotes.filter(pencil=>!isErasing(pencil.note))} erasing={pencilNotes.filter(pencil=>isErasing(pencil.note))} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
-          {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={completeTravel} />}
+          {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={finishTravel} />}
         </div>
         </div>
       </div>
@@ -218,12 +211,12 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           <div className="map-actions">
             <button type="button" className="btn guard-btn" onClick={() => setEscortOpen(false)}>Decline</button>
             <button type="button" className="btn travel-btn" disabled={!quote || pendingTrade} onClick={() => {
-              if (selected && !startTravel(selected.id, true)) setEscortOpen(false);
+              if (selected && !depart(selected.id, true)) setEscortOpen(false);
             }}>Agree &amp; travel</button>
           </div>
         </div> : <div className="map-actions">
           <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>
-          <button type="button" className="btn travel-btn" title={!traveling && selected && !route && selected.id !== player.cityId ? "No direct road from your city" : undefined} disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && startTravel(selected.id)}>
+          <button type="button" className="btn travel-btn" title={!traveling && selected && !route && selected.id !== player.cityId ? "No direct road from your city" : undefined} disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && depart(selected.id)}>
             {travelLabel}
           </button>
         </div>}

@@ -22,7 +22,7 @@ export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) 
   return (
     <aside className="field-desk" aria-label="Travel journal">
       <TravelNotebook world={world} player={player} pageIndex={pageIndex}
-        arrivals={state.notebookArrivals} receptionPaused={gamePhase(state) === 'briefing'} radioBlocked={gamePhase(state) !== 'planning' && gamePhase(state) !== 'travelling'} contractsLocked={pendingTrade || gamePhase(state)!=='planning' || state.escortOpen}
+        arrivals={state.notebookArrivals} receptionPaused={gamePhase(state) === 'briefing'} radioBlocked={gamePhase(state) !== 'planning' && gamePhase(state) !== 'travelling'} contractsLocked={pendingTrade || gamePhase(state)!=='planning' || state.escortOpen} acceptanceLocked={gamePhase(state)!=='planning' || state.escortOpen}
         onBack={() => turnPage(1)} onNext={() => turnPage(-1)}
         footerControl={
           <button type="button" className="sound-btn" aria-pressed={sound.enabled}

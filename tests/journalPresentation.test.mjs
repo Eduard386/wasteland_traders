@@ -135,7 +135,7 @@ test('delivery text writes inline and its checkbox appears only after the entire
     const carried=recordDelivery(nextWorld,{...player,journal:[]},offer,0);
     const arrived=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:carried,arrivals:{1:Date.now()}}));
     assert.match(arrived,/Delivery \(<strong>Mill Creek · Northern Union<\/strong>\)/);
-    assert.match(arrived,/<span>Accept delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
+    assert.match(arrived,/<span>Accepted delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
     const resolved={...carried,journal:carried.journal.map(entry=>({...entry,delivery:{...entry.delivery,resolution:{kind:'delivered',day:1}}}))};
     const completed=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:resolved,arrivals:{1:Date.now()}}));
     assert.match(completed,/Delivered\. Payment received\./);

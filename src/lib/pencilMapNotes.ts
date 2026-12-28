@@ -29,9 +29,6 @@ export interface PencilNote {
 export const rectanglesOverlap = (a: Rect, b: Rect) =>
   a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
 
-// More annotations require more usable paper on a narrow map. The map can
-// scroll, so even a fully marked network need not stack text over itself.
-export const annotationMinHeight = (count: number) => Math.max(490, 360+count*13);
 const xy = (point: Point, width: number, height: number): Point => ({x:point.x*width,y:point.y*height});
 const center = (rect: Rect): Point => ({x:rect.x+rect.w/2,y:rect.y+rect.h/2});
 const intersects = (a: Point,b: Point,c: Point,d: Point) => {
@@ -50,7 +47,7 @@ function labelStart(rect: Rect,target: Point): Point {
   return {x:c.x+dx*k,y:c.y+dy*k};
 }
 
-function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cities: readonly City[], width: number, height: number, fontSize: number): PencilNote[] | null {
+function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cities: readonly City[], width: number, height: number, fontSize: number, allowPartial=false): PencilNote[] | null {
   const townObstacles: Rect[]=cities.flatMap(city=>{
     const town=townLayout(city),p=xy(town.center,width,height),label=xy(town.label,width,height);
     const fontSize=Math.max(13,Math.min(19,width*.035));
@@ -59,7 +56,7 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
     // Label and printed outline are separate obstacles. Reserve the arrow
     // above each footprint so notes do not shift as the player travels.
     return [
-      {x:p.x-58,y:p.y-Math.max(56, townH/2+47),w:116,h:Math.max(56,townH/2+47)},
+      {x:p.x-48,y:p.y-(townH/2+42),w:96,h:townH/2+42},
       {x:p.x-townW/2-5,y:p.y-townH/2-4,w:townW+10,h:townH+8},
       {x:label.x-w/2,y:label.y-(city.name.length>12?1.08*fontSize+4:.54*fontSize+4),w,h:(city.name.length>12?2.16:1.08)*fontSize+8},
     ];
@@ -86,6 +83,8 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
     return false;
   };
   const result: PencilNote[]=[];
+  const compact=Math.min(1,fontSize/13);
+  const padding=Math.max(2,5*compact);
   for(const note of notes){
     const drawing=drawings.find(d=>d.id===note.roadId);
     if(!drawing)continue;
@@ -93,17 +92,17 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
     const pixelPath=drawing.points.map(p=>xy(p,width,height));
     const length=pixelPath.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-pixelPath[i].x,p.y-pixelPath[i].y),0);
     const siblings=MAP_NOTE_KINDS.filter(kind=>notes.some(n=>n.roadId===note.roadId&&n.kind===kind));
-    const offset=(siblings.indexOf(note.kind)-(siblings.length-1)/2)*8;
+    const offset=(siblings.indexOf(note.kind)-(siblings.length-1)/2)*8*compact;
     const target=pointAlongRoad(pixelPath,.5+offset/Math.max(1,length));
     const textWidth=Math.ceil(label.length*fontSize*.48);
-    const w=textWidth+10,h=fontSize+9;
+    const w=textWidth+2*padding,h=fontSize+1.8*padding;
     let best: {rect:Rect;start:Point;score:number}|undefined;
     const consider=(cx:number,cy:number)=>{
       const rect={x:cx-w/2,y:cy-h/2,w,h};
-      if(rect.x<5||rect.y<5||rect.x+w>width-5||rect.y+h>height-5||
+      if(rect.x<padding||rect.y<padding||rect.x+w>width-padding||rect.y+h>height-padding||
         obstacles.some(o=>rectanglesOverlap(o,rect)))return;
       const start=labelStart(rect,target);
-      if(Math.hypot(start.x-target.x,start.y-target.y)<13)return;
+      if(Math.hypot(start.x-target.x,start.y-target.y)<13*compact)return;
       const distance=Math.hypot(cx-target.x,cy-target.y);
       const hitsLabels=result.filter(p=>lineHitsRect(start,target,p.bounds)||lineHitsRect(p.start,p.target,rect)).length;
       const hitsArrows=result.filter(p=>intersects(start,target,p.start,p.target)).length;
@@ -114,27 +113,27 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
     };
     // Search around the actual road midpoint in all directions; the score
     // strongly prefers uncrossed shafts and avoids printed cartography.
-    for(let radius=44;radius<=Math.min(Math.max(width,height),330);radius+=18){
+    for(let radius=44*compact;radius<=Math.min(Math.max(width,height),330);radius+=18*compact){
       for(let step=0;step<24;step++){
         const angle=step*Math.PI/12;
         consider(target.x+Math.cos(angle)*radius,target.y+Math.sin(angle)*radius);
       }
-      if(best&&best.score<radius+18)break;
+      if(best&&best.score<radius+18*compact)break;
     }
     // Dense annotations use the entire sheet as a fallback.
     if(!best||best.score>600){
-      for(let y=h/2+5;y<=height-h/2-5;y+=10)
-        for(let x=w/2+5;x<=width-w/2-5;x+=10)consider(x,y);
+      for(let y=h/2+padding;y<=height-h/2-padding;y+=Math.max(4,10*compact))
+        for(let x=w/2+padding;x<=width-w/2-padding;x+=Math.max(4,10*compact))consider(x,y);
     }
-    if(!best)return null;
+    if(!best){if(allowPartial)continue;return null;}
     const {rect,start}=best;
     const vx=target.x-start.x,vy=target.y-start.y,dist=Math.hypot(vx,vy)||1;
     const bend=Math.min(5,dist*.035)*(MAP_NOTE_KINDS.indexOf(note.kind)%2?1:-1);
     const control={x:(start.x+target.x)/2-vy/dist*bend,y:(start.y+target.y)/2+vx/dist*bend};
     const ax=target.x-control.x,ay=target.y-control.y,alen=Math.hypot(ax,ay)||1;
     const ux=ax/alen,uy=ay/alen;
-    const left={x:target.x-ux*9-uy*4.5,y:target.y-uy*9+ux*4.5};
-    const right={x:target.x-ux*7+uy*4,y:target.y-uy*7-ux*4};
+    const left={x:target.x-(ux*9+uy*4.5)*compact,y:target.y+(-uy*9+ux*4.5)*compact};
+    const right={x:target.x+(-ux*7+uy*4)*compact,y:target.y-(uy*7+ux*4)*compact};
     result.push({note,label,bounds:rect,start,target,control,fontSize,textWidth,
       shaft:`M ${start.x} ${start.y} Q ${control.x} ${control.y} ${target.x} ${target.y}`,
       head:`M ${left.x} ${left.y} L ${target.x} ${target.y} L ${right.x} ${right.y}`});
@@ -144,15 +143,17 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
 }
 
 export function layoutPencilNotes(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cities: readonly City[], width: number, height: number): PencilNote[] {
-  // Font size yields only when exceptionally dense; ordinary marks remain
-  // natural handwriting, at the same size on narrow and large screens.
-  for(const fontSize of [21,19,17,15,13]){
+  // The atlas is fixed to the available tabletop. On a densely marked
+  // sheet, smaller handwriting fits the same geography without scrolling.
+  if(width<=0||height<=0)return [];
+  for(const fontSize of [21,19,17,15,13,11,9,8,7,6,5,4.5,4]){
     const result=layout(drawings,notes,cities,width,height,fontSize);
     if(result)return result;
   }
-  // The caller reserves additional paper proportional to annotation count.
-  // This guard avoids ever displaying overlapping labels on invalid geometry.
-  return [];
+  // Degenerate viewports cannot fit every label; preserve as many as fit,
+  // never overlap them or hide the entire collection. All marks still exist
+  // in the road menu, irrespective of the paper's physical size.
+  return layout(drawings,notes,cities,width,height,4,true)??[];
 }
 
 export function distanceToRoad(point: Point, drawing: RoadDrawing, width: number, height: number): number {

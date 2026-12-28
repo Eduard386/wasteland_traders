@@ -255,6 +255,7 @@ export interface CaravanSighting extends RadioObservation {
 export interface DeliveryRecord {
   offer: ContractOffer;
   acceptedAt?: number;
+  copied?: true; // already-written accepted order reconstructed onto this page
   resolution?: { kind: 'delivered' | 'failed' | 'voided'; day: number };
 }
 
