@@ -1,14 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { ScheduledNote } from '../lib/notebookTimeline';
-import { NEWS_SPEECH_BANK } from '../lib/newsSpeechBank';
+import { NEWS_SPEECH_BANK, type NewsVoice } from '../lib/newsSpeechBank';
 import { SPEECH_GAP } from '../lib/newsSpeech';
+import { dueReception } from '../lib/receptionAudio';
 import { getAssetPath } from '../utils/assets';
 
-const takes = new Map<string, Promise<ArrayBuffer>>();
-function recording(voice: string) {
+const takes = new Map<NewsVoice, Promise<ArrayBuffer>>();
+function recording(voice: NewsVoice) {
   let take = takes.get(voice);
   if (!take) {
-    take = fetch(getAssetPath(`notebook/news-${voice}.mp3`)).then(r=>{
+    take = fetch(getAssetPath(`notebook/news-v2-${voice}.mp3`)).then(r=>{
       if(!r.ok)throw new Error('News speech unavailable');
       return r.arrayBuffer();
     }).catch(error=>{takes.delete(voice);throw error;});
@@ -17,59 +18,82 @@ function recording(voice: string) {
   return take;
 }
 
-// Old pages, background tabs and muted reception never replay spoken news.
-// The handwritten clock is still authoritative when playback is unavailable.
-export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number, active: boolean, radioCue: () => void) {
+export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number, enabled: boolean,
+  speechActive: boolean, cueActive: boolean, radioCue: () => void) {
   const seen = useRef(new Set<string>());
   const context = useRef<AudioContext | null>(null);
-  const buffers = useRef(new Map<string,AudioBuffer>());
-  const sources = useRef<AudioBufferSourceNode[]>([]);
-  const stop = () => {
+  const buffers = useRef(new Map<NewsVoice,AudioBuffer>());
+  const sources = useRef(new Set<AudioBufferSourceNode>());
+  const latest = useRef({timeline,now});
+  latest.current = {timeline,now};
+  const preload = useRef<() => void>(()=>{});
+  const stop = useCallback(() => {
     for (const source of sources.current) { try { source.stop(); } catch { /* already ended */ } }
-    sources.current=[];
-  };
+    sources.current.clear();
+  },[]);
   useEffect(() => {
-    if (!active || typeof AudioContext==='undefined') { stop(); return; }
+    if (!enabled || typeof AudioContext==='undefined') { stop(); return; }
     let cancelled=false;
     const decoded = buffers.current;
+    const pending = new Set<NewsVoice>();
+    const loadUpcoming = () => {
+      if(cancelled || document.hidden || !context.current) return;
+      const ctx = context.current;
+      // Banks are much larger now. Decode only voices on the approaching
+      // reception schedule and release decoded banks that are no longer due.
+      const clock=latest.current;
+      const wanted = new Set(clock.timeline.flatMap(item =>
+        item.speechAt!==undefined && item.speechAt >= clock.now-1500 &&
+        item.speechAt <= clock.now+25_000 && item.kind==='text' && item.speech
+          ? [item.speech.voice] : []));
+      for(const voice of decoded.keys()) if(!wanted.has(voice)) decoded.delete(voice);
+      for(const voice of wanted) {
+          if(decoded.has(voice)||pending.has(voice)) continue;
+          pending.add(voice);
+          void recording(voice).then(data=>ctx.decodeAudioData(data.slice(0))).then(buffer=>{
+            if(!cancelled) decoded.set(voice,buffer);
+          }).catch(()=>{}).finally(()=>pending.delete(voice));
+      }
+    };
+    preload.current=loadUpcoming;
     const prepare = () => {
       if (cancelled || document.hidden) return;
-      if (!context.current) {
-        try {
-          const ctx = new AudioContext();
-          context.current = ctx;
-          for(const voice of ['male','female']) void recording(voice).then(data=>ctx.decodeAudioData(data.slice(0))).then(buffer=>{
-            if(!cancelled) decoded.set(voice,buffer);
-          }).catch(()=>{});
-        } catch { return; }
-      }
-      void context.current.resume().catch(()=>{});
+      try {
+        if (!context.current) {
+          // Speech banks are mono 24 kHz. Avoid doubling decoded RAM on a
+          // 48 kHz output device; decoding works in the browser's default
+          // context as a fallback where an explicit rate is unsupported.
+          try { context.current = new AudioContext({sampleRate:24000}); }
+          catch { context.current = new AudioContext(); }
+        }
+        loadUpcoming();
+        void context.current.resume().catch(()=>{});
+      } catch { /* Notebook timing never depends on audio availability. */ }
     };
-    const visibility=()=>{if(document.hidden) stop();};
+    const visibility=()=>{if(document.hidden) stop(); else prepare();};
     prepare();
     document.addEventListener('click',prepare,true);
     document.addEventListener('keydown',prepare,true);
     document.addEventListener('visibilitychange',visibility);
     return ()=> {
-      cancelled=true; stop();
+      cancelled=true; preload.current=()=>{}; stop();
       document.removeEventListener('click',prepare,true);
       document.removeEventListener('keydown',prepare,true);
       document.removeEventListener('visibilitychange',visibility);
       void context.current?.close().catch(()=>{});
       context.current=null; decoded.clear();
     };
-  },[active]);
+  },[enabled,stop]);
+  useEffect(()=>{if(!speechActive)stop();},[speechActive,stop]);
+  useEffect(()=>{if(enabled)preload.current();},[timeline,now,enabled]);
 
   useEffect(()=>{
-    if(!active || document.hidden) return;
-    for(const item of timeline) {
-      const when = item.kind==='radio' ? item.startsAt : item.speechAt;
-      if(when===undefined || !Number.isFinite(when) || when>now || seen.current.has(item.key))continue;
-      seen.current.add(item.key);
-      // A revisit or a reload should not speak an old item.
-      if(now-when>650)continue;
-      if(item.kind==='radio') { radioCue(); continue; }
-      if(item.kind!=='text'||!item.speech)continue;
+    // Mark past/inaudible events too, so they cannot play later upon unmute,
+    // closing a radio recording or returning to today's page.
+    for(const item of dueReception(timeline,now,seen.current)) {
+      if(!enabled || document.hidden)continue;
+      if(item.kind==='radio') { if(cueActive)radioCue(); continue; }
+      if(!speechActive||item.kind!=='text'||!item.speech)continue;
       const ctx=context.current, buffer=buffers.current.get(item.speech.voice);
       if(!ctx || ctx.state!=='running'||!buffer)continue;
       stop();
@@ -77,12 +101,13 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
       for(const part of item.speech.parts) {
         const [offset,duration]=NEWS_SPEECH_BANK[item.speech.voice][part];
         const source=ctx.createBufferSource(), gain=ctx.createGain();
-        source.buffer=buffer; gain.gain.value=.8;
+        source.buffer=buffer; gain.gain.value=.87;
         source.connect(gain).connect(ctx.destination);
+        sources.current.add(source);
+        source.onended=()=>{sources.current.delete(source);source.disconnect();gain.disconnect();};
         source.start(at,offset,duration);
-        sources.current.push(source);
         at+=duration+SPEECH_GAP;
       }
     }
-  },[timeline,now,active,radioCue]);
+  },[timeline,now,enabled,speechActive,cueActive,radioCue,stop]);
 }

@@ -1,6 +1,8 @@
-"""Pack two timed AI trader voice takes to compact, indexed offline clips.
-Usage: python3 scripts/pack-news-bank.py manifest.json male.wav female.wav
-The manifest maps phrase key to {start,duration} in seconds.
+"""Pack AI-recorded complete sentence takes for each trader.
+Usage: python3 scripts/pack-news-bank.py manifest.json takes.json
+Each manifest pack contains rows with phrase, key, slotStart/slotEnd, start/end.
+takes.json maps each voice to a list of original WAV filenames (in pack order).
+Keep the originals and signed continuation data outside the game.
 """
 import json, subprocess, sys
 from pathlib import Path
@@ -8,30 +10,63 @@ import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 RATE=24000
-manifest=json.loads(Path(sys.argv[1]).read_text())
+HOP=RATE//100
+packs=json.loads(Path(sys.argv[1]).read_text())
+takes=json.loads(Path(sys.argv[2]).read_text())
+voices=['male1','female1','male2','female2']
 banks={}
-for voice,path in zip(('male','female'),sys.argv[2:]):
-    pcm=subprocess.check_output(['ffmpeg','-v','error','-i',path,'-ac','1','-ar',str(RATE),'-f','f32le','-'])
-    pcm=np.frombuffer(pcm,dtype='<f4')
+flags=[]
+for voice in voices:
     bank={}; clips=[]; cursor=0
-    for key,slot in manifest.items():
-        start=round(slot['start']*RATE); end=round((slot['start']+slot['duration'])*RATE)
-        clip=pcm[start:end].copy()
-        hop=RATE//100
-        windows=clip[:len(clip)//hop*hop].reshape(-1,hop)
+    for pi,(pack,path) in enumerate(zip(packs,takes[voice],strict=True)):
+        pcm=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',path,'-ac','1','-ar',str(RATE),'-f','f32le','-']),dtype='<f4')
+        windows=pcm[:len(pcm)//HOP*HOP].reshape(-1,HOP)
         rms=np.sqrt(np.mean(windows**2,axis=1))
-        audible=np.flatnonzero(rms>max(.0018,rms.max()*.04))
-        if not len(audible): raise ValueError(f'Silent phrase {key} ({voice})')
-        clip=clip[max(0,(audible[0]-5)*hop):min(len(clip),(audible[-1]+8)*hop)]
-        voiced=rms[rms>rms.max()*.10]
-        clip*=min(.85/max(abs(clip).max(),.001), .095/max(np.sqrt(np.mean(voiced**2)),.001))
-        fade=min(RATE//100,len(clip)//2)
-        clip[:fade]*=np.linspace(0,1,fade)
-        clip[-fade:]*=np.linspace(1,0,fade)
-        bank[key]=[round(cursor/RATE,6),round(len(clip)/RATE,6)]
-        gap=np.zeros(round(RATE*.10),dtype=np.float32)
-        clips.extend((clip,gap)); cursor+=len(clip)+len(gap)
-    out=ROOT/f'public/assets/notebook/news-{voice}.mp3'
+        # Search around the intended joins for the nearest quiet pause
+        # (not a fixed timestamp that may cut a spoken syllable in two).
+        threshold=max(.0015,np.quantile(rms,.88)*.045)
+        low=rms<threshold
+        borders=[0]
+        for row in pack['rows'][1:]:
+            center=round(row['slotStart']*100)
+            lo=max(borders[-1]+45,center-65,6); hi=min(len(rms)-6,center+55)
+            options=[i for i in range(lo,hi) if low[i-5:i+6].all()]
+            if options:
+                borders.append(min(options,key=lambda i:abs(i-center)))
+            else:
+                # Do not let a bad edit contaminate adjacent utterances.
+                borders.append(center)
+                flags.append((voice,pi,row['key'],'uncertain join'))
+        borders.append(len(rms))
+        for index,row in enumerate(pack['rows']):
+            lo,hi=borders[index:index+2]
+            audible=np.flatnonzero(rms[lo:hi]>threshold)
+            if len(audible)==0:
+                flags.append((voice,pi,row['key'],'silent'))
+                continue
+            first=lo+audible[0];last=lo+audible[-1]+1
+            # If an adjacent sentence runs across the proposed boundary,
+            # do not distribute the broken slot as a valid sentence.
+            if first-lo<3 and lo>0 or hi-last<3 and hi<len(rms):
+                flags.append((voice,pi,row['key'],'speech touches join'))
+                continue
+            length=(last-first)/100
+            if length<max(.5,len(row['phrase'].split())*.105):
+                flags.append((voice,pi,row['key'],'unexpectedly short'))
+                continue
+            clip=pcm[max(lo,first-5)*HOP:min(hi,last+10)*HOP].copy()
+            voiced=rms[first:last]; voiced=voiced[voiced>threshold]
+            target=.105
+            clip*=min(.85/max(abs(clip).max(),.001),target/max(np.sqrt(np.mean(voiced**2)),.001))
+            fade=min(RATE//100,len(clip)//2)
+            clip[:fade]*=np.linspace(0,1,fade)
+            clip[-fade:]*=np.linspace(1,0,fade)
+            bank[row['key']]=[round(cursor/RATE,6),round(len(clip)/RATE,6)]
+            gap=np.zeros(round(RATE*.10),dtype=np.float32)
+            clips.extend((clip,gap));cursor+=len(clip)+len(gap)
+    out=ROOT/f'public/assets/notebook/news-v2-{voice}.mp3'
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(RATE),'-ac','1','-i','-','-codec:a','libmp3lame','-b:a','32k',str(out)],input=np.concatenate(clips).astype('<f4').tobytes(),check=True)
     banks[voice]=bank
-(ROOT/'src/lib/newsSpeechBank.ts').write_text('// Generated by scripts/pack-news-bank.py; [offset, duration] in seconds.\nexport const NEWS_SPEECH_BANK: Record<"male" | "female", Readonly<Record<string, readonly [number, number]>>> = '+json.dumps(banks,indent=2)+';\n')
+    print(voice,len(bank),'sentences',round(cursor/RATE,1),'seconds',out.stat().st_size,'bytes')
+(ROOT/'src/lib/newsSpeechBank.ts').write_text('// Generated by scripts/pack-news-bank.py; each [offset, duration] is a complete sentence.\nexport const NEWS_VOICES = '+json.dumps(voices)+' as const;\nexport type NewsVoice = typeof NEWS_VOICES[number];\nexport const NEWS_SPEECH_BANK: Record<NewsVoice, Readonly<Record<string, readonly [number, number]>>> = '+json.dumps(banks,separators=(',',':'))+';\n')
+for flag in flags: print('CHECK:',*flag)

@@ -18,9 +18,9 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const [error, setError] = useState(false);
   const base = useRef<HTMLAudioElement>(null);
   const overlay = useRef<HTMLAudioElement>(null);
-  const { prepareEffects, stopEffects, playEffect, audioElements } = useGameEffects(enabled);
+  const { prepareEffects, stopEffects, playEffect, stopFrontier, audioElements } = useGameEffects(enabled);
   const { track, volume, fire } = ambienceScene(world, player.cityId, inSettlement);
-  useFrontierAudio(enabled && inSettlement && isFront(world, player.cityId), player.cityId);
+  useFrontierAudio(enabled && gamePhase(state) === 'planning' && isFront(world, player.cityId), player.cityId, playEffect, stopFrontier);
   const baseSrc = getAssetPath(`ambience/${track}.mp3`);
   const overlaySrc = fire ? getAssetPath('ambience/fire.mp3') : undefined;
 

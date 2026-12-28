@@ -29,6 +29,7 @@ export function deliveryText(world: World, offer: ContractOffer): string {
 export function notebookItems(world: World, entries: readonly JournalEntry[], home?: string): NotebookItem[] {
   const seen = new Set<string>();
   const items: NotebookItem[] = [];
+  let spokenIndex = 0;
   const ordered=entries.map((entry,index)=>({entry,index})).sort((a,b)=>a.entry.day-b.entry.day||
     (a.entry.notebookOrder??Infinity)-(b.entry.notebookOrder??Infinity)||a.index-b.index);
   ordered.forEach(({entry,index}) => {
@@ -60,7 +61,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       key: `report:${report.id}`,
       kind: isRoadThreat(report) || report.kind === 'freight_loss' ? 'radio' : 'text',
       text: entry.localObservation ? entry.detail : journalReportText(world, report, entry.day),
-      ...(!isRoadThreat(report) && report.kind!=='freight_loss' && !(entry.localObservation && report.kind==='breakdown' && entry.detail.includes('Replacement parts are installed')) ? {speech:newsSpeech(report)} : {}),
+      ...(!isRoadThreat(report) && report.kind!=='freight_loss' && !(entry.localObservation && report.kind==='breakdown' && entry.detail.includes('Replacement parts are installed')) ? {speech:newsSpeech(report, entry.day + spokenIndex++)} : {}),
     });
   });
   // Stable partition: carried contracts precede fresh reception without

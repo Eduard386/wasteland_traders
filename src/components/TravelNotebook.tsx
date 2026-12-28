@@ -69,7 +69,8 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   const revealed = revealedNotes(timeline, now);
   const radio = useRadioPlayback(page.day, radioBlocked);
   const sound = useContext(AmbienceContext);
-  useIncomingAudio(timeline, now, sound.enabled && index===0 && !radioBlocked && !radio.active && !receptionPaused,
+  const receiving = index===0 && !radioBlocked && !receptionPaused;
+  useIncomingAudio(timeline, now, sound.enabled, receiving && !radio.active, receiving,
     () => sound.playEffect('radio-arrival'));
   const paymentText = revealedNotes(paymentTimeline, now)[0]?.text ?? '';
   const paymentVisible = payment?.day === page.day && revealed.some(item => item.key === payment.key && item.kind === 'delivery' && item.delivery.resolution?.kind === 'delivered');

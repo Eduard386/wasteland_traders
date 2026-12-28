@@ -40,9 +40,9 @@ presentation without adding screens or changing the economy.
    simulated time passes while browsing.
 6. **P1 — Tabletop animation and audible news (first pass implemented).**
    Independent card slides, drawn destination crosses/erasures, animated
-   arrival annotation, subtle lighting, two trader voices, radio arrival cue,
-   and occasional frontier-only distant combat Foley. Validate natural
-   speech joins and tune the journal reception cadence in real play.
+   arrival annotation, subtle lighting, four rotating trader voices recorded in
+   complete sentences, a clearer radio arrival cue, and intermittent frontier-only
+   distant combat Foley. Continue tuning the mix and reception cadence in real play.
 7. **P1 — Multi-leg deliveries (implemented).** Contracts can reach towns
    within four travel days through accessible settlements, leaving two days
    of slack within the existing six-day deadline. At most three new offers per

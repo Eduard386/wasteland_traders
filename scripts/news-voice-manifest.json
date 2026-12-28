@@ -1,1 +1,761 @@
-{"heard":{"start":0,"duration":2.5},"city-rust_town":{"start":2.5,"duration":1.6},"city-dusty_oasis":{"start":4.1,"duration":1.6},"city-metal_hill":{"start":5.7,"duration":1.6},"city-bottle_cap_canyon":{"start":7.3,"duration":1.6},"city-iron_wells":{"start":8.9,"duration":1.6},"city-ash_depot":{"start":10.5,"duration":1.6},"city-salt_flats":{"start":12.1,"duration":1.6},"city-cinder_crossing":{"start":13.7,"duration":1.8},"city-dunham":{"start":15.5,"duration":1.6},"city-marlow":{"start":17.1,"duration":1.6},"city-brookfield":{"start":18.7,"duration":1.6},"city-garrison":{"start":20.3,"duration":1.6},"good-water":{"start":21.9,"duration":1.5},"good-food":{"start":23.4,"duration":1.5},"good-fuel":{"start":24.9,"duration":1.5},"good-ammo":{"start":26.4,"duration":1.6},"good-scrap":{"start":28,"duration":1.6},"good-medicine":{"start":29.6,"duration":1.6},"scarce":{"start":31.2,"duration":5.8},"abundant":{"start":37,"duration":5.3},"recovered":{"start":42.3,"duration":4.5},"normal":{"start":46.8,"duration":4.5},"drought-started":{"start":51.3,"duration":6},"drought-ended":{"start":57.3,"duration":5},"breakdown-started":{"start":62.3,"duration":6.5},"breakdown-ended":{"start":68.8,"duration":5.1},"epidemic-started":{"start":73.9,"duration":6.3},"epidemic-ended":{"start":80.2,"duration":5},"harvest-started":{"start":85.2,"duration":7.4},"harvest-ended":{"start":92.6,"duration":5.5},"fire-started":{"start":98.1,"duration":6.7},"fire-ended":{"start":104.8,"duration":5.5},"caravan":{"start":110.3,"duration":4.2},"from":{"start":114.5,"duration":1.9},"to":{"start":116.4,"duration":1.9},"delivery":{"start":118.3,"duration":5.7},"and":{"start":124,"duration":0.9},"convoy-sick":{"start":124.9,"duration":4.3}}
+[
+  {
+    "rows": [
+      {
+        "key": "from-rust_town",
+        "phrase": "I saw a caravan leaving Benton.",
+        "start": 0.18,
+        "end": 3.2,
+        "slotStart": 0,
+        "slotEnd": 4.2
+      },
+      {
+        "key": "to-rust_town",
+        "phrase": "They were headed for Benton.",
+        "start": 4.38,
+        "end": 7,
+        "slotStart": 4.2,
+        "slotEnd": 8
+      },
+      {
+        "key": "from-metal_hill",
+        "phrase": "I saw a caravan leaving Mill Creek.",
+        "start": 8.18,
+        "end": 11.6,
+        "slotStart": 8,
+        "slotEnd": 12.6
+      },
+      {
+        "key": "to-metal_hill",
+        "phrase": "They were headed for Mill Creek.",
+        "start": 12.78,
+        "end": 15.8,
+        "slotStart": 12.6,
+        "slotEnd": 16.8
+      },
+      {
+        "key": "from-iron_wells",
+        "phrase": "I saw a caravan leaving Wells.",
+        "start": 16.98,
+        "end": 20,
+        "slotStart": 16.8,
+        "slotEnd": 21
+      },
+      {
+        "key": "to-iron_wells",
+        "phrase": "They were headed for Wells.",
+        "start": 21.18,
+        "end": 23.8,
+        "slotStart": 21,
+        "slotEnd": 24.8
+      },
+      {
+        "key": "from-ash_depot",
+        "phrase": "I saw a caravan leaving Hawthorne.",
+        "start": 24.98,
+        "end": 28,
+        "slotStart": 24.8,
+        "slotEnd": 29
+      },
+      {
+        "key": "to-ash_depot",
+        "phrase": "They were headed for Hawthorne.",
+        "start": 29.18,
+        "end": 31.8,
+        "slotStart": 29,
+        "slotEnd": 32.8
+      },
+      {
+        "key": "from-dusty_oasis",
+        "phrase": "I saw a caravan leaving Cottonwood.",
+        "start": 32.98,
+        "end": 36,
+        "slotStart": 32.8,
+        "slotEnd": 37
+      },
+      {
+        "key": "to-dusty_oasis",
+        "phrase": "They were headed for Cottonwood.",
+        "start": 37.18,
+        "end": 39.8,
+        "slotStart": 37,
+        "slotEnd": 40.8
+      },
+      {
+        "key": "from-bottle_cap_canyon",
+        "phrase": "I saw a caravan leaving Fairview.",
+        "start": 40.98,
+        "end": 44,
+        "slotStart": 40.8,
+        "slotEnd": 45
+      },
+      {
+        "key": "to-bottle_cap_canyon",
+        "phrase": "They were headed for Fairview.",
+        "start": 45.18,
+        "end": 47.8,
+        "slotStart": 45,
+        "slotEnd": 48.8
+      },
+      {
+        "key": "from-salt_flats",
+        "phrase": "I saw a caravan leaving Alkali.",
+        "start": 48.98,
+        "end": 52,
+        "slotStart": 48.8,
+        "slotEnd": 53
+      },
+      {
+        "key": "to-salt_flats",
+        "phrase": "They were headed for Alkali.",
+        "start": 53.18,
+        "end": 55.8,
+        "slotStart": 53,
+        "slotEnd": 56.8
+      },
+      {
+        "key": "from-cinder_crossing",
+        "phrase": "I saw a caravan leaving Cedar Junction.",
+        "start": 56.98,
+        "end": 60.4,
+        "slotStart": 56.8,
+        "slotEnd": 61.4
+      },
+      {
+        "key": "to-cinder_crossing",
+        "phrase": "They were headed for Cedar Junction.",
+        "start": 61.58,
+        "end": 64.6,
+        "slotStart": 61.4,
+        "slotEnd": 65.6
+      },
+      {
+        "key": "from-dunham",
+        "phrase": "I saw a caravan leaving Dunham.",
+        "start": 65.78,
+        "end": 68.8,
+        "slotStart": 65.6,
+        "slotEnd": 69.8
+      },
+      {
+        "key": "to-dunham",
+        "phrase": "They were headed for Dunham.",
+        "start": 69.98,
+        "end": 72.6,
+        "slotStart": 69.8,
+        "slotEnd": 73.6
+      },
+      {
+        "key": "from-marlow",
+        "phrase": "I saw a caravan leaving Marlow.",
+        "start": 73.78,
+        "end": 76.8,
+        "slotStart": 73.6,
+        "slotEnd": 77.8
+      },
+      {
+        "key": "to-marlow",
+        "phrase": "They were headed for Marlow.",
+        "start": 77.98,
+        "end": 80.6,
+        "slotStart": 77.8,
+        "slotEnd": 81.6
+      },
+      {
+        "key": "from-brookfield",
+        "phrase": "I saw a caravan leaving Brookfield.",
+        "start": 81.78,
+        "end": 84.8,
+        "slotStart": 81.6,
+        "slotEnd": 85.8
+      },
+      {
+        "key": "to-brookfield",
+        "phrase": "They were headed for Brookfield.",
+        "start": 85.98,
+        "end": 88.6,
+        "slotStart": 85.8,
+        "slotEnd": 89.6
+      },
+      {
+        "key": "from-garrison",
+        "phrase": "I saw a caravan leaving Garrison.",
+        "start": 89.78,
+        "end": 92.8,
+        "slotStart": 89.6,
+        "slotEnd": 93.8
+      },
+      {
+        "key": "to-garrison",
+        "phrase": "They were headed for Garrison.",
+        "start": 93.98,
+        "end": 96.6,
+        "slotStart": 93.8,
+        "slotEnd": 97.6
+      },
+      {
+        "key": "cargo-water",
+        "phrase": "They were hauling water.",
+        "start": 97.78,
+        "end": 100.1,
+        "slotStart": 97.6,
+        "slotEnd": 101.1
+      },
+      {
+        "key": "cargo-food",
+        "phrase": "They were hauling food.",
+        "start": 101.28,
+        "end": 103.6,
+        "slotStart": 101.1,
+        "slotEnd": 104.6
+      },
+      {
+        "key": "cargo-fuel",
+        "phrase": "They were hauling fuel.",
+        "start": 104.78,
+        "end": 107.1,
+        "slotStart": 104.6,
+        "slotEnd": 108.1
+      },
+      {
+        "key": "cargo-ammo",
+        "phrase": "They were hauling ammunition.",
+        "start": 108.28,
+        "end": 110.6,
+        "slotStart": 108.1,
+        "slotEnd": 111.6
+      },
+      {
+        "key": "cargo-scrap",
+        "phrase": "They were hauling spare parts.",
+        "start": 111.78,
+        "end": 114.4,
+        "slotStart": 111.6,
+        "slotEnd": 115.4
+      },
+      {
+        "key": "cargo-medicine",
+        "phrase": "They were hauling medicine.",
+        "start": 115.58,
+        "end": 117.9,
+        "slotStart": 115.4,
+        "slotEnd": 118.9
+      }
+    ],
+    "seconds": 118.9
+  },
+  {
+    "rows": [
+      {
+        "key": "city-rust_town",
+        "phrase": "I've got news from Benton.",
+        "start": 0.18,
+        "end": 2.8,
+        "slotStart": 0,
+        "slotEnd": 3.8
+      },
+      {
+        "key": "city-metal_hill",
+        "phrase": "I've got news from Mill Creek.",
+        "start": 3.98,
+        "end": 7,
+        "slotStart": 3.8,
+        "slotEnd": 8
+      },
+      {
+        "key": "city-iron_wells",
+        "phrase": "I've got news from Wells.",
+        "start": 8.18,
+        "end": 10.8,
+        "slotStart": 8,
+        "slotEnd": 11.8
+      },
+      {
+        "key": "city-ash_depot",
+        "phrase": "I've got news from Hawthorne.",
+        "start": 11.98,
+        "end": 14.6,
+        "slotStart": 11.8,
+        "slotEnd": 15.6
+      },
+      {
+        "key": "city-dusty_oasis",
+        "phrase": "I've got news from Cottonwood.",
+        "start": 15.78,
+        "end": 18.4,
+        "slotStart": 15.6,
+        "slotEnd": 19.4
+      },
+      {
+        "key": "city-bottle_cap_canyon",
+        "phrase": "I've got news from Fairview.",
+        "start": 19.58,
+        "end": 22.2,
+        "slotStart": 19.4,
+        "slotEnd": 23.2
+      },
+      {
+        "key": "city-salt_flats",
+        "phrase": "I've got news from Alkali.",
+        "start": 23.38,
+        "end": 26,
+        "slotStart": 23.2,
+        "slotEnd": 27
+      },
+      {
+        "key": "city-cinder_crossing",
+        "phrase": "I've got news from Cedar Junction.",
+        "start": 27.18,
+        "end": 30.2,
+        "slotStart": 27,
+        "slotEnd": 31.2
+      },
+      {
+        "key": "city-dunham",
+        "phrase": "I've got news from Dunham.",
+        "start": 31.38,
+        "end": 34,
+        "slotStart": 31.2,
+        "slotEnd": 35
+      },
+      {
+        "key": "city-marlow",
+        "phrase": "I've got news from Marlow.",
+        "start": 35.18,
+        "end": 37.8,
+        "slotStart": 35,
+        "slotEnd": 38.8
+      },
+      {
+        "key": "city-brookfield",
+        "phrase": "I've got news from Brookfield.",
+        "start": 38.98,
+        "end": 41.6,
+        "slotStart": 38.8,
+        "slotEnd": 42.6
+      },
+      {
+        "key": "city-garrison",
+        "phrase": "I've got news from Garrison.",
+        "start": 42.78,
+        "end": 45.4,
+        "slotStart": 42.6,
+        "slotEnd": 46.4
+      },
+      {
+        "key": "scarce-water",
+        "phrase": "They're running short of water.",
+        "start": 46.58,
+        "end": 49.2,
+        "slotStart": 46.4,
+        "slotEnd": 50.2
+      },
+      {
+        "key": "abundant-water",
+        "phrase": "They've got plenty of water now.",
+        "start": 50.38,
+        "end": 53.4,
+        "slotStart": 50.2,
+        "slotEnd": 54.4
+      },
+      {
+        "key": "recovered-water",
+        "phrase": "The water shortage has eased.",
+        "start": 54.58,
+        "end": 57.2,
+        "slotStart": 54.4,
+        "slotEnd": 58.2
+      },
+      {
+        "key": "normal-water",
+        "phrase": "The surplus of water is gone.",
+        "start": 58.38,
+        "end": 61.4,
+        "slotStart": 58.2,
+        "slotEnd": 62.4
+      },
+      {
+        "key": "scarce-food",
+        "phrase": "They're running short of food.",
+        "start": 62.58,
+        "end": 65.2,
+        "slotStart": 62.4,
+        "slotEnd": 66.2
+      },
+      {
+        "key": "abundant-food",
+        "phrase": "They've got plenty of food now.",
+        "start": 66.38,
+        "end": 69.4,
+        "slotStart": 66.2,
+        "slotEnd": 70.4
+      },
+      {
+        "key": "recovered-food",
+        "phrase": "The food shortage has eased.",
+        "start": 70.58,
+        "end": 73.2,
+        "slotStart": 70.4,
+        "slotEnd": 74.2
+      },
+      {
+        "key": "normal-food",
+        "phrase": "The surplus of food is gone.",
+        "start": 74.38,
+        "end": 77.4,
+        "slotStart": 74.2,
+        "slotEnd": 78.4
+      },
+      {
+        "key": "scarce-fuel",
+        "phrase": "They're running short of fuel.",
+        "start": 78.58,
+        "end": 81.2,
+        "slotStart": 78.4,
+        "slotEnd": 82.2
+      },
+      {
+        "key": "abundant-fuel",
+        "phrase": "They've got plenty of fuel now.",
+        "start": 82.38,
+        "end": 85.4,
+        "slotStart": 82.2,
+        "slotEnd": 86.4
+      },
+      {
+        "key": "recovered-fuel",
+        "phrase": "The fuel shortage has eased.",
+        "start": 86.58,
+        "end": 89.2,
+        "slotStart": 86.4,
+        "slotEnd": 90.2
+      },
+      {
+        "key": "normal-fuel",
+        "phrase": "The surplus of fuel is gone.",
+        "start": 90.38,
+        "end": 93.4,
+        "slotStart": 90.2,
+        "slotEnd": 94.4
+      },
+      {
+        "key": "scarce-ammo",
+        "phrase": "They're running short of ammunition.",
+        "start": 94.58,
+        "end": 97.2,
+        "slotStart": 94.4,
+        "slotEnd": 98.2
+      },
+      {
+        "key": "abundant-ammo",
+        "phrase": "They've got plenty of ammunition now.",
+        "start": 98.38,
+        "end": 101.4,
+        "slotStart": 98.2,
+        "slotEnd": 102.4
+      },
+      {
+        "key": "recovered-ammo",
+        "phrase": "The ammunition shortage has eased.",
+        "start": 102.58,
+        "end": 105.2,
+        "slotStart": 102.4,
+        "slotEnd": 106.2
+      },
+      {
+        "key": "normal-ammo",
+        "phrase": "The surplus of ammunition is gone.",
+        "start": 106.38,
+        "end": 109.4,
+        "slotStart": 106.2,
+        "slotEnd": 110.4
+      },
+      {
+        "key": "scarce-scrap",
+        "phrase": "They're running short of spare parts.",
+        "start": 110.58,
+        "end": 113.6,
+        "slotStart": 110.4,
+        "slotEnd": 114.6
+      },
+      {
+        "key": "abundant-scrap",
+        "phrase": "They've got plenty of spare parts now.",
+        "start": 114.78,
+        "end": 118.2,
+        "slotStart": 114.6,
+        "slotEnd": 119.2
+      },
+      {
+        "key": "recovered-scrap",
+        "phrase": "The spare parts shortage has eased.",
+        "start": 119.38,
+        "end": 122.4,
+        "slotStart": 119.2,
+        "slotEnd": 123.4
+      },
+      {
+        "key": "normal-scrap",
+        "phrase": "The surplus of spare parts is gone.",
+        "start": 123.58,
+        "end": 127,
+        "slotStart": 123.4,
+        "slotEnd": 128
+      },
+      {
+        "key": "scarce-medicine",
+        "phrase": "They're running short of medicine.",
+        "start": 128.18,
+        "end": 130.8,
+        "slotStart": 128,
+        "slotEnd": 131.8
+      },
+      {
+        "key": "abundant-medicine",
+        "phrase": "They've got plenty of medicine now.",
+        "start": 131.98,
+        "end": 135,
+        "slotStart": 131.8,
+        "slotEnd": 136
+      },
+      {
+        "key": "recovered-medicine",
+        "phrase": "The medicine shortage has eased.",
+        "start": 136.18,
+        "end": 138.8,
+        "slotStart": 136,
+        "slotEnd": 139.8
+      },
+      {
+        "key": "normal-medicine",
+        "phrase": "The surplus of medicine is gone.",
+        "start": 139.98,
+        "end": 143,
+        "slotStart": 139.8,
+        "slotEnd": 144
+      }
+    ],
+    "seconds": 144
+  },
+  {
+    "rows": [
+      {
+        "key": "breakdown-started-water",
+        "phrase": "They're unable to produce water. The machines need spare parts.",
+        "start": 0.18,
+        "end": 4.9,
+        "slotStart": 0,
+        "slotEnd": 5.9
+      },
+      {
+        "key": "breakdown-ended-water",
+        "phrase": "They fixed the machines. Production of water is starting again.",
+        "start": 6.08,
+        "end": 10.8,
+        "slotStart": 5.9,
+        "slotEnd": 11.8
+      },
+      {
+        "key": "fire-good-water",
+        "phrase": "They're losing their stocks of water.",
+        "start": 11.98,
+        "end": 15,
+        "slotStart": 11.8,
+        "slotEnd": 16
+      },
+      {
+        "key": "breakdown-started-food",
+        "phrase": "They're unable to produce food. The machines need spare parts.",
+        "start": 16.18,
+        "end": 20.9,
+        "slotStart": 16,
+        "slotEnd": 21.9
+      },
+      {
+        "key": "breakdown-ended-food",
+        "phrase": "They fixed the machines. Production of food is starting again.",
+        "start": 22.08,
+        "end": 26.8,
+        "slotStart": 21.9,
+        "slotEnd": 27.8
+      },
+      {
+        "key": "fire-good-food",
+        "phrase": "They're losing their stocks of food.",
+        "start": 27.98,
+        "end": 31,
+        "slotStart": 27.8,
+        "slotEnd": 32
+      },
+      {
+        "key": "breakdown-started-fuel",
+        "phrase": "They're unable to produce fuel. The machines need spare parts.",
+        "start": 32.18,
+        "end": 36.9,
+        "slotStart": 32,
+        "slotEnd": 37.9
+      },
+      {
+        "key": "breakdown-ended-fuel",
+        "phrase": "They fixed the machines. Production of fuel is starting again.",
+        "start": 38.08,
+        "end": 42.8,
+        "slotStart": 37.9,
+        "slotEnd": 43.8
+      },
+      {
+        "key": "fire-good-fuel",
+        "phrase": "They're losing their stocks of fuel.",
+        "start": 43.98,
+        "end": 47,
+        "slotStart": 43.8,
+        "slotEnd": 48
+      },
+      {
+        "key": "breakdown-started-ammo",
+        "phrase": "They're unable to produce ammunition. The machines need spare parts.",
+        "start": 48.18,
+        "end": 52.9,
+        "slotStart": 48,
+        "slotEnd": 53.9
+      },
+      {
+        "key": "breakdown-ended-ammo",
+        "phrase": "They fixed the machines. Production of ammunition is starting again.",
+        "start": 54.08,
+        "end": 58.8,
+        "slotStart": 53.9,
+        "slotEnd": 59.8
+      },
+      {
+        "key": "fire-good-ammo",
+        "phrase": "They're losing their stocks of ammunition.",
+        "start": 59.98,
+        "end": 63,
+        "slotStart": 59.8,
+        "slotEnd": 64
+      },
+      {
+        "key": "breakdown-started-scrap",
+        "phrase": "They're unable to produce spare parts. The machines need spare parts.",
+        "start": 64.18,
+        "end": 69.3,
+        "slotStart": 64,
+        "slotEnd": 70.3
+      },
+      {
+        "key": "breakdown-ended-scrap",
+        "phrase": "They fixed the machines. Production of spare parts is starting again.",
+        "start": 70.48,
+        "end": 75.6,
+        "slotStart": 70.3,
+        "slotEnd": 76.6
+      },
+      {
+        "key": "fire-good-scrap",
+        "phrase": "They're losing their stocks of spare parts.",
+        "start": 76.78,
+        "end": 80.2,
+        "slotStart": 76.6,
+        "slotEnd": 81.2
+      },
+      {
+        "key": "breakdown-started-medicine",
+        "phrase": "They're unable to produce medicine. The machines need spare parts.",
+        "start": 81.38,
+        "end": 86.1,
+        "slotStart": 81.2,
+        "slotEnd": 87.1
+      },
+      {
+        "key": "breakdown-ended-medicine",
+        "phrase": "They fixed the machines. Production of medicine is starting again.",
+        "start": 87.28,
+        "end": 92,
+        "slotStart": 87.1,
+        "slotEnd": 93
+      },
+      {
+        "key": "fire-good-medicine",
+        "phrase": "They're losing their stocks of medicine.",
+        "start": 93.18,
+        "end": 96.2,
+        "slotStart": 93,
+        "slotEnd": 97.2
+      },
+      {
+        "key": "drought-started",
+        "phrase": "The wells are drying up. The crops have failed.",
+        "start": 97.38,
+        "end": 101.7,
+        "slotStart": 97.2,
+        "slotEnd": 102.7
+      },
+      {
+        "key": "drought-ended",
+        "phrase": "Rain has finally returned. It will take time to rebuild supplies.",
+        "start": 102.88,
+        "end": 108,
+        "slotStart": 102.7,
+        "slotEnd": 109
+      },
+      {
+        "key": "epidemic-started",
+        "phrase": "The clinic is overwhelmed. They urgently need medicine, and workers are falling sick.",
+        "start": 109.18,
+        "end": 115.2,
+        "slotStart": 109,
+        "slotEnd": 116.2
+      },
+      {
+        "key": "epidemic-ended",
+        "phrase": "The outbreak is easing. People are getting back to work.",
+        "start": 116.38,
+        "end": 121.1,
+        "slotStart": 116.2,
+        "slotEnd": 122.1
+      },
+      {
+        "key": "harvest-started",
+        "phrase": "The farmers expect a good harvest, if water, labour and storage hold out.",
+        "start": 122.28,
+        "end": 128.3,
+        "slotStart": 122.1,
+        "slotEnd": 129.3
+      },
+      {
+        "key": "harvest-ended",
+        "phrase": "The extra growing season has ended.",
+        "start": 129.48,
+        "end": 132.5,
+        "slotStart": 129.3,
+        "slotEnd": 133.5
+      },
+      {
+        "key": "fire-started",
+        "phrase": "A warehouse is burning. They urgently need water, and some exports have stopped.",
+        "start": 133.68,
+        "end": 139.7,
+        "slotStart": 133.5,
+        "slotEnd": 140.7
+      },
+      {
+        "key": "fire-ended",
+        "phrase": "The warehouse fire is out, but there are supplies to replace.",
+        "start": 140.88,
+        "end": 146,
+        "slotStart": 140.7,
+        "slotEnd": 147
+      },
+      {
+        "key": "convoy-sick",
+        "phrase": "The sickness appeared after a convoy arrived.",
+        "start": 147.18,
+        "end": 150.6,
+        "slotStart": 147,
+        "slotEnd": 151.6
+      }
+    ],
+    "seconds": 151.6
+  }
+]
