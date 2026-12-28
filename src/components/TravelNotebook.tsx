@@ -3,7 +3,7 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import type { Player, World } from '../lib/types';
 import { cityName } from '../lib/newsText';
 import { notebookItems, notebookPages, type NotebookItem } from '../lib/notebook';
-import { isNotebookWriting, notebookTimeline, revealedNotes } from '../lib/notebookTimeline';
+import { isNotebookWriting, notebookTimeline, revealedNotes, scheduleNotebookNote, PAYMENT_RECEIVED } from '../lib/notebookTimeline';
 import { dayLabel } from '../lib/reportDates';
 import { SETTLEMENTS } from '../lib/ambience';
 import { AmbienceContext } from '../context/ambience';
@@ -57,12 +57,31 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   // Historical pages are available in full, even if the player left before
   // the last note finished writing. Only today has a live reception clock.
   const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? arrivals?.[page.day] ?? -Infinity : -Infinity), [items, arrivals, page.day, index, receptionPaused]);
-  const lastEnd = timeline.at(-1)?.endsAt ?? -Infinity;
   const [now, setNow] = useState(Date.now);
+  // A successful delivery is an immediate annotation, not an incoming news
+  // item. Only the page on which the player checked Deliver animates it.
+  const [payment, setPayment] = useState<{ key: string; day: number; startsAt: number } | null>(null);
+  const paymentTimeline = useMemo(() => payment?.day === page.day
+    ? [scheduleNotebookNote({ key: payment.key, kind: 'text', text: PAYMENT_RECEIVED }, payment.startsAt)]
+    : [], [payment, page.day]);
+  const lastEnd = Math.max(timeline.at(-1)?.endsAt ?? -Infinity, paymentTimeline[0]?.endsAt ?? -Infinity);
   const revealed = revealedNotes(timeline, now);
   const radio = useRadioPlayback(page.day, radioBlocked);
   const sound = useContext(AmbienceContext);
-  const writingAudio = useWritingSound(sound.enabled && !radioBlocked && !radio.active && index === 0 && isNotebookWriting(timeline, now));
+  const paymentText = revealedNotes(paymentTimeline, now)[0]?.text ?? '';
+  const paymentVisible = payment?.day === page.day && revealed.some(item => item.key === payment.key && item.kind === 'delivery' && item.delivery.resolution?.kind === 'delivered');
+  // One pencil recording serves both channels, so a receipt and incoming
+  // news never play two copies of the same sound. The recipient voice has
+  // its own effect channel and can play simultaneously.
+  const paymentWriting = paymentVisible && isNotebookWriting(paymentTimeline, now);
+  const writingAudio = useWritingSound(sound.enabled && !radioBlocked &&
+    (paymentWriting || (!radio.active && index === 0 && isNotebookWriting(timeline, now))));
+  const onDelivered = (key: string) => {
+    const startsAt = Date.now();
+    setPayment({ key, day: page.day, startsAt });
+    setNow(startsAt);
+    sound.playEffect('contract-delivered');
+  };
 
   useEffect(() => {
     const update = () => setNow(Date.now());
@@ -86,7 +105,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   useEffect(() => {
     const sheet = entries.current;
     if (index === 0 && followLatest.current && sheet) sheet.scrollTop = sheet.scrollHeight;
-  }, [index, latest?.key, latest?.text]);
+  }, [index, latest?.key, latest?.text, paymentText]);
 
   return (
     <div className="journal-layout">
@@ -104,7 +123,8 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />
                 : item.kind === 'delivery'
-                  ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} acceptanceLocked={acceptanceLocked} />
+                  ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} acceptanceLocked={acceptanceLocked} onDelivered={onDelivered}
+                    paymentText={paymentVisible && payment?.key === item.key ? paymentText : PAYMENT_RECEIVED} />
                   : <li className="journal-note" key={item.key}>{item.text}</li>)}
             </ul>
           </article>

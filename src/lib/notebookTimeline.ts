@@ -3,6 +3,7 @@ import type { NotebookItem } from './notebook.ts';
 
 export const NEWS_INTERVAL_MS = 10_000;
 export const LETTER_MS = 36;
+export const PAYMENT_RECEIVED = 'Payment received.';
 const pauseAfter = (char: string) => /[.!?]/.test(char) ? 280 : /[,;:—]/.test(char) ? 150 : 0;
 
 export type ScheduledNote = NotebookItem & {
@@ -11,21 +12,26 @@ export type ScheduledNote = NotebookItem & {
   lettersAt: number[];
 }
 
+// Use one handwriting clock for ordinary notes and immediate annotations.
+export function scheduleNotebookNote(item: NotebookItem, startsAt: number): ScheduledNote {
+  const lettersAt: number[] = [];
+  let cursor = startsAt;
+  if (item.kind !== 'radio') {
+    for (const char of item.text) {
+      lettersAt.push(cursor);
+      cursor += LETTER_MS + pauseAfter(char);
+    }
+  }
+  return { ...item, startsAt, endsAt: cursor, lettersAt };
+}
+
 export function notebookTimeline(items: readonly NotebookItem[], receivedAt: number): ScheduledNote[] {
   let startsAt = receivedAt + NEWS_INTERVAL_MS;
   return items.map(item => {
     // Previously accepted contracts do not consume time or pencil strokes.
     if(item.kind==='delivery'&&item.prewritten)return {...item,startsAt:-Infinity,endsAt:-Infinity,lettersAt:[]};
-    const lettersAt: number[] = [];
-    let cursor = startsAt;
-    if (item.kind !== 'radio') {
-      for (const char of item.text) {
-        lettersAt.push(cursor);
-        cursor += LETTER_MS + pauseAfter(char);
-      }
-    }
-    const scheduled = { ...item, startsAt, endsAt: cursor, lettersAt };
-    startsAt = Math.max(startsAt + NEWS_INTERVAL_MS, cursor);
+    const scheduled = scheduleNotebookNote(item, startsAt);
+    startsAt = Math.max(startsAt + NEWS_INTERVAL_MS, scheduled.endsAt);
     return scheduled;
   });
 }

@@ -140,9 +140,9 @@ test('delivery text writes inline and its checkbox appears only after the entire
     assert.match(arrived,/<span>Accept delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
     const resolved={...carried,journal:carried.journal.map(entry=>({...entry,delivery:{...entry.delivery,resolution:{kind:'delivered',day:1}}}))};
     const completed=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:resolved,arrivals:{1:Date.now()}}));
-    assert.match(completed,/<span>Delivered\. Payment received\.<\/span><input type="checkbox" disabled="" checked=""\/>/);
+    assert.match(completed,/<span>Deliver<\/span><input type="checkbox" disabled="" checked=""\/><\/label><span class="delivery-payment">Payment received\.<\/span>/);
     assert.equal((completed.match(/type="checkbox"/g)??[]).length,1);
-    assert.doesNotMatch(completed,/Accept delivery|>Deliver<|Abandon/);
+    assert.doesNotMatch(completed,/Accept delivery|Delivered\.|Abandon/);
 
   } finally{await vite.close();}
 });
@@ -192,7 +192,19 @@ test('an accepted request has one checkbox in every city; only the destination p
     assert.ok(delivered);
     const paid=render(delivered.world,delivered.player,{1:Date.now()});
     oneCheckbox(paid);
-    assert.match(paid,/<span>Delivered\. Payment received\.<\/span><input type="checkbox" disabled="" checked=""\/>/);
-    assert.doesNotMatch(paid,/Accept delivery|>Deliver</);
+    assert.match(paid,/<span>Deliver<\/span><input type="checkbox" disabled="" checked=""\/><\/label><span class="delivery-payment">Payment received\.<\/span>/);
+    assert.doesNotMatch(paid,/Accept delivery|Delivered\./);
+    // The immediate receipt uses exactly the same checked box during writing,
+    // then reopens fully written without storing presentation timestamps.
+    const {default:DeliveryNote}=await vite.ssrLoadModule('/src/components/DeliveryNote.tsx');
+    const {notebookItems,notebookPages}=await vite.ssrLoadModule('/src/lib/notebook.ts');
+    const page=notebookPages(delivered.world,delivered.player)[0];
+    const item=notebookItems(delivered.world,page.entries).find(i=>i.kind==='delivery'&&i.delivery.offer.id===offer.id);
+    const writing=renderToStaticMarkup(createElement(DeliveryNote,{item,world:delivered.world,player:delivered.player,locked:false,paymentText:'Paym',onDelivered:()=>{}}));
+    oneCheckbox(writing);
+    assert.match(writing,/<span>Deliver<\/span><input type="checkbox" disabled="" checked=""\/><\/label><span class="delivery-payment">Paym<\/span>/);
+    assert.doesNotMatch(writing,/Payment received/);
+    const reloaded=render(delivered.world,JSON.parse(JSON.stringify(delivered.player)),{1:Date.now()});
+    assert.match(reloaded,/<span class="delivery-payment">Payment received\.<\/span>/);
   }finally{await vite.close();}
 });
