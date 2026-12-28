@@ -25,7 +25,7 @@ The game has no server and makes no network requests for simulation data.
   `journal.ts`: immutable dated recordings; `notebook.ts`: flat presentation;
   `notebookTimeline.ts`: deterministic real-time reveal schedule.
 - `src/state/store.ts`: Zustand transaction/controller layer, persistent
-  world/player/personal map notes/committed trip/notebook arrival timestamps/briefing state.
+  world/player/personal map notes/committed trip/notebook arrival timestamps/briefing state/daylight scene.
   Phase derives from the trip, campaign result, exile, bankruptcy or opening briefing.
   The briefing blocks actions and begins the first news clock on acknowledgement. Selection and escort dialog are ephemeral.
 - `src/lib/tripPresentation.ts`: frozen departure view and path geometry.
@@ -102,3 +102,7 @@ benchmark after changing physical rules; use a separate holdout seed range.
 ### Tabletop reception and animation
 
 The top-bound photographic notebook and atlas use matching wider blank space. Twelve independently generated 1672×941 photographic city-specific surfaces crossfade only after the committed arrival; only current, directly connected and visited surfaces are requested to avoid twelve full-size transfers on initial load; deskView freezes the departure surface during a trip. useCardFlights maintains independent presentation-only card movements with logical trade draft quantities remaining authoritative. The selected direct road is traced in ordered black graphite dashes along the printed curve, then a two-stroke cross is drawn at its destination. Both fit the single 1.62-second pencil effect. Switching targets or arriving erases the route and cross over two seconds; rapid switching preserves only the portion already drawn. A pending trade disables travel without inserting a layout-shifting warning. newsSpeech builds spoken reports from immutable report data and two generated voice banks, then the reception clock starts handwritten notes two seconds after the spoken report; radio plays independently and sounds a short arrival cue. Frontier Foley runs only in a settlement with a road to the opposing faction. Runtime presentation never advances the simulation.
+
+### Daylight (presentation only)
+
+The daily simulation and road lengths, supply costs, contracts and random encounters are unchanged. The new game starts in morning light. An isolated seeded arrival stream selects a different morning/day/evening/night scene only when the committed trip is revealed, including a return after an encounter. A day of waiting retains the lighting, and the current scene persists across reloads. DeskLighting crossfades four fixed, noninteractive gradient layers over the entire tabletop (paper and cards included). Night adds a warm, diffuse localized pool over the atlas and notebook, with the barter region dimmer but still readable. Reduced-motion users receive an immediate transition. Existing saves without a scene default to morning.

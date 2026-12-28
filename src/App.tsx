@@ -8,7 +8,7 @@ import BankruptcyDialog from './components/BankruptcyDialog';
 import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
 import FieldDesk from './components/FieldDesk';
-import TableSurface from './components/TableSurface';
+import TableSurface, { DeskLighting } from './components/TableSurface';
 import { deskView } from './lib/tripPresentation';
 import './App.css';
 
@@ -36,6 +36,7 @@ function App() {
           <section className="game-scene barter-pane" aria-label="City barter" inert={escortOpen || phase !== 'planning'}>
             <BarterPanel onDraftChange={setPendingTrade} />
           </section>
+          <DeskLighting daylight={state.daylight} />
         </main>
         {phase === 'briefing' && <BriefingDialog onBegin={state.beginCampaign} />}
         {encounter && <RoadEncounterDialog guarded={encounter.guarded} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}

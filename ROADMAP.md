@@ -32,10 +32,12 @@ presentation without adding screens or changing the economy.
    exchange is committed once, no duplicate trading, no separate screen, and
    no animation on rejected offers. More sleeve/hand variants can follow later.
 
-5. **P1 — Daylight cycle.** Advance morning/day/evening/night at committed
-   intercity arrival. Reflect the time of day in the shared table lighting;
-   at night, warm localized lamp light falls mostly on the atlas and notebook.
-   Preserve readable cards and map; no simulated time passes while browsing.
+5. **P1 — Daylight cycle (implemented).** Preserve the existing day-based economy.
+   On committed intercity arrival (including a return), choose one of the other
+   three time-of-day lighting scenes using an isolated seeded stream. Save the
+   scene across reload; a full-day wait preserves it. Warm localized lamp light
+   falls mostly on the atlas and notebook at night; keep cards readable. No
+   simulated time passes while browsing.
 6. **P1 — Tabletop animation and audible news (first pass implemented).**
    Independent card slides, drawn destination crosses/erasures, animated
    arrival annotation, subtle lighting, two trader voices, radio arrival cue,

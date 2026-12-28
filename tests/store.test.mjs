@@ -28,6 +28,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   const resolved = store.getState();
   assert.equal(resolved.world.tick, 2);
   assert.deepEqual(resolved.notebookArrivals, initial.notebookArrivals);
+  assert.equal(resolved.daylight,initial.daylight);
   assert.equal(resolved.player.cityId, 'bottle_cap_canyon');
   assert.equal(gamePhase(resolved), 'travelling');
   assert.deepEqual([resolved.trip.from,resolved.trip.to,resolved.trip.departedAt,resolved.trip.duration],
@@ -72,6 +73,11 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   store.getState().completeTravel();
   assert.equal(store.getState().world.tick, 2);
   assert.ok(store.getState().notebookArrivals[2] >= initial.notebookArrivals[0]);
+  const arrivalLight=store.getState().daylight;
+  assert.notEqual(arrivalLight,initial.daylight);
+  store.getState().completeTravel();
+  await store.persist.rehydrate();
+  assert.equal(store.getState().daylight,arrivalLight);
   const arrived = store.getState().player;
   assert.deepEqual(arrived.inv, resolved.player.inv);
   assert.deepEqual(arrived.cityId, resolved.player.cityId);
@@ -349,7 +355,7 @@ test('old schema is not loaded; current save stores world, player, trip, persona
   memory.set('wasteland-traders-save',JSON.stringify({state:{world:{tick:999}}}));
   startGame(19);
   const saved=JSON.parse(memory.get(SAVE_KEY)).state;
-  assert.deepEqual(Object.keys(saved).sort(),['introPending','mapNotes','notebookArrivals','player','trip','world']);
+  assert.deepEqual(Object.keys(saved).sort(),['daylight','introPending','mapNotes','notebookArrivals','player','trip','world']);
   await store.persist.rehydrate();
   assert.equal(store.getState().world.tick,0);
   assert.equal(store.getState().world.seed,19);
@@ -359,8 +365,10 @@ test('notebook clocks begin on rest or arrival and survive reload without resett
   const store=useGameStore;
   startGame(123);
   const opened=store.getState().notebookArrivals[0];
+  const beforeLight=store.getState().daylight;
   assert.ok(opened>0);
   assert.equal(store.getState().doTick(),true);
+  assert.equal(store.getState().daylight,beforeLight);
   const days=store.getState().notebookArrivals;
   assert.equal(days[0],opened);
   assert.ok(days[1]>=opened);

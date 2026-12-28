@@ -1,3 +1,4 @@
+import { DAYLIGHTS, type Daylight } from '../lib/daylight';
 import { useEffect, useState } from 'react';
 import { SETTLEMENTS } from '../lib/ambience';
 import { createWorldGraph } from '../lib/graph';
@@ -17,6 +18,16 @@ export default function TableSurface({ cityId }: { cityId: string }) {
   return <div className="table-surfaces" aria-hidden="true">
     {Object.keys(SETTLEMENTS).map(id => <div key={id} className={`table-surface${id === cityId ? ' active' : ''}`}
       style={buffered.has(id) ? {backgroundImage: `url("${getAssetPath(`desk/tables/${id}.webp`)}")`} : undefined} />)}
-    <div className="table-light" />
+  </div>;
+}
+
+// Illumination falls on the physical objects as well as the bare desk. Each
+// plate stays mounted, so CSS opacity crossfades even between very different
+// gradients. The pool of warm light is centered over the atlas at night.
+export function DeskLighting({ daylight }: { daylight: Daylight }) {
+  return <div className="desk-lighting" data-daylight={daylight} aria-hidden="true">
+    {DAYLIGHTS.map(period =>
+      <div key={period} className={`desk-light desk-light-${period}${period===daylight?' active':''}`} />)}
+    <div className={`desk-lamp${daylight==='night'?' active':''}`} />
   </div>;
 }

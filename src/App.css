@@ -123,6 +123,29 @@ body {
 .table-surfaces { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
 .table-surface { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.25s ease; }
 .table-surface.active { opacity: 1; z-index: 1; }
-.table-light { position: absolute; z-index: 2; inset: 0; background: radial-gradient(ellipse at 37% 25%, #f9dfb714, transparent 67%), linear-gradient(120deg, transparent 60%, #231c182a); animation: desk-light-drift 22s ease-in-out infinite alternate; }
-@keyframes desk-light-drift { from { opacity: .55; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .table-light { animation: none; } .table-surface { transition: none; } }
+/* One continuous light field crosses the paper, cards and table. No extra
+   panel, lamp sprite or hit area. The night pool leaves the inventory usable. */
+.desk-lighting { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; isolation: isolate; }
+.desk-light, .desk-lamp { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease-in-out; pointer-events: none; }
+.desk-light.active, .desk-lamp.active { opacity: 1; }
+.desk-light-morning {
+  background: radial-gradient(ellipse at 12% 4%, #ffdeb14a 0%, #ffe3b719 40%, transparent 72%),
+    linear-gradient(120deg, #c9b8a010 15%, #51637d2c 70%, #2a354e4c 100%);
+}
+.desk-light-day { background: radial-gradient(ellipse at 43% 12%, #fff9dc18, transparent 65%), linear-gradient(155deg, transparent 48%, #2d291e16 100%); }
+.desk-light-evening {
+  background: radial-gradient(ellipse at 89% 12%, #ffc47c44 0%, #f1a25320 36%, transparent 66%),
+    linear-gradient(245deg, #ffb27414 7%, #3d35423a 65%, #24233b64 100%);
+}
+.desk-light-night {
+  background: radial-gradient(ellipse 54% 72% at 35% 43%, #1416280c 0%, #141a2920 37%, #1721367d 76%, #0a101da6 100%);
+}
+.desk-lamp {
+  background: radial-gradient(ellipse 38% 52% at 33% 39%, #ffdb9339 0%, #ffc97525 40%, #ffb7620c 70%, transparent 100%);
+  mix-blend-mode: screen;
+}
+@media (max-width: 980px) {
+  .desk-light-night { background: radial-gradient(ellipse 85% 46% at 46% 28%, #10182908 0%, #141a2928 45%, #141d3480 84%, #0a101d9e 100%); }
+  .desk-lamp { background: radial-gradient(ellipse 70% 33% at 44% 26%, #ffdb9340, #ffc97522 48%, transparent 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .desk-light, .desk-lamp, .table-surface { transition: none; } }

@@ -1,3 +1,4 @@
+import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
 import { acceptContract, deliverContract } from '../lib/contracts.ts';
 import { isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
@@ -19,6 +20,7 @@ interface SavedGame {
   trip: TripPresentation | null;
   notebookArrivals: Record<number, number>;
   introPending: boolean;
+  daylight: Daylight; // presentation only; changes on committed arrival
 }
 interface GameState extends SavedGame {
   selectedCityId: string | null;
@@ -57,10 +59,10 @@ export const useGameStore = create<GameState>()(
     (set, get) => ({
       world: { seed: 0, tick: 0, cities: [], roads: [], cityStates: {} },
       player: { cityId: '', inv: {} },
-      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: false,
+      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning",
       initializeGame: (seed) => set({
         ...newGame(seed ?? Math.floor(Math.random() * 1000000)),
-        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: true,
+        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: true, daylight: "morning",
       }),
       beginCampaign: () => {
         const state = get();
@@ -146,22 +148,23 @@ export const useGameStore = create<GameState>()(
         if (trip?.encounter?.phase === 'paused') set({ trip: { ...trip, encounter: { ...trip.encounter, phase: 'resolved' } } });
       },
       completeTravel: () => {
-        const { world, player, trip, notebookArrivals } = get();
+        const { world, player, trip, notebookArrivals, daylight } = get();
         if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return false;
         const arrived = receiveNotebook(world, player);
-        set({ trip: null, player: arrived, notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
+        set({ trip: null, player: arrived, daylight: arrivalDaylight(world.seed, world.tick, arrived.cityId, daylight), notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
     }),
     {
       name: SAVE_KEY,
-      partialize: ({ world, player, mapNotes, trip, notebookArrivals, introPending }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals, introPending }),
+      partialize: ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight }),
       merge: (persisted, current) => {
         const saved = persisted as SavedGame | undefined;
         if (!saved?.world?.cities.length || !saved.player || !saved.world.cityStates[saved.player.cityId]) return current;
         return { ...current,
           world: saved.world, player: saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player), trip: saved.trip ?? null,
           notebookArrivals: saved.notebookArrivals ?? {}, introPending: saved.introPending === true,
+          daylight: isDaylight(saved.daylight) ? saved.daylight : "morning",
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),
           selectedCityId: null, escortOpen: false,
         };
