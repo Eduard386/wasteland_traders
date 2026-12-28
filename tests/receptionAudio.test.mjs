@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { GOODS } from '../src/lib/types.ts';
 import { NEWS_SPEECH_BANK, NEWS_VOICES } from '../src/lib/newsSpeechBank.ts';
-import { newsSpeech } from '../src/lib/newsSpeech.ts';
+import { newsSpeech, newsSpeechDuration, SPEECH_GAP, REPLY_GAP } from '../src/lib/newsSpeech.ts';
 import { notebookItems } from '../src/lib/notebook.ts';
 import { notebookTimeline } from '../src/lib/notebookTimeline.ts';
 import { dueReception } from '../src/lib/receptionAudio.ts';
-import { frontierDelay, frontierEffect } from '../src/lib/frontierAudio.ts';
+import { settlementDelay, settlementScene, soundSceneDuration } from '../src/lib/settlementSound.ts';
+import { SETTLEMENT_AUDIO_BANK } from '../src/lib/settlementAudioBank.ts';
+import { NEWS_REPLY_BANK } from '../src/lib/newsReplyBank.ts';
 import { initialWar, isFront } from '../src/lib/war.ts';
 
 test('the four speakers rotate in receipt order, and each caravan has complete sentence clips in a single voice',()=>{
@@ -18,6 +20,8 @@ test('the four speakers rotate in receipt order, and each caravan has complete s
   for(const [i,n] of notes.entries()){
     assert.deepEqual(n.speech.parts,[`from-${road.from}`,`to-${road.to}`,`cargo-${reports[i].good}`]);
     assert.ok(n.speech.parts.every(k=>NEWS_SPEECH_BANK[n.speech.voice][k]?.[1]>0));
+    assert.notEqual(n.speech.reply.voice,n.speech.voice);
+    assert.ok(NEWS_REPLY_BANK[n.speech.reply.voice][n.speech.reply.part]?.[1]>0);
   }
 });
 
@@ -29,6 +33,8 @@ test('all actual directed roads, cargo types and city conditions have intelligib
       const s=newsSpeech({day:1,id:'report-'+index++,...report},n);
       assert.ok(s, JSON.stringify(report));
       assert.ok(s.parts.every(k=>NEWS_SPEECH_BANK[s.voice][k]?.[1]>0));
+      assert.notEqual(s.reply.voice,s.voice);
+      assert.ok(NEWS_REPLY_BANK[s.reply.voice][s.reply.part]?.[1]>0);
     }
   }
   for(const {from,to} of graph.roads)for(const good of Object.keys(GOODS)){
@@ -56,14 +62,53 @@ test('a fresh radio recording triggers once; historical and stale cues never rep
   assert.deepEqual(dueReception(notebookTimeline([radio],-Infinity),15000,new Set()),[]);
 });
 
-test('frontier-only first gunfire is promptly scheduled; explosions are rare and captures relocate the frontier',()=>{
-  assert.equal(frontierDelay(true,0),3500);
-  assert.equal(frontierDelay(true,1),7000);
-  assert.equal(frontierDelay(false,0),10000);
-  assert.equal(frontierDelay(false,1),25000);
-  assert.equal(frontierEffect(true,.99),'frontier-gunfire');
-  const choices=Array.from({length:100},(_,i)=>frontierEffect(false,i/100));
-  assert.equal(choices.filter(x=>x==='frontier-explosion').length,6);
+test('ordinary reports have independently varied listeners and sentiment; radio does not',()=>{
+  const base={day:3,cityId:'rust_town',good:'food',kind:'market'};
+  const pairings=new Set(), lines=new Set();
+  for(const [condition,mood] of [['scarce','bad'],['abundant','good'],['normal','neutral']]){
+    for(let i=0;i<300;i++){
+      const report={...base,id:'market-'+i,condition,previous:'abundant'};
+      const speech=newsSpeech(report,i);
+      assert.ok(speech.reply.part.startsWith(mood+'-'));
+      assert.deepEqual(newsSpeech(report,i),speech);
+      pairings.add(speech.voice+'-'+speech.reply.voice);
+      lines.add(speech.reply.voice+'-'+speech.reply.part);
+      const duration=speech.parts.reduce((n,k)=>n+NEWS_SPEECH_BANK[speech.voice][k][1],0)+
+        SPEECH_GAP*(speech.parts.length-1)+REPLY_GAP+NEWS_REPLY_BANK[speech.reply.voice][speech.reply.part][1];
+      assert.equal(newsSpeechDuration(speech),duration);
+    }
+  }
+  assert.equal(pairings.size,12);
+  assert.equal(lines.size,40);
+  assert.equal(newsSpeech({kind:'raiders',id:'radio',day:3}),undefined);
+});
+
+test('settlement soundscape includes civilian life everywhere and combat only at a dynamically changing frontier',()=>{
+  assert.equal(settlementDelay(true,true,0),3500);
+  assert.equal(settlementDelay(true,true,1),7000);
+  assert.equal(settlementDelay(false,false,0),8500);
+  assert.equal(settlementDelay(false,false,1),22000);
+  assert.equal(settlementScene(true,true,()=>.99).clip,'frontier-gunfire');
+  let seed=451;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+  const civilian=new Set(), front=new Set();
+  for(const [isFrontier,heard] of [[false,civilian],[true,front]]){
+    let previous;
+    for(let i=0;i<5000;i++){
+      const scene=settlementScene(isFrontier,false,random,previous);
+      assert.notEqual(scene.clip,previous);
+      assert.ok(SETTLEMENT_AUDIO_BANK[scene.clip]?.[1]>0);
+      assert.ok(soundSceneDuration(scene)>0);
+      assert.ok(Math.abs(scene.pan)<=1);
+      if(scene.boots)assert.ok(isFrontier&&scene.clip.startsWith('command-'));
+      heard.add(scene.clip);previous=scene.clip;
+    }
+  }
+  for(const prefix of ['truck-','jeep-','cow-','sheep-','goat-','mosquito-','cough-','cry-']){
+    assert.ok([...civilian].some(key=>key.startsWith(prefix)),prefix);
+  }
+  assert.ok([...civilian].every(k=>! /^(command|boots|frontier|shout)-/.test(k)));
+  assert.equal(front.size,Object.keys(SETTLEMENT_AUDIO_BANK).length);
   const graph=createWorldGraph();
   const world={...graph,seed:7,war:initialWar({...graph,seed:7})};
   assert.ok(graph.cities.some(c=>isFront(world,c.id)));

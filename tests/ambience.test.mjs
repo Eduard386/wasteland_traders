@@ -69,6 +69,7 @@ test('all twelve trading surfaces and generated frontier and radio effects are b
     assert.ok(width>=1500&&height>=900,`${id}: ${width}×${height} is too small for a full-screen surface`);
   }
   for(const id of ['gunfire','bullet','explosion'])assert.ok((await stat(new URL('../public/assets/ambience/frontier-'+id+'.mp3',import.meta.url))).size>1000);
+  assert.ok((await stat(new URL('../public/assets/ambience/settlement-soundscape.mp3',import.meta.url))).size>1000);
   const {NEWS_VOICES}=await import('../src/lib/newsSpeechBank.ts');
-  for(const file of ['radio-arrival',...NEWS_VOICES.map(voice=>'news-v2-'+voice)])assert.ok((await stat(new URL('../public/assets/notebook/'+file+'.mp3',import.meta.url))).size>1000);
+  for(const file of ['radio-arrival','news-replies',...NEWS_VOICES.map(voice=>'news-v2-'+voice)])assert.ok((await stat(new URL('../public/assets/notebook/'+file+'.mp3',import.meta.url))).size>1000);
 });

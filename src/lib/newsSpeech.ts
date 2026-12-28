@@ -1,10 +1,37 @@
 import type { RadioReport } from './types.ts';
 import { NEWS_SPEECH_BANK, NEWS_VOICES, type NewsVoice } from './newsSpeechBank.ts';
 
-export type NewsSpeech = { voice: NewsVoice; parts: string[] };
+import { NEWS_REPLY_BANK } from './newsReplyBank.ts';
+
+export type NewsSpeech = { voice: NewsVoice; parts: string[]; reply: {voice: NewsVoice; part: string} };
 // Each indexed clip is a complete sentence, never an isolated word or a
 // clause that needs to be stitched into another person's inflection.
 export const SPEECH_GAP = .27;
+export const REPLY_GAP = .45;
+
+type ReplyMood = 'neutral' | 'bad' | 'good';
+function replyMood(report: RadioReport): ReplyMood {
+  if(report.kind==='market') {
+    if(report.condition==='scarce') return 'bad';
+    if(report.condition==='abundant' || report.previous==='scarce') return 'good';
+  } else if(report.kind==='harvest') {
+    return report.change==='started'?'good':'neutral';
+  } else if(report.kind==='drought'||report.kind==='epidemic'||report.kind==='fire'||report.kind==='breakdown') {
+    return report.change==='started'?'bad':'good';
+  }
+  return 'neutral';
+}
+
+function response(report:RadioReport, voice:NewsVoice, castIndex:number) {
+  // A stable independent draw keeps rendered schedules consistent without
+  // consuming the world RNG. The listener is always a different character.
+  let hash=2166136261;
+  for(const ch of `${String(report.id)}|${castIndex}`)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+  const candidates=NEWS_VOICES.filter(v=>v!==voice);
+  const listener=candidates[(hash>>>0)%candidates.length];
+  const options=Object.keys(NEWS_REPLY_BANK[listener]).filter(p=>p.startsWith(`${replyMood(report)}-`));
+  return {voice:listener,part:options[((hash>>>8)>>>0)%options.length]};
+}
 
 export function newsSpeech(report: RadioReport, castIndex = report.day): NewsSpeech | undefined {
   let parts: string[];
@@ -23,12 +50,12 @@ export function newsSpeech(report: RadioReport, castIndex = report.day): NewsSpe
   // similar report IDs. All the sentences in a report use ONE voice.
   for (let i=0; i<NEWS_VOICES.length; i++) {
     const voice = NEWS_VOICES[((castIndex+i)%NEWS_VOICES.length+NEWS_VOICES.length)%NEWS_VOICES.length];
-    if(parts.every(part=>NEWS_SPEECH_BANK[voice][part])) return {voice,parts};
+    if(parts.every(part=>NEWS_SPEECH_BANK[voice][part])) return {voice,parts,reply:response(report,voice,castIndex)};
   }
   return undefined;
 }
 
 export function newsSpeechDuration(speech: NewsSpeech) {
   return speech.parts.reduce((total,part)=>total+NEWS_SPEECH_BANK[speech.voice][part][1],0)+
-    SPEECH_GAP*Math.max(0,speech.parts.length-1);
+    SPEECH_GAP*Math.max(0,speech.parts.length-1)+REPLY_GAP+NEWS_REPLY_BANK[speech.reply.voice][speech.reply.part][1];
 }

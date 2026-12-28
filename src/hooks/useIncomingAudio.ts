@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { ScheduledNote } from '../lib/notebookTimeline';
 import { NEWS_SPEECH_BANK, type NewsVoice } from '../lib/newsSpeechBank';
-import { SPEECH_GAP } from '../lib/newsSpeech';
+import { NEWS_REPLY_BANK } from '../lib/newsReplyBank';
+import { SPEECH_GAP, REPLY_GAP } from '../lib/newsSpeech';
 import { dueReception } from '../lib/receptionAudio';
 import { getAssetPath } from '../utils/assets';
+
+let replyRequest: Promise<ArrayBuffer> | undefined;
+function replies() {
+  return replyRequest ??= fetch(getAssetPath('notebook/news-replies.mp3')).then(r=>{
+    if(!r.ok)throw Error('News reply bank unavailable');
+    return r.arrayBuffer();
+  }).catch(error=>{replyRequest=undefined;throw error;});
+}
 
 const takes = new Map<NewsVoice, Promise<ArrayBuffer>>();
 function recording(voice: NewsVoice) {
@@ -23,6 +32,7 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
   const seen = useRef(new Set<string>());
   const context = useRef<AudioContext | null>(null);
   const buffers = useRef(new Map<NewsVoice,AudioBuffer>());
+  const replyBuffer = useRef<AudioBuffer|null>(null);
   const sources = useRef(new Set<AudioBufferSourceNode>());
   const latest = useRef({timeline,now});
   latest.current = {timeline,now};
@@ -33,12 +43,18 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
   },[]);
   useEffect(() => {
     if (!enabled || typeof AudioContext==='undefined') { stop(); return; }
-    let cancelled=false;
+    let cancelled=false, replyPending=false;
     const decoded = buffers.current;
     const pending = new Set<NewsVoice>();
     const loadUpcoming = () => {
       if(cancelled || document.hidden || !context.current) return;
       const ctx = context.current;
+      if(!replyBuffer.current&&!replyPending) {
+        replyPending=true;
+        void replies().then(data=>ctx.decodeAudioData(data.slice(0))).then(buffer=>{
+          if(!cancelled)replyBuffer.current=buffer;
+        }).catch(()=>{}).finally(()=>{replyPending=false;});
+      }
       // Banks are much larger now. Decode only voices on the approaching
       // reception schedule and release decoded banks that are no longer due.
       const clock=latest.current;
@@ -81,7 +97,7 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
       document.removeEventListener('keydown',prepare,true);
       document.removeEventListener('visibilitychange',visibility);
       void context.current?.close().catch(()=>{});
-      context.current=null; decoded.clear();
+      context.current=null; decoded.clear(); replyBuffer.current=null;
     };
   },[enabled,stop]);
   useEffect(()=>{if(!speechActive)stop();},[speechActive,stop]);
@@ -98,16 +114,20 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
       if(!ctx || ctx.state!=='running'||!buffer)continue;
       stop();
       let at=ctx.currentTime+.025;
-      for(const part of item.speech.parts) {
-        const [offset,duration]=NEWS_SPEECH_BANK[item.speech.voice][part];
+      const playSlice=(recording:AudioBuffer, [offset,duration]:readonly [number,number])=>{
         const source=ctx.createBufferSource(), gain=ctx.createGain();
-        source.buffer=buffer; gain.gain.value=.87;
+        source.buffer=recording; gain.gain.value=.87;
         source.connect(gain).connect(ctx.destination);
         sources.current.add(source);
         source.onended=()=>{sources.current.delete(source);source.disconnect();gain.disconnect();};
         source.start(at,offset,duration);
         at+=duration+SPEECH_GAP;
-      }
+      };
+      for(const part of item.speech.parts)playSlice(buffer,NEWS_SPEECH_BANK[item.speech.voice][part]);
+      // One natural conversational pause; no replay or catch-up later if
+      // the reply download is unavailable on this visit.
+      at+=REPLY_GAP-SPEECH_GAP;
+      if(replyBuffer.current)playSlice(replyBuffer.current,NEWS_REPLY_BANK[item.speech.reply.voice][item.speech.reply.part]);
     }
   },[timeline,now,enabled,speechActive,cueActive,radioCue,stop]);
 }

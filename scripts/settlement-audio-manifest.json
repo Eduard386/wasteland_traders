@@ -1,0 +1,536 @@
+[
+  {
+    "file": "sound-cWinTciV/music-26.9s-f40a39fbc035.wav",
+    "kind": "reply",
+    "level": 0.105,
+    "rows": [
+      [
+        "neutral-1",
+        0,
+        1.46
+      ],
+      [
+        "neutral-2",
+        2.37,
+        4.13
+      ],
+      [
+        "neutral-3",
+        5.02,
+        7.18
+      ],
+      [
+        "neutral-4",
+        8.05,
+        9.6
+      ],
+      [
+        "bad-1",
+        10.45,
+        12.03
+      ],
+      [
+        "bad-2",
+        12.83,
+        14.68
+      ],
+      [
+        "bad-3",
+        15.55,
+        17.99
+      ],
+      [
+        "good-1",
+        18.87,
+        20.67
+      ],
+      [
+        "good-2",
+        21.64,
+        23.18
+      ],
+      [
+        "good-3",
+        24.29,
+        25.96
+      ]
+    ],
+    "voice": "male1"
+  },
+  {
+    "file": "sound-NqSKVXqF/music-26.9s-10e073cd0dae.wav",
+    "kind": "reply",
+    "level": 0.105,
+    "rows": [
+      [
+        "neutral-1",
+        0.91,
+        1.5
+      ],
+      [
+        "neutral-2",
+        2.64,
+        4.09
+      ],
+      [
+        "neutral-3",
+        5.17,
+        7.19
+      ],
+      [
+        "neutral-4",
+        8.12,
+        9.54
+      ],
+      [
+        "bad-1",
+        10.54,
+        11.92
+      ],
+      [
+        "bad-2",
+        12.95,
+        14.56
+      ],
+      [
+        "bad-3",
+        15.57,
+        17.94
+      ],
+      [
+        "good-1",
+        18.87,
+        20.64
+      ],
+      [
+        "good-2",
+        21.61,
+        23.26
+      ],
+      [
+        "good-3",
+        24.33,
+        26.07
+      ]
+    ],
+    "voice": "female1"
+  },
+  {
+    "file": "sound-RlIVNJSN/music-26.9s-ec867bf94c5f.wav",
+    "kind": "reply",
+    "level": 0.105,
+    "rows": [
+      [
+        "neutral-1",
+        0.18,
+        1.51
+      ],
+      [
+        "neutral-2",
+        2.56,
+        4.23
+      ],
+      [
+        "neutral-3",
+        5.19,
+        7.29
+      ],
+      [
+        "neutral-4",
+        8.09,
+        9.57
+      ],
+      [
+        "bad-1",
+        10.52,
+        12
+      ],
+      [
+        "bad-2",
+        12.86,
+        14.68
+      ],
+      [
+        "bad-3",
+        15.62,
+        17.96
+      ],
+      [
+        "good-1",
+        18.93,
+        20.66
+      ],
+      [
+        "good-2",
+        21.54,
+        23.27
+      ],
+      [
+        "good-3",
+        24.34,
+        26.2
+      ]
+    ],
+    "voice": "female2"
+  },
+  {
+    "file": "sound-6PvMtkJj/music-26.9s-d369f78f6eff.wav",
+    "kind": "reply",
+    "level": 0.105,
+    "rows": [
+      [
+        "neutral-1",
+        0.45,
+        1.37
+      ],
+      [
+        "neutral-2",
+        2.51,
+        4.13
+      ],
+      [
+        "neutral-3",
+        5.07,
+        7.21
+      ],
+      [
+        "neutral-4",
+        8.06,
+        9.56
+      ],
+      [
+        "bad-1",
+        10.47,
+        11.98
+      ],
+      [
+        "bad-2",
+        12.85,
+        14.58
+      ],
+      [
+        "bad-3",
+        15.59,
+        17.91
+      ],
+      [
+        "good-1",
+        18.8,
+        20.71
+      ],
+      [
+        "good-2",
+        21.5,
+        23.23
+      ],
+      [
+        "good-3",
+        24.28,
+        26.11
+      ]
+    ],
+    "voice": "male2"
+  },
+  {
+    "file": "sound-feYngSQh/music-21.6s-94b49958004d.wav",
+    "kind": "command",
+    "level": 0.15,
+    "rows": [
+      [
+        "command-1-move",
+        0,
+        1.5
+      ],
+      [
+        "command-1-first-aid",
+        2.35,
+        4.5
+      ],
+      [
+        "command-1-ammo",
+        5.25,
+        7.2
+      ],
+      [
+        "command-1-wounded",
+        8,
+        10.5
+      ],
+      [
+        "command-1-hurry",
+        11.3,
+        13.2
+      ],
+      [
+        "command-1-help",
+        13.95,
+        16.2
+      ],
+      [
+        "command-1-medic",
+        16.98,
+        18.65
+      ],
+      [
+        "command-1-keep-moving",
+        19.38,
+        21
+      ]
+    ]
+  },
+  {
+    "file": "sound-Fu7VE9cw/music-21.6s-9804e40180f7.wav",
+    "kind": "command",
+    "level": 0.15,
+    "rows": [
+      [
+        "command-2-move",
+        0,
+        1.5
+      ],
+      [
+        "command-2-first-aid",
+        2.35,
+        4.5
+      ],
+      [
+        "command-2-ammo",
+        5.25,
+        7.2
+      ],
+      [
+        "command-2-wounded",
+        8,
+        10.5
+      ],
+      [
+        "command-2-hurry",
+        11.3,
+        13.2
+      ],
+      [
+        "command-2-help",
+        13.95,
+        16.2
+      ],
+      [
+        "command-2-medic",
+        16.98,
+        18.65
+      ],
+      [
+        "command-2-keep-moving",
+        19.38,
+        21
+      ]
+    ]
+  },
+  {
+    "file": "sound-gYMJm9Jm/music-21.6s-157a8ce6a5d2.wav",
+    "kind": "command",
+    "level": 0.15,
+    "rows": [
+      [
+        "command-3-move",
+        0,
+        1.5
+      ],
+      [
+        "command-3-first-aid",
+        2.35,
+        4.5
+      ],
+      [
+        "command-3-ammo",
+        5.25,
+        7.2
+      ],
+      [
+        "command-3-wounded",
+        8,
+        10.5
+      ],
+      [
+        "command-3-hurry",
+        11.3,
+        13.2
+      ],
+      [
+        "command-3-help",
+        13.95,
+        16.2
+      ],
+      [
+        "command-3-medic",
+        16.98,
+        18.65
+      ],
+      [
+        "command-3-keep-moving",
+        19.38,
+        21
+      ]
+    ]
+  },
+  {
+    "file": "sound-39jDnA5l/music-25.4s-15926c9845ee.wav",
+    "kind": "effect",
+    "level": 0.13,
+    "rows": [
+      [
+        "truck-1",
+        0,
+        8.3
+      ],
+      [
+        "jeep-1",
+        8.4,
+        16.7
+      ],
+      [
+        "truck-2",
+        16.8,
+        25.4
+      ]
+    ]
+  },
+  {
+    "file": "sound-town-animals/music-31.8s-e94c9831b5d9.wav",
+    "kind": "effect",
+    "level": 0.11,
+    "rows": [
+      [
+        "cow-1",
+        0,
+        4.8
+      ],
+      [
+        "cow-2",
+        5.1,
+        10.1
+      ],
+      [
+        "sheep-1",
+        10.5,
+        15.5
+      ],
+      [
+        "sheep-2",
+        15.7,
+        20.6
+      ],
+      [
+        "goat-1",
+        21.0,
+        26.3
+      ],
+      [
+        "goat-2",
+        26.5,
+        31.8
+      ]
+    ]
+  },
+  {
+    "file": "sound-tzpXeYa0/music-19.2s-0b5a8ed72834.wav",
+    "kind": "effect",
+    "level": 0.115,
+    "rows": [
+      [
+        "cough-1",
+        0,
+        2.0
+      ],
+      [
+        "cough-2",
+        3.8,
+        5.6
+      ]
+    ]
+  },
+  {
+    "file": "sound-KAMt9NRi/music-30.8s-515b327484de.wav",
+    "kind": "effect",
+    "level": 0.13,
+    "rows": [
+      [
+        "mosquito-1",
+        0,
+        3.6
+      ],
+      [
+        "mosquito-2",
+        3.7,
+        7.0
+      ],
+      [
+        "boots-1",
+        7.3,
+        14.1
+      ],
+      [
+        "boots-2",
+        14.2,
+        21
+      ],
+      [
+        "shout-1",
+        21.1,
+        25.9
+      ],
+      [
+        "shout-2",
+        26.1,
+        30.8
+      ]
+    ]
+  },
+  {
+    "file": "public/assets/ambience/frontier-gunfire.mp3",
+    "kind": "effect",
+    "level": null,
+    "rows": [
+      [
+        "frontier-gunfire",
+        0,
+        null
+      ]
+    ]
+  },
+  {
+    "file": "public/assets/ambience/frontier-bullet.mp3",
+    "kind": "effect",
+    "level": null,
+    "rows": [
+      [
+        "frontier-bullet",
+        0,
+        null
+      ]
+    ]
+  },
+  {
+    "file": "public/assets/ambience/frontier-explosion.mp3",
+    "kind": "effect",
+    "level": null,
+    "rows": [
+      [
+        "frontier-explosion",
+        0,
+        null
+      ]
+    ]
+  },
+  {
+    "file": "sound-town-cry/music-10.5s-f04ec9cb559f.wav",
+    "kind": "effect",
+    "level": 0.09,
+    "rows": [
+      [
+        "cry-1",
+        5.3,
+        8.5
+      ]
+    ]
+  }
+]

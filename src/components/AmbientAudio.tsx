@@ -5,7 +5,7 @@ import { gamePhase, useGameStore } from '../state/store';
 import { useGameEffects } from '../hooks/useGameEffects';
 import { getAssetPath } from '../utils/assets';
 import { isFront } from '../lib/war';
-import { useFrontierAudio } from '../hooks/useFrontierAudio';
+import { useSettlementAudio } from '../hooks/useSettlementAudio';
 
 export default function AmbientAudio({ children }: { children: ReactNode }) {
   const state = useGameStore();
@@ -18,9 +18,9 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const [error, setError] = useState(false);
   const base = useRef<HTMLAudioElement>(null);
   const overlay = useRef<HTMLAudioElement>(null);
-  const { prepareEffects, stopEffects, playEffect, stopFrontier, audioElements } = useGameEffects(enabled);
+  const { prepareEffects, stopEffects, playEffect, audioElements } = useGameEffects(enabled);
   const { track, volume, fire } = ambienceScene(world, player.cityId, inSettlement);
-  useFrontierAudio(enabled && gamePhase(state) === 'planning' && isFront(world, player.cityId), player.cityId, playEffect, stopFrontier);
+  const setForegroundVoice = useSettlementAudio(enabled, gamePhase(state) === 'planning', player.cityId, isFront(world, player.cityId));
   const baseSrc = getAssetPath(`ambience/${track}.mp3`);
   const overlaySrc = fire ? getAssetPath('ambience/fire.mp3') : undefined;
 
@@ -92,7 +92,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     };
   }, [enabled, baseSrc, overlaySrc, volume, prepareEffects]);
 
-  return <AmbienceContext.Provider value={{ enabled, error, toggle, playEffect }}>
+  return <AmbienceContext.Provider value={{ enabled, error, toggle, playEffect, setForegroundVoice }}>
     <audio ref={base} src={baseSrc} preload="none" loop />
     <audio ref={overlay} src={overlaySrc} preload="none" loop />
     {audioElements}

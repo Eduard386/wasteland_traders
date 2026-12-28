@@ -72,6 +72,13 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   const receiving = index===0 && !radioBlocked && !receptionPaused;
   useIncomingAudio(timeline, now, sound.enabled, receiving && !radio.active, receiving,
     () => sound.playEffect('radio-arrival'));
+  const foreground = !!radio.active || (receiving && timeline.some(note =>
+    note.speechAt!==undefined && now>=note.speechAt && now<note.startsAt-2000));
+  const setForegroundVoice=sound.setForegroundVoice;
+  useEffect(()=>{
+    setForegroundVoice(sound.enabled && foreground);
+    return ()=>setForegroundVoice(false);
+  },[sound.enabled,foreground,setForegroundVoice]);
   const paymentText = revealedNotes(paymentTimeline, now)[0]?.text ?? '';
   const paymentVisible = payment?.day === page.day && revealed.some(item => item.key === payment.key && item.kind === 'delivery' && item.delivery.resolution?.kind === 'delivered');
   // One pencil recording serves both channels, so a receipt and incoming

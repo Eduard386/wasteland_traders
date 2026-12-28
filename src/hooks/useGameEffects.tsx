@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { GameEffect } from '../context/ambience';
 import { getAssetPath } from '../utils/assets';
 
-const channel = (effect: GameEffect) => effect.startsWith('frontier-') ? 'frontier' : effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : effect.startsWith('contract-') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
+const channel = (effect: GameEffect) => effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : effect.startsWith('contract-') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
 
 // Decode the short effects once and trigger playback immediately on input.
 export function useGameEffects(enabled: boolean) {
@@ -18,11 +18,8 @@ export function useGameEffects(enabled: boolean) {
   const engineStart = useRef<HTMLAudioElement>(null);
   const engineStop = useRef<HTMLAudioElement>(null);
   const radioArrival = useRef<HTMLAudioElement>(null);
-  const frontierGunfire = useRef<HTMLAudioElement>(null);
-  const frontierBullet = useRef<HTMLAudioElement>(null);
-  const frontierExplosion = useRef<HTMLAudioElement>(null);
   const effects = useMemo(() => ({ 'page-turn': pageTurn, 'item-select': itemSelect, 'trade-success': tradeSuccess,
-    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival, 'frontier-gunfire': frontierGunfire, 'frontier-bullet': frontierBullet, 'frontier-explosion': frontierExplosion }), []);
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival }), []);
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   // Map Foley and ordinary UI sounds use independent channels: making an
@@ -58,13 +55,6 @@ export function useGameEffects(enabled: boolean) {
     activeEffects.current.clear();
     Object.values(effects).forEach(ref => ref.current?.pause());
   };
-  const stopFrontier = useCallback(() => {
-    activeEffects.current.get('frontier')?.stop();
-    activeEffects.current.delete('frontier');
-    frontierGunfire.current?.pause();
-    frontierBullet.current?.pause();
-    frontierExplosion.current?.pause();
-  }, []);
   const playEffect = useCallback((effect: GameEffect) => {
     if (!enabled || document.hidden) return;
     const audio = effects[effect].current;
@@ -75,7 +65,7 @@ export function useGameEffects(enabled: boolean) {
     for (const [key, ref] of Object.entries(effects)) {
       if (channel(key as GameEffect) === effectChannel) ref.current?.pause();
     }
-    const volume = effect === 'radio-arrival' ? .92 : effect === 'frontier-bullet' ? .70 : effect.startsWith('frontier-') ? .55 : effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : effect.startsWith('engine-') ? .75 : 1;
+    const volume = effect === 'radio-arrival' ? .92 : effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : effect.startsWith('engine-') ? .75 : 1;
     const context = effectContext.current;
     const buffer = effectBuffers.current.get(effect);
     if (context?.state === 'running' && buffer) {
@@ -116,9 +106,6 @@ export function useGameEffects(enabled: boolean) {
         engineStart.current?.pause();
         engineStop.current?.pause();
         radioArrival.current?.pause();
-        frontierGunfire.current?.pause();
-        frontierBullet.current?.pause();
-        frontierExplosion.current?.pause();
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
@@ -143,10 +130,7 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={contractDelivered} src={getAssetPath('contracts/delivered.mp3')} preload="auto" />
     <audio ref={engineStart} src={getAssetPath('travel/engine-start.mp3')} preload="auto" />
     <audio ref={radioArrival} src={getAssetPath('notebook/radio-arrival.mp3?v=2')} preload="auto" />
-    <audio ref={frontierGunfire} src={getAssetPath('ambience/frontier-gunfire.mp3?v=2')} preload="auto" />
-    <audio ref={frontierBullet} src={getAssetPath('ambience/frontier-bullet.mp3?v=2')} preload="auto" />
-    <audio ref={frontierExplosion} src={getAssetPath('ambience/frontier-explosion.mp3?v=2')} preload="auto" />
     <audio ref={engineStop} src={getAssetPath('travel/engine-stop.mp3')} preload="auto" />
   </>;
-  return { prepareEffects, stopEffects, playEffect, stopFrontier, audioElements };
+  return { prepareEffects, stopEffects, playEffect, audioElements };
 }
