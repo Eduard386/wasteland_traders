@@ -4,7 +4,7 @@ import type { GoodId } from '../lib/types';
 import { getGoodCard } from '../utils/assets';
 
 type Pile = 'market' | 'inventory' | 'take' | 'give';
-type Flight = { id: number; good: GoodId; to: Pile; x: number; y: number; width: number; height: number };
+type Flight = { id: number; good: GoodId; to: Pile; x: number; y: number; width: number; height: number; angle: number };
 
 // Draft updates are synchronous; arrivals are only a visual ledger. Each
 // movement owns its animation, so repeated clicks never restart an earlier one.
@@ -16,8 +16,14 @@ export function useCardFlights() {
   const move = (event: MouseEvent<HTMLButtonElement>, good: GoodId, to: Pile, action: () => void) => {
     const source = event.currentTarget.querySelector('.good-card-face');
     if (source && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const box = source.getBoundingClientRect();
-      setFlights(previous => [...previous, {id: ++sequence.current, good, to, x: box.left, y: box.top, width: box.width, height: box.height}]);
+      const face = source as HTMLElement;
+      const box = face.getBoundingClientRect();
+      const width = face.offsetWidth, height = face.offsetHeight;
+      const angle = parseFloat(getComputedStyle(face).getPropertyValue('--card-angle')) || 0;
+      // The bounding rectangle includes the rotation. Preserve the original
+      // card dimensions and center instead of stretching the flying image.
+      setFlights(previous => [...previous, {id: ++sequence.current, good, to,
+        x: box.left + (box.width-width)/2, y: box.top + (box.height-height)/2, width, height, angle}]);
     }
     action();
   };
@@ -37,11 +43,12 @@ export function useCardFlights() {
       if (!image || !box) continue;
       const x = box.left + (box.width-flight.width)/2 - flight.x;
       const y = box.top + (box.height-flight.height)/2 - flight.y;
-      const angle = (flight.id%7-3)*2;
+      const targetAngle = target ? parseFloat(getComputedStyle(target).getPropertyValue('--card-angle')) || 0 : flight.angle;
+      const midAngle = (flight.angle + targetAngle)/2 + (flight.id%7-3)*1.4;
       const animation = image.animate([
-        {transform:'translate(0,0) rotate(0deg)', filter:'drop-shadow(0 2px 2px #21190f88)'},
-        {transform:`translate(${x*.52}px,${y*.52}px) rotate(${angle}deg)`, filter:'drop-shadow(1px 5px 5px #21190f99)', offset:.54},
-        {transform:`translate(${x}px,${y}px) rotate(0deg)`, filter:'drop-shadow(0 1px 2px #21190f88)'},
+        {transform:`translate(0,0) rotate(${flight.angle}deg)`, filter:'drop-shadow(1px 2px 1px #21190f88)'},
+        {transform:`translate(${x*.52}px,${y*.52}px) rotate(${midAngle}deg)`, filter:'drop-shadow(4px 6px 4px #21190f82)', offset:.54},
+        {transform:`translate(${x}px,${y}px) rotate(${targetAngle}deg)`, filter:'drop-shadow(1px 2px 1px #21190f88)'},
       ], {duration:420, easing:'cubic-bezier(.25,.7,.35,1)', fill:'forwards'});
       active.current.set(flight.id, animation);
       animation.onfinish = () => {
@@ -58,6 +65,6 @@ export function useCardFlights() {
     <div aria-hidden="true" className="card-flights">
       {flights.map(f => <img key={f.id} id={`flying-card-${f.id}`} alt="" draggable={false}
         src={getGoodCard(f.good)} style={{left:f.x,top:f.y,width:f.width,height:f.height}} />)}
-    </div>, document.body) : null;
+    </div>, document.querySelector('.game-desk') ?? document.body) : null;
   return { scope, pending, move, cancel, overlay };
 }

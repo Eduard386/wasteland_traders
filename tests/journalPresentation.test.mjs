@@ -217,25 +217,28 @@ test('photographic journal keeps a transparent physical frame and rotates the en
   assert.equal(asset.subarray(12,16).toString(),'VP8X');
   assert.ok(asset[20]&0x10,'notebook silhouette must have alpha');
   const css=await readFile(new URL('../src/components/FieldDesk.css',import.meta.url),'utf8');
-  const app=await readFile(new URL('../src/App.css',import.meta.url),'utf8');
+  const map=await readFile(new URL('../src/components/MapScreen.css',import.meta.url),'utf8');
   assert.match(css,/\.field-desk \{[^}]*--notebook-tilt: -3deg;[^}]*border-image: url\('\/assets\/desk\/field-notebook\.webp'\) 115 33 80 33 fill stretch;[^}]*transform: rotate\(var\(--notebook-tilt\)\)/);
   assert.match(css,/@media \(max-width: 620px\) \{\s*\.field-desk \{ --notebook-tilt: -1deg/);
   assert.match(css,/\.field-entries \{[^}]*overflow-y: auto/);
   assert.doesNotMatch(css,/notebook-paper\.webp|\.journal-layout::after/);
-  assert.match(app,/left: max\(16px, 2\.1%, 2\.3dvh\)/);
-  assert.match(app,/right: calc\(100% - var\(--journal-area\) \+ max\(16px, 1\.5%, 2\.3dvh\)\)/);
-  // The rotated bounding rectangle stays in the available blank left region
-  // for representative desktop and tablet aspect ratios.
-  const angle=3*Math.PI/180;
-  for(const [width,height] of [[1920,1080],[1366,768],[1024,1000],[980,1300],[768,1024],[621,500]]){
+  assert.match(map,/\.atlas-objects > \.field-desk \{[^}]*top: 8%; left: -8%;/);
+  // Fit both axes of the single tabletop sheet. Check the rotated book and
+  // atlas bounds rather than a former independent journal-column width.
+  const a=3*Math.PI/180, atlasAngle=1.7*Math.PI/180;
+  const bookW=.84*760/1110, bookH=.84;
+  const bookRotatedW=bookW*Math.cos(a)+bookH*Math.sin(a);
+  const atlasRotated=Math.cos(atlasAngle)+Math.sin(atlasAngle);
+  for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1024,1000],[980,1300],[768,1024],[621,500]]){
     const deskWidth=width>980?Math.min(width*.64,width-340):width;
     const deskHeight=width>980?height:Math.max(700,height);
-    const left=Math.max(16,deskWidth*.021,height*.023);
-    const right=deskWidth*.48-Math.max(16,deskWidth*.015,height*.023);
-    const bookWidth=right-left,bookHeight=deskHeight*.8;
-    const rotatedWidth=bookWidth*Math.cos(angle)+bookHeight*Math.sin(angle);
-    const center=(left+right)/2;
-    assert.ok(center-rotatedWidth/2>=0,'left edge must not clip at '+width+'x'+height);
-    assert.ok(center+rotatedWidth/2<=deskWidth*.48,'must not cover live map at '+width+'x'+height);
+    const frameW=deskWidth*.976, frameH=deskHeight-height*.035-45;
+    const side=Math.min((frameW-18)/1.13,(frameH-16)/1.035);
+    const left=(frameW-side)/2+.04*side;
+    const center=left+(-.08+bookW/2)*side;
+    assert.ok(center-bookRotatedW*side/2>=0,'book left edge: '+width+'x'+height);
+    assert.ok(left+(1+atlasRotated)*side/2<=frameW,'paper right edge: '+width+'x'+height);
+    assert.ok(atlasRotated*side<=frameH,'paper vertical fit: '+width+'x'+height);
+    assert.ok(-.08+bookW/2+bookRotatedW/2<.538,'book does not obscure printed town footprints');
   }
 });

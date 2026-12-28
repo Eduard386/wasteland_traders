@@ -206,8 +206,8 @@ test('the self-hosted handwriting face and license are shipped', async()=>{
   const journalCss=await readFile(new URL('../src/components/FieldDesk.css',import.meta.url),'utf8');
   const mapCss=await readFile(new URL('../src/components/MapScreen.css',import.meta.url),'utf8');
   assert.match(globalCss,/font-family: 'Caveat';/);
-  assert.match(journalCss,/\.journal-sheet \{[\s\S]*?font: 24px\/var\(--line\) 'Caveat'/);
-  assert.match(journalCss,/\.journal-day \.journal-day-heading \{[\s\S]*?font: 600 29px\/var\(--line\) 'Caveat'/);
+  assert.match(journalCss,/\.journal-sheet \{[\s\S]*?font: calc\(var\(--line\) \* \.89\)\/var\(--line\) 'Caveat'/);
+  assert.match(journalCss,/\.journal-day \.journal-day-heading \{[\s\S]*?font: 600 calc\(var\(--line\) \* 1\.07\)\/var\(--line\) 'Caveat'/);
   assert.match(mapCss,/\.pencil-label \{[^}]*font-family: 'Caveat'/);
   assert.match(mapCss,/\.map-city-label \{[^}]*font: 600[^}]*Arial/);
   assert.doesNotMatch(mapCss,/text-decoration:\s*underline/);

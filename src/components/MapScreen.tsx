@@ -1,5 +1,5 @@
 import { canEnter, factionOf, FACTION_NAMES, relation } from '../lib/war';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useGameStore } from '../state/store';
 import { GOODS, type GoodId } from '../lib/types';
 import { getRoad } from '../lib/graph';
@@ -18,7 +18,7 @@ import JourneyMarker from './JourneyMarker';
 import RouteInk from './RouteInk';
 import { ROUTE_DRAW_MS, TARGET_STROKE_MS, TARGET_STROKE_GAP_MS, TARGET_DRAW_MS, strokeProgress } from '../lib/routeInk';
 
-function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
+function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; journal?: ReactNode }) {
   const state = useGameStore();
   const { escortOpen, setEscortOpen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
   const { world, player } = deskView(state.world, state.player, trip);
@@ -191,6 +191,7 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
       '--cross-gap-ms': `${TARGET_STROKE_GAP_MS}ms`,
     } as CSSProperties}>
       <div className="atlas-frame">
+        <div className="atlas-objects">
         <div className="atlas-sheet" style={atlasFieldStyle() as CSSProperties}>
         <div ref={canvasRef} className="world-map"
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
@@ -260,6 +261,8 @@ function MapScreen({ pendingTrade = false }: { pendingTrade?: boolean }) {
           <PencilNotes writing={writing} notes={pencilNotes.filter(pencil=>!isErasing(pencil.note))} erasing={pencilNotes.filter(pencil=>isErasing(pencil.note))} width={canvasSize.width} height={canvasSize.height} day={world.tick} roadLabels={roadLabels}/>
           {traveling && trip && tripDrawing && <JourneyMarker drawing={tripDrawing} trip={trip} onMidpoint={pauseEncounter} onComplete={finishTravel} />}
         </div>
+        </div>
+        {journal}
         </div>
       </div>
       <section className="map-footer">

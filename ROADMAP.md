@@ -16,12 +16,14 @@ presentation without adding screens or changing the economy.
 2. **P0 — Twelve settlement-specific table surfaces (implemented).** One
    photographic surface per city, independent of faction ownership; fades
    on committed arrival while illustrations, map and cards remain in place.
-3. **P0 — Unified scale, lighting and composition.** Use realistic material
-   scale, common light direction, consistent contact shadows and natural
-   overlapping edges. Avoid stretching the printed atlas; preserve its
-   geometry, clickable roads and town labels, and leave room for the notebook
-   and cards. Eliminate the feeling of separate rectangular UI panels while
-   retaining readability, usable controls and the fixed desktop map/barter layout.
+3. **P0 — Unified scale, lighting and composition (implemented).** Fit the
+   square printed atlas uniformly in both axes; its notebook overlap, map
+   interaction geometry and label anchors all follow the same physical sheet.
+   Match notebook and goods-card aspect ratios to their source photographs,
+   use shared upper-left illumination and contact/cast shadows, and keep the
+   independent card flights at their original aspect ratios under the same
+   lighting. Preserve the fixed desktop and stacked narrow layout. Review
+   real-play readability and spacing at different viewport sizes.
 4. **P1 — Photoreal animated handshake.** After a successful barter, show two
    hands entering from the top (merchant) and bottom (player), briefly shaking
    in the barter area and retracting. Aim for a 1–1.5 second top-down transparent
@@ -41,7 +43,8 @@ presentation without adding screens or changing the economy.
 6. **P1 — Tabletop animation and audible news (first pass implemented).**
    Independent card slides, drawn destination crosses/erasures, animated
    arrival annotation, subtle lighting, four rotating trader voices recorded in
-   complete sentences with short mood-appropriate replies by a different speaker,
+   character-directed whole route utterances and emotionally varied event
+   sentences with short mood-appropriate replies by a different speaker,
    a clearer radio arrival cue, civilian settlement life and frontier-only
    combat sounds (urgent calls, running soldiers, distant shots and rare blasts). Continue tuning the mix and reception cadence in real play.
 7. **P1 — Multi-leg deliveries (implemented).** Contracts can reach towns

@@ -8,8 +8,8 @@
 }
 .city-content {
   --desk-pad: clamp(8px, 1.25cqw, 14px);
-  --item-size: clamp(24px, calc((100cqw - 2 * var(--desk-pad) - 40px) / 6), 122px);
-  --card-row-height: calc(var(--item-size) * 1.6 + 16px);
+  --item-size: clamp(24px, calc((100cqw - 2 * var(--desk-pad) - 42px) / 6), 108px);
+  --card-row-height: calc(var(--item-size) * 1.51 + 18px);
   min-height: 100%; width: 100%; padding: var(--desk-pad);
   display: grid; grid-template-rows: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   min-width: 0; justify-items: center; align-items: start;
@@ -28,7 +28,7 @@
 .city-screen h3 { margin: 0; font-size: clamp(1rem, 2.2vmin, 1.35rem); text-shadow: 0 2px 4px #000; }
 .city-screen .items-row, .city-screen .trade-zone {
   display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
-  gap: 3px; padding: 4px; min-width: 0; max-width: 100%;
+  gap: 5px; padding: 6px; min-width: 0; max-width: 100%;
   border: 1px solid transparent; border-radius: 9px; background: transparent;
 }
 .city-screen .items-row { width: fit-content; min-height: var(--card-row-height); }
@@ -47,7 +47,7 @@
   display: grid; place-items: center; width: 88px; min-height: 56px;
   padding: 8px 18px; border: 1px solid #e7be86; border-radius: 7px;
   color: #332217; background: linear-gradient(165deg, #e3b976, #b7834d);
-  box-shadow: 0 3px 0 #664326, 0 5px 8px #140b07ad, inset 0 1px 1px #f4d6a9;
+  box-shadow: 1px 2px 0 #664326, 2px 4px 5px #140b0780, inset 0 1px 1px #f4d6a9;
   cursor: pointer;
 }
 .city-screen .trade-btn svg { width: 48px; height: 38px; display: block; pointer-events: none; }
@@ -61,8 +61,8 @@
 .city-screen .inventory-section { align-self: end; padding-bottom: 10px; }
 @container (max-width: 500px) {
   .city-content { gap: 6px; }
-  .city-screen .items-row { gap: 2px; }
-  .city-screen .trade-zones { gap: 8px; }
+  .city-screen .items-row { gap: 4px; }
+  .city-screen .trade-zones { gap: 12px; }
   .city-screen .trade-zone { gap: 3px; }
   .city-screen .action-btn { padding: 8px 10px; font-size: .8rem; }
 }
@@ -70,8 +70,8 @@
 .city-content {
   gap: clamp(7px, 1.6cqw, 13px);
 }
-.city-screen .trade-zones { gap: 8px; }
-.city-screen .items-row { gap: 2px; }
+.city-screen .trade-zones { gap: 12px; }
+.city-screen .items-row { gap: 4px; }
 
 /* On stacked screens the trade desk still has its own top, center and bottom. */
 @media (max-width: 980px) {
@@ -82,7 +82,7 @@
    types. Size containment gives the cards a real height budget on desktop. */
 @media (min-width: 981px) {
   .city-content {
-    --item-size: clamp(24px, min(calc((100cqw - 2 * var(--desk-pad) - 40px) / 6), calc((100cqh - 245px) / 6.4)), 122px);
+    --item-size: clamp(24px, min(calc((100cqw - 2 * var(--desk-pad) - 42px) / 6), calc((100cqh - 235px) / 6.04)), 108px);
     height: 100%; min-height: 0;
     gap: clamp(4px, 1cqh, 10px);
     grid-template-rows: minmax(max-content, 1fr) auto minmax(max-content, 1fr);

@@ -8,7 +8,7 @@ import { getAssetPath } from '../utils/assets';
 
 let replyRequest: Promise<ArrayBuffer> | undefined;
 function replies() {
-  return replyRequest ??= fetch(getAssetPath('notebook/news-replies.mp3')).then(r=>{
+  return replyRequest ??= fetch(getAssetPath('notebook/news-replies-v3.mp3')).then(r=>{
     if(!r.ok)throw Error('News reply bank unavailable');
     return r.arrayBuffer();
   }).catch(error=>{replyRequest=undefined;throw error;});
@@ -18,7 +18,7 @@ const takes = new Map<NewsVoice, Promise<ArrayBuffer>>();
 function recording(voice: NewsVoice) {
   let take = takes.get(voice);
   if (!take) {
-    take = fetch(getAssetPath(`notebook/news-v2-${voice}.mp3`)).then(r=>{
+    take = fetch(getAssetPath(`notebook/news-v3-${voice}.mp3`)).then(r=>{
       if(!r.ok)throw new Error('News speech unavailable');
       return r.arrayBuffer();
     }).catch(error=>{takes.delete(voice);throw error;});

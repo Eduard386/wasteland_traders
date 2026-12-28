@@ -4,18 +4,35 @@
   --atlas-tilt: -1.7deg;
   position: relative; isolation: isolate;
   width: 100%; height: 100%; display: flex; flex-direction: column;
-  padding: 1.8dvh 1.3% 1.7dvh;
+  padding: 1.5dvh 1.2% 2dvh;
   color: #363b37; overflow: hidden;
 }
+/* The printed plate is square: fit both axes uniformly, including clearance
+   for the rotation and the notebook that extends slightly beyond the paper.
+   The atlas field, SVG and text share the same transformed rectangle. */
 .atlas-frame {
   position: relative; flex: 1; min-height: 0; min-width: 0;
-  overflow: clip; padding: 16px;
+  overflow: clip; container-type: size;
+  display: grid; place-items: center;
+}
+.atlas-objects {
+  position: relative;
+  width: min(calc((100cqw - 18px) / 1.13), calc((100cqh - 16px) / 1.035));
+  aspect-ratio: 1;
+  transform: translateX(4%);
+  container-type: inline-size;
 }
 .atlas-sheet {
-  position: relative; width: 100%; min-width: 0; height: 100%; min-height: 0;
-  background: url('/assets/desk/atlas-desktop.webp') center / 100% 100% no-repeat;
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  background: url('/assets/desk/atlas-desktop.webp') center / contain no-repeat;
   transform: rotate(var(--atlas-tilt));
-  filter: drop-shadow(2px 5px 4px #21160eb0);
+  filter: var(--paper-shadow);
+}
+.atlas-objects > .field-desk {
+  position: absolute; z-index: 10; top: 8%; left: -8%;
+  height: 84%; width: calc(84% * 760 / 1110);
+  /* The actual photograph's spiral, corners and page block scale together. */
+  --book-scale: calc(57.5135cqw / 760);
 }
 .world-map {
   position: absolute; left: var(--atlas-desktop-left); top: var(--atlas-desktop-top);
@@ -91,11 +108,12 @@
 .road-note-menu button:hover, .road-note-menu button:focus-visible { outline: none; background: #ad936b36; }
 .road-note-menu button[aria-pressed="true"] { font-weight: 650; }
 .map-footer {
-  flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; padding: 4px 10px 0;
-  margin-left: calc(var(--journal-area, 0%) + 2%); margin-right: 2.5%;
+  flex: 0 0 45px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; padding: 4px 10px 0;
+  margin-left: 52%; margin-right: 2.5%;
+  width: min(46%, 43dvh);
   color: #f5e5ce; z-index: 6;
 }
-.map-warning { color: #ffe0b8; font-size: 12px; text-shadow: 0 1px 3px #241810; }
+.map-warning { position: absolute; left: 10px; right: 10px; bottom: calc(100% + 2px); color: #ffe0b8; font-size: 12px; text-shadow: 0 1px 3px #241810; }
 .map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .map-actions .btn {
   flex: 1 1 auto; border: 1px solid #c4a67555; color: #fff; background: #31514b;
@@ -104,7 +122,7 @@
 .map-actions .guard-btn { background: #315b65; }
 .map-actions .travel-btn { background: #935539; }
 .map-actions .btn:disabled { background: #4b4843; color: #c7bfb2; cursor: not-allowed; opacity: .7; }
-.escort-offer { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.escort-offer { position: absolute; left: 10px; right: 10px; bottom: calc(100% + 4px); background: #322a20e8; padding: 6px; border-radius: 3px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
 .escort-payment { display: flex; gap: 5px; flex-wrap: wrap; }
 .escort-payment span { display: flex; align-items: center; background: #ddbf8b; border-radius: 4px; padding: 3px 5px; }
 .escort-payment img { width: 30px; height: 49px; object-fit: contain; }
@@ -113,11 +131,15 @@
 }
 
 @media (max-width: 620px) {
-  .map-screen { --atlas-tilt: -.9deg; padding: 8px 9px 14px; }
-  .atlas-frame { padding: 9px; }
+  .map-screen { --atlas-tilt: -.9deg; padding: 10px 14px 14px; height: auto; overflow: visible; }
+  .atlas-frame { flex: none; overflow: visible; container-type: inline-size; }
+  .atlas-objects { width: 100%; aspect-ratio: auto; transform: none; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .atlas-objects > .field-desk { position: relative; order: -1; top: auto; left: auto; width: min(88%, 360px); height: auto; aspect-ratio: 760 / 1110; --book-scale: clamp(.25px, .116cqw, .474px); }
   .atlas-sheet {
+    position: relative; width: 100%; height: auto; aspect-ratio: 1;
     background-image: url('/assets/desk/atlas-phone.webp');
   }
+  .map-footer { width: 100%; margin: 10px 0 0; padding: 4px 2px 0; }
   .world-map {
     left: var(--atlas-phone-left); top: var(--atlas-phone-top);
     width: var(--atlas-phone-width); height: var(--atlas-phone-height);

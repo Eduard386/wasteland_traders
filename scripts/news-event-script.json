@@ -1,0 +1,206 @@
+[
+  {
+    "key": "scarce-water",
+    "phrase": "They're running short of water."
+  },
+  {
+    "key": "abundant-water",
+    "phrase": "They've got plenty of water now."
+  },
+  {
+    "key": "recovered-water",
+    "phrase": "The water shortage has eased."
+  },
+  {
+    "key": "normal-water",
+    "phrase": "The surplus of water is gone."
+  },
+  {
+    "key": "scarce-food",
+    "phrase": "They're running short of food."
+  },
+  {
+    "key": "abundant-food",
+    "phrase": "They've got plenty of food now."
+  },
+  {
+    "key": "recovered-food",
+    "phrase": "The food shortage has eased."
+  },
+  {
+    "key": "normal-food",
+    "phrase": "The surplus of food is gone."
+  },
+  {
+    "key": "scarce-fuel",
+    "phrase": "They're running short of fuel."
+  },
+  {
+    "key": "abundant-fuel",
+    "phrase": "They've got plenty of fuel now."
+  },
+  {
+    "key": "recovered-fuel",
+    "phrase": "The fuel shortage has eased."
+  },
+  {
+    "key": "normal-fuel",
+    "phrase": "The surplus of fuel is gone."
+  },
+  {
+    "key": "scarce-ammo",
+    "phrase": "They're running short of ammunition."
+  },
+  {
+    "key": "abundant-ammo",
+    "phrase": "They've got plenty of ammunition now."
+  },
+  {
+    "key": "recovered-ammo",
+    "phrase": "The ammunition shortage has eased."
+  },
+  {
+    "key": "normal-ammo",
+    "phrase": "The surplus of ammunition is gone."
+  },
+  {
+    "key": "scarce-scrap",
+    "phrase": "They're running short of spare parts."
+  },
+  {
+    "key": "abundant-scrap",
+    "phrase": "They've got plenty of spare parts now."
+  },
+  {
+    "key": "recovered-scrap",
+    "phrase": "The spare parts shortage has eased."
+  },
+  {
+    "key": "normal-scrap",
+    "phrase": "The surplus of spare parts is gone."
+  },
+  {
+    "key": "scarce-medicine",
+    "phrase": "They're running short of medicine."
+  },
+  {
+    "key": "abundant-medicine",
+    "phrase": "They've got plenty of medicine now."
+  },
+  {
+    "key": "recovered-medicine",
+    "phrase": "The medicine shortage has eased."
+  },
+  {
+    "key": "normal-medicine",
+    "phrase": "The surplus of medicine is gone."
+  },
+  {
+    "key": "breakdown-started-water",
+    "phrase": "They're unable to produce water. The machines need spare parts."
+  },
+  {
+    "key": "breakdown-ended-water",
+    "phrase": "They fixed the machines. Production of water is starting again."
+  },
+  {
+    "key": "fire-good-water",
+    "phrase": "They're losing their stocks of water."
+  },
+  {
+    "key": "breakdown-started-food",
+    "phrase": "They're unable to produce food. The machines need spare parts."
+  },
+  {
+    "key": "breakdown-ended-food",
+    "phrase": "They fixed the machines. Production of food is starting again."
+  },
+  {
+    "key": "fire-good-food",
+    "phrase": "They're losing their stocks of food."
+  },
+  {
+    "key": "breakdown-started-fuel",
+    "phrase": "They're unable to produce fuel. The machines need spare parts."
+  },
+  {
+    "key": "breakdown-ended-fuel",
+    "phrase": "They fixed the machines. Production of fuel is starting again."
+  },
+  {
+    "key": "fire-good-fuel",
+    "phrase": "They're losing their stocks of fuel."
+  },
+  {
+    "key": "breakdown-started-ammo",
+    "phrase": "They're unable to produce ammunition. The machines need spare parts."
+  },
+  {
+    "key": "breakdown-ended-ammo",
+    "phrase": "They fixed the machines. Production of ammunition is starting again."
+  },
+  {
+    "key": "fire-good-ammo",
+    "phrase": "They're losing their stocks of ammunition."
+  },
+  {
+    "key": "breakdown-started-scrap",
+    "phrase": "They're unable to produce spare parts. The machines need spare parts."
+  },
+  {
+    "key": "breakdown-ended-scrap",
+    "phrase": "They fixed the machines. Production of spare parts is starting again."
+  },
+  {
+    "key": "fire-good-scrap",
+    "phrase": "They're losing their stocks of spare parts."
+  },
+  {
+    "key": "breakdown-started-medicine",
+    "phrase": "They're unable to produce medicine. The machines need spare parts."
+  },
+  {
+    "key": "breakdown-ended-medicine",
+    "phrase": "They fixed the machines. Production of medicine is starting again."
+  },
+  {
+    "key": "fire-good-medicine",
+    "phrase": "They're losing their stocks of medicine."
+  },
+  {
+    "key": "drought-started",
+    "phrase": "The wells are drying up. The crops have failed."
+  },
+  {
+    "key": "drought-ended",
+    "phrase": "Rain has finally returned. It will take time to rebuild supplies."
+  },
+  {
+    "key": "epidemic-started",
+    "phrase": "The clinic is overwhelmed. They urgently need medicine, and workers are falling sick."
+  },
+  {
+    "key": "epidemic-ended",
+    "phrase": "The outbreak is easing. People are getting back to work."
+  },
+  {
+    "key": "harvest-started",
+    "phrase": "The farmers expect a good harvest, if water, labour and storage hold out."
+  },
+  {
+    "key": "harvest-ended",
+    "phrase": "The extra growing season has ended."
+  },
+  {
+    "key": "fire-started",
+    "phrase": "A warehouse is burning. They urgently need water, and some exports have stopped."
+  },
+  {
+    "key": "fire-ended",
+    "phrase": "The warehouse fire is out, but there are supplies to replace."
+  },
+  {
+    "key": "convoy-sick",
+    "phrase": "The sickness appeared after a convoy arrived."
+  }
+]

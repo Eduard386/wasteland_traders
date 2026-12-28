@@ -40,7 +40,6 @@ body {
   background: #3f3933;
 }
 .planning-desk {
-  --journal-area: 48%;
   position: relative; min-width: 0; min-height: 0;
 }
 .game-scene {
@@ -48,16 +47,17 @@ body {
   container-type: inline-size;
 }
 .map-pane { height: 100%; }
-.planning-desk > .field-desk {
-  position: absolute; z-index: 10;
-  /* A -3deg rotation adds about 2.1vh horizontally to either edge.
-     Reserve that space inside the atlas' left, deliberately blank area. */
-  left: max(16px, 2.1%, 2.3dvh);
-  right: calc(100% - var(--journal-area) + max(16px, 1.5%, 2.3dvh));
-  top: 10%; bottom: 10%;
+/* Diffuse illumination from the upper left, throughout the whole desk.
+   Contact shadows are short and dense; thicker objects cast a slightly
+   longer, softer shadow. These tokens also drive the flying cards. */
+.game-desk {
+  --paper-shadow: drop-shadow(1px 1px .7px #251d15a6) drop-shadow(3px 5px 4px #20180e75);
+  --book-shadow: drop-shadow(1.4px 2px 1px #281e15b0) drop-shadow(5px 8px 5px #20180e85);
+  --card-contact: .5px .8px .6px #21180fa6, 1.5px 2.5px 2px #21180f73;
+  --card-border: #b8a58c;
 }
 .barter-pane {
-  align-self: stretch; margin: 2.5dvh 1.1vw 2.5dvh 0.5vw;
+  align-self: stretch; margin: 3dvh 1.7vw 3dvh .6vw;
   /* The barter area has no separate surface: the table is the backdrop. */
   background: transparent; border: 0; box-shadow: none;
 }
@@ -72,16 +72,11 @@ body {
   }
   .barter-pane { min-height: 560px; margin: 10px 12px 15px; }
 }
-/* Phones do not have room for the notebook over the sheet. Place it above
-   the unobstructed graph rather than forcing overlapping touch targets. */
+/* The phone atlas is its own square print. The same notebook lies
+   above it, without obscuring its smaller map. */
 @media (max-width: 620px) {
   .game-desk { display: flex; flex-direction: column; }
-  .planning-desk { display: flex; flex-direction: column; --journal-area: 0%; }
-  .planning-desk > .field-desk {
-    order: -1; position: relative; left: auto; right: auto; top: auto; bottom: auto;
-    width: auto; height: clamp(290px, 42dvh, 390px); margin: 16px 16px 6px;
-  }
-  .map-pane { height: max(690px, 94dvh); }
+  .planning-desk, .map-pane { height: auto; }
   .barter-pane { margin: 6px 8px 12px; }
 }
 
@@ -132,16 +127,16 @@ body {
   background: radial-gradient(ellipse at 12% 4%, #ffdeb14a 0%, #ffe3b719 40%, transparent 72%),
     linear-gradient(120deg, #c9b8a010 15%, #51637d2c 70%, #2a354e4c 100%);
 }
-.desk-light-day { background: radial-gradient(ellipse at 43% 12%, #fff9dc18, transparent 65%), linear-gradient(155deg, transparent 48%, #2d291e16 100%); }
+.desk-light-day { background: radial-gradient(ellipse at 18% 9%, #fff9dc18, transparent 65%), linear-gradient(155deg, transparent 48%, #2d291e16 100%); }
 .desk-light-evening {
-  background: radial-gradient(ellipse at 89% 12%, #ffc47c44 0%, #f1a25320 36%, transparent 66%),
-    linear-gradient(245deg, #ffb27414 7%, #3d35423a 65%, #24233b64 100%);
+  background: radial-gradient(ellipse at 12% 8%, #ffc47c44 0%, #f1a25320 36%, transparent 66%),
+    linear-gradient(135deg, #ffb27414 7%, #3d35423a 65%, #24233b64 100%);
 }
 .desk-light-night {
-  background: radial-gradient(ellipse 54% 72% at 35% 43%, #1416280c 0%, #141a2920 37%, #1721367d 76%, #0a101da6 100%);
+  background: radial-gradient(ellipse 54% 72% at 30% 35%, #1416280c 0%, #141a2920 37%, #1721367d 76%, #0a101da6 100%);
 }
 .desk-lamp {
-  background: radial-gradient(ellipse 38% 52% at 33% 39%, #ffdb9339 0%, #ffc97525 40%, #ffb7620c 70%, transparent 100%);
+  background: radial-gradient(ellipse 40% 55% at 27% 31%, #ffdb9339 0%, #ffc97525 40%, #ffb7620c 70%, transparent 100%);
   mix-blend-mode: screen;
 }
 @media (max-width: 980px) {

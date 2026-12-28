@@ -29,9 +29,8 @@ function App() {
           <TableSurface cityId={deskView(world, state.player, trip).player.cityId} />
           <div className="planning-desk">
             <section className="game-scene map-pane" aria-label="World map">
-              <MapScreen pendingTrade={pendingTrade} />
+              <MapScreen pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />} />
             </section>
-            <FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />
           </div>
           <section className="game-scene barter-pane" aria-label="City barter" inert={escortOpen || phase !== 'planning'}>
             <BarterPanel onDraftChange={setPendingTrade} />

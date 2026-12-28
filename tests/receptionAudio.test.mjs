@@ -12,13 +12,13 @@ import { SETTLEMENT_AUDIO_BANK } from '../src/lib/settlementAudioBank.ts';
 import { NEWS_REPLY_BANK } from '../src/lib/newsReplyBank.ts';
 import { initialWar, isFront } from '../src/lib/war.ts';
 
-test('the four speakers rotate in receipt order, and each caravan has complete sentence clips in a single voice',()=>{
+test('the four speakers rotate in receipt order, and each caravan has a complete directional route sentence and a cargo sentence in a single voice',()=>{
   const graph=createWorldGraph(), world={...graph,tick:2}, road=graph.roads[0];
   const reports=Object.keys(GOODS).map((good,i)=>({id:'news-'+i,day:2,kind:'caravan',...road,good}));
   const notes=notebookItems(world,reports.map(report=>({day:2,kind:'radio',report,detail:''})));
   assert.equal(new Set(notes.slice(0,4).map(n=>n.speech.voice)).size,4);
   for(const [i,n] of notes.entries()){
-    assert.deepEqual(n.speech.parts,[`from-${road.from}`,`to-${road.to}`,`cargo-${reports[i].good}`]);
+    assert.deepEqual(n.speech.parts,[`route-${road.from}-${road.to}`,`cargo-${reports[i].good}`]);
     assert.ok(n.speech.parts.every(k=>NEWS_SPEECH_BANK[n.speech.voice][k]?.[1]>0));
     assert.notEqual(n.speech.reply.voice,n.speech.voice);
     assert.ok(NEWS_REPLY_BANK[n.speech.reply.voice][n.speech.reply.part]?.[1]>0);

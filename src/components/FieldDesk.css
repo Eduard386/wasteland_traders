@@ -11,7 +11,7 @@
   border-image: url('/assets/desk/field-notebook.webp') 115 33 80 33 fill stretch;
   transform: rotate(var(--notebook-tilt));
   transform-origin: center;
-  filter: drop-shadow(1px 2px 1px #30251983) drop-shadow(3px 6px 5px #241b156b);
+  filter: var(--book-shadow, drop-shadow(4px 7px 5px #241b1575));
   color: #38332e; color-scheme: light; text-shadow: none;
 }
 .field-desk .journal-layout {
@@ -19,7 +19,7 @@
   overflow: hidden;
 }
 .journal-layout {
-  --line: 27px;
+  --line: clamp(20px, 3.2cqw, 28px);
   --margin: clamp(12px, 1.1vw, 21px);
   --sheet-left: calc(var(--margin) + 8px);
   --sheet-right: clamp(7px, .75vw, 14px);
@@ -40,20 +40,20 @@
   background:
     linear-gradient(90deg, transparent calc(var(--margin) - 1px), #a6696060 calc(var(--margin) - 1px), #a6696060 var(--margin), transparent var(--margin)),
     repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), #788c9e44 calc(var(--line) - 1px), #788c9e44 var(--line));
-  font: 24px/var(--line) 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  font: calc(var(--line) * .89)/var(--line) 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
   font-synthesis: weight;
   overflow-wrap: anywhere;
 }
 .journal-day { margin: 0; }
 .journal-day .journal-day-heading {
   margin: 0 calc(14px - var(--sheet-right)) var(--line) calc(14px - var(--sheet-left));
-  text-align: center; font: 600 29px/var(--line) 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  text-align: center; font: 600 calc(var(--line) * 1.07)/var(--line) 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
   color: #693d2e; text-shadow: none;
 }
 .journal-day .journal-day-heading:has(+ .journal-landmark) { margin-bottom: 0; }
 .journal-landmark {
   margin: 0 calc(14px - var(--sheet-right)) var(--line) calc(14px - var(--sheet-left));
-  text-align: center; font: 400 22px/var(--line) 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
+  text-align: center; font: 400 calc(var(--line) * .84)/var(--line) 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
   color: #665443;
 }
 .journal-notes { list-style: none; margin: 0; padding: 0; }
