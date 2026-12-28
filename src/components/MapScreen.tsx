@@ -232,7 +232,8 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
             return (
               <button type="button" key={city.id}
                 className={`map-city ${isHere ? 'current' : isCurrent ? 'departure' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
-                data-faction={faction} data-relation={standing}
+                data-city-id={city.id} data-faction={faction} data-relation={standing}
+                title={faction ? `${city.name} · ${FACTION_NAMES[faction]}${standing === 'hostile' ? ' (hostile)' : ''}` : city.name}
                 style={{ left: `${point.x*100}%`, top: `${point.y*100}%`, width: `${town.width*100}%`, height: `${town.height*100}%` }}
                 onClick={() => selectCity(city.id)} disabled={traveling}
                 aria-label={city.name + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '') + (faction ? `, ${FACTION_NAMES[faction]}, ${standing}` : '')}

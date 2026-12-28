@@ -341,3 +341,46 @@ test('a fresh campaign opens a central briefing with truthful rules and freezes 
     assert.doesNotMatch(started,/briefing-dialog|class="game-desk" inert=""/);
   }finally{await vite.close();}
 });
+
+test('actual conquest and recapture immediately recolour the corresponding town from live jurisdiction',async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:MapScreen}=await vite.ssrLoadModule('/src/components/MapScreen.tsx');
+    const {useGameStore}=await vite.ssrLoadModule('/src/state/store.ts');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const {advanceWorld}=await vite.ssrLoadModule('/src/lib/worldEvents.ts');
+    const {factionOf,canEnter,FACTION_NAMES}=await vite.ssrLoadModule('/src/lib/war.ts');
+    let {world,player}=newGame(1);
+    const snapshot=useGameStore.getInitialState();
+    const cityButton=(id)=>renderToStaticMarkup(createElement(MapScreen)).match(new RegExp(`<button[^>]*data-city-id="${id}"[^>]*>`))?.[0];
+    let count=0;
+    const ownership=new Map();
+    for(let day=1;day<=10;day++){
+      Object.assign(snapshot,{world,player,trip:null});
+      const before=world;
+      world=advanceWorld(world);
+      for(const capture of world.war.captures.slice(before.war.captures.length)){
+        const {cityId,from,to}=capture;
+        assert.match(cityButton(cityId),new RegExp(`data-faction="${from}"`));
+        assert.equal(factionOf(before,cityId),from);
+        snapshot.world=world;
+        assert.match(cityButton(cityId),new RegExp(`data-faction="${to}" data-relation="neutral"`));
+        assert.match(cityButton(cityId),new RegExp(FACTION_NAMES[to]));
+        assert.equal(factionOf(world,cityId),to);
+        snapshot.player={...player,reputation:{[from]:30,[to]:-30}};
+        assert.match(cityButton(cityId),new RegExp(`data-faction="${to}" data-relation="hostile"`));
+        assert.equal(canEnter(world,snapshot.player,cityId),false);
+        snapshot.player=player;
+        const report=world.radioReports.find(r=>r.kind==='capture'&&r.day===capture.day&&r.cityId===cityId);
+        assert.equal(report.faction,to);
+        ownership.set(cityId,(ownership.get(cityId)??0)+1);
+        count++;
+      }
+    }
+    assert.ok(count>=3);
+    assert.ok([...ownership.values()].some(n=>n>=2),'must exercise a recapture, not only first conquests');
+    const css=await readFile(new URL('../src/components/MapScreen.css',import.meta.url),'utf8');
+    for(const [faction,color] of [['north','#163d85'],['south','#245b21']])
+      assert.ok(css.includes(`.map-city[data-faction="${faction}"] .map-city-label { color: ${color}; }`));
+  } finally {await vite.close();}
+});

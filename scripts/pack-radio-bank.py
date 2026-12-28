@@ -1,6 +1,6 @@
 """Pack timed, AI-recorded dry English phrase takes into the offline bank.
 
-Usage: python3 scripts/pack-radio-bank.py /path/to/manifest.json [--war]
+Usage: python3 scripts/pack-radio-bank.py /path/to/manifest.json
 Manifest: [{"path":"take.wav","rows":[{"start":0.5,"end":1.9,"text":"Report from Day"}, ...]}, ...]
 Requires numpy and FFmpeg. Preserve the original WAV takes outside the repo.
 Each recorded 'between A and B' phrase is equivalent in either direction.
@@ -54,13 +54,14 @@ for take in json.loads(Path(sys.argv[1]).read_text()):
         clips.extend((clip, silence))
         cursor += len(clip)+len(silence)
         print(f"{phrase}: {left+start/RATE:.2f}–{left+end/RATE:.2f}s, {len(clip)/RATE:.2f}s")
-war = '--war' in sys.argv[2:]
-outfile = ROOT/('public/assets/notebook/radio-war.mp3' if war else 'public/assets/notebook/radio-voice-neural-v2.mp3')
+if '--war' in sys.argv[2:]:
+    raise SystemExit('War reports now use complete capture sentences: use pack-capture-radio.py.')
+outfile = ROOT/'public/assets/notebook/radio-voice-neural-v2.mp3'
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(RATE),'-ac','1','-i','-',
                 '-codec:a','libmp3lame','-b:a','48k',str(outfile)],
                input=np.concatenate(clips).astype('<f4').tobytes(),check=True)
-(ROOT/('src/lib/radioWarBank.ts' if war else 'src/lib/radioVoiceBank.ts')).write_text(
+(ROOT/'src/lib/radioVoiceBank.ts').write_text(
     '// AI-recorded English voice bank packed by scripts/pack-radio-bank.py; seconds.\n'
-    f'export const {"RADIO_WAR_BANK" if war else "RADIO_VOICE_BANK"}: Readonly<Record<string, readonly [number, number]>> = '
+    'export const RADIO_VOICE_BANK: Readonly<Record<string, readonly [number, number]>> = '
     +json.dumps(bank,indent=2)+';\n')
 print(f"{len(bank)} mapped phrases, {cursor/RATE:.2f}s")

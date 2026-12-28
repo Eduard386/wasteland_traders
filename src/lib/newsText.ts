@@ -6,7 +6,10 @@ import { dayLabel } from './reportDates.ts';
 export const cityName = (world: Pick<World,'cities'>, id: string) => world.cities.find(c => c.id === id)?.name ?? id;
 export function journalReportText(world: World, report: RadioReport, receptionDay: number): string {
   const detail = reportDescription(world, report).detail;
-  return report.day < receptionDay ? `Report from ${dayLabel(report.day)}: ${detail}` : detail;
+  // A conquest is a dated fact, not a promise that the city still belongs
+  // to the same side when the recording is replayed from an old page.
+  return report.kind === 'capture' || report.day < receptionDay
+    ? `Report from ${dayLabel(report.day)}: ${detail}` : detail;
 }
 // Render the observation, not the live warehouse state. Rotate phrases by
 // the report's day, so historical pages stay stable and no RNG is consumed.

@@ -457,3 +457,76 @@ test('accepted Mill Creek order stays checked across real store travel, reload a
   assert.equal(delivered.player.journal.find(e=>e.day===delivered.world.tick&&e.delivery?.offer.id===offer.id).delivery.resolution.kind,'delivered');
   assert.equal(delivered.player.inv.ammo,offer.rewardQuantity);
 });
+
+test('real conquests are committed, globally reported once, and survive a reload; recapture does not rewrite history',async()=>{
+  const {factionOf,canEnter}=await import('../src/lib/war.ts');
+  const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
+  const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
+  startGame(1);
+  const store=useGameStore;
+  const initial=store.getState();
+  store.setState({player:{...initial.player,inv:{water:30,food:30}}});
+  const captures=[];
+  for(let day=1;day<=10;day++){
+    const before=store.getState().world;
+    assert.equal(store.getState().doTick(),true);
+    const after=store.getState();
+    for(const capture of after.world.war.captures.slice(before.war.captures.length)){
+      assert.equal(factionOf(before,capture.cityId),capture.from);
+      assert.equal(factionOf(after.world,capture.cityId),capture.to);
+      const reportId=`capture:${capture.day}:${capture.cityId}`;
+      const journal=after.player.journal.filter(e=>e.report?.id===reportId);
+      assert.equal(journal.length,1);
+      assert.equal(journal[0].report.faction,capture.to);
+      const page=notebookPages(after.world,after.player).find(p=>p.day===capture.day);
+      const item=notebookItems(after.world,page.entries).find(i=>i.key===`report:${reportId}`);
+      const name=after.world.cities.find(c=>c.id===capture.cityId).name;
+      const sentence=`The ${capture.to==='north'?'Northern Union':'Southern Alliance'} has taken ${name}.`;
+      assert.equal(item.text,`Report from Day ${capture.day+1}: ${sentence}`);
+      assert.equal(radioVoiceParts(item.text).at(-1),sentence);
+      assert.equal(canEnter(after.world,{...after.player,reputation:{[capture.to]:-30}},capture.cityId),false);
+      captures.push({capture,reportId,sentence});
+    }
+    await store.persist.rehydrate();
+    assert.deepEqual(store.getState().world.war.owners,after.world.war.owners);
+  }
+  const {world,player}=store.getState();
+  const recapture=captures.find(({capture},i)=>captures.slice(i+1).some(c=>c.capture.cityId===capture.cityId));
+  assert.ok(recapture);
+  assert.notEqual(factionOf(world,recapture.capture.cityId),recapture.capture.to);
+  assert.equal(player.journal.filter(e=>e.report?.id===recapture.reportId).length,1);
+  const historicalPage=notebookPages(world,player).find(p=>p.day===recapture.capture.day);
+  const historical=notebookItems(world,historicalPage.entries).find(i=>i.key===`report:${recapture.reportId}`);
+  assert.equal(radioVoiceParts(historical.text).at(-1),recapture.sentence);
+  assert.match(historical.text,/^Report from Day /);
+});
+
+test('capture during a multi-day journey updates the actual owner and current map on arrival, with an archived dated report',async()=>{
+  const {deskView}=await import('../src/lib/tripPresentation.ts');
+  const {factionOf}=await import('../src/lib/war.ts');
+  const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
+  startGame(1);
+  const store=useGameStore;
+  store.setState({player:{...store.getState().player,inv:{food:30,water:30}}});
+  for(let day=0;day<3;day++)assert.equal(store.getState().doTick(),true);
+  const before=store.getState();
+  assert.equal(before.player.cityId,'bottle_cap_canyon');
+  assert.equal(factionOf(before.world,'bottle_cap_canyon'),'north');
+  // Freeze presentation on departure but commit the actual simulation once.
+  assert.ok(store.getState().startTravel('rust_town'));
+  let journey=store.getState();
+  assert.ok(journey.world.war.captures.some(c=>c.cityId==='bottle_cap_canyon'&&c.to==='south'));
+  assert.equal(factionOf(journey.world,'bottle_cap_canyon'),'south');
+  assert.equal(factionOf(deskView(journey.world,journey.player,journey.trip).world,'bottle_cap_canyon'),'north');
+  await store.persist.rehydrate();
+  journey=store.getState();
+  if(journey.trip.encounter){store.getState().pauseEncounter();store.getState().dismissEncounter();}
+  assert.equal(store.getState().completeTravel(),true);
+  const arrived=store.getState();
+  assert.equal(arrived.trip,null);
+  assert.equal(factionOf(deskView(arrived.world,arrived.player,arrived.trip).world,'bottle_cap_canyon'),'south');
+  const pages=notebookPages(arrived.world,arrived.player);
+  assert.ok(pages[0].entries.every(e=>e.report?.kind!=='capture'||e.report.day===arrived.world.tick));
+  const historic=pages.find(p=>p.day===4);
+  assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.kind==='radio'&&i.text==='Report from Day 5: The Southern Alliance has taken Fairview.'));
+});

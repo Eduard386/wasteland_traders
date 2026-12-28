@@ -118,7 +118,7 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     void (async () => {
       try {
         await context.resume();
-        const [bytes, staticBytes, warBytes] = await Promise.all([loadRecording('radio-voice-neural-v2.mp3'), loadRecording('radio-static.mp3'), clips.some(c=>c.war)?loadRecording('radio-war.mp3'):Promise.resolve(null)]);
+        const [bytes, staticBytes, warBytes] = await Promise.all([loadRecording('radio-voice-neural-v2.mp3'), loadRecording('radio-static.mp3'), clips.some(c=>c.war)?loadRecording('radio-war-v2.mp3'):Promise.resolve(null)]);
         if (current.current !== session) return;
         const [audio, staticAudio, warAudio] = await Promise.all([context.decodeAudioData(bytes.slice(0)), context.decodeAudioData(staticBytes.slice(0)), warBytes?context.decodeAudioData(warBytes.slice(0)):Promise.resolve(null)]);
         if (current.current !== session) return;

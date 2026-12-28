@@ -181,6 +181,10 @@
 /* Faction ownership and hostility are ink colors, not map symbols. */
 [data-faction="north"] { --faction-ink: #163d85; }
 [data-faction="south"] { --faction-ink: #245b21; }
+/* Bind the actual town name directly to its CURRENT jurisdiction. The red
+   override is intentionally about the player, not the identity of the owner. */
+.map-city[data-faction="north"] .map-city-label { color: #163d85; }
+.map-city[data-faction="south"] .map-city-label { color: #245b21; }
 .map-city[data-relation="hostile"] .map-city-label { color: #942c24; }
 
 /* Trace each dash in travel direction, then draw the two cross strokes.

@@ -1,4 +1,4 @@
-// AI-recorded English voice bank packed by scripts/pack-radio-bank.py; seconds.
+// AI-recorded road phrases and full capture sentences; offsets in seconds.
 export const RADIO_WAR_BANK: Readonly<Record<string, readonly [number, number]>> = {
   "between Cottonwood and Dunham": [
     0.0,
@@ -64,60 +64,100 @@ export const RADIO_WAR_BANK: Readonly<Record<string, readonly [number, number]>>
     21.01,
     2.85
   ],
-  "The Northern Union has taken": [
+  "The Northern Union has taken Benton.": [
     23.96,
-    1.85
+    3.2
   ],
-  "The Southern Alliance has taken": [
-    25.91,
-    1.83
+  "The Northern Union has taken Mill Creek.": [
+    27.26,
+    3.14
   ],
-  "Benton": [
-    27.84,
-    1.86
+  "The Northern Union has taken Wells.": [
+    30.5,
+    2.99
   ],
-  "Mill Creek": [
-    29.8,
-    1.87
+  "The Northern Union has taken Hawthorne.": [
+    33.59,
+    3.2
   ],
-  "Wells": [
-    31.77,
-    1.79
+  "The Northern Union has taken Cottonwood.": [
+    36.89,
+    3.28
   ],
-  "Hawthorne": [
-    33.66,
-    1.83
+  "The Northern Union has taken Fairview.": [
+    40.27,
+    3.32
   ],
-  "Cottonwood": [
-    35.59,
-    1.92
+  "The Northern Union has taken Alkali.": [
+    43.69,
+    3.18
   ],
-  "Fairview": [
-    37.61,
-    1.75
+  "The Northern Union has taken Cedar Junction.": [
+    46.97,
+    3.3
   ],
-  "Alkali": [
-    39.46,
-    1.87
+  "The Northern Union has taken Dunham.": [
+    50.37,
+    3.22
   ],
-  "Cedar Junction": [
-    41.43,
-    1.8
+  "The Northern Union has taken Marlow.": [
+    53.69,
+    3.28
   ],
-  "Dunham": [
-    43.33,
-    1.76
+  "The Northern Union has taken Brookfield.": [
+    57.07,
+    3.22
   ],
-  "Marlow": [
-    45.19,
-    1.69
+  "The Northern Union has taken Garrison.": [
+    60.39,
+    3.24
   ],
-  "Brookfield": [
-    46.98,
-    1.7
+  "The Southern Alliance has taken Benton.": [
+    63.73,
+    3.14
   ],
-  "Garrison": [
-    48.78,
-    1.97
+  "The Southern Alliance has taken Mill Creek.": [
+    66.97,
+    3.26
+  ],
+  "The Southern Alliance has taken Wells.": [
+    70.33,
+    3.06
+  ],
+  "The Southern Alliance has taken Hawthorne.": [
+    73.49,
+    3.06
+  ],
+  "The Southern Alliance has taken Cottonwood.": [
+    76.65,
+    3.18
+  ],
+  "The Southern Alliance has taken Fairview.": [
+    79.93,
+    3.21
+  ],
+  "The Southern Alliance has taken Alkali.": [
+    83.24,
+    3.15
+  ],
+  "The Southern Alliance has taken Cedar Junction.": [
+    86.49,
+    3.16
+  ],
+  "The Southern Alliance has taken Dunham.": [
+    89.75,
+    3.23
+  ],
+  "The Southern Alliance has taken Marlow.": [
+    93.08,
+    3.14
+  ],
+  "The Southern Alliance has taken Brookfield.": [
+    96.32,
+    3.12
+  ],
+  "The Southern Alliance has taken Garrison.": [
+    99.54,
+    3.14
   ]
 };

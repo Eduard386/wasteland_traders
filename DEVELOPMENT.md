@@ -71,7 +71,7 @@ The game has no server and makes no network requests for simulation data.
   spoken from a composable number bank. Radio playback is independent of
   ambient audio and sound effects. After road names or report wording change,
   record new timed phrase takes and pack with `python3 scripts/pack-radio-bank.py <manifest.json>`
-  (NumPy and FFmpeg); use `--war` for the independent capture phrase bank.
+  (NumPy and FFmpeg). Use `scripts/pack-capture-radio.py` to rebuild the war bank from four six-report speech takes. Each of the 24 faction/settlement combinations has one complete sentence with no separately spliced name or faction; every capture playback begins with its original game day, even on replay. Existing road clips retain their offsets.
   Tests reject uncovered report variants.
 - `scripts/player-strategies.mjs`: headless strategy policies use shared legal
   actions, current market, public topology and recorded notebook observations.

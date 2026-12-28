@@ -179,12 +179,14 @@ test('capture news is global and dated; all capture and road phrases have bundle
   const p=receiveJournalRadio(next,trader('dusty_oasis'));
   const entry=p.journal.find(e=>e.report?.kind==='capture');
   assert.ok(entry);
-  assert.match(entry.detail,/Northern Union has taken Garrison/);
+  assert.equal(entry.detail,'Report from Day 5: The Northern Union has taken Garrison.');
   assert.equal(notebookItems(next,[entry])[0].kind,'radio');
   const bank={...RADIO_VOICE_BANK,...RADIO_WAR_BANK};
   for(const city of w.cities)for(const f of ['Northern Union','Southern Alliance']){
-    assert.ok(radioVoiceParts(`The ${f} has taken ${city.name}.`).every(x=>bank[x]?.[1]>0));
-    assert.ok(radioVoiceParts(`Report from Day 5: The ${f} has taken ${city.name}.`).every(x=>bank[x]?.[1]>0));
+    const sentence=`The ${f} has taken ${city.name}.`;
+    assert.deepEqual(radioVoiceParts(sentence),[sentence]);
+    assert.deepEqual(radioVoiceParts(`Report from Day 5: ${sentence}`),['Report from Day','five',sentence]);
+    assert.ok(bank[sentence]?.[1]>0);
   }
   const late=receiveJournalRadio({...next,tick:next.tick+2},trader('dusty_oasis'));
   assert.ok(notebookPages({...next,tick:next.tick+2},late).find(p=>p.day===capture.day).entries.some(e=>e.report?.kind==='capture'));

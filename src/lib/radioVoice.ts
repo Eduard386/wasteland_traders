@@ -1,5 +1,5 @@
-// Recorded English speech is assembled from short reusable phrases. Keeping
-// the dated report as the source of truth keeps spoken information accurate.
+// Road reports reuse recorded phrases. Capture reports play an entire
+// faction-and-town sentence in one recording; the date is a separate header.
 import { FACTION_NAMES } from './war.ts';
 import { createWorldGraph } from './graph.ts';
 
@@ -48,7 +48,8 @@ export function radioVoiceParts(text: string): string[] {
   const captured = Object.values(FACTION_NAMES).map(name=>`The ${name} has taken`).find(prefix=>body.startsWith(`${prefix} `));
   if(captured){
     const city=body.slice(captured.length+1).replace(/\.$/,'');
-    return [...(date?['Report from Day',...radioDayWords(date)]:[]),captured,city];
+    if (![...names.values()].includes(city)) return [];
+    return [...(date?['Report from Day',...radioDayWords(date)]:[]),`${captured} ${city}.`];
   }
   const split = body.indexOf(' between ');
   if (split < 0) return [];
