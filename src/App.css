@@ -34,7 +34,8 @@ body {
    beside it. The left area of the sheet is intentionally free of roads. */
 .game-desk {
   display: grid;
-  grid-template-columns: minmax(0, 64fr) minmax(340px, 36fr);
+  --table-columns: minmax(0, 64fr) minmax(340px, 36fr);
+  grid-template-columns: var(--table-columns);
   width: 100%; height: 100dvh; overflow: hidden;
   position: relative; isolation: isolate;
   background: #3f3933;

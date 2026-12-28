@@ -11,9 +11,9 @@ test('the handshake is preloaded, decorative, and mounts only on confirmation', 
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
   try {
     const { default: Handshake, HANDSHAKE_MS } = await vite.ssrLoadModule('/src/components/TradeHandshake.tsx');
-    assert.equal(HANDSHAKE_MS, 1480);
+    assert.equal(HANDSHAKE_MS, 3000);
     const idle = renderToStaticMarkup(createElement(Handshake, { active: false }));
-    assert.match(idle, /rel="preload"[^>]*handshake-strip\.webp/);
+    assert.match(idle, /rel="preload"[^>]*handshake-full\.webp/);
     assert.doesNotMatch(idle, /class="trade-handshake"/);
     const active = renderToStaticMarkup(createElement(Handshake, { active: true }));
     assert.match(active, /class="trade-handshake" aria-hidden="true"/);
@@ -26,20 +26,31 @@ test('the handshake is preloaded, decorative, and mounts only on confirmation', 
   }
 });
 
-test('the bundled strip has 16 square alpha-enabled photographs, with no runtime video', async () => {
-  const strip = await read('public/assets/barter/handshake-strip.webp');
+test('the high-resolution pose sheet and three-second sequence reach the actual screen edges', async () => {
+  const strip = await read('public/assets/barter/handshake-full.webp');
   assert.equal(strip.toString('ascii', 0, 4), 'RIFF');
   assert.equal(strip.toString('ascii', 8, 12), 'WEBP');
   assert.equal(strip.toString('ascii', 12, 16), 'VP8X');
   assert.ok(strip[20] & 0x10, 'WebP carries alpha');
-  assert.equal(strip.readUIntLE(24, 3) + 1, 312 * 16);
-  assert.equal(strip.readUIntLE(27, 3) + 1, 312);
-  assert.ok(strip.length < 250_000, 'short effect stays light enough to preload');
+  assert.equal(strip.readUIntLE(24, 3) + 1, 384 * 3);
+  assert.equal(strip.readUIntLE(27, 3) + 1, 1024);
+  assert.ok(strip.length < 600_000, 'short effect stays light enough to preload');
   const css = (await read('src/components/TradeHandshake.css')).toString();
   assert.match(css, /pointer-events: none/);
-  assert.match(css, /background-size: 1600% 100%/);
-  assert.match(css, /handshake-film 1120ms steps\(16, jump-none\) 180ms/);
-  assert.match(css, /handshake-withdraw 180ms[^;]+1300ms/);
+  assert.match(css, /position: fixed; inset: 0; z-index: 18/);
+  assert.match(css, /37\.5dvh/);
+  assert.match(css, /background-size: 300% 100%/);
+  assert.match(css, /handshake-reach 900ms/);
+  assert.match(css, /handshake-poses 1300ms step-end 900ms/);
+  assert.match(css, /handshake-pump 1300ms ease-in-out 900ms/);
+  assert.match(css, /handshake-withdraw 800ms[^;]+2200ms/);
+  assert.match(css, /--hand-offset: -64%/);
+  assert.match(css, /--hand-offset: 64%/);
+  assert.doesNotMatch(css, /mask-image/);
+  const component = (await read('src/components/TradeHandshake.tsx')).toString();
+  assert.match(component, /document\.querySelector\('\.game-desk'\)/);
+  assert.match(component, /createPortal\(animation, desk\)/);
+  assert.ok((await read('public/assets/barter/trade-deal.mp3')).length > 30_000);
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
 

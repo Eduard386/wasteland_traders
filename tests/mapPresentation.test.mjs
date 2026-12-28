@@ -183,7 +183,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     // disabled-state remain intact, and the composite audio is preloaded.
     assert.match(html,/<button class="btn trade-btn" type="button" aria-label="Barter" disabled=""><svg class="handshake-icon"/);
     assert.doesNotMatch(html,/>Barter<\/button>/);
-    assert.match(html,/<audio src="[^"]*barter\/trade-deal\.mp3" preload="auto"/);
+    assert.match(html,/<audio src="[^"]*barter\/trade-deal\.mp3\?v=2" preload="auto"/);
     assert.match(html,/<audio src="[^"]*barter\/item-select\.mp3" preload="auto"/);
     snapshot.escortOpen=true;
     const escort=renderToStaticMarkup(createElement(App));
