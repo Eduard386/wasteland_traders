@@ -19,13 +19,21 @@ A resident may show real loyalty, fear or gratitude after a demonstrated deed;
 avoid automatic friendliness and smiling sales pitches. Dialogue can be
 emotional without being theatrical or cute.
 
-**Mystery through material consequences:** the old infrastructure works to
-a point, but neither side knows everything about it. A family may live off a
-monolith's water, a mechanic may refuse to cut stamped metal, and an old
-observatory may be a fuel plant. Explain what happens and what people believe,
-not the final origin of every phenomenon. Strange details should affect
-work, survival, law, trade, health, logistics or local memory. Avoid a generic
-fantasy encyclopedia and arbitrary magical punishment.
+**Cultural center:** settled descendants of desert nomads and still-traveling
+clans. Their practices of kinship, hospitality, water allocation, testimony,
+mourning and apprenticeship predate the present war and cross faction lines.
+A droid is an ordinary tool in a family's workshop; a pilot can heed an
+elder's knowledge of winds without treating the spacecraft as sacred.
+Technology is normal, not a spectacle. Show customs through small decisions,
+gestures, speech, worn materials and consequences, not through an obligatory
+ancient monument or improbable industrial location in every settlement.
+
+**Mystery in the margins:** one unexplained object or event is enough.
+People disagree about the old stone at Wells, but the water station is a
+working place with pumps and cisterns. Keep the already simulated Hollow
+Tide; do not invent a separate major anomaly in each town. The world is
+severe and coherent first, strange second. These are original people and
+customs, not a reproduction of another fictional culture.
 
 Preserve the tactile desk, handwriting, radio, finite real supply chains,
 contract decisions and the goal of surviving a war whose costs the player
@@ -37,10 +45,9 @@ can actually influence. Neither faction is the designated hero or villain.
   rails, awnings, droid repair shops and spare-parts bazaar. Imported fuel
   keeps the machinery running. Focus on industrial life, sound of machinery
   and the coexistence of sophisticated technology and ordinary faith/custom.
-* **Wells** (existing ID `iron_wells`): an ancient water-bearing monolith,
-  copper collectors, communal baths and giant mushroom shade. The
-  inhabitants need ammunition to defend the installations. Nobody knows
-  whether the stone is geological or a machine. Focus on water, tradition,
+* **Wells** (existing ID `iron_wells`): a working water station, copper collectors,
+  communal cisterns, shade and an old stone beside the oldest collector. The
+  inhabitants need ammunition to defend the installations. Some keepers attribute the water to the stone; others disagree. Focus on water, tradition,
   whispers, and the physical economy of an inexplicable resource.
 * These towns already share a road. Keep the atlas topology, stock units,
   prices, ownership, trade, deliveries, and travel model. Both have new
@@ -100,8 +107,8 @@ listening review remains pending.
 
 | Settlement | Character | Existing real economic specialty | Local conflict |
 |---|---|---|---|
-| Cottonwood | Cultivated giant-fungus canopy terraces, moisture farms, mist carts, crop market | Food/water exports, imported parts | Broken irrigation threatens both harvests and drinking water; demand for repair goods competes with exports. |
-| Hawthorne | Solar fuel distilleries, copper stills, ceramic heat towers, workers' yards | Fuel exports, imported medicine | A fuel shortage cuts transport; a sick workforce cuts production. |
+| Cottonwood | Moisture farms, cultivated fungus terraces, a guest water custom | Food/water exports, imported parts | Broken irrigation threatens both harvests and drinking water; demand for repair goods competes with exports. |
+| Hawthorne | Solar fuel stills, workers' yards and shared tank disputes | Fuel exports, imported medicine | A fuel shortage cuts transport; a sick workforce cuts production. |
 
 New local observation, resident roles, environmental reference, and distinctive
 ambient bed for each. Existing production, droughts, industry breakdowns,
@@ -112,35 +119,26 @@ livestock and truck sounds are excluded in the four rethemed settlements.
 
 | Settlement | Setting and custom | Keep its current industry |
 |---|---|---|
-| Mill Creek | Subterranean casting galleries, brass measuring rings, shift canteen and guild apprenticeship | Spare parts/ammo; food imports |
-| Fairview | Cliff-grown medicinal crops, warm mineral grotto clinic, dried pharmacy ingredients | Food/medicine; fuel imports |
-| Alkali | Salt mirror fields, steam collectors, cartridge foundries in shade | Fuel/ammo; water imports |
-| Cedar Junction | Cliffside freight junction, field surgeons, stone waystones recording safe passage | Ammo/medicine; food imports |
-| Dunham | Wind-powered distillery at a ruined observatory, fuel seals stamped with old star charts | Fuel; medicine imports |
-| Marlow | Ceramic firing chambers, old cisterns with unknown depth and delayed echoes | Ammo; water imports |
-| Brookfield | Terraced farms supplied by an ancient subterranean river, shared water-wheel distribution | Food/water; fuel imports |
-| Garrison | Repair yards under a fortress carved into an extinct volcanic vent, prosthetic device clinic | Spare parts/medicine; food imports |
+| Mill Creek | Foundry, droid repair benches, apprentices hand tools handle first | Spare parts/ammo; food imports |
+| Fairview | Terraced farms, clinic; kin repay a stranger's emergency care | Food/medicine; fuel imports |
+| Alkali | Fuel works, cartridge shops, return cords on cargo straps | Fuel/ammo; water imports |
+| Cedar Junction | Freight yard, armory, field clinic; two witnesses for freight agreements | Ammo/medicine; food imports |
+| Dunham | Fuel depot and landing yard; family cargo marks and local wind guides | Fuel; medicine imports |
+| Marlow | Cartridge works, public cistern, an empty seat for the missing | Ammo; water imports |
+| Brookfield | Irrigated terraces, communal pumps and the guest's first cup | Food/water; fuel imports |
+| Garrison | Droid repair yards, prosthetic clinic, cargo held for missing drivers' kin | Spare parts/medicine; food imports |
 
-All twelve are now distinct in the running notebook and resident roles.
-The first-hand observations are permanent local knowledge, not fabricated
-current events. Only one new setting observation per town/day; a dispatch
-warning can take priority over permanent scenery. Even after capture, the
-built environment and practices stay local. New custom sound beds for casting
-galleries, mineral grottos, salt mirrors and the buried river were submitted
-and completed by the audio generator, but the file transfer was unavailable.
-They are **not shipped**. Existing generated/bundled industrial, wind and
-oasis beds are shared with the new locations for now. Existing voices are
-not re-recorded yet; routine friendly return comments now require goodwill,
-verified civic aid or actual occupation/recapture. No Earth livestock or
-conventional jeep/truck sounds in the twelve reinterpreted towns. Ambient
-silence is also a cue; the affected heavy installations are quieter during
-the active Tide.
-
-The atlas uses SEREV BASIN / FREIGHT ROUTE SURVEY printing, dry exposed
-strata instead of green woodland fills, seasonal tributaries and numbered
-infrastructure relays instead of invented extra settlements. Printed town
-footprints, graph routes and hit geometry are unchanged. The two plates are
-rebaked with the original art substrate and the updated survey manifest.
+All twelve have revised local notes, resident roles, and physical workplaces.
+Eight additional tabletop photographs replace the remaining visually generic
+surfaces; the Benton/Wells surfaces and Mill Creek/Marlow steel plates remain.
+Loaded surfaces crossfade without exposing the fallback table. Twelve distinct
+in-game environmental mixes now use the existing recorded/generated beds,
+crossfade by location and duck behind speech or pencil writing. No conventional
+Earth livestock or truck calls in these locations; civilian incidental sounds
+have longer quiet gaps. Fresh AI field recordings and re-recorded dialogue
+remain outstanding: generation succeeded but audio file transfer failed.
+Do not treat a mix of existing tracks as a new location recording. Retain the
+existing contextual voices until complete replacement recordings are available.
 
 ### Initial matched-seed production-only measurement (historical)
 
@@ -198,7 +196,7 @@ navigation; no arbitrary punishment.
 
 ## P2 — Expand presentation after validation
 
-* Upgrade the remaining eight towns' sound assets and neutral/return
+* Record distinct location-specific sound assets and neutral/return
   dialogue to fit the severe direction. Keep original recorded actors where
   possible; redo cheerful old market phrases in restrained, urgent delivery.
   Commission local scenes only when they will serve actual arrival/travel/

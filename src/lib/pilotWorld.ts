@@ -7,7 +7,7 @@ import { sameFaction } from './war.ts';
 export const WORLD_NAME='The Serev Basin';
 export const PILOT_SETTLEMENTS={
   rust_town:{
-    landmark:'Sandstone spaceport and worn droid workshops; fuel keeps the ancient loading rails moving',
+    landmark:'Sandstone spaceport and worn droid workshops; fuel keeps the loading machinery running',
     good:'scrap' as GoodId,
     sound:'port' as const,
     circuit:'port' as const,
@@ -17,11 +17,11 @@ export const PILOT_SETTLEMENTS={
     recovery:'The hoists can load freight again. Parts reserves and dispatch orders will take time to recover.',
   },
   iron_wells:{
-    landmark:'Water-bearing monolith and copper condensers beneath fungal shade; guards need ammunition',
+    landmark:'Water station and communal cisterns beneath fungal shade; guards need ammunition',
     good:'water' as GoodId,
     sound:'monolith' as const,
     circuit:'well' as const,
-    intro:'The monolith feeds cisterns through copper condensers. Keepers forbid cutting the stone; the collectors are maintained, but no one understands the source.',
+    intro:'Copper condensers feed the communal cisterns. A stone stands beside the oldest collector; some keepers say the water comes from it. They forbid cutting it. No one agrees why.',
     warning:'The stone is humming low. Keepers expect the Hollow Tide tomorrow. Water production and bulk tanker loading will suffer for two days.',
     active:'The monolith still yields water, but the bulk pumps have stalled. New water convoys cannot load; drinking cisterns and trade remain open.',
     recovery:'The collectors and tanker pumps are working again. The drinking cisterns need time to refill.',

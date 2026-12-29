@@ -17,7 +17,7 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "metal_hill",
     "id": "owen",
     "name": "Owen",
-    "role": "casting gallery machinist"
+    "role": "foundry machinist"
   },
   {
     "city": "metal_hill",
@@ -65,19 +65,19 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "bottle_cap_canyon",
     "id": "nora",
     "name": "Nora",
-    "role": "grotto physician"
+    "role": "clinic physician"
   },
   {
     "city": "bottle_cap_canyon",
     "id": "sam",
     "name": "Sam",
-    "role": "cliff terrace grower"
+    "role": "terrace grower"
   },
   {
     "city": "salt_flats",
     "id": "jo",
     "name": "Jo",
-    "role": "salt-mirror fuel broker"
+    "role": "fuel broker"
   },
   {
     "city": "salt_flats",
@@ -95,13 +95,13 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "cinder_crossing",
     "id": "dean",
     "name": "Dean",
-    "role": "cliff armorer"
+    "role": "armorer"
   },
   {
     "city": "dunham",
     "id": "ed",
     "name": "Ed",
-    "role": "observatory still operator"
+    "role": "fuel still operator"
   },
   {
     "city": "dunham",
@@ -137,7 +137,7 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "garrison",
     "id": "frank",
     "name": "Frank",
-    "role": "vent repair mechanic"
+    "role": "droid repair mechanic"
   },
   {
     "city": "garrison",

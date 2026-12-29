@@ -2,53 +2,53 @@
 // permanent, first-hand local observations, never undisclosed market reports.
 export const EXPANDED_SETTLEMENTS={
   dusty_oasis:{
-    landmark:'Fungus terraces over sealed moisture farms; worn irrigation pumps require spare parts',
-    observation:'The canopy is cultivated, not wild. Workers cut dead fungal tissue away from the condensers; a failed pump can ruin both the crop and the drinking supply.',
+    landmark:"Moisture farms and cultivated fungus terraces; irrigation pumps need spare parts",
+    observation:"At the end of a shift, the grower sets aside a cup of water for a passing traveler. The custom survives even among families settled here for generations. Failed pumps threaten both crops and drinking water.",
     track:'fungus-farm', droughtSensitive:true, mechanical:true,
   },
   ash_depot:{
-    landmark:'Solar distilleries and scorched ceramic heat towers; medicine comes from outside',
-    observation:'The stills stand behind screens of burnt ceramic. Workers take their shifts under the sun; the distillery has no supply of its own medicines.',
+    landmark:"Solar fuel stills and worker yards; medicine is brought in",
+    observation:"The distillery crews work in the open and send their wages home to their kin. At dusk the elders settle disputes over the shared tanks. Sick workers depend on medicine from outside.",
     track:'solar-distillery', droughtSensitive:false, mechanical:true,
   },
   metal_hill:{
-    landmark:'Subterranean casting galleries with bronze measuring rings; food is brought down from the surface',
-    observation:'The castings are measured against rings cut into the old rock. Apprentices are not allowed to speak near the gauges; nobody agrees on what the marks originally meant. The galleries cannot feed their own shifts.',
+    landmark:"Foundry and droid parts workshops; food comes from outside",
+    observation:"Apprentices hand tools to their masters handle first, an old custom of the traveling clans. A repair droid works beside the casting bench. The foundry cannot feed its own shifts.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },
   bottle_cap_canyon:{
-    landmark:'Cliff pharmaculture and a mineral grotto clinic; pumps and sterile equipment depend on fuel',
-    observation:'In the grotto, medicine is stored in stone recesses above the damp. The old filtration machinery is never switched off by choice. Cultivated terraces and the clinic both need fuel.',
+    landmark:"Terraced farms and a small clinic; both depend on fuel",
+    observation:"A family will bring a stranger to the clinic before asking his name, but afterwards his kin are expected to repay the care. The irrigation pumps and the clinic both need fuel.",
     track:'oasis', droughtSensitive:true, mechanical:true,
   },
   salt_flats:{
-    landmark:'Salt mirror arrays and shaded cartridge works; drinking water must be hauled in',
-    observation:'The mirrors are turned by a worn, uneven mechanism from an earlier age. The salt consumes every unprotected fitting. The cartridge workers bring their drinking water from elsewhere.',
+    landmark:"Fuel works and shaded cartridge shops; drinking water is hauled in",
+    observation:"Salt dust gets into every unprotected fitting. Before a caravan departs, its driver ties a plain cord to the cargo strap for the return journey. The workers' drinking water comes from elsewhere.",
     track:'wind', droughtSensitive:false, mechanical:true,
   },
   cinder_crossing:{
-    landmark:'Cliffside freight junction, armory and field surgery; food arrives by convoy',
-    observation:'Waystones record the passage of freight; some are older than the roads. The armory and surgery share the cliff lifts. Supplies for the patients and for the shifts come over the same exposed routes.',
+    landmark:"Freight yard, cartridge workshops and a field clinic; food arrives by convoy",
+    observation:"Freight agreements are made before two witnesses, even when the cargo is logged by a droid. Families of missing drivers wait at the yard. Both the workshops and the clinic rely on imported food.",
     track:'oasis', droughtSensitive:false, mechanical:true,
   },
   dunham:{
-    landmark:'Wind-driven fuel works built into a defunct observatory; medicine is imported',
-    observation:'The observatory no longer follows the sky. Its old bearings support the wind-driven stills, and obsolete star charts are cut into the stamped fuel seals. The workers rely on medicine brought from outside.',
+    landmark:"Fuel depot and landing yard; medicine is imported",
+    observation:"Cargo seals carry the mark of the driver's family as well as the depot number. A pilot still asks local guides about the winds before departing. The workers rely on medicine from outside.",
     track:'wind', droughtSensitive:false, mechanical:true,
   },
   marlow:{
-    landmark:'Ceramic firing chambers beneath old cisterns; cartridge production uses imported water',
-    observation:'The firing chambers lie below cisterns whose depth no one can establish. The older vents return a delayed echo after the furnaces fall quiet. The cartridge works cannot run without water from other towns.',
+    landmark:"Cartridge works and a public cistern; production needs imported water",
+    observation:"In the shift shelter a seat is left empty for those who did not return. No one explains the custom to outsiders. The cartridge workers cannot run without water from other towns.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },
   brookfield:{
-    landmark:'Terraces fed by a buried river and mechanical sluices; fuel runs the distribution pumps',
-    observation:'The water comes up from a buried river no one has traced to its source. The sluice keeper records each household allotment on a cut stone ledger. The distribution pumps need fuel.',
+    landmark:"Irrigated terraces and communal water pumps; fuel runs the pumps",
+    observation:"The water keeper knows each family's share without consulting the terminal. A guest is given the first cup before anyone discusses a price. The distribution pumps depend on fuel.",
     track:'oasis', droughtSensitive:true, mechanical:true,
   },
   garrison:{
-    landmark:'Repair galleries inside an extinct volcanic vent, beside a prosthetic clinic; food is imported',
-    observation:'The repair yards use the cold volcanic shaft as a freight lift. The clinic reclaims old prosthetic fittings for its patients. The shafts and surgery depend on food brought in across the basin.',
+    landmark:"Droid repair yards and a prosthetic clinic; food is imported",
+    observation:"When a driver fails to return, the yard keeps his cargo aside for his kin. Technicians reuse worn prosthetic fittings when they can. Both the workshops and the clinic depend on food brought across the basin.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },
 } as const;

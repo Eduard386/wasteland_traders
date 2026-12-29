@@ -8,6 +8,7 @@ import { PILOT_DIALOGUE_BANK } from '../lib/pilotDialogueBank';
 import { pilotSettlement } from '../lib/pilotWorld';
 import { RESIDENT_AUDIO_BANK } from '../lib/residentAudioBank';
 import { chooseFactionDialogue, type FactionSoundContext, type Dialogue } from '../lib/factionSound';
+import type { AmbientLayer, EnvironmentTrack } from '../lib/ambience';
 import { getAssetPath } from '../utils/assets';
 
 const requests=new Map<string,Promise<ArrayBuffer>>();
@@ -26,13 +27,17 @@ const files=['home-contacts','settlement-soundscape','faction-north-m','faction-
 // One audio bus for local conversations/effects and a quieter independent
 // faction bed. Never overlap two intelligible conversations; foreground
 // notebook/radio/effect voices immediately take priority.
-export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number,dialoguePaused=false) {
+export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number,dialoguePaused=false,environment:readonly AmbientLayer[]=[]) {
   const context=useRef<AudioContext|null>(null);
   const prepareRef=useRef<()=>void>(()=>{});
   const banks=useRef(new Map<string,AudioBuffer>());
   const bus=useRef<GainNode|null>(null);
   const speechBus=useRef<GainNode|null>(null);
   const bedBus=useRef<GainNode|null>(null);
+  const environmentRef=useRef(environment);
+  const environmentBus=useRef<GainNode|null>(null);
+  const environmentSources=useRef(new Map<EnvironmentTrack,{source:AudioBufferSourceNode;gain:GainNode;target:number}>());
+  const retiring=useRef(new Set<AudioBufferSourceNode>());
   const sources=useRef(new Set<AudioBufferSourceNode>());
   const dialogueSources=useRef(new Set<AudioBufferSourceNode>());
   const dialogueEpoch=useRef(0);
@@ -67,6 +72,44 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     if(ctx){gain.gain.setTargetAtTime(0,ctx.currentTime,.12);try{source.stop(ctx.currentTime+.48);}catch{/* ended */}}
     else try{source.stop();}catch{/* ended */}
   },[]);
+  const stopEnvironment=useCallback(()=>{
+    for(const {source} of environmentSources.current.values()){try{source.stop();}catch{/* ended */}}
+    for(const source of retiring.current){try{source.stop();}catch{/* ended */}}
+    environmentSources.current.clear();retiring.current.clear();
+  },[]);
+  const syncEnvironment=useCallback(()=>{
+    const ctx=context.current,destination=environmentBus.current;
+    if(!ctx||!destination||!enabled||document.hidden){stopEnvironment();return;}
+    if(ctx.state!=='running')return;
+    const desired=new Map(environmentRef.current.map(layer=>[layer.track,layer.gain]));
+    // Keep the previous soundscape until at least one incoming source is ready.
+    if(desired.size&&!Array.from(desired.keys()).some(track=>banks.current.has(track)))return;
+    for(const [track,entry] of environmentSources.current){
+      if(desired.has(track))continue;
+      entry.gain.gain.setTargetAtTime(0,ctx.currentTime,.24);
+      retiring.current.add(entry.source);
+      try{entry.source.stop(ctx.currentTime+1.2);}catch{/* ended */}
+      environmentSources.current.delete(track);
+    }
+    for(const [track,target] of desired){
+      const existing=environmentSources.current.get(track);
+      if(existing){
+        if(existing.target!==target){existing.target=target;existing.gain.gain.setTargetAtTime(target,ctx.currentTime,.28);}
+        continue;
+      }
+      const buffer=banks.current.get(track);if(!buffer)continue;
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;source.loop=true;gain.gain.value=0;
+      source.connect(gain).connect(destination);
+      source.onended=()=>{retiring.current.delete(source);source.disconnect();gain.disconnect();};
+      source.start(0,Math.random()*buffer.duration);
+      gain.gain.setTargetAtTime(target,ctx.currentTime,.28);
+      environmentSources.current.set(track,{source,gain,target});
+    }
+  },[enabled,stopEnvironment]);
+  // Scene identity depends on track and gain, not unrelated journal updates.
+  const environmentKey=environment.map(layer=>`${layer.track}:${layer.gain}`).join('|');
+  useEffect(()=>{environmentRef.current=environment;prepareRef.current();syncEnvironment();},[environmentKey,syncEnvironment]); // eslint-disable-line react-hooks/exhaustive-deps
   const syncBed=useCallback(()=>{
     const ctx=context.current,destination=bedBus.current,owner=latest.current?.faction;
     if(!ctx||!destination||!enabled||!activeRef.current||document.hidden||!owner){stopBed();return;}
@@ -78,7 +121,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     source.buffer=buffer;source.loop=true;gain.gain.value=0;
     source.connect(gain).connect(destination);
     source.onended=()=>{source.disconnect();gain.disconnect();};
-    source.start();gain.gain.setTargetAtTime(latest.current?.strained ? .18 : .29,ctx.currentTime,.7);
+    source.start();gain.gain.setTargetAtTime(latest.current?.strained ? .10 : .17,ctx.currentTime,.7);
     bed.current={source,gain,file};
   },[enabled,stopBed]);
   const duck=useCallback(()=>{
@@ -86,6 +129,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     const busy=speaking.current||performance.now()<quietUntil.current;
     bus.current?.gain.setTargetAtTime(busy ? .30 : writing.current ? .60 : 1,ctx.currentTime,.10);
     speechBus.current?.gain.setTargetAtTime(busy || pauseConversations.current ? 0 : writing.current ? .38 : 1,ctx.currentTime,.04);
+    environmentBus.current?.gain.setTargetAtTime(busy ? .45 : writing.current ? .70 : 1,ctx.currentTime,.15);
     bedBus.current?.gain.setTargetAtTime(busy ? .28 : writing.current ? .55 : 1,ctx.currentTime,.15);
   },[]);
   useEffect(()=>{
@@ -117,37 +161,37 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         if(!context.current){
           try{context.current=new AudioContext({sampleRate:24000});}
           catch{context.current=new AudioContext();}
-          bus.current=context.current.createGain();speechBus.current=context.current.createGain();bedBus.current=context.current.createGain();
-          bus.current.connect(context.current.destination);speechBus.current.connect(context.current.destination);bedBus.current.connect(context.current.destination);duck();
+          bus.current=context.current.createGain();speechBus.current=context.current.createGain();bedBus.current=context.current.createGain();environmentBus.current=context.current.createGain();
+          bus.current.connect(context.current.destination);speechBus.current.connect(context.current.destination);bedBus.current.connect(context.current.destination);environmentBus.current.connect(context.current.destination);duck();
         }
         const ctx=context.current;
         const pilot=latest.current&&pilotSettlement(latest.current.cityId);
         const pilotFile=pilot?.circuit==='port'?'pilot-port-a':pilot?.circuit==='well'?'pilot-well-b':null;
-        for(const file of [...files,...(latest.current?[`resident-${latest.current.cityId}`]:[]),...(pilotFile?[pilotFile]:[])])if(!banks.current.has(file)&&!pending.has(file)){
+        for(const file of [...environmentRef.current.map(layer=>layer.track),...files,...(latest.current?[`resident-${latest.current.cityId}`]:[]),...(pilotFile?[pilotFile]:[])])if(!banks.current.has(file)&&!pending.has(file)){
           pending.add(file);
           void loadBank(file).then(bytes=>ctx.decodeAudioData(bytes.slice(0))).then(decoded=>{
-            if(!disposed){banks.current.set(file,decoded);syncBed();}
+            if(!disposed){banks.current.set(file,decoded);syncBed();syncEnvironment();}
           }).catch(()=>{}).finally(()=>pending.delete(file));
         }
-        void ctx.resume().then(syncBed).catch(()=>{});
+        void ctx.resume().then(()=>{syncBed();syncEnvironment();}).catch(()=>{});
       }catch{/* optional ambience never blocks game actions */}
     };
-    const visibility=()=>{if(document.hidden){stop();stopBed();}else prepare();};
+    const visibility=()=>{if(document.hidden){stop();stopBed();stopEnvironment();}else prepare();};
     prepareRef.current=prepare;prepare();
     document.addEventListener('click',prepare,true);
     document.addEventListener('keydown',prepare,true);
     document.addEventListener('visibilitychange',visibility);
     const buffers=banks.current;
     return ()=>{
-      disposed=true;prepareRef.current=()=>{};clearTimeout(quietTimer.current);stop();stopBed();document.removeEventListener('click',prepare,true);
+      disposed=true;prepareRef.current=()=>{};clearTimeout(quietTimer.current);stop();stopBed();stopEnvironment();document.removeEventListener('click',prepare,true);
       document.removeEventListener('keydown',prepare,true);document.removeEventListener('visibilitychange',visibility);
       void context.current?.close().catch(()=>{});
-      context.current=null;buffers.clear();bus.current=null;speechBus.current=null;bedBus.current=null;
+      context.current=null;buffers.clear();bus.current=null;speechBus.current=null;bedBus.current=null;environmentBus.current=null;
     };
-  },[enabled,stop,stopBed,syncBed,duck]);
+  },[enabled,stop,stopBed,syncBed,duck,stopEnvironment,syncEnvironment]);
   useEffect(()=>{if(active)prepareRef.current();},[cityId,active]);
   const faction=factionContext?.faction, day=factionContext?.day, standing=factionContext?.standing, strained=factionContext?.strained;
-  useEffect(()=>{syncBed();if(bed.current&&context.current)bed.current.gain.gain.setTargetAtTime(strained ? .18 : .29,context.current.currentTime,.5);},[active,faction,strained,syncBed]);
+  useEffect(()=>{syncBed();if(bed.current&&context.current)bed.current.gain.gain.setTargetAtTime(strained ? .10 : .17,context.current.currentTime,.5);},[active,faction,strained,syncBed]);
 
   const slice=useCallback((file:string,offset:number,duration:number,volume:number,pan:number,moving:boolean,delay:number,isDialogue:boolean)=>{
     const ctx=context.current,buffer=banks.current.get(file),output=isDialogue?speechBus.current:bus.current;
@@ -223,6 +267,9 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           }
         }
         if(conversationNext&&local&&busy&&!pauseConversations.current){schedule(1200+Math.random()*600);return;}
+        // A normal town need not cough or cry every few seconds. Leave room
+        // for the wind, machinery and merchant voices; frontier cues stay frequent.
+        if(!front&&Math.random()<.70){first=false;conversationNext=!!local;schedule(settlementDelay(false,false,Math.random())+6000);return;}
         const scene=settlementScene(front,first,Math.random,previous,cityId);
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;
