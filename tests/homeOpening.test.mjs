@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {statSync} from 'node:fs';
-import {newGame,rest,journey} from '../src/lib/playerRules.ts';
+import {newGame,rest,journey,barter} from '../src/lib/playerRules.ts';
 import {availableContracts,acceptContract,deliverContract,settleContracts} from '../src/lib/contracts.ts';
-import {GOOD_IDS,quoteItem} from '../src/lib/markets.ts';
+import {GOOD_IDS,quoteItem,WAREHOUSE_CAPACITY} from '../src/lib/markets.ts';
 import {openingMarketEstimate} from '../src/lib/opening.ts';
 import {activeEpidemic} from '../src/lib/epidemic.ts';
 import {getRoad} from '../src/lib/graph.ts';
@@ -18,6 +18,10 @@ test('the first choice is legible and material in every hometown; medicine impro
   for(let seed=0;seed<128;seed++){
     const {world,player}=newGame(seed),home=player.homeCityId,o=world.opening;
     assert.equal(home,player.cityId);
+    assert.equal(player.inv.medicine,5);
+    const otherCargo=Object.keys(player.inv).filter(g=>!['medicine','food','water'].includes(g));
+    assert.equal(otherCargo.length,1);
+    assert.ok(player.inv[otherCargo[0]]>=4&&player.inv[otherCargo[0]]<=6);
     assert.equal(o.clinic,home);
     assert.notEqual(o.market,home);
     const route=getRoad(home,o.market,world.roads);
@@ -35,7 +39,7 @@ test('the first choice is legible and material in every hometown; medicine impro
     const accepted=acceptContract(world,player,offer.id);
     assert.deepEqual(notebookItems(accepted.world,notebookPages(accepted.world,accepted.player)[0].entries,home).map(i=>i.key),before);
     const done=deliverContract(accepted.world,accepted.player,offer.id);
-    assert.equal(done.player.inv.medicine??0,(player.inv.medicine??0)-4);
+    assert.equal(done.player.inv.medicine,1);
     assert.equal(done.world.cityStates[home].stock.medicine,4);
     assert.deepEqual(done.player.reputation,player.reputation);
     assert.equal(done.player.legacy.delivered.north+done.player.legacy.delivered.south,0);
@@ -83,4 +87,25 @@ test('new home voices come from two complete-utterance reels and an immediate re
   }
   assert.ok(statSync(new URL('../public/assets/ambience/home-contacts.mp3',import.meta.url)).size>100_000);
   assert.ok(statSync(new URL('../public/assets/contracts/home-relief-delivered.mp3',import.meta.url)).size>10_000);
+});
+
+test('selling four hometown medicine packs and buying one back leaves only two, never enough for another five-pack delivery',()=>{
+  const towns=new Set();
+  for(let seed=0;seed<128;seed++){
+    const {world,player}=newGame(seed);
+    towns.add(player.cityId);
+    const local=world.cityStates[player.cityId];
+    const good=GOOD_IDS.find(g=>g!=='medicine'&&local.stock[g]>=1&&quoteItem(local,'medicine',4,'sell')>=quoteItem(local,g,1,'buy'));
+    assert.ok(good);
+    const trade=barter(world,player,{medicine:4},{[good]:1});
+    assert.ok(trade);
+    assert.equal(trade.player.inv.medicine,1);
+    const market=trade.world.cityStates[player.cityId];
+    const tender=GOOD_IDS.find(g=>g!=='medicine'&&(trade.player.inv[g]??0)>0&&quoteItem(market,g,trade.player.inv[g],'sell')>=quoteItem(market,'medicine',1,'buy')&&market.stock[g]+trade.player.inv[g]<=WAREHOUSE_CAPACITY);
+    assert.ok(tender);
+    const buyback=barter(trade.world,trade.player,{[tender]:trade.player.inv[tender]},{medicine:1});
+    assert.ok(buyback);
+    assert.equal(buyback.player.inv.medicine,2);
+  }
+  assert.equal(towns.size,12);
 });

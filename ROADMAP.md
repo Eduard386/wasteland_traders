@@ -123,7 +123,10 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
    in one of twelve random hometowns, marked permanently in pencil on the atlas.
    Mae (clinic helper) and Len (old neighbor) address the player directly with
    distinct voices. A real home outbreak and low local reserves compete with
-   an attractive neighboring export market. The optional four-pack medicine
+   an attractive neighboring export market. The starting cargo contains exactly
+   five medicine packs and one randomized non-medicine cargo batch: either
+   the four-pack clinic request or a five-pack delivery elsewhere is affordable,
+   but completing both requires additional trade. The optional four-pack medicine
    request, funded payment and market rumor are already written; the player
    may help by contract or ordinary barter, trade elsewhere, or keep the
    cargo. No mandatory mission or political reward/penalty for civilian aid.

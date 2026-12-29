@@ -24,9 +24,13 @@ export function newGame(seed: number, opening = true): { world: World; player: P
   const rng = createRNG(seed, 0, 'inventory');
   const inv: Inventory = { water: 3, food: 3 };
   for (let i = 0; i < 2; i++) {
-    const randomGood = rng.choice(['fuel', 'ammo', 'scrap', 'medicine'] as const);
-    const good = opening&&i===0?'medicine':randomGood;
-    inv[good] = (inv[good] ?? 0) + rng.int(4, 7);
+    // Five packs can cover either the hometown clinic's four-pack request
+    // or a five-pack delivery elsewhere, but not both. The second cargo
+    // draw must not silently give the player another batch of medicine.
+    const good = opening && i===0 ? 'medicine' :
+      rng.choice(opening ? ['fuel', 'ammo', 'scrap'] as const : ['fuel', 'ammo', 'scrap', 'medicine'] as const);
+    const quantity = opening && i===0 ? 5 : rng.int(4, 7);
+    inv[good] = (inv[good] ?? 0) + quantity;
   }
   const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
