@@ -1,0 +1,156 @@
+import type { World } from './types.ts';
+export interface Resident {city:string;id:string;name:string;role:string}
+export const RESIDENTS:readonly Resident[]=[
+  {
+    "city": "rust_town",
+    "id": "ellis",
+    "name": "Ellis",
+    "role": "mechanic"
+  },
+  {
+    "city": "rust_town",
+    "id": "mara",
+    "name": "Mara",
+    "role": "warehouse keeper"
+  },
+  {
+    "city": "metal_hill",
+    "id": "owen",
+    "name": "Owen",
+    "role": "machinist"
+  },
+  {
+    "city": "metal_hill",
+    "id": "ruth",
+    "name": "Ruth",
+    "role": "canteen keeper"
+  },
+  {
+    "city": "iron_wells",
+    "id": "silas",
+    "name": "Silas",
+    "role": "pump keeper"
+  },
+  {
+    "city": "iron_wells",
+    "id": "nina",
+    "name": "Nina",
+    "role": "water trader"
+  },
+  {
+    "city": "ash_depot",
+    "id": "hank",
+    "name": "Hank",
+    "role": "fuel mechanic"
+  },
+  {
+    "city": "ash_depot",
+    "id": "june",
+    "name": "June",
+    "role": "depot forewoman"
+  },
+  {
+    "city": "dusty_oasis",
+    "id": "cal",
+    "name": "Cal",
+    "role": "farmer"
+  },
+  {
+    "city": "dusty_oasis",
+    "id": "ida",
+    "name": "Ida",
+    "role": "well keeper"
+  },
+  {
+    "city": "bottle_cap_canyon",
+    "id": "nora",
+    "name": "Nora",
+    "role": "doctor"
+  },
+  {
+    "city": "bottle_cap_canyon",
+    "id": "sam",
+    "name": "Sam",
+    "role": "farmer"
+  },
+  {
+    "city": "salt_flats",
+    "id": "jo",
+    "name": "Jo",
+    "role": "fuel broker"
+  },
+  {
+    "city": "salt_flats",
+    "id": "rafael",
+    "name": "Rafael",
+    "role": "workshop owner"
+  },
+  {
+    "city": "cinder_crossing",
+    "id": "miriam",
+    "name": "Miriam",
+    "role": "medical supplier"
+  },
+  {
+    "city": "cinder_crossing",
+    "id": "dean",
+    "name": "Dean",
+    "role": "armourer"
+  },
+  {
+    "city": "dunham",
+    "id": "ed",
+    "name": "Ed",
+    "role": "refinery operator"
+  },
+  {
+    "city": "dunham",
+    "id": "lena",
+    "name": "Lena",
+    "role": "market clerk"
+  },
+  {
+    "city": "marlow",
+    "id": "ben",
+    "name": "Ben",
+    "role": "supply sergeant"
+  },
+  {
+    "city": "marlow",
+    "id": "ada",
+    "name": "Ada",
+    "role": "storekeeper"
+  },
+  {
+    "city": "brookfield",
+    "id": "will",
+    "name": "Will",
+    "role": "grower"
+  },
+  {
+    "city": "brookfield",
+    "id": "rose",
+    "name": "Rose",
+    "role": "market vendor"
+  },
+  {
+    "city": "garrison",
+    "id": "frank",
+    "name": "Frank",
+    "role": "veteran mechanic"
+  },
+  {
+    "city": "garrison",
+    "id": "eve",
+    "name": "Eve",
+    "role": "clinic worker"
+  }
+];
+export const residentsOf=(city:string)=>RESIDENTS.filter(r=>r.city===city);
+// The second resident leaves town under its first opposing occupation,
+// returning only if the original side regains control. No fictional death.
+export function presentResidents(world:World,city:string):readonly Resident[]{
+  const local= residentsOf(city);
+  const first=world.war?.captures.find(c=>c.cityId===city);
+  return first&&world.war?.owners[city]!==first.from?local.slice(0,1):local;
+}

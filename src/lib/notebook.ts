@@ -11,6 +11,7 @@ function isRoadThreat(report: RadioReport): boolean {
 export type NotebookItem = {
   key: string;
   text: string;
+  prewritten?: true;
 } & ({kind: 'text'|'radio';speech?:NewsSpeech} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true});
 
 export function deliveryText(world: World, offer: ContractOffer): string {
@@ -41,7 +42,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
         ...(resolution&&resolution.day<=world.tick?{resolution}:{})};
       // A carried contract was already accepted before this day's page.
       // Keep it fully written at the top even after it is resolved.
-      const prewritten=delivery.acceptedAt!==undefined&&(delivery.acceptedAt<entry.day||entry.delivery.copied===true);
+      const prewritten=entry.immediate===true||delivery.acceptedAt!==undefined&&(delivery.acceptedAt<entry.day||entry.delivery.copied===true);
       items.push({key:`delivery:${offer.id}`,kind:'delivery',delivery,text:deliveryText(world,offer),
         ...(prewritten?{prewritten:true as const}:{})});
       return;
@@ -49,7 +50,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
     const report = entry.report;
     if (entry.kind !== 'radio') {
       const text = noteText(entry);
-      if (text) items.push({ key: `note:${index}`, kind: 'text', text });
+      if (text) items.push({ key: `note:${index}`, kind: 'text', text, ...(entry.immediate?{prewritten:true as const}:{}) });
       return;
     }
     if (!report || report.day > entry.day ||
@@ -66,8 +67,8 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
   });
   // Stable partition: carried contracts precede fresh reception without
   // changing the established relative order of either group.
-  const carried=(item:NotebookItem)=>item.kind==='delivery'&&item.prewritten===true;
-  return [...items.filter(carried),...items.filter(item=>!carried(item))];
+  const carried=(item:NotebookItem)=>item.kind==='delivery'&&item.delivery.acceptedAt!==undefined&&item.prewritten===true;
+  return [...items.filter(carried),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind==='text'),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind!=='text'),...items.filter(item=>!carried(item)&&!item.prewritten)];
 }
 
 // An intercepted historical broadcast belongs to the day it describes, not

@@ -53,7 +53,7 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v12';
+export const SAVE_KEY = 'wasteland-traders-save-v13';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -133,7 +133,7 @@ export const useGameStore = create<GameState>()(
             guarded, returned: result.returnedAfterAmbush || !!result.denied,
             phase: 'approaching', stolenItems: result.stolenItems,
           } } : {}),
-          departureWorld: world, departureInventory: player.inv, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts,
+          departureWorld: world, departureInventory: player.inv, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
         set({ world: result.world, player: result.player, trip, selectedCityId: null, escortOpen: false });

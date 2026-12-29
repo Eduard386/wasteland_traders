@@ -80,7 +80,7 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v12 namespace resets older entries
+Only the current schema is supported. The v13 namespace resets older entries
 so carried delivery records and inline completion statuses start consistently. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
@@ -172,3 +172,27 @@ settlement Foley and frontier-only combat remain available. Mute, departure
 and hidden tabs stop scheduled playback. A real browser listening pass
 remains necessary; automated checks cover selection and assets, not voice
 acting or perceptual loudness.
+
+## Player stakes, residents and keepsakes
+
+- `opening.ts` seeds the optional opening relief contract and alternate medicine
+  market in real world stock before freight, with the first notebook note and
+  funded request already written. The initial trader retains random starting
+  settlement and ordinary trade freedom.
+- `civicAid.ts` tracks player-provided stock conservatively through every
+  stock-changing daily stage, including contract escrow, civilian relief,
+  military use and freight. These are provenance counters, not extra goods.
+- `legacy.ts` holds personal visits, delivered amounts and keepsakes; awarding
+  requires verified, materially assisted clinical treatment, completed
+  repairs/fire containment, sustained relief or faction trust. Only
+  the issuer can revoke its official medal in a town it controls, after the
+  player's reputation falls below trusted and at least eight additional rival
+  delivery or battle-consumed units have been recorded. Civilian gratitude is
+  retained. No enemy checkpoint takes a medal. The departure snapshot hides
+  future arrival awards. No migration from v12.
+- `residents.ts` and `residentAudioBank.ts`: two persistent named residents per
+  town; one leaves if occupied and can return on recapture. The 96 complete
+  recorded utterances are loaded in twelve local banks, not assembled from
+  word fragments. Contextual voice events use actual visit and assistance data.
+- `KeepsakeDisplay` shows photographic tokens on the desk with issuer and
+  reason on inspection. Both terminal dialogs show factual personal outcomes.

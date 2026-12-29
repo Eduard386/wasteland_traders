@@ -49,8 +49,33 @@ export interface Player {
   contracts?: ActiveContract[];
   completedContracts?: number;
   failedContracts?: number;
+  legacy?: PlayerLegacy;
 
 }
+
+export type CivicKind = 'clinic' | 'workshop' | 'relief' | 'fire';
+export type AwardKind = CivicKind | 'faction';
+export interface CivicAid {
+  id: string; cityId: string; kind: CivicKind; good: GoodId; eventId?: string;
+  startedAt: number; tagged: number; used: number; status: 'pending' | 'earned' | 'expired';
+  resolvedAt?: number; issuer?: FactionId;
+}
+export interface Keepsake {
+  id: string; kind: AwardKind; cityId: string; faction: FactionId; issuedAt: number;
+  reason: string; aidId?: string;
+  rivalDeliveriesAtIssue?: number; rivalBattleSuppliesAtIssue?: number;
+  lostAt?: number; lossReason?: 'revoked';
+}
+export interface TownMemory { visits: number; firstDay: number; lastDay: number; lastOwner?: FactionId; knownResidents: string[]; absentResidents: string[] }
+export interface PlayerLegacy {
+  towns: Record<string, TownMemory>;
+  keepsakes: Keepsake[];
+  lastVisit?: { cityId: string; day: number };
+  delivered: Record<FactionId, number>;
+  failed: Record<string, number>;
+}
+export interface OpeningSituation { clinic: string; market: string; offerId: string; quantity: number; rewardGood: GoodId; rewardQuantity: number }
+export interface WarSupport { units: number; battles: number }
 
 interface EventTiming {
   id: string;
@@ -217,6 +242,10 @@ export interface World {
   factionExpenses?: FactionExpense[]; // actual local military/logistics overhead for the day
   freightExpenses?: FreightExpense[]; // actual resources spent this day
   war?: WarState;
+  opening?: OpeningSituation;
+  civicAid?: CivicAid[];
+  warSupplyTags?: Record<string, Inventory>;
+  warSupport?: Record<FactionId, WarSupport>;
   roadActivity?: Record<string, { trips: number; cargoValue: number }>; // recent physical movements
 }
 
@@ -270,7 +299,8 @@ export interface JournalEntry {
   // events append to the page and never displace handwritten entries.
   notebookOrder?: number;
   delivery?: DeliveryRecord;
-  kind: 'start' | 'wait' | 'travel' | 'radio' | 'contract' | 'delivery';
+  immediate?: true; // an already-written opening or personal record
+  kind: 'start' | 'wait' | 'travel' | 'radio' | 'contract' | 'delivery' | 'memory';
   title: string;
   detail: string;
 }

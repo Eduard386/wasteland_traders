@@ -1,0 +1,32 @@
+.desk-keepsakes {
+  position: absolute; z-index: 12; bottom: 1.3dvh; left: 3%;
+  display: flex; align-items: flex-end; flex-wrap: wrap; gap: clamp(5px, .8vw, 14px);
+  max-width: 44%; pointer-events: none;
+}
+.keepsake-group { position: relative; pointer-events: auto; }
+.keepsake-pile {
+  position: relative; width: clamp(31px, 3.3vw, 57px); aspect-ratio: 1;
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+}
+.keepsake-pile img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  transform: translate(var(--award-x), var(--award-y)) rotate(var(--award-rotation));
+  filter: drop-shadow(1px 1.5px 1px #19150db0) drop-shadow(2px 3px 2px #21190d85);
+  pointer-events: none;
+}
+.keepsake-pile:focus-visible { outline: 1px dashed #e2d2ac; outline-offset: 4px; }
+.keepsake-details {
+  display: none; position: absolute; bottom: calc(100% + 6px); left: 0;
+  width: 235px; max-width: 72vw; max-height: 45dvh; overflow: auto;
+  background: #e9dfc4; color: #42372a; padding: 10px 12px;
+  box-shadow: 2px 4px 10px #1d170db0; font: 13px/1.35 system-ui, sans-serif;
+  transform: rotate(-1deg);
+}
+.keepsake-details[data-open="true"], .keepsake-group:hover .keepsake-details, .keepsake-group:focus-within .keepsake-details { display: block; }
+.keepsake-details div + div { border-top: 1px solid #b2a58b; margin-top: 7px; padding-top: 7px; }
+.keepsake-details small { color: #63523c; }
+@media (max-width: 620px) {
+  .desk-keepsakes { position: relative; bottom: auto; left: auto; max-width: none; margin: 9px 16px; gap: 12px; }
+  .keepsake-pile { width: 40px; }
+  .keepsake-group:nth-child(n+4) .keepsake-details { left: auto; right: 0; }
+}

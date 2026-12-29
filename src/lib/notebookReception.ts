@@ -1,3 +1,4 @@
+import { localLegacy } from './legacy.ts';
 // Receipt is a single daily batch: collect the local reports, snapshots of
 // contracts, and any first-hand travel/rest observations. Shuffle once with
 // an isolated deterministic stream and persist order on the records.
@@ -7,9 +8,12 @@ import { createRNG } from './random.ts';
 import type { Player, World } from './types.ts';
 
 export function receiveNotebook(world: World, player: Player): Player {
-  let next=syncDailyDeliveries(world,receiveJournalRadio(world,player));
+  let next=syncDailyDeliveries(world,receiveJournalRadio(world,localLegacy(world,player)));
   if(world.war&&!world.war.winner){
-    for(const offer of postedContracts(world,next))next=recordDelivery(world,next,offer);
+    for(const offer of postedContracts(world,next)){
+      next=recordDelivery(world,next,offer);
+      if(world.tick===0&&offer.id===world.opening?.offerId)next={...next,journal:next.journal?.map(e=>e.day===0&&e.delivery?.offer.id===offer.id?{...e,immediate:true}:e)};
+    }
   }
   const journal=next.journal??[];
   const batch=journal.flatMap((entry,index)=>entry.day===world.tick&&entry.notebookOrder===undefined?[index]:[]);

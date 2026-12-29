@@ -1,3 +1,4 @@
+import { rememberArrival } from './legacy.ts';
 import { canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
 import { getRoad } from './graph.ts';
@@ -147,7 +148,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   if(denied&&settled.player.journal)settled.player={...settled.player,journal:settled.player.journal.map((entry,i)=>i>=(player.journal?.length??0)&&entry.day===nextWorld.tick?{...entry,cityId:destination}:entry)};
   return {
     world: settled.world,
-    player: { ...settled.player, cityId: destination },
+    player: rememberArrival(settled.world,{ ...settled.player, cityId: destination }),
     ...(denied?{denied:true}:{}),
     stolenItems, ambushed, returnedAfterAmbush, blockedOn, guardPayment,
   };

@@ -1,3 +1,4 @@
+import { presentResidents } from './residents.ts';
 // Presentation-only context. Never use remote inventories, hidden caravan
 // positions or fabricated current atrocities to choose a line.
 import { localCrisis } from './factionEconomy.ts';
@@ -41,6 +42,24 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   if(faction==='south'&&world.deliveries?.some(d=>d.cityId===cityId&&d.quantity>0))events.push(pair(`relief:${cityId}:${day}`,['s-relief','s-relief-b'],true));
   const strained=localCrisis(world,cityId)||!!world.factionExpenses?.some(e=>e.cityId===cityId&&e.day===day&&e.reason==='emergency');
   if(strained)events.push(pair(`crisis:${cityId}:${day}`,[`${p}-crisis`],true));
+  const town=player.legacy?.towns[cityId];
+  if(town){
+    const residents=presentResidents(world,cityId);
+    const gratitude=(world.civicAid??[]).filter(a=>a.cityId===cityId&&a.status==='earned').at(-1);
+    const local:Dialogue[]=[];
+    if(gratitude&&residents.length)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${residents[0].id}-thanks`],true,.72));
+    for(const person of residents){
+      const type=town.visits===1?'intro':'return';
+      local.push(pair(`resident-visit:${cityId}:${town.visits}:${person.id}`,[`resident-${person.id}-${type}`],true,.69));
+    }
+    // Material concerns follow a real local crisis. Checkpoint comments
+    // follow an actual jurisdiction change, not just a failed contract.
+    if((strained||occupation&&town.visits>1)&&residents.length){
+      const person=occupation&&town.visits>1&&residents.length>1?residents[1]:residents[0];
+      local.push(pair(`resident-worry:${cityId}:${day}`,[`resident-${person.id}-worry`],true,.63));
+    }
+    events.unshift(...local);
+  }
   return {faction,standing,cityId,day,occupation,events,strained};
 }
 export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
@@ -71,6 +90,7 @@ export function chooseFactionDialogue(ctx:FactionSoundContext,heard:ReadonlySet<
   const greeting=standingDialogue(ctx,random);
   if(ctx.standing==='hostile'&&!heard.has(greeting.id))return greeting;
   const occupation=ctx.events.find(e=>e.id.startsWith('occupation:')&&!heard.has(e.id));if(occupation)return occupation;
+  const resident=ctx.events.find(e=>e.id.startsWith('resident-thanks:')&&!heard.has(e.id));if(resident)return resident;
   if(ctx.standing!=='neutral'&&!heard.has(greeting.id))return greeting;
   const event=ctx.events.find(e=>!heard.has(e.id));if(event)return event;
   if(!heard.has(greeting.id)&&random()<.28)return greeting;

@@ -6,6 +6,7 @@ import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
 import { deskView } from '../lib/tripPresentation';
+import { medalRevocation } from '../lib/legacy';
 import { roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes';
 import './MapScreen.css';
 import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/mapGeometry';
@@ -160,7 +161,8 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
   // Do not duplicate the selected town or its journey length in the footer.
   // Only actionable blockers retain a visible warning.
   const routeWarning = traveling ? null : refused ? 'Hostile faction — entry denied.' :
-    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, route.length)})` : null;
+    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, route.length)})` :
+    route && selected && medalRevocation(world,player,selected.id) ? 'They may take back their service medal for aiding their enemy.' : null;
   const travelLabel = traveling ? trip?.encounter?.phase === 'paused' ? 'Stopped…' :
     trip?.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning…' : 'Travelling…' :
     `Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`;

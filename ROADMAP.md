@@ -111,3 +111,34 @@ recapture, physical delivery contracts, automatic faction relations and a
 finite conquest outcome.
 Current state/market/information/UI separation and rule tests are documented
 in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
+
+## Player stakes and lasting memories (agreed order)
+
+1. **P0 — Opening dilemma (first pass implemented).** Begin in a random settlement, with a real,
+   reachable civilian shortage and a competing commercial opportunity. A
+   concise opening note is already on the page; no mandatory contract,
+   scripted outcome, or extra tutorial screen.
+2. **P0 — Visible consequences and physical recognition (implemented).** Observe actual
+   player-supplied goods used by clinics, workshops, fire crews and food/water
+   relief. Only award a keepsake for demonstrated contribution: effective clinic
+   treatment, completed repair or extinguished fire, or sustained relief. Stock
+   reversals, duplicated receipts and unsupported claims cannot earn it.
+   Issuer, settlement, faction at recognition, and date follow the object.
+3. **P1 — Familiar residents (implemented; listening review pending).** Two fictional recurring residents per town,
+   stable identities and voices, greeting, return, gratitude and concern
+   based on remembered visits and real events. Occupation can displace one;
+   do not invent deaths or imply a player saved a city without evidence.
+4. **P1 — Neutrality dilemma (implemented).** Official faction decorations live on the
+   desk alongside civic gratitude. Only the issuing faction can reclaim its own award in one of its towns,
+   after loss of trust and substantial material support for its rival.
+   Enemy checkpoints never confiscate decorations. Civic gifts are not military credentials.
+   Maintain existing faction access rules and honest warnings. Do not
+   add an artificial morality score or turn keepsakes into barter currency.
+5. **P1 — Personal end of campaign (implemented).** Tell the factual story of the trader:
+   crisis assistance, trusted and hostile factions, deliveries, recognizable
+   towns, rewards retained/lost and the fate of the final cargo. Also show
+   the record when the player fails, rather than only a generic game over.
+
+Validate the opening with actual players (first minute, retention, repeat
+play), inspect the physical desk on small and wide layouts, listen to all
+resident performances and measure contract versus ordinary barter again.

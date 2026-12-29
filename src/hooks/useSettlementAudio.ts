@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { settlementScene, settlementDelay, soundSceneDuration, type SoundScene } from '../lib/settlementSound';
 import { SETTLEMENT_AUDIO_BANK } from '../lib/settlementAudioBank';
 import { FACTION_AUDIO_BANK } from '../lib/factionAudioBank';
+import { RESIDENT_AUDIO_BANK } from '../lib/residentAudioBank';
 import { chooseFactionDialogue, type FactionSoundContext, type Dialogue } from '../lib/factionSound';
 import { getAssetPath } from '../utils/assets';
 
@@ -23,6 +24,7 @@ const files=['settlement-soundscape','faction-north-m','faction-north-f','factio
 // notebook/radio/effect voices immediately take priority.
 export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number) {
   const context=useRef<AudioContext|null>(null);
+  const prepareRef=useRef<()=>void>(()=>{});
   const banks=useRef(new Map<string,AudioBuffer>());
   const bus=useRef<GainNode|null>(null);
   const speechBus=useRef<GainNode|null>(null);
@@ -109,7 +111,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           bus.current.connect(context.current.destination);speechBus.current.connect(context.current.destination);bedBus.current.connect(context.current.destination);duck();
         }
         const ctx=context.current;
-        for(const file of files)if(!banks.current.has(file)&&!pending.has(file)){
+        for(const file of [...files,...(latest.current?[`resident-${latest.current.cityId}`]:[])])if(!banks.current.has(file)&&!pending.has(file)){
           pending.add(file);
           void loadBank(file).then(bytes=>ctx.decodeAudioData(bytes.slice(0))).then(decoded=>{
             if(!disposed){banks.current.set(file,decoded);syncBed();}
@@ -119,18 +121,19 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
       }catch{/* optional ambience never blocks game actions */}
     };
     const visibility=()=>{if(document.hidden){stop();stopBed();}else prepare();};
-    prepare();
+    prepareRef.current=prepare;prepare();
     document.addEventListener('click',prepare,true);
     document.addEventListener('keydown',prepare,true);
     document.addEventListener('visibilitychange',visibility);
     const buffers=banks.current;
     return ()=>{
-      disposed=true;clearTimeout(quietTimer.current);stop();stopBed();document.removeEventListener('click',prepare,true);
+      disposed=true;prepareRef.current=()=>{};clearTimeout(quietTimer.current);stop();stopBed();document.removeEventListener('click',prepare,true);
       document.removeEventListener('keydown',prepare,true);document.removeEventListener('visibilitychange',visibility);
       void context.current?.close().catch(()=>{});
       context.current=null;buffers.clear();bus.current=null;speechBus.current=null;bedBus.current=null;
     };
   },[enabled,stop,stopBed,syncBed,duck]);
+  useEffect(()=>{if(active)prepareRef.current();},[cityId,active]);
   const faction=factionContext?.faction, day=factionContext?.day, standing=factionContext?.standing, strained=factionContext?.strained;
   useEffect(()=>{syncBed();if(bed.current&&context.current)bed.current.gain.gain.setTargetAtTime(strained ? .18 : .29,context.current.currentTime,.5);},[active,faction,strained,syncBed]);
 
@@ -161,13 +164,16 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     return playClip(scene.clip,scene.volume,scene.pan,!!scene.moving,scene.boots ? .65 : 0);
   },[slice]);
   const playDialogue=useCallback((scene:Dialogue)=>{
-    const ranges=scene.clips.map(id=>FACTION_AUDIO_BANK[id]);
-    if(ranges.some(range=>!range||!banks.current.has(`faction-${range[0]}`)))return 0;
+    const ranges=scene.clips.map(id=>{
+      const resident=RESIDENT_AUDIO_BANK[id];if(resident)return resident;
+      const faction=FACTION_AUDIO_BANK[id];return faction?[`faction-${faction[0]}`,faction[1],faction[2]] as const:undefined;
+    });
+    if(ranges.some(range=>!range||!banks.current.has(range[0])))return 0;
     let delay=0;
     const center=(Math.random()-.5)*.6;
     for(let i=0;i<ranges.length;i++){
-      const [voice,offset,duration]=ranges[i];
-      if(!slice(`faction-${voice}`,offset,duration,scene.volume,center+(i%2 ? .12 : -.12),false,delay,true)){stopDialogue();return 0;}
+      const [file,offset,duration]=ranges[i]!;
+      if(!slice(file,offset,duration,scene.volume,center+(i%2 ? .12 : -.12),false,delay,true)){stopDialogue();return 0;}
       delay+=duration+.24+Math.random()*.25;
     }
     return delay;

@@ -146,8 +146,8 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   const started = store.getState();
   assert.equal(started.player.journal[0].kind, 'start');
   assert.ok(started.player.reports.length > 0);
-  assert.equal(started.player.journal.filter(e=>!e.delivery).length, started.player.reports.filter(r=>r.kind!=='market' || r.cityId!==started.player.cityId).length + 1);
-  assert.ok(started.player.journal.slice(1).every(e => (e.report||e.delivery) && e.cityId === started.player.cityId && e.day === 0));
+  assert.equal(started.player.journal.filter(e=>!e.delivery&&e.kind!=='memory').length, started.player.reports.filter(r=>r.kind!=='market' || r.cityId!==started.player.cityId).length + 1);
+  assert.ok(started.player.journal.slice(1).every(e => (e.report||e.delivery||e.kind==='memory'&&e.immediate) && e.cityId === started.player.cityId && e.day === 0));
   assert.equal(unreadReports(started.world, started.player).length, 0);
   const report = { id: 'later', day: 0, availableAt: 1, kind: 'drought', change: 'started', cityId: started.player.cityId };
   const remoteCity = started.world.cities.find(c => c.id !== started.player.cityId && !c.neighbors.includes(started.player.cityId));
@@ -177,7 +177,7 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   const reset=store.getState().player;
   assert.ok(reset.reports.every(r=>r.id!==report.id));
   assert.equal(reset.journal[0].kind,'start');
-  assert.equal(reset.journal.filter(e=>!e.delivery).length,reset.reports.filter(r=>r.kind!=='market' || r.cityId!==reset.cityId).length+1);
+  assert.equal(reset.journal.filter(e=>!e.delivery&&e.kind!=='memory').length,reset.reports.filter(r=>r.kind!=='market' || r.cityId!==reset.cityId).length+1);
 });
 
 test('a washed-out journey costs time and supplies, returns home and survives reload', async () => {

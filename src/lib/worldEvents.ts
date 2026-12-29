@@ -1,3 +1,5 @@
+import { accountCivicStock } from './civicAid.ts';
+import { openingSituation } from './opening.ts';
 import { advanceFactionEconomy } from './factionEconomy.ts';
 import { advanceWar, sameFaction } from './war.ts';
 import { refreshContracts } from './contracts.ts';
@@ -100,7 +102,7 @@ function createRoutinePatrol(world: World, startingCityId?: string): PatrolEvent
 }
 
 // A fresh game has local road intelligence as well as reports about other towns.
-export function initializeEvents(world: World, startingCityId?: string): World {
+export function initializeEvents(world: World, startingCityId?: string, opening = false): World {
   const drought = createDrought(world, startingCityId);
   const washout = createWashout(world);
   const initial = ensureEconomy(world);
@@ -111,7 +113,8 @@ export function initializeEvents(world: World, startingCityId?: string): World {
   };
   const patrol = createRoutinePatrol(started, startingCityId);
   if (patrol) started.events!.push(patrol);
-  return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(started, road => isRoadClosed(started, road)))));
+  const ready=opening&&startingCityId?openingSituation(started,startingCityId,road=>isRoadClosed(started,road)):started;
+  return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(ready, road => isRoadClosed(ready, road)))));
 }
 
 export function advanceWorld(world: World, options: { harvest?: boolean } = {}): World {
@@ -126,7 +129,8 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     const drought = createDrought(nextWorld);
     if (drought) {
       events.push(drought);
-      nextWorld.cityStates[drought.cityId] = droughtDamage(nextWorld.cityStates[drought.cityId], tick);
+      const damaged={...nextWorld,cityStates:{...nextWorld.cityStates,[drought.cityId]:droughtDamage(nextWorld.cityStates[drought.cityId],tick)}};
+      nextWorld=accountCivicStock(nextWorld,damaged);
     }
   }
   if (!events.some(event => event.kind === 'washout') &&
@@ -134,13 +138,14 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
   }
-  nextWorld = advanceEpidemics(advanceIndustry(advanceFires(nextWorld)));
-  for (const [cityId, state] of Object.entries(nextWorld.cityStates)) {
-    nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
-  }
-  if (options.harvest !== false) nextWorld = advanceHarvest(nextWorld);
-  nextWorld = advanceFactionEconomy(nextWorld);
-  nextWorld = advanceWar(nextWorld, road => isRoadClosed(nextWorld, road));
+  nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
+  nextWorld=accountCivicStock(nextWorld,advanceIndustry(nextWorld),'workshop');
+  nextWorld=accountCivicStock(nextWorld,advanceEpidemics(nextWorld),'clinic');
+  const daily={...nextWorld,cityStates:Object.fromEntries(Object.entries(nextWorld.cityStates).map(([cityId,state])=>[cityId,dailyStockUpdate(state,tick,!!activeDrought(nextWorld,cityId),activeBreakdown(nextWorld,cityId)?.good,activeEpidemic(nextWorld,cityId)?.severity)]))};
+  nextWorld=accountCivicStock(nextWorld,daily,'relief');
+  if (options.harvest !== false) nextWorld=accountCivicStock(nextWorld,advanceHarvest(nextWorld));
+  nextWorld=accountCivicStock(nextWorld,advanceFactionEconomy(nextWorld));
+  nextWorld=accountCivicStock(nextWorld,advanceWar(nextWorld,road=>isRoadClosed(nextWorld,road)),'battle');
   const roadEvents = [...(nextWorld.events ?? [])];
   nextWorld.events = roadEvents;
   // The frontier can change today. Withdraw existing patrols immediately
@@ -170,5 +175,5 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     const raid = createRaid(nextWorld);
     if (raid) roadEvents.push(raid);
   }
-  return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road)))));
+  return refreshContracts(publishRadio(publishMarketRumors(accountCivicStock(nextWorld,advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road))))));
 }

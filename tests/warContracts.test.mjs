@@ -141,7 +141,8 @@ test('success, failure, capture and frontline contracts change independent reput
   assert.equal(relation(b.player,'north'),'trusted');
   assert.equal(relation(b.player,'south'),'trusted');
   assert.equal(b.player.reputation.south,33);
-  assert.match(b.player.journal.at(-1).detail,/trusts you as an ally/);
+  assert.ok(b.player.journal.some(e=>/trusts you as an ally/.test(e.detail)));
+  assert.ok(b.player.legacy.keepsakes.some(a=>a.kind==='faction'&&a.faction==='north'));
   const n=offer(w,'metal_hill'),s=offer(w,'iron_wells',{rewardGood:'water'});
   const two=acceptContract(withOffers(w,[n,s]),{...trader(),reputation:{north:-15,south:-15}},n.id);
   const both=acceptContract(two.world,two.player,s.id);

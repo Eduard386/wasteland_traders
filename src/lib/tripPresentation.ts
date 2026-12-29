@@ -23,13 +23,14 @@ export interface TripPresentation {
   departureReports: Player['reports'];
   departureReputation?: Player['reputation'];
   departureContracts?: Player['contracts'];
+  departureLegacy?: Player['legacy'];
 }
 
 export function deskView(world: World, player: Player, trip?: TripPresentation | null) {
   if (!trip) return { world, player };
   return {
     world: trip.departureWorld,
-    player: { ...player, cityId: trip.from, inv: trip.departureInventory, reports: trip.departureReports, reputation: trip.departureReputation, contracts: trip.departureContracts },
+    player: { ...player, cityId: trip.from, inv: trip.departureInventory, reports: trip.departureReports, reputation: trip.departureReputation, contracts: trip.departureContracts, legacy:trip.departureLegacy },
   };
 }
 

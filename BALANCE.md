@@ -340,3 +340,29 @@ contract-only wins and caution still beats aggression, but hybrid wins
 remain below the baseline. Use independent seeds and human sessions to
 validate faction parity and survival; earlier larger benchmarks refer to
 previous rules.
+
+### Opening and personal legacy pass
+
+Same 24 seeds per strategy (11000–11023), new live opening crisis and cargo,
+120-day horizon; the provenance and keepsake counters do not change economy:
+
+| Policy | Wins | Bankrupt | Unresolved | Median day |
+|---|---:|---:|---:|---:|
+| Cautious | 6 | 14 | 4 | 33 |
+| Aggressive | 1 | 23 | 0 | 15 |
+| Hybrid | 8 | 14 | 2 | 35 |
+| Contract-only | 0 | 24 | 0 | 9 |
+
+Hybrid: 737 ordinary profit stops / 849 total trips (86.8%), 52 fulfilled
+contracts. Contracts alone remain insufficient. Cautious survival is below
+the previous nine wins, so tune and validate with independent cohorts rather
+than declaring balance complete. No-player war on 64 separate seeds
+(13000–13063): north 27 wins, south 34, three unresolved; median finish day
+58, 18 captures and 10 recaptures. Opening validation: across 128 seeds all
+had a funded reachable opening offer and initial medicine. A diagnostic
+teleport directly to the destination after the actual route-day simulation
+(without road robbery/food cost; not a real play strategy) delivered the
+order legally in all 128. The clinic earned player gratitude within seven
+days in 39 worlds (37 on the next day); five outbreaks ended before delivery.
+No outcome is guaranteed. A verified effective treatment day now suffices
+for clinical gratitude, without claiming that the epidemic was cured.

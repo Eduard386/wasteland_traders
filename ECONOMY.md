@@ -137,3 +137,17 @@ and production. Recent captures have a four-day grace period from recapture.
 The campaign ends when one faction owns all twelve towns; the result reflects
 the trader's relationship with the winner. Bankruptcy remains possible when
 no provisions can be acquired. There is no artificial turn limit.
+
+### Personal consequences
+
+The starting crisis is a real seeded clinic outbreak with a funded, deliberately
+low-payment contract; a different reachable market is short of Medicine too.
+There is no forced quest or free scripted recovery. A player starts with at least
+four Medicine units. Aid provenance tracks *within* existing warehouse stock:
+trade and deliveries tag goods, buybacks and other withdrawals remove tags,
+and only marginal goods actually used in effective clinical treatment (not necessarily the end of an outbreak), completed repair, fire
+containment, or a verified one-day food/water reserve earn civic recognition.
+Tracked military supplies count only when materially consumed in combat, not
+merely delivered. The final summary reports contribution, never attributes
+conquest solely to player aid. These counters neither create goods nor change
+prices. Issued objects have no barter value.

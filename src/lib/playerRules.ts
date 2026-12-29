@@ -1,3 +1,5 @@
+import { recordPlayerSupply } from './civicAid.ts';
+import { emptyLegacy, rememberArrival } from './legacy.ts';
 import { initialWar, canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
 import { createWorldGraph, getRoad } from './graph.ts';
@@ -14,20 +16,27 @@ import { GOODS, type Inventory, type GoodId, type Player, type World } from './t
 const manifest = (inv: Inventory): string =>
   Object.entries(inv).filter(([,count]) => count > 0).map(([good,count]) => `${GOODS[good as GoodId]} ×${count}`).join(', ') || 'nothing';
 
-export function newGame(seed: number): { world: World; player: Player } {
+export function newGame(seed: number, opening = true): { world: World; player: Player } {
   const { cities, roads } = createWorldGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, initialCityState(city.id, seed, 0)]));
   const rng = createRNG(seed, 0, 'inventory');
   const inv: Inventory = { water: 3, food: 3 };
   for (let i = 0; i < 2; i++) {
-    const good = rng.choice(['fuel', 'ammo', 'scrap', 'medicine'] as const);
+    const randomGood = rng.choice(['fuel', 'ammo', 'scrap', 'medicine'] as const);
+    const good = opening&&i===0?'medicine':randomGood;
     inv[good] = (inv[good] ?? 0) + rng.int(4, 7);
   }
   const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
-  const world = initializeEvents({ ...base, war: initialWar(base) }, cityId);
-  const player = receiveNotebook(world, { cityId, inv, reports: [], reputation: { north: 0, south: 0 }, contracts: [], 
-    journal: [{ day: 0, cityId, kind: 'start', title: '', detail: '' }] });
+  const world = initializeEvents({ ...base, war: initialWar(base) }, cityId, opening);
+  const initial:Player={cityId,inv,reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
+    journal:[{day:0,cityId,kind:'start',title:'',detail:''}]};
+  if(world.opening){
+    const o=world.opening;
+    initial.journal!.push({day:0,cityId,kind:'memory',title:'',immediate:true,
+      detail:`The clinic in ${cityName(world,o.clinic)} is running out of medicine. ${cityName(world,o.market)} is buying medicine too. I only have ${inv.medicine??0} packs. Help the clinic, trade for profit, or keep my reserves?`});
+  }
+  const player=receiveNotebook(world,rememberArrival(world,initial));
   return { world, player };
 }
 
@@ -65,8 +74,8 @@ export function barter(world: World, player: Player, give: Inventory, take: Inve
     const count = (inv[good] ?? 0) - (give[good] ?? 0) + (take[good] ?? 0);
     if (count) inv[good] = count; else delete inv[good];
   }
-  return { world: { ...world, cityStates: { ...world.cityStates, [player.cityId]: exchangeStock(world.cityStates[player.cityId], give, take) } },
-    player: { ...player, inv } };
+  const next={...world,cityStates:{...world.cityStates,[player.cityId]:exchangeStock(world.cityStates[player.cityId],give,take)}};
+  return {world:recordPlayerSupply(world,next,player.cityId,give,take),player:{...player,inv}};
 }
 
 export function rest(world: World, player: Player) {

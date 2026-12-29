@@ -1,3 +1,5 @@
+import { accountCivicStock, recordPlayerSupply } from './civicAid.ts';
+import { receiveRecognition, recordDeliveryMemory, recordFailureMemory } from './legacy.ts';
 import { factionPolicy } from './factionEconomy.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
@@ -93,7 +95,8 @@ export function postedContracts(world:World,player:Player):ContractOffer[]{
   const offers=availableContracts(world,player);
   const direct=world.cities.find(city=>city.id===player.cityId)?.neighbors??[];
   const distant=offers.find(offer=>!direct.includes(offer.cityId));
-  const selected=offers.slice(0,3);
+  const opening=world.tick===0?offers.find(o=>o.id===world.opening?.offerId):undefined;
+  const selected=opening?[opening,...offers.filter(o=>o.id!==opening.id).slice(0,2)]:offers.slice(0,3);
   if(distant&&selected.length===3&&!selected.some(offer=>!direct.includes(offer.cityId)))selected[2]=distant;
   return selected;
 }
@@ -108,7 +111,7 @@ export function acceptContract(world:World,player:Player,id:string){
   const next={...world,cityStates:{...world.cityStates,[offer.cityId]:withStock(state,{...state.stock,[offer.rewardGood]:state.stock[offer.rewardGood]-offer.rewardQuantity})},
     war:{...world.war,offers:world.war.offers.filter(o=>o.id!==id)}};
   const updated=markDeliveryAccepted(world,{...player,contracts:[...(player.contracts??[]),contract]},offer);
-  return {world:next,player:updated};
+  return {world:accountCivicStock(world,next),player:updated};
 }
 export function canDeliver(world:World,player:Player,contract:ActiveContract){
   return !world.war?.winner&&world.tick<=contract.dueAt&&contract.cityId===player.cityId&&
@@ -128,7 +131,8 @@ export function deliverContract(world:World,player:Player,id:string){
   // All contracted supplies strengthen a side, although military goods on
   // the frontier are a stronger political signal. Ordinary barter stays neutral.
   updated=changeReputation(world,updated,rival(contract.faction),contract.strategic?-12:-8);
-  return {world:next,player:updated};
+  updated=recordDeliveryMemory(updated,contract.faction,contract.quantity);
+  return {world:recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{}),player:receiveRecognition(next,updated)};
 }
 
 function release(world:World,contract:ActiveContract){
@@ -143,7 +147,7 @@ function fail(world:World,player:Player,contract:ActiveContract,captured:boolean
     failedContracts:(player.failedContracts??0)+Number(!captured)},contract.id,captured?'voided':'failed'),captured?
     `The contract in ${name(world,contract.cityId)} was voided after the town changed hands. No blame attached.`:
     `Failed to deliver ${GOODS[contract.good]} to ${name(world,contract.cityId)}. ${FACTION_NAMES[contract.faction]} has lost confidence in you.`);
-  return {world:release(world,contract),player:captured?updated:changeReputation(world,updated,contract.faction,-failurePenalty)};
+  return {world:release(world,contract),player:captured?updated:recordFailureMemory(changeReputation(world,updated,contract.faction,-failurePenalty),contract.cityId)};
 }
 export function settleContracts(world:World,player:Player):{world:World;player:Player}{
   let result={world,player};

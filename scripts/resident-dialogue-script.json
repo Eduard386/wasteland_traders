@@ -1,0 +1,386 @@
+[
+  {
+    "id": "resident-ellis-intro",
+    "text": "Name's Ellis. I keep the Benton workshops going, when we've got the parts."
+  },
+  {
+    "id": "resident-ellis-return",
+    "text": "Back again? Come round the workshop when you've finished trading."
+  },
+  {
+    "id": "resident-ellis-thanks",
+    "text": "I remember those supplies you brought. You made a real difference here."
+  },
+  {
+    "id": "resident-ellis-worry",
+    "text": "We're short of materials. It's hard keeping these machines running."
+  },
+  {
+    "id": "resident-mara-intro",
+    "text": "I'm Mara. I keep the stockroom here in Benton. Don't mind the dust."
+  },
+  {
+    "id": "resident-mara-return",
+    "text": "Ellis! Our trader's back. Make a bit of room, will you?"
+  },
+  {
+    "id": "resident-mara-thanks",
+    "text": "Glad you're back. The town hasn't forgotten what you did."
+  },
+  {
+    "id": "resident-mara-worry",
+    "text": "Things have changed here. Be careful what you promise."
+  },
+  {
+    "id": "resident-owen-intro",
+    "text": "Owen. I work at the mill. We mend what we can and make what we can't."
+  },
+  {
+    "id": "resident-owen-return",
+    "text": "Well, look who made it back to Mill Creek."
+  },
+  {
+    "id": "resident-owen-thanks",
+    "text": "Those deliveries mattered to us. You have my thanks."
+  },
+  {
+    "id": "resident-owen-worry",
+    "text": "The mill's been struggling. We could use a hand."
+  },
+  {
+    "id": "resident-ruth-intro",
+    "text": "Ruth. I run the canteen. Even machinists have to eat."
+  },
+  {
+    "id": "resident-ruth-return",
+    "text": "Owen, take a break. Our trader's here again."
+  },
+  {
+    "id": "resident-ruth-thanks",
+    "text": "It's good to see you. People here remember that load you brought."
+  },
+  {
+    "id": "resident-ruth-worry",
+    "text": "Hard times bring out the worst in some people. Watch yourself."
+  },
+  {
+    "id": "resident-silas-intro",
+    "text": "Silas. If you hear a pump running in Wells, that's probably mine."
+  },
+  {
+    "id": "resident-silas-return",
+    "text": "Well now. You made it back in one piece."
+  },
+  {
+    "id": "resident-silas-thanks",
+    "text": "You helped keep this place going. I won't forget that."
+  },
+  {
+    "id": "resident-silas-worry",
+    "text": "We're having a rough stretch. Supplies don't last forever."
+  },
+  {
+    "id": "resident-nina-intro",
+    "text": "I'm Nina. I handle the water barrels and the traders who come for them."
+  },
+  {
+    "id": "resident-nina-return",
+    "text": "Silas! Come see who's rolled in."
+  },
+  {
+    "id": "resident-nina-thanks",
+    "text": "Thank you for coming through when we needed supplies."
+  },
+  {
+    "id": "resident-nina-worry",
+    "text": "The gate's changed since you were here. Keep your eyes open."
+  },
+  {
+    "id": "resident-hank-intro",
+    "text": "Hank. I keep the old fuel pumps turning here in Hawthorne."
+  },
+  {
+    "id": "resident-hank-return",
+    "text": "Hey, it's our caravan trader. How's the road?"
+  },
+  {
+    "id": "resident-hank-thanks",
+    "text": "We put what you brought to good use. Much obliged."
+  },
+  {
+    "id": "resident-hank-worry",
+    "text": "We're stretched thin at the depot. I hope things ease up."
+  },
+  {
+    "id": "resident-june-intro",
+    "text": "June. I look after the depot. Leave your flame outside, please."
+  },
+  {
+    "id": "resident-june-return",
+    "text": "Hank, stop tinkering. Look who's back."
+  },
+  {
+    "id": "resident-june-thanks",
+    "text": "You've done right by this town. We remember."
+  },
+  {
+    "id": "resident-june-worry",
+    "text": "Not everybody who's in charge here knows what they're doing."
+  },
+  {
+    "id": "resident-cal-intro",
+    "text": "Cal. I've been growing things in Cottonwood longer than I care to count."
+  },
+  {
+    "id": "resident-cal-return",
+    "text": "Back from the road, are you? Good to have you."
+  },
+  {
+    "id": "resident-cal-thanks",
+    "text": "Those supplies helped us through a bad stretch. Thank you."
+  },
+  {
+    "id": "resident-cal-worry",
+    "text": "It's getting harder to keep everyone supplied."
+  },
+  {
+    "id": "resident-ida-intro",
+    "text": "I'm Ida. I mind the well. Keep the lid on when you're done."
+  },
+  {
+    "id": "resident-ida-return",
+    "text": "Cal! Our trader's come back. Come say hello."
+  },
+  {
+    "id": "resident-ida-thanks",
+    "text": "People around here are grateful for what you brought us."
+  },
+  {
+    "id": "resident-ida-worry",
+    "text": "Things aren't the same as last time. Take care."
+  },
+  {
+    "id": "resident-nora-intro",
+    "text": "Doctor Nora. I run the clinic here in Fairview. Make yourself at home."
+  },
+  {
+    "id": "resident-nora-return",
+    "text": "You're back. Good. I was wondering how you'd fared."
+  },
+  {
+    "id": "resident-nora-thanks",
+    "text": "Your supplies made a difference. From all of us, thank you."
+  },
+  {
+    "id": "resident-nora-worry",
+    "text": "We're struggling to keep up. Supplies would help us greatly."
+  },
+  {
+    "id": "resident-sam-intro",
+    "text": "I'm Sam. I work the fields and help at the clinic when I can."
+  },
+  {
+    "id": "resident-sam-return",
+    "text": "Doc, look who's here again."
+  },
+  {
+    "id": "resident-sam-thanks",
+    "text": "You didn't have to come through for us, but you did. Thanks."
+  },
+  {
+    "id": "resident-sam-worry",
+    "text": "It's been a hard time for the town. Don't take unnecessary chances."
+  },
+  {
+    "id": "resident-jo-intro",
+    "text": "Jo. I trade out of the Alkali depot. Most days, anyway."
+  },
+  {
+    "id": "resident-jo-return",
+    "text": "You're back at Alkali. Good to see a familiar face."
+  },
+  {
+    "id": "resident-jo-thanks",
+    "text": "You helped us when we were in a bad spot. We owe you thanks."
+  },
+  {
+    "id": "resident-jo-worry",
+    "text": "Tough days at the depot. Every useful crate counts."
+  },
+  {
+    "id": "resident-rafael-intro",
+    "text": "Rafael. I run the repair shop by the depot. Come by sometime."
+  },
+  {
+    "id": "resident-rafael-return",
+    "text": "Jo! Our friend from the road is here."
+  },
+  {
+    "id": "resident-rafael-thanks",
+    "text": "The people here haven't forgotten that you helped."
+  },
+  {
+    "id": "resident-rafael-worry",
+    "text": "New faces at the gate. Mind what you say around them."
+  },
+  {
+    "id": "resident-miriam-intro",
+    "text": "Miriam. I'm with the medical store in Cedar Junction."
+  },
+  {
+    "id": "resident-miriam-return",
+    "text": "Oh, you made it back. I hoped we'd see you again."
+  },
+  {
+    "id": "resident-miriam-thanks",
+    "text": "What you brought us really helped. Thank you, from all of us."
+  },
+  {
+    "id": "resident-miriam-worry",
+    "text": "We're having trouble keeping the shelves stocked."
+  },
+  {
+    "id": "resident-dean-intro",
+    "text": "Dean. I look after equipment at the junction. The old stuff, mostly."
+  },
+  {
+    "id": "resident-dean-return",
+    "text": "Miriam! There's someone here you'll remember."
+  },
+  {
+    "id": "resident-dean-thanks",
+    "text": "You've earned some friends here. People remember what you did."
+  },
+  {
+    "id": "resident-dean-worry",
+    "text": "The town isn't quite what it was. Keep that in mind."
+  },
+  {
+    "id": "resident-ed-intro",
+    "text": "Ed. I run the refinery here in Dunham. The smell never leaves you."
+  },
+  {
+    "id": "resident-ed-return",
+    "text": "Been a while, trader. Come on in."
+  },
+  {
+    "id": "resident-ed-thanks",
+    "text": "The load you brought made a difference. I appreciate it."
+  },
+  {
+    "id": "resident-ed-worry",
+    "text": "We could use some good news around here, and supplies."
+  },
+  {
+    "id": "resident-lena-intro",
+    "text": "Lena. I handle trades near the refinery. Ask if you need anything."
+  },
+  {
+    "id": "resident-lena-return",
+    "text": "Ed! Look who's come through the gate."
+  },
+  {
+    "id": "resident-lena-thanks",
+    "text": "Good to see you. We haven't forgotten you helping us."
+  },
+  {
+    "id": "resident-lena-worry",
+    "text": "There's been trouble since your last visit. Stay alert."
+  },
+  {
+    "id": "resident-ben-intro",
+    "text": "Ben. I look after supply stores in Marlow. It's a full-time headache."
+  },
+  {
+    "id": "resident-ben-return",
+    "text": "Trader. Back again? Good. Let me know what you've brought."
+  },
+  {
+    "id": "resident-ben-thanks",
+    "text": "Your help meant something to the people here. Thank you."
+  },
+  {
+    "id": "resident-ben-worry",
+    "text": "Supplies are tight around here. We're doing what we can."
+  },
+  {
+    "id": "resident-ada-intro",
+    "text": "Ada. I keep the civilian store. It's not much, but it's ours."
+  },
+  {
+    "id": "resident-ada-return",
+    "text": "Ben! The trader's back, let them through."
+  },
+  {
+    "id": "resident-ada-thanks",
+    "text": "The people here remember you. Thank you for helping."
+  },
+  {
+    "id": "resident-ada-worry",
+    "text": "People are on edge. Be careful around the checkpoint."
+  },
+  {
+    "id": "resident-will-intro",
+    "text": "I'm Will. I grow food on the old plots at Brookfield."
+  },
+  {
+    "id": "resident-will-return",
+    "text": "Ah, the trader! I was hoping you'd come back."
+  },
+  {
+    "id": "resident-will-thanks",
+    "text": "We got through a difficult time with your help. Thanks."
+  },
+  {
+    "id": "resident-will-worry",
+    "text": "It's not easy keeping the tables full these days."
+  },
+  {
+    "id": "resident-rose-intro",
+    "text": "Rose. I sell for the growers here. Have a look around."
+  },
+  {
+    "id": "resident-rose-return",
+    "text": "Will! Come say hello to our trader."
+  },
+  {
+    "id": "resident-rose-thanks",
+    "text": "It's good to see someone who didn't forget us."
+  },
+  {
+    "id": "resident-rose-worry",
+    "text": "Things have been tense here. Take good care of yourself."
+  },
+  {
+    "id": "resident-frank-intro",
+    "text": "Frank. I used to serve. These days I fix things here in Garrison."
+  },
+  {
+    "id": "resident-frank-return",
+    "text": "You made it back, trader. Good. Sit a moment."
+  },
+  {
+    "id": "resident-frank-thanks",
+    "text": "You came through when it mattered. I won't forget that."
+  },
+  {
+    "id": "resident-frank-worry",
+    "text": "We're under pressure here. Every supply makes a difference."
+  },
+  {
+    "id": "resident-eve-intro",
+    "text": "Eve. I work at the clinic and help at the stores."
+  },
+  {
+    "id": "resident-eve-return",
+    "text": "Frank, look who's back! Glad to see you."
+  },
+  {
+    "id": "resident-eve-thanks",
+    "text": "I wanted to thank you for helping our town."
+  },
+  {
+    "id": "resident-eve-worry",
+    "text": "It's been a hard time. There are new faces around here."
+  }
+]

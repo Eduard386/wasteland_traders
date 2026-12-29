@@ -31,7 +31,7 @@ export function notebookTimeline(items: readonly NotebookItem[], receivedAt: num
   let startsAt = receivedAt + NEWS_INTERVAL_MS;
   return items.map(item => {
     // Previously accepted contracts do not consume time or pencil strokes.
-    if(item.kind==='delivery'&&item.prewritten)return {...item,startsAt:-Infinity,endsAt:-Infinity,lettersAt:[]};
+    if(item.prewritten)return {...item,startsAt:-Infinity,endsAt:-Infinity,lettersAt:[]};
     const speech = item.kind==='text' ? item.speech : undefined;
     const writingAt = speech ? startsAt + Math.round(newsSpeechDuration(speech)*1000) + 2000 : startsAt;
     const scheduled = {...scheduleNotebookNote(item, writingAt), ...(speech ? {speechAt:startsAt} : {})};
