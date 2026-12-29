@@ -86,7 +86,7 @@ export function droughtDamage(state: CityState, tick: number): CityState {
   return withStock(state, stock, tick);
 }
 
-export function dailyStockUpdate(state: CityState, tick: number, drought: boolean, offlineGood?: GoodId, epidemicSeverity = 0): CityState {
+export function dailyStockUpdate(state: CityState, tick: number, drought: boolean, offlineGood?: GoodId, epidemicSeverity = 0, localProductionLoss?: {good:GoodId;units:number}): CityState {
   const stock = stockOf(state);
   const next = stockRecord(good => {
     const demand = dailyDemand(state.cityId, good);
@@ -98,6 +98,7 @@ export function dailyStockUpdate(state: CityState, tick: number, drought: boolea
     // When local production normally meets demand, extra recovery effort adds
     // at most one unit/day until an ordinary reserve has been rebuilt.
     else if (epidemicSeverity === 0 && production === demand && stock[good] < 6 * demand) production++;
+    if(localProductionLoss?.good===good)production=Math.max(0,production-localProductionLoss.units);
     return Math.max(0, Math.min(WAREHOUSE_CAPACITY, stock[good] + production - demand));
   });
   return withStock(state, next, tick);

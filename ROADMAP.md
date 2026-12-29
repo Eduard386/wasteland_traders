@@ -100,21 +100,15 @@ proposals are not approved replacements of the current presentation.
      matched seeds and human sessions. Tune patience, bargaining margin and
      scarcity without hiding affordable goods or incentivizing rerolls.
 
-2. **P0 — Establish an original setting before reskinning the game.** Explore
-   an unfamiliar arid post-collapse frontier where ancient customs, mystery,
-   culturally distinct settlements, reclaimed copper/wood and weathered
-   machinery coexist. The inspirations are the alien unfamiliarity of
-   desert fantasy and science fiction, not their settings, factions, races,
-   terminology, storylines or recognizable assets. Await the player's world
-   sketches before settling lore, art direction, faction identities or goods
-   names. Build original physical/cultural rules that have real effects on
-   trade and exploration; unfamiliar rituals, relics or ways of living should
-   make discoveries matter, not merely change the color of the same wasteland.
-   Prototype a small slice (two contrasted settlements, one road, a few
-   residents and one distinctive world rule) before reworking all twelve
-   settlements or regenerating the current map, desks, voices and keepsakes.
-   Revisit camera angle and ambient scene assets only after the direction
-   is selected; avoid doing the same visual redesign twice.
+2. **P0 — Original setting: the Serev Basin (pilot implemented).** The
+   approved direction and phased plan live in [WORLD_DESIGN.md](WORLD_DESIGN.md).
+   Benton is a sandstone spaceport and Wells a monolith-based water settlement,
+   with local ambience, surface materials, dialogue and observations. The
+   Hollow Tide changes actual production for two days each cycle. Test
+   `?pilot=1` to start in one of the two using a separate save. Keep the
+   remaining ten settlements and full economy intact for comparison.
+   Next: listen/playtest, tune the phenomenon, design coherent original
+   faction cultures, then expand the remaining settlements in batches.
 
 3. **P1 — Brief windows into the world.** Test small, art-directed inset
    video frames while the existing marker travels on the atlas; later
@@ -247,7 +241,7 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
    request, funded payment and market rumor are already written; the player
    may help by contract or ordinary barter, trade elsewhere, or keep the
    cargo. No mandatory mission or political reward/penalty for civilian aid.
-   Actual treatment and supplies determine later gratitude. Capture reports
+   The opening clinic letter is issued immediately when the home delivery is completed; actual treatment and supplies determine later gratitude. Capture reports
    prompt a personal reflection; resident displacement/return depends on
    real jurisdiction and visits. The ending states the fate of home.
    **Next opening improvement — filmed briefing (asset needed, not implemented).**
@@ -278,7 +272,7 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
 
 2. **P0 — Visible consequences and physical recognition (implemented).** Observe actual
    player-supplied goods used by clinics, workshops, fire crews and food/water
-   relief. Only award a keepsake for demonstrated contribution: effective clinic
+   relief. The opening clinic letter thanks the completed delivery itself. Other keepsakes reward demonstrated contribution: effective clinic
    treatment, completed repair or extinguished fire, or sustained relief. Stock
    reversals, duplicated receipts and unsupported claims cannot earn it.
    Issuer, settlement, faction at recognition, and date follow the object.

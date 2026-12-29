@@ -179,7 +179,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',escortOpen:false});
     const html=renderToStaticMarkup(createElement(App));
     assert.match(html,/journal-day-heading">Day 1\. <strong>Benton<\/strong>\./);
-    assert.equal((html.match(/Spare parts yards among the rusted ruins/g)??[]).length,1);
+    assert.equal((html.match(/Sandstone spaceport, droid workshops and spare-parts bazaar/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
     assert.match(html,/Wait \(1 water or 1 food\)/);
     assert.match(html,/aria-label="Game sound" aria-pressed="true"/);

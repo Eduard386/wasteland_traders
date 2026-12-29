@@ -1,5 +1,6 @@
 import { settleRoadServices } from './roadServices.ts';
 import { recordPlayerSupply } from './civicAid.ts';
+import { pilotCityIds } from './pilotWorld.ts';
 import { openingMarketEstimate } from './opening.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
 import { initialWar, canEnter } from './war.ts';
@@ -18,7 +19,7 @@ import { GOODS, type Inventory, type GoodId, type Player, type World } from './t
 const manifest = (inv: Inventory): string =>
   Object.entries(inv).filter(([,count]) => count > 0).map(([good,count]) => `${GOODS[good as GoodId]} ×${count}`).join(', ') || 'nothing';
 
-export function newGame(seed: number, opening = true): { world: World; player: Player } {
+export function newGame(seed: number, opening = true, startInPilot=false): { world: World; player: Player } {
   const { cities, roads } = createWorldGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, initialCityState(city.id, seed, 0)]));
   const rng = createRNG(seed, 0, 'inventory');
@@ -32,7 +33,7 @@ export function newGame(seed: number, opening = true): { world: World; player: P
     const quantity = opening && i===0 ? 5 : rng.int(4, 7);
     inv[good] = (inv[good] ?? 0) + quantity;
   }
-  const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
+  const cityId = createRNG(seed, 0, 'starting-city').choice(startInPilot?cities.filter(c=>pilotCityIds.some(id=>id===c.id)):cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
   const world = initializeEvents({ ...base, war: initialWar(base) }, cityId, opening);
   const initial:Player={cityId,...(opening?{homeCityId:cityId}:{}),inv,reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),

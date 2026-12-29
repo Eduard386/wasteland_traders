@@ -1,3 +1,4 @@
+import { restoreHomeLetter } from '../lib/legacy.ts';
 import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
 import { acceptContract, canDeliver, deliverContract } from '../lib/contracts.ts';
 import { canEnter, canUseRoad, isExiled } from '../lib/war.ts';
@@ -83,7 +84,8 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v19';
+const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
+export const SAVE_KEY = `wasteland-traders-save-v19${pilotMode?'-pilot':''}`;
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -91,7 +93,7 @@ export const useGameStore = create<GameState>()(
       player: { cityId: '', inv: {} },
       selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       initializeGame: (seed) => set({
-        ...newGame(seed ?? Math.floor(Math.random() * 1000000)),
+        ...newGame(seed ?? Math.floor(Math.random() * 1000000),true,pilotMode),
         selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: true, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       }),
       beginCampaign: () => {
@@ -269,7 +271,7 @@ export const useGameStore = create<GameState>()(
           bazaarOffers:saved.trip?[]:refreshOffers(saved.world,saved.player,saved.bazaarOffers??[]),
           bazaarSequence:saved.bazaarSequence??0,
           bazaarRequested:saved.trip?null:saved.bazaarRequested??null,bazaarQuiet:!saved.trip&&!!saved.bazaarQuiet,
-          world: saved.world, player: saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player), trip: saved.trip ?? null,
+          world: saved.world, player: restoreHomeLetter(saved.world,saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player)), trip: saved.trip ?? null,
           notebookArrivals: paused?{...arrivals,[day]:arrivals[day]+Math.max(0,Date.now()-saved.notesPausedAt!)}:arrivals, introPending: saved.introPending === true,
           daylight: isDaylight(saved.daylight) ? saved.daylight : "morning",
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),

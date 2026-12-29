@@ -1,3 +1,5 @@
+import { pilotSettlement, tideState } from './pilotWorld.ts';
+import { PILOT_DIALOGUE_BANK } from './pilotDialogueBank.ts';
 import { presentResidents } from './residents.ts';
 // Presentation-only context. Never use remote inventories, hidden caravan
 // positions or fabricated current atrocities to choose a line.
@@ -56,6 +58,13 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
     }
     const gratitude=(world.civicAid??[]).filter(a=>a.cityId===cityId&&a.status==='earned').at(-1);
     const local:Dialogue[]=[];
+    const pilot=pilotSettlement(cityId);
+    if(pilot){
+      const tide=tideState(world);
+      const kind=tide.phase==='ordinary'?'intro':tide.phase;
+      const clip=`pilot-${pilot.circuit}-${pilot.circuit==='port'?'a':'b'}-${kind}`;
+      if(PILOT_DIALOGUE_BANK[clip])local.push(pair(kind==='intro'?`pilot-visit:${cityId}:${town.visits}`:`pilot-tide:${cityId}:${tide.cycle}:${kind}`,[clip],true,.81));
+    }
     if(gratitude&&residents.length)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${residents[0].id}-thanks`],true,.72));
     for(const person of residents){
       const type=town.visits===1?'intro':'return';

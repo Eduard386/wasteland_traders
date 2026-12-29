@@ -18,6 +18,20 @@ function issue(world:World,player:Player,award:Keepsake,detail:string):Player {
   if(legacy.keepsakes.some(a=>a.id===award.id))return player;
   return personalNote(world,{...player,legacy:{...legacy,keepsakes:[...legacy.keepsakes,award]}},detail);
 }
+// A home-clinic letter thanks the trader for the completed delivery itself.
+// Its immediate receipt is separate from the later verified medical outcome.
+export function issueHomeLetter(world:World,player:Player,cityId:string,faction:FactionId,quantity:number,day=world.tick):Player {
+  const award:Keepsake={id:`civic:${cityId}:clinic`,kind:'clinic',cityId,faction,issuedAt:day,reason:`Delivered ${quantity} medicine packs requested by the home clinic`};
+  return issue(world,player,award,`${cityName(world,cityId)} Clinic gave me a thank-you letter for the medicine delivery.`);
+}
+// Repair a prior completed opening delivery without granting a duplicate,
+// without changing its old payout, and without guessing a captured issuer.
+export function restoreHomeLetter(world:World,player:Player):Player {
+  const opening=world.opening,quantity=player.legacy?.homeReliefDelivered;
+  if(!opening||!quantity)return player;
+  const delivery=player.journal?.find(e=>e.delivery?.offer.id===opening.offerId&&e.delivery.resolution?.kind==='delivered')?.delivery;
+  return delivery?.resolution?issueHomeLetter(world,player,opening.clinic,delivery.offer.faction,quantity,delivery.resolution.day):player;
+}
 export function recordDeliveryMemory(player:Player,faction:FactionId,quantity:number):Player {
   const legacy=legacyOf(player);
   return {...player,legacy:{...legacy,delivered:{...legacy.delivered,[faction]:legacy.delivered[faction]+quantity}}};
@@ -48,7 +62,7 @@ export function receiveRecognition(world:World,player:Player):Player {
   if(!faction||!canEnter(world,player,player.cityId))return player;
   let next=player;
   const city=cityName(world,player.cityId);
-  // Physical civic gifts are issued once per institution, never for flipping
+  // Outside the opening letter, civic gifts are issued once per institution, never for flipping
   // stock or merely delivering a contract. All actual successful aid is
   // retained for the epilogue even when that institution already gave a keepsake.
   for(const aid of world.civicAid??[]){

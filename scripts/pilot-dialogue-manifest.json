@@ -1,0 +1,110 @@
+[
+  {
+    "key": "port-a",
+    "actor": 0,
+    "slot": 7.8,
+    "rows": [
+      {
+        "key": "pilot-port-a-intro",
+        "line": "Ellis says the loading rails are older than the port. The droids won't touch them without a prayer tag.",
+        "slotStart": 0
+      },
+      {
+        "key": "pilot-port-a-warning",
+        "line": "Hear that ringing? The old rails always hum before the Hollow Tide. Tomorrow we'll be working by hand.",
+        "slotStart": 7.8
+      },
+      {
+        "key": "pilot-port-a-active",
+        "line": "Tide's here. The hoists won't lift. We can still work by hand, but output's down.",
+        "slotStart": 15.6
+      },
+      {
+        "key": "pilot-port-a-recovery",
+        "line": "Rails are running again. Don't expect the parts shelves to fill straight away.",
+        "slotStart": 23.4
+      }
+    ]
+  },
+  {
+    "key": "port-b",
+    "actor": 1,
+    "slot": 7.8,
+    "rows": [
+      {
+        "key": "pilot-port-b-intro",
+        "line": "Mara keeps the tags in the parts warehouse. Doesn't stop her charging for every bolt, though.",
+        "slotStart": 0
+      },
+      {
+        "key": "pilot-port-b-warning",
+        "line": "Two days of slow hoists, usually. I'll do my trading before the tide comes in.",
+        "slotStart": 7.8
+      },
+      {
+        "key": "pilot-port-b-active",
+        "line": "I'll make do. The cargo ships won't wait on our rituals.",
+        "slotStart": 15.6
+      },
+      {
+        "key": "pilot-port-b-recovery",
+        "line": "Finally! One crate at a time. At least we can load the heavy ones again.",
+        "slotStart": 23.4
+      }
+    ]
+  },
+  {
+    "key": "well-a",
+    "actor": 2,
+    "slot": 7.8,
+    "rows": [
+      {
+        "key": "pilot-well-a-intro",
+        "line": "Silas says the stone has been drawing water since before the first ship came. The baths live on the collectors.",
+        "slotStart": 0
+      },
+      {
+        "key": "pilot-well-a-warning",
+        "line": "Listen. The stone is humming low. Tomorrow the collectors will slow down.",
+        "slotStart": 7.8
+      },
+      {
+        "key": "pilot-well-a-active",
+        "line": "The Hollow Tide is here. Water still comes, just not enough for our usual supply.",
+        "slotStart": 15.6
+      },
+      {
+        "key": "pilot-well-a-recovery",
+        "line": "Hear the pipes? The stone is giving water again. The cisterns still need filling.",
+        "slotStart": 23.4
+      }
+    ]
+  },
+  {
+    "key": "well-b",
+    "actor": 3,
+    "slot": 7.8,
+    "rows": [
+      {
+        "key": "pilot-well-b-intro",
+        "line": "I don't know if the stone hears us. Just pay for the water you take, that's what I say.",
+        "slotStart": 0
+      },
+      {
+        "key": "pilot-well-b-warning",
+        "line": "Two days of poor yield. Best fill your jugs while you can.",
+        "slotStart": 7.8
+      },
+      {
+        "key": "pilot-well-b-active",
+        "line": "I don't pretend to understand it. We can't fill a jug with a prayer.",
+        "slotStart": 15.6
+      },
+      {
+        "key": "pilot-well-b-recovery",
+        "line": "Good. Drinking jars first, then the baths. The cisterns won't fill themselves.",
+        "slotStart": 23.4
+      }
+    ]
+  }
+]

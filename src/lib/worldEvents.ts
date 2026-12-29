@@ -1,3 +1,4 @@
+import { tideProductionLoss } from './pilotWorld.ts';
 import { advanceRoadServices } from './roadServices.ts';
 import { accountCivicStock } from './civicAid.ts';
 import { openingSituation } from './opening.ts';
@@ -143,7 +144,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
   nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
   nextWorld=accountCivicStock(nextWorld,advanceIndustry(nextWorld),'workshop');
   nextWorld=accountCivicStock(nextWorld,advanceEpidemics(nextWorld),'clinic');
-  const daily={...nextWorld,cityStates:Object.fromEntries(Object.entries(nextWorld.cityStates).map(([cityId,state])=>[cityId,dailyStockUpdate(state,tick,!!activeDrought(nextWorld,cityId),activeBreakdown(nextWorld,cityId)?.good,activeEpidemic(nextWorld,cityId)?.severity)]))};
+  const daily={...nextWorld,cityStates:Object.fromEntries(Object.entries(nextWorld.cityStates).map(([cityId,state])=>[cityId,dailyStockUpdate(state,tick,!!activeDrought(nextWorld,cityId),activeBreakdown(nextWorld,cityId)?.good,activeEpidemic(nextWorld,cityId)?.severity,tideProductionLoss(nextWorld,cityId))]))};
   nextWorld=accountCivicStock(nextWorld,daily,'relief');
   if (options.harvest !== false) nextWorld=accountCivicStock(nextWorld,advanceHarvest(nextWorld));
   nextWorld=accountCivicStock(nextWorld,advanceFactionEconomy(nextWorld));

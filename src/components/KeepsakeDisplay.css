@@ -22,11 +22,11 @@
 .desk-keepsakes--atlas [data-keepsake-slot="workshop"] { top: 81%; left: 12%; --award-width: 29%; --award-ratio: 1.40; --slot-rotation: -9deg; z-index: 5; }
 .desk-keepsakes--atlas [data-keepsake-slot="fire"] { top: 91%; left: 37%; --award-width: 12.2%; --award-ratio: 1.32; --slot-rotation: -8deg; }
 .desk-keepsakes--atlas [data-keepsake-slot="clinic"] { display: none; }
-/* Letter peeks across the seam, but the trading surface stays above it. */
-.desk-keepsakes--table { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+/* Letter rests on the exposed table above the trading surface. */
+.desk-keepsakes--table { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .desk-keepsakes--table [data-keepsake-slot="clinic"] {
-  left: calc(64% - clamp(42px, 3.2vw, 65px)); top: 29%;
-  --award-width: clamp(112px, 8.8vw, 168px); --award-ratio: 1.015; --slot-rotation: 11deg;
+  left: calc(64% + clamp(8px, 1.2vw, 24px)); top: 59%;
+  --award-width: clamp(136px, 11vw, 208px); --award-ratio: 1.015; --slot-rotation: 11deg;
 }
 .keepsake-details {
   position: fixed; z-index: 9990; width: min(280px, calc(100vw - 24px)); max-height: 55dvh; overflow: auto;

@@ -46,7 +46,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(middle,/Fairview|Benton|Cottonwood has ample Water/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
     assert.match(oldest,/Day 1\. <strong>Benton<\/strong>\./);
-    assert.match(oldest, /<p class="journal-landmark">Spare parts yards among the rusted ruins, reliant on imported fuel<\/p>/);
+    assert.match(oldest, /<p class="journal-landmark">Sandstone spaceport, droid workshops and spare-parts bazaar; imported fuel keeps the loading rails moving<\/p>/);
     assert.match(oldest,/aria-label="Next"/);
     assert.doesNotMatch(oldest,/aria-label="Back"|Cottonwood|Fairview/);
     const first=renderToStaticMarkup(createElement(TravelNotebook,{world:{...world,tick:0},player:{cityId:'rust_town',inv:{},journal:[]}}));

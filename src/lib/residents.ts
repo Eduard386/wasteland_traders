@@ -5,13 +5,13 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "rust_town",
     "id": "ellis",
     "name": "Ellis",
-    "role": "mechanic"
+    "role": "droid mechanic"
   },
   {
     "city": "rust_town",
     "id": "mara",
     "name": "Mara",
-    "role": "warehouse keeper"
+    "role": "spaceport parts warehouse keeper"
   },
   {
     "city": "metal_hill",
@@ -29,7 +29,7 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "iron_wells",
     "id": "silas",
     "name": "Silas",
-    "role": "pump keeper"
+    "role": "monolith keeper"
   },
   {
     "city": "iron_wells",

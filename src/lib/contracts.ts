@@ -1,7 +1,7 @@
 import { changeReputation } from './reputation.ts';
 import { accountCivicStock, recordPlayerSupply } from './civicAid.ts';
 import { isHomeRequest } from './opening.ts';
-import { legacyOf, receiveRecognition, recordDeliveryMemory, recordFailureMemory } from './legacy.ts';
+import { legacyOf, issueHomeLetter, receiveRecognition, recordDeliveryMemory, recordFailureMemory } from './legacy.ts';
 import { factionPolicy } from './factionEconomy.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
@@ -126,7 +126,7 @@ export function deliverContract(world:World,player:Player,id:string){
   if(isHomeRequest(world,contract)){
     const legacy=legacyOf(updated);
     updated={...updated,legacy:{...legacy,homeReliefDelivered:contract.quantity}};
-    return {world:recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{}),player:updated};
+    return {world:recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{}),player:issueHomeLetter(next,updated,contract.cityId,contract.faction,contract.quantity)};
   }
   updated=changeReputation(world,updated,contract.faction,contract.strategic?15:12);
   // All contracted supplies strengthen a side, although military goods on

@@ -2,13 +2,19 @@ import { localLegacy, rememberHomeNews } from './legacy.ts';
 // Receipt is a single daily batch: collect the local reports, snapshots of
 // contracts, and any first-hand travel/rest observations. Shuffle once with
 // an isolated deterministic stream and persist order on the records.
+import { pilotNote } from './pilotWorld.ts';
 import { postedContracts } from './contracts.ts';
-import { receiveJournalRadio, recordDelivery, syncDailyDeliveries } from './journal.ts';
+import { addJournal, receiveJournalRadio, recordDelivery, syncDailyDeliveries } from './journal.ts';
 import { createRNG } from './random.ts';
 import type { Player, World } from './types.ts';
 
 export function receiveNotebook(world: World, player: Player): Player {
   let next=rememberHomeNews(world,syncDailyDeliveries(world,receiveJournalRadio(world,localLegacy(world,player))));
+  // A local observation, not information about remote stocks or private reports.
+  const observation=pilotNote(world,next.cityId);
+  if(observation&&!next.journal?.some(e=>e.detail===observation.detail&&e.cityId===next.cityId&& (observation.key.startsWith("pilot-intro:")||world.tick-e.day<5))) {
+    next=addJournal(next,{day:world.tick,cityId:next.cityId,kind:"memory",title:"",detail:observation.detail});
+  }
   if(world.war&&!world.war.winner){
     for(const offer of postedContracts(world,next)){
       next=recordDelivery(world,next,offer);

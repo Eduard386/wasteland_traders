@@ -1,17 +1,18 @@
+import { PILOT_SETTLEMENTS } from './pilotWorld.ts';
 import type { World } from './types.ts';
 import { activeDrought } from './worldEvents.ts';
 import { activeBreakdown } from './industry.ts';
 import { activeEpidemic } from './epidemic.ts';
 import { activeFire } from './fire.ts';
 
-export type AmbienceTrack = 'wind' | 'industry' | 'oasis';
+export type AmbienceTrack = 'wind' | 'industry' | 'oasis' | 'port' | 'monolith';
 type Settlement = { landmark: string; track: AmbienceTrack };
 
 // A settlement's physical character follows its established resource economy.
 export const SETTLEMENTS: Record<string, Settlement> = {
-  rust_town: { landmark: 'Spare parts yards among the rusted ruins, reliant on imported fuel', track: 'industry' },
+  rust_town: { landmark: PILOT_SETTLEMENTS.rust_town.landmark, track: 'port' },
   metal_hill: { landmark: 'Spare parts and ammunition workshops, reliant on imported food', track: 'industry' },
-  iron_wells: { landmark: 'Deep water wells and pumping towers; guards need ammunition', track: 'oasis' },
+  iron_wells: { landmark: PILOT_SETTLEMENTS.iron_wells.landmark, track: 'monolith' },
   ash_depot: { landmark: 'Salvaged refinery tanks and fuel stores; medicine is imported', track: 'industry' },
   dusty_oasis: { landmark: 'Irrigated crops around the desert springs; pumps need spare parts', track: 'oasis' },
   bottle_cap_canyon: { landmark: 'Sheltered farms and a canyon clinic, both dependent on fuel', track: 'oasis' },
@@ -27,9 +28,9 @@ export function ambienceScene(world: World, cityId: string, inSettlement: boolea
   // No remote city or route state is eligible for audible cues.
   if (!inSettlement) return { track: 'wind' as AmbienceTrack, volume: .35, fire: false };
   const normal = SETTLEMENTS[cityId]?.track ?? 'wind';
-  const dry = normal === 'oasis' && !!activeDrought(world, cityId);
+  const dry = (normal === 'oasis'||normal==='monolith') && !!activeDrought(world, cityId);
   const sick = (activeEpidemic(world, cityId)?.severity ?? 0) >= 4;
-  const silentWorkshop = normal === 'industry' && !!activeBreakdown(world, cityId);
+  const silentWorkshop = (normal === 'industry'||normal==='port') && !!activeBreakdown(world, cityId);
   return {
     track: dry || sick ? 'wind' as AmbienceTrack : normal,
     volume: sick || silentWorkshop ? .18 : .45,

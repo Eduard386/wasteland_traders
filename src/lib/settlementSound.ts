@@ -1,3 +1,4 @@
+import { pilotSettlement } from './pilotWorld.ts';
 import { SETTLEMENT_AUDIO_BANK } from './settlementAudioBank.ts';
 
 export type SoundScene = { clip: string; boots?: string; volume: number; pan: number; moving?: boolean };
@@ -34,10 +35,11 @@ function chooseCategory(items: readonly Category[], random: () => number, previo
 // Every settlement has civilian life. Frontier events are an additional
 // weighted category and cannot occur in a non-frontier town. The separate
 // presentation RNG is never shared with the simulation.
-export function settlementScene(front: boolean, first: boolean, random: () => number, previous?: string): SoundScene {
+export function settlementScene(front: boolean, first: boolean, random: () => number, previous?: string, cityId?:string): SoundScene {
   if(front && first && bank['frontier-gunfire']) return {clip:'frontier-gunfire',volume:.55,pan:random()*.8-.4};
   // Alternate naturally between everyday life and the hostile frontier.
-  const categories=front && random()<.62 ? combat : common;
+  const localCommon=cityId&&pilotSettlement(cityId)?common.slice(2):common;
+  const categories=front && random()<.62 ? combat : localCommon;
   const category=chooseCategory(categories,random,previous);
   const candidates=category.clips.filter(clip=>bank[clip]&&clip!==previous);
   const clip=pick(candidates.length?candidates:category.clips.filter(key=>bank[key]),random);

@@ -1,0 +1,2 @@
+// Complete locally relevant pilot lines; generated with scripts/pack-pilot-audio.py.
+export const PILOT_DIALOGUE_BANK:Readonly<Record<string,readonly [string,number,number]>> = {"pilot-port-a-intro":["pilot-port-a",0.0,5.8],"pilot-port-a-warning":["pilot-port-a",5.89,6.87],"pilot-port-a-active":["pilot-port-a",12.85,6.08],"pilot-port-a-recovery":["pilot-port-a",19.02,5.0],"pilot-well-b-intro":["pilot-well-b",0.0,6.74],"pilot-well-b-warning":["pilot-well-b",6.83,6.93],"pilot-well-b-active":["pilot-well-b",13.85,6.87],"pilot-well-b-recovery":["pilot-well-b",20.81,6.93]};

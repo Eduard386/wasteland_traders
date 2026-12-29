@@ -1,3 +1,4 @@
+import {tideProductionLoss} from '../src/lib/pilotWorld.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
@@ -53,7 +54,7 @@ test('initial cause is reproducible, local, persists, and ends without magically
       // Concurrent epidemics also reduce local production. Verify the combined
       // drought and labour effects rather than assuming independent stock rolls.
       const afterFire = advanceFires({...world, tick: next.tick, events: world.events.filter(e => e.endsAt === null || e.endsAt >= next.tick)}).cityStates[event.cityId];
-      const expected = dailyStockUpdate(afterFire, next.tick, next.tick < event.endsAt, undefined, activeEpidemic(next, event.cityId)?.severity);
+      const expected = dailyStockUpdate(afterFire, next.tick, next.tick < event.endsAt, undefined, activeEpidemic(next, event.cityId)?.severity, tideProductionLoss(next,event.cityId));
       const extra = activeHarvest(next, event.cityId)?.lastYield;
       assert.equal(next.cityStates[event.cityId].stock.water, expected.stock.water - (extra?.water ?? 0));
       assert.equal(next.cityStates[event.cityId].stock.food, expected.stock.food + (extra?.food ?? 0));
@@ -73,7 +74,7 @@ test('expiry restores normal production, not lost reserves', () => {
   const expiring = { ...eventWorld, tick: event.endsAt - 1 };
   const next = advanceWorld(expiring);
   const afterFire = advanceFires({...expiring, tick: next.tick, events: expiring.events.filter(e => e.endsAt === null || e.endsAt >= next.tick)}).cityStates[event.cityId];
-  const expected = dailyStockUpdate(afterFire, next.tick, false, undefined, activeEpidemic(next, event.cityId)?.severity);
+  const expected = dailyStockUpdate(afterFire, next.tick, false, undefined, activeEpidemic(next, event.cityId)?.severity, tideProductionLoss(next,event.cityId));
   const extra = activeHarvest(next, event.cityId)?.lastYield;
   assert.equal(next.cityStates[event.cityId].stock.water, expected.stock.water - (extra?.water ?? 0));
   assert.equal(next.cityStates[event.cityId].stock.food, expected.stock.food + (extra?.food ?? 0));

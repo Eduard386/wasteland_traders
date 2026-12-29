@@ -19,7 +19,7 @@ test('a local drought dries the oasis sound, and the sound returns when it ends'
   const world = w([event('drought','dusty_oasis',{endsAt:4})]);
   assert.equal(ambienceScene(world,'dusty_oasis',true).track,'wind');
   assert.equal(ambienceScene({...world,tick:4},'dusty_oasis',true).track,'oasis');
-  assert.equal(ambienceScene(world,'iron_wells',true).track,'oasis');
+  assert.equal(ambienceScene(world,'iron_wells',true).track,'monolith');
 });
 
 test('local breakdown reduces industrial noise, and severe illness quiets the town', () => {

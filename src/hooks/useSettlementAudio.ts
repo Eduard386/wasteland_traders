@@ -3,6 +3,8 @@ import { settlementScene, settlementDelay, soundSceneDuration, type SoundScene }
 import { SETTLEMENT_AUDIO_BANK } from '../lib/settlementAudioBank';
 import { FACTION_AUDIO_BANK } from '../lib/factionAudioBank';
 import { HOME_AUDIO_BANK } from '../lib/homeAudioBank';
+import { PILOT_DIALOGUE_BANK } from '../lib/pilotDialogueBank';
+import { pilotSettlement } from '../lib/pilotWorld';
 import { RESIDENT_AUDIO_BANK } from '../lib/residentAudioBank';
 import { chooseFactionDialogue, type FactionSoundContext, type Dialogue } from '../lib/factionSound';
 import { getAssetPath } from '../utils/assets';
@@ -118,7 +120,9 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           bus.current.connect(context.current.destination);speechBus.current.connect(context.current.destination);bedBus.current.connect(context.current.destination);duck();
         }
         const ctx=context.current;
-        for(const file of [...files,...(latest.current?[`resident-${latest.current.cityId}`]:[])])if(!banks.current.has(file)&&!pending.has(file)){
+        const pilot=latest.current&&pilotSettlement(latest.current.cityId);
+        const pilotFile=pilot?.circuit==='port'?'pilot-port-a':pilot?.circuit==='well'?'pilot-well-b':null;
+        for(const file of [...files,...(latest.current?[`resident-${latest.current.cityId}`]:[]),...(pilotFile?[pilotFile]:[])])if(!banks.current.has(file)&&!pending.has(file)){
           pending.add(file);
           void loadBank(file).then(bytes=>ctx.decodeAudioData(bytes.slice(0))).then(decoded=>{
             if(!disposed){banks.current.set(file,decoded);syncBed();}
@@ -172,7 +176,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   },[slice]);
   const playDialogue=useCallback((scene:Dialogue)=>{
     const ranges=scene.clips.map(id=>{
-      const resident=HOME_AUDIO_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
+      const resident=PILOT_DIALOGUE_BANK[id]??HOME_AUDIO_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
       const faction=FACTION_AUDIO_BANK[id];return faction?[`faction-${faction[0]}`,faction[1],faction[2]] as const:undefined;
     });
     if(ranges.some(range=>!range||!banks.current.has(range[0])))return 0;
@@ -218,7 +222,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           }
         }
         if(conversationNext&&local&&busy&&!pauseConversations.current){schedule(1200+Math.random()*600);return;}
-        const scene=settlementScene(front,first,Math.random,previous);
+        const scene=settlementScene(front,first,Math.random,previous,cityId);
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;
         schedule(settlementDelay(front,false,Math.random())+soundSceneDuration(scene)*1000);

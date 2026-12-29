@@ -278,3 +278,19 @@ acting or perceptual loudness.
   word fragments. Contextual voice events use actual visit and assistance data.
 - `KeepsakeDisplay` shows photographic keepsakes at separate positions on the desk with issuer and
   reason on inspection. Both terminal dialogs show factual personal outcomes.
+
+## Serev Basin setting pilot
+
+See [WORLD_DESIGN.md](WORLD_DESIGN.md). `pilotWorld.ts` owns the pilot
+settlement descriptions and deterministic Hollow Tide cycle.
+`advanceWorld` passes its production loss to the existing physical stock
+update; pricing, freight, and contracts use the same inventories.
+`receiveNotebook` adds local, dated observations and deduplicates repeated
+phases; the settlement-audio hook selects complete contextual recordings.
+The normal game includes the pilot settlements. `?pilot=1` restricts the
+random starting town to the two pilot IDs and isolates the save key.
+
+The opening delivery grants a clinic thank-you letter as part of the same
+transaction; actual medical treatment still uses civic-aid accounting.
+The save merge can repair a missing letter from a proven completed home
+delivery without duplicating a reward or changing payment/reputation.
