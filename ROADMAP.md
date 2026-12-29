@@ -62,6 +62,54 @@ presentation without adding screens or changing the economy.
    reception batch, favoring at least one multi-leg destination when available.
    Validate contract volume.
 
+## Proposed — Living tabletop and a less static camera (discuss before implementation)
+
+Make the surroundings feel inhabited rather than adding decorative motion for
+its own sake. The atlas, notebook, handwritten marks and barter remain the
+primary interactive objects.
+
+1. **P1 — Ambient physical reactions at the existing overhead angle.**
+   Prototype a few subtle, context-sensitive effects with realistic scale,
+   lighting, contact shadows and synchronized sound:
+   - In frontline towns, synchronize an occasional small fall of loose dust
+     or dirt onto the table with a nearby explosion from the existing audio
+     soundscape. Distant blasts need not produce debris. No intrusive camera
+     shake or obstruction of the journal or cards.
+   - Occasional audible gusts lift and flutter a loose atlas corner or notebook
+     page edge, without moving text, controls or hit targets out of alignment.
+   - A fly can enter, buzz, land briefly on an unused desk area, then take
+     off; an occasional small beetle crawls along the edge of the table.
+     Keep these infrequent, scaled believably and not constant loops.
+   - Consider soft passing shadows, drifting dust in lamplight, a slight
+     paper-edge movement, or changes in reflected light. Tie the selection
+     to the locality, time of day and existing ambient audio where possible.
+   Use a shared audiovisual event scheduler so movement and sound agree;
+   let the scene remain quiet, avoid masking spoken clues, respect reduced
+   motion and sound settings, and keep decorations non-interactive. Real
+   play must remain responsive and readable with a bounded animation budget.
+   These are proposed atmospheric effects, not additional economic events.
+
+2. **P2 — Evaluate a shallow oblique camera and a visible outside world.**
+   Do not commit to a full visual redesign yet. Prototype the existing
+   90-degree overhead view against a camera at approximately 75 degrees
+   to the tabletop (15 degrees off vertical), with 65–80 degrees as a
+   comparison range. Test a slightly wider composition or visible far table
+   edge, with a narrow background strip: an out-of-focus passer-by, soldier,
+   passing truck or other city-specific motion. A tilt by itself will not
+   reveal the surroundings if the tabletop still fills the entire frame.
+   Also compare a cheaper overhead alternative using passing shadows and
+   sounds alone. Assess whether extra depth and world presence justify lost
+   map area and additional visual work.
+   If the angled prototype is clearly better, project the entire physical
+   tabletop consistently (paper, printed roads, dynamic labels and pencil
+   marks, goods, keepsakes, shadows and hit targets). Recalibrate handshake
+   footage, desk textures, object depth, occlusion, popup positions and
+   responsive sizing; some existing overhead photographs may need new
+   perspective-matched assets. Preserve readable handwriting, accurate
+   pointer/keyboard interaction and uninterrupted travel/barter animations.
+   Keep the existing overhead scene as the fallback until approved in
+   real play. Decide on the final camera before regenerating assets at scale.
+
 ## Remaining gameplay and engineering roadmap (existing order)
 
 1. **P0 — Validate the faction campaign in real play.** Check whether contracts
