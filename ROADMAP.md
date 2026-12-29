@@ -30,11 +30,13 @@ presentation without adding screens or changing the economy.
    the real clasp and forward release, removed the blue backdrop and all source
    audio, and edited to a three-second VP9 alpha WebM. Different worn olive and
    brown jackets, two hands, transparent first/last frames. Uniform physical
-   calibration follows the unrotated goods-card width (2–2.75 card widths);
-   skip the video where both viewport edges cannot be reached at that scale,
-   or reduced motion is requested. Existing trade click and English “Deal!”
-   are retained. The supplied video is only 360×640; upscaling does not restore
-   original detail. Frame review verified two arms and a consistent clasp;
+   calibration follows the unrotated goods-card width (3–3.7 card widths).
+   Frame-verified safe rows keep cropped elbows outside the screen throughout
+   approach, clasp and release. Skip the visual where the safe band cannot fill
+   the viewport within that scale or reduced motion is requested. Existing
+   trade click and English “Deal!” are retained. The 360×640 source has been
+   locally enhanced with 3× FSRCNN super-resolution and smoothed alpha edges;
+   new detail is estimated rather than recovered from a higher-resolution source. Frame review verified two arms and a consistent clasp;
    occluded fingers cannot be individually counted in every pose. Browser
    decoding/transparency and visual scale still merit live review.
 

@@ -115,20 +115,26 @@ the dedicated trade channel. The superseded photographic WebP poses,
 Canvas motion sampler and sprite animations have been removed.
 
 `src/assets/barter/handshake.webm` is a silent, 90-frame, 30 fps VP9 alpha
-video (680×1200, exactly three seconds). The source is the supplied
+video (1020×1800, exactly three seconds). The source is the supplied
 360×640, 24 fps trader footage. Its natural withdrawal runs backwards for
 the approach, followed by the real clasp and forward release/withdrawal.
 The blue screen has been keyed out, the colour spill reduced, the footage
-rotated uniformly for overhead entry and cropped/upscaled; the original
-audio is discarded. The first four and last five decoded frames are fully
-transparent. Upscaling does not add source detail.
+rotated uniformly for overhead entry. A local FSRCNN 3× super-resolution
+pass (OpenCV DNN, blended 75/25 with Lanczos) improves contour and fabric
+clarity, with mild luma sharpening, blue-spill reduction and a smoothed alpha
+matte. The original audio is discarded. The first and last frames are fully
+transparent. Super-resolution estimates detail; the source remains 360×640.
 
 The asset and its JSON calibration are discovered at build time. The JSON
-records measured width, height, grip width and clasp centre in video pixels.
-The grip spans two unrotated goods-card face widths, adjusted uniformly up
-to 2.75 widths to place both sleeves beyond the actual viewport edges.
-If this is not possible, or reduced motion is enabled, skip the visual
-rather than stretch the hands. The noninteractive portal retains its
+records measured width, height, grip width and clasp centre in video pixels,
+plus the safe vertical band (rows 365–1580). This band excludes exposed
+source-frame and rotated crop edges across the entire clip, not only the clasp.
+The grip spans three unrotated goods-card face widths, adjusted uniformly up
+to 3.7 to keep the screen inside that band. Clamp the vertical position only
+as needed, keeping the clasp near screen centre while hiding the clipped
+elbows above and below the viewport. If the layout cannot fit within the
+scale limit, or reduced motion is enabled, skip the visual rather than stretch
+the hands. The noninteractive portal retains its
 original aspect ratio and stays below desk lighting. Tests verify asset
 discovery, sizing, optional-asset fallback and the unchanged trade commit
 and sound flow. Frame review shows two arms consistently; individual

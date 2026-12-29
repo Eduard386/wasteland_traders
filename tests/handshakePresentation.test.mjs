@@ -4,10 +4,10 @@ import { readFile, readdir } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { handshakeVideoRect, handshakeViewportRect, isHandshakeCalibration, HANDSHAKE_MS, MAX_GRIP_CARD_RATIO } from '../src/lib/handshakeVideo.ts';
+import { handshakeVideoRect, handshakeViewportRect, isHandshakeCalibration, HANDSHAKE_MS, GRIP_CARD_RATIO, MAX_GRIP_CARD_RATIO } from '../src/lib/handshakeVideo.ts';
 
 const read=path=>readFile(new URL('../'+path,import.meta.url));
-const calibration={width:1080,height:1920,gripWidth:240,gripX:550,gripY:960};
+const calibration={width:1080,height:1920,gripWidth:240,gripX:550,gripY:960,safeTop:390,safeBottom:1680};
 
 test('the native video is decorative and normally hidden, with no fake frame animation',async()=>{
   const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
@@ -30,12 +30,14 @@ test('physical sizing follows the unrotated card face and preserves the video as
   assert.ok(isHandshakeCalibration(calibration));
   assert.equal(isHandshakeCalibration({...calibration,gripWidth:0}),false);
   assert.equal(isHandshakeCalibration({...calibration,gripX:1}),false);
+  assert.equal(isHandshakeCalibration({...calibration,safeTop:calibration.gripY}),false);
+  assert.equal(isHandshakeCalibration({...calibration,safeBottom:calibration.height+1}),false);
   assert.equal(HANDSHAKE_MS,3000);
   for(const cardWidth of [27,45,63,85,103]){
     const rect=handshakeVideoRect(calibration,cardWidth,1150,480);
     const scale=rect.width/calibration.width;
     assert.ok(Math.abs(rect.width/rect.height-calibration.width/calibration.height)<1e-10);
-    assert.ok(Math.abs(scale*calibration.gripWidth-2*cardWidth)<1e-10);
+    assert.ok(Math.abs(scale*calibration.gripWidth-GRIP_CARD_RATIO*cardWidth)<1e-10);
     assert.ok(Math.abs(rect.left+calibration.gripX*scale-1150)<1e-10);
     assert.ok(Math.abs(rect.top+calibration.gripY*scale-480)<1e-10);
   }
@@ -60,17 +62,20 @@ test('a missing clip cannot delay barter, and the trade sound follows a successf
   assert.ok((await read('public/assets/barter/trade-deal.mp3')).length>30_000);
 });
 
-test('the calibrated clip enters from both screen edges without stretching or giant hands',async()=>{
+test('all cropped sleeve edges stay outside the screen without stretching or giant hands',async()=>{
   const clip=JSON.parse(await read('src/assets/barter/handshake.json'));
   assert.ok(isHandshakeCalibration(clip));
-  for(const [cardWidth,height] of [[58,720],[62,768],[73,900],[94,1080],[100,1200]]){
+  for(const [cardWidth,height] of [[58,720],[62,768],[73,900],[94,1080],[100,1140],[100,1200]]){
     const rect=handshakeViewportRect(clip,cardWidth,1000,height/2,height);
     assert.ok(rect,`expected animation for ${cardWidth}px cards and ${height}px viewport`);
-    assert.ok(rect.top<=1e-8);
-    assert.ok(rect.top+rect.height>=height-1e-8);
+    const scale=rect.width/clip.width;
+    assert.ok(rect.top+clip.safeTop*scale<=1e-8);
+    assert.ok(rect.top+clip.safeBottom*scale>=height-1e-8);
+    const actualGripY=rect.top+clip.gripY*scale;
+    assert.ok(actualGripY>=height*.40 && actualGripY<=height*.60);
     assert.ok(Math.abs(rect.width/rect.height-clip.width/clip.height)<1e-10);
     const ratio=rect.width/clip.width*clip.gripWidth/cardWidth;
-    assert.ok(ratio>=2-1e-10&&ratio<=MAX_GRIP_CARD_RATIO+1e-10);
+    assert.ok(ratio>=GRIP_CARD_RATIO-1e-10&&ratio<=MAX_GRIP_CARD_RATIO+1e-10);
     assert.ok(Math.abs(rect.left+clip.gripX*rect.width/clip.width-1000)<1e-10);
   }
   assert.equal(handshakeViewportRect(clip,35,1000,500,1000),null);

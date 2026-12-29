@@ -1,7 +1,9 @@
 {
-  "width": 680,
-  "height": 1200,
-  "gripWidth": 226,
-  "gripX": 321,
-  "gripY": 590
+  "width": 1020,
+  "height": 1800,
+  "gripWidth": 339,
+  "gripX": 481.5,
+  "gripY": 885,
+  "safeTop": 365,
+  "safeBottom": 1580
 }
