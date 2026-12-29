@@ -301,3 +301,42 @@ history or a guarantee of profit.
 The old sightings on intermediate legs are excluded from the first metric.
 Final leg reports now point at the intended unloading market, not a transit
 junction. The player still gets no exact quantity or guaranteed arrival.
+
+
+### Asymmetric faction economy: first pass
+
+```sh
+node scripts/simulate-war.mjs 64 120 10000
+node scripts/simulate-war.mjs 64 120 12000
+node scripts/simulate-campaign.mjs 24 120 11000 cautious,aggressive,hybrid,contract-only
+```
+
+On the final coefficients, the 64 no-player worlds produced 31 Northern
+victories, 23 Southern victories and 10 unresolved wars by day 120, with a
+median finished day of 60, 18 captures and 10 recaptures (medians across
+worlds for the last two). A separate 64-world cohort produced 29 Northern
+victories, 25 Southern victories and 10 unresolved; median finished day 64.
+Combined: 60 Northern, 48 Southern, 20 unresolved. Neither side is
+dominant in this sample; exact symmetry is not assumed. The initial stronger logistics differences
+caused a survival regression, so they were moderated: both sides keep the
+same eight-day export reserve, with smaller but real differences in
+dispatch priority, route and escort risk, and physical overhead.
+
+Paired player diagnostic: same 24 seeds per policy, before vs initial pass
+vs moderated policy (96 simulated parties in each configuration):
+
+| Policy | Before wins | Initial wins | Final wins | Final bankruptcies | Final median day |
+|---|---:|---:|---:|---:|---:|
+| Cautious | 10 | 5 | 9 | 11 | 53.5 |
+| Aggressive | 3 | 2 | 4 | 20 | 19.5 |
+| Hybrid | 10 | 5 | 7 | 12 | 55.5 |
+| Contract-only | 0 | 0 | 0 | 24 | 9 |
+
+Final hybrid ordinary profit-seeking stops: 952 / 1,117 departures (85.2%),
+104 completed deliveries. Contract-only completed 48 deliveries for only
++4 net units before travel costs. This small, reused tuning cohort is a
+regression diagnostic, not a validated win-rate estimate. It shows no
+contract-only wins and caution still beats aggression, but hybrid wins
+remain below the baseline. Use independent seeds and human sessions to
+validate faction parity and survival; earlier larger benchmarks refer to
+previous rules.

@@ -6,6 +6,7 @@ export const AmbienceContext = createContext({
   enabled: true,
   error: false,
   toggle: () => {},
+  setNotebookWriting: (() => {}) as (writing: boolean) => void,
   setForegroundVoice: (() => {}) as (speaking: boolean) => void,
   playEffect: (() => {}) as (effect: GameEffect) => void,
 });

@@ -1,3 +1,4 @@
+import { advanceFactionEconomy } from './factionEconomy.ts';
 import { advanceWar, sameFaction } from './war.ts';
 import { refreshContracts } from './contracts.ts';
 import { createRNG } from './random.ts';
@@ -138,6 +139,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
     nextWorld.cityStates[cityId] = dailyStockUpdate(state, tick, !!activeDrought(nextWorld, cityId), activeBreakdown(nextWorld, cityId)?.good, activeEpidemic(nextWorld, cityId)?.severity);
   }
   if (options.harvest !== false) nextWorld = advanceHarvest(nextWorld);
+  nextWorld = advanceFactionEconomy(nextWorld);
   nextWorld = advanceWar(nextWorld, road => isRoadClosed(nextWorld, road));
   const roadEvents = [...(nextWorld.events ?? [])];
   nextWorld.events = roadEvents;

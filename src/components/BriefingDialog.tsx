@@ -4,7 +4,7 @@ export default function BriefingDialog({ onBegin }: { onBegin: () => void }) {
   return (
     <GameDialog titleId="briefing-title" className="briefing-dialog">
       <h2 id="briefing-title">Wasteland Traders</h2>
-      <p>In the aftermath of a nuclear war, twelve settlements fight for scarce supplies. The <strong className="briefing-north">Northern Union</strong> and the <strong className="briefing-south">Southern Alliance</strong> are at war. You are an independent caravan trader.</p>
+      <p>In the aftermath of a nuclear war, twelve settlements fight for scarce supplies. The <strong className="briefing-north">Northern Union</strong> and the <strong className="briefing-south">Southern Alliance</strong> are at war. The Union promises order through central supply and discipline. The Alliance defends local autonomy and mutual aid. Both demand sacrifices. You are an independent caravan trader.</p>
       <h3>Stay alive</h3>
       <p>Barter goods, keep food and water for the road, and use your notebook and radio reports to plan safe, profitable routes. Mark what you learn on the old atlas. Only the handwritten settlements and stronger printed roads are open to caravans. Hire guards when the risk is worth the cost.</p>
       <h3>Choose whom to help</h3>

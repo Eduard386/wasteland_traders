@@ -80,7 +80,7 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v11 namespace resets older entries
+Only the current schema is supported. The v12 namespace resets older entries
 so carried delivery records and inline completion statuses start consistently. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
@@ -145,3 +145,30 @@ discovery, sizing, optional-asset fallback and the unchanged trade commit
 and sound flow. Frame review shows two arms consistently; individual
 fingers can be hidden by the clasp. Live browser visual/decoding review
 is separate from these automated checks.
+
+
+## Faction identity and settlement dialogue
+
+`factionEconomy.ts` defines ownership-sensitive freight reserve, route risk,
+escort, dispatch priority, contract payout and periodic physical supply
+expenses. All warehouse changes use the same stock as trade and war; no
+presentation system modifies stock or reputation. `factionSound.ts` chooses
+ambient conversations from current ownership, five standing bands (neutral,
+friendly, trusted, suspect, hostile), actual local expenses, current crises,
+arrivals, received reports and recent captures. A six-day occupation memory
+can include a former resident's voice; on recapture it follows the newest
+owner. Grievances about safe passage and requisition are fictional character
+opinions, not additional world events; opposing residents question claims.
+Forty-eight complete English phrases are recorded with four distinct
+character voices (two male and two female). The scripts and measured
+packing pipeline are in `scripts/faction-dialogue-script.json` and
+`scripts/pack-faction-audio.py`; the generated MP3 voice reels and two
+seamlessly looped faction atmosphere beds are in `public/assets/ambience`.
+No name or cargo-word inserts. A central Web Audio scheduler plays
+conversations with natural pauses, rotates ordinary dialogue, transitions
+the faction bed with ownership, stops speech for foreground voices and
+radio, and ducks background while pencil writing is audible. Ordinary
+settlement Foley and frontier-only combat remain available. Mute, departure
+and hidden tabs stop scheduled playback. A real browser listening pass
+remains necessary; automated checks cover selection and assets, not voice
+acting or perceptual loudness.

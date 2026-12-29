@@ -1,3 +1,4 @@
+import { factionPolicy, factionFreightPriority } from './factionEconomy.ts';
 import { sameFaction } from './war.ts';
 import { getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
@@ -10,7 +11,6 @@ import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, wi
 import { GOODS, type Caravan, type FreightDelivery, type FreightLoss, type FreightOrder, type FreightOutfit, type FreightExpense, type GoodId, type Road, type World } from './types.ts';
 
 export const MAX_CARGO = 6;
-const EXPORT_RESERVE_DAYS = 8;
 const TARGET_RESERVE_DAYS = 6;
 const REPLACEMENT_SCRAP = 2;
 type RoadClosed = (road: Road) => boolean;
@@ -42,7 +42,7 @@ function routeFinder(world: World, closed: RoadClosed) {
     const key=`${from}:${style}`;
     if(!cache.has(key)){
       const routes=new Map<string,Route>(),pending=new Set(ids), distances=new Map([[from,0]]);
-      const riskWeight=style==='cautious'?9:style==='balanced'?3:0;
+      const riskWeight=(style==='cautious'?9:style==='balanced'?3:0)*factionPolicy(world,from).routeRiskScale;
       const estimates=new Map(roads.map(r=>{
         // Freight dispatchers have their own yesterday's local road watch,
         // independent of the player's public radio publication/archive.
@@ -193,7 +193,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
   for(const origin of ids){
     if(busyOrigins.has(origin))continue;
     const owner=outfits[origin],style=freightStyle(world.seed,origin);
-    const sourceStock=stockOf(cityStates[origin]);
+    const sourceStock=stockOf(cityStates[origin]),policy=factionPolicy(world,origin);
     // An outfit whose cart was lost can operate again only after the city
     // funds physical replacement from available scrap above its own reserve.
     if(owner.replacementNeeded&&sourceStock.scrap<REPLACEMENT_SCRAP+2*dailyDemand(origin,'scrap')+(cityStates[origin].repairParts??0))continue;
@@ -204,7 +204,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
       if(good===offlineGood||activeFire(world,origin)?.goods.includes(good))continue;
       if(dailyProduction(origin,good)<=dailyDemand(origin,good))continue;
       const source=cityStates[origin];
-      const available=sourceStock[good]-EXPORT_RESERVE_DAYS*dailyDemand(origin,good)
+      const available=sourceStock[good]-policy.reserveDays*dailyDemand(origin,good)
         -(good==='scrap'?(source.repairParts??0)+(owner.replacementNeeded?REPLACEMENT_SCRAP:0):good==='medicine'?2*(source.clinicDemand??0):good==='water'?source.fireWater??0:0);
       if(available<=0)continue;
       for(const order of orders){
@@ -222,7 +222,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
         const quantity=Math.min(MAX_CARGO,available,deficit);
         if(freeFood+freeWater-(good==='food'||good==='water'?quantity:0)<provisions)continue;
         const score=(deficit/demand+quantity/MAX_CARGO)/(1+.2*(path.days-1)+(style==='cautious'?path.risk*2:style==='balanced'?path.risk*.6:0))
-          *(style==='reckless'?.75+.5*rng.next():1);
+          *(style==='reckless'?.75+.5*rng.next():1)*factionFreightPriority(world,destination,good);
         if(!best||score>best.score)best={destination,good,quantity,score,route:path,provisions};
       }
     }
@@ -243,7 +243,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
         expense(origin,g,use,'provisions');remaining-=use;
       }
       const current=cityStates[origin],s=stockOf(current);
-      const escorted=style!=='reckless'&&path.risk>=(style==='cautious'?.10:.25)&&s.ammo>2*dailyDemand(origin,'ammo');
+      const escorted=style!=='reckless'&&path.risk>=(style==='cautious'?.10:.25)*policy.escortRiskScale&&s.ammo>2*dailyDemand(origin,'ammo');
       if(escorted)expense(origin,'ammo',1,'escort');
       const caravan:Caravan={id:`freight:${world.tick}:${origin}`,origin,destination,good,quantity,cityId:origin,
         leg:legFor(origin,path.first),escorted};

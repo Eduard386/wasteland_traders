@@ -66,6 +66,32 @@ count. It cannot spend provisions reserved for the trip. The physical hazard
 or learned intelligence never changes the quote. A washout spends supplies
 and any agreed escort fee even when the trader returns.
 
+## Distinct faction economies
+
+| Policy | Northern Union | Southern Alliance |
+|---|---|---|
+| Export reserve | 8 days of demand | 8 days of demand |
+| Freight routing risk weight | 1.10× | 0.90× |
+| Escort risk threshold | 0.85× | 1.05× |
+| Freight priority | Frontier Fuel/Ammo 1.25× | Crisis destination 1.20×; civilian goods otherwise 1.08× |
+| Contract payout multipliers | .80, .90, .90, 1, 1, 1.10 | .55, .70, .85, 1, 1.20, 1.35 |
+| Additional physical overhead | Frontline Fuel/Ammo requisition | Fuel/Spare Parts for local frontline emergencies |
+
+The Union's centralized supply is steadier and more cautious, but consumes
+resources even outside an immediate local crisis. The Alliance's flexible
+local dispatch prioritizes civilian shortages, accepts more transport risk
+and has a wider range of contract terms. Both keep the same export reserve
+to avoid undermining civilian survival. Every
+third elapsed day, after local production, each side can spend at most one
+real unit from an eligible frontline warehouse, only above a three-day
+subsistence reserve and any reserved repair parts. The Alliance spends only
+during an active local crisis or nearby raider threat. No free stock, hidden
+battle boost or automatic player preference is added. These overheads are
+logged in the current day's faction expenses. An occupied settlement keeps
+its goods and production, and immediately adopts its new owner's dispatch
+and new-contract policy. Previously accepted contracts keep the existing
+capture/escrow rules.
+
 ## Contracts, reputation and war
 
 The Northern Union initially controls Benton, Mill Creek, Cottonwood, Fairview,
@@ -80,9 +106,8 @@ expire, may be ignored without penalty, and at most two can be accepted at once.
 Acceptance sets physical reward goods aside. The trader has six game days to
 arrive and deliver the goods into the actual warehouse (capacity applies).
 Delivery pays the reserved goods. Offers are generated with a 40% daily
-chance per eligible town without an outstanding offer. Payment is drawn from
-0.55, 0.70, 0.85, 1.00, 1.00 or 1.20 times the requested quantity (an extra
-0.10 for frontline Fuel/Ammo), rounded to the nearest unit, minimum two.
+chance per eligible town without an outstanding offer. Payment is drawn from the current owner’s policy below (an extra 0.10 for
+frontline Fuel/Ammo), rounded to the nearest unit, minimum two.
 Payment is limited to physically available specialty surplus above six units.
 Equal unit counts are not necessarily equal economic value; travel and the
 next market determine profit. Do not enforce a quota on players' actions.

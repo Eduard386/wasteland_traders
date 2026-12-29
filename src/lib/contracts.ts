@@ -1,3 +1,4 @@
+import { factionPolicy } from './factionEconomy.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
 import { addJournal, markDeliveryAccepted, markDeliveryResolved } from './journal.ts';
@@ -41,7 +42,7 @@ export function refreshContracts(world:World):World {
       // A delivery is an economic/political choice, not a guaranteed mint.
       // Offers span below-par, par and premium physical-unit payouts. The
       // actual trading value depends on markets, cargo and travel provisions.
-      const multiplier=rng.choice([.55,.70,.85,1,1,1.20])+(strategic ? .10 : 0);
+      const multiplier=rng.choice(factionPolicy(world,city.id).contractMultipliers)+(strategic ? .10 : 0);
       const payment=Math.max(2,Math.round(quantity*multiplier));
       const possible=GOOD_IDS.filter(x=>x!==g&&dailyProduction(city.id,x)>dailyDemand(city.id,x)&&stock[x]-6>=payment)
         .sort((a,b)=>stock[b]-stock[a]||a.localeCompare(b));

@@ -85,8 +85,14 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   // news never play two copies of the same sound. The recipient voice has
   // its own effect channel and can play simultaneously.
   const paymentWriting = paymentVisible && isNotebookWriting(paymentTimeline, now);
-  const writingAudio = useWritingSound(sound.enabled && !radioBlocked &&
-    (paymentWriting || (!radio.active && index === 0 && isNotebookWriting(timeline, now))));
+  const writingActive = sound.enabled && !radioBlocked &&
+    (paymentWriting || (!radio.active && index === 0 && isNotebookWriting(timeline, now)));
+  const writingAudio = useWritingSound(writingActive);
+  const setNotebookWriting = sound.setNotebookWriting;
+  useEffect(()=>{
+    setNotebookWriting(writingActive);
+    return ()=>setNotebookWriting(false);
+  },[writingActive,setNotebookWriting]);
   const onDelivered = (key: string) => {
     const startsAt = Date.now();
     setPayment({ key, day: page.day, startsAt });

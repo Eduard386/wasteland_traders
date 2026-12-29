@@ -189,6 +189,7 @@ export interface ActiveContract extends ContractOffer {
   acceptedAt: number;
   dueAt: number;
 }
+export interface FactionExpense { cityId:string; faction:FactionId; good:GoodId; quantity:number; day:number; reason:"requisition"|"emergency" }
 export interface WarState {
   owners: Record<string, FactionId>;
   nextAttack: FactionId;
@@ -213,6 +214,7 @@ export interface World {
   deliveries?: FreightDelivery[]; // accepted at warehouses during current day
   freightOutfits?: Record<string, FreightOutfit>;
   freightOrders?: { day: number; orders: FreightOrder[] };
+  factionExpenses?: FactionExpense[]; // actual local military/logistics overhead for the day
   freightExpenses?: FreightExpense[]; // actual resources spent this day
   war?: WarState;
   roadActivity?: Record<string, { trips: number; cargoValue: number }>; // recent physical movements

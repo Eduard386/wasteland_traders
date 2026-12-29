@@ -66,7 +66,13 @@ presentation without adding screens or changing the economy.
    create meaningful choices between survival, access, profit and support for
    either side. Calibrate political consequences and campaign duration. The
    seeded no-player war simulations are implemented (see BALANCE.md); player
-   intervention and human timing still need validation.
+   intervention and human timing still need validation. The first asymmetric
+   faction economy and contextual soundscape pass is implemented: Union
+   centralized freight/requisition versus Alliance local relief, distinct
+   payout/risk policies, four voices, 48 complete phrases and ownership
+   ambience. Validate whether the contrast is perceptible without new UI,
+   whether occupation conversations sound natural, and whether neither
+   faction gains a dominant mechanical advantage.
 2. **P0 — Browser regression coverage.** Automate card exchange, contract
    acceptance and delivery, hostile gates, road-note menu add/erase, travel,
    reload at encounter, campaign result/new game, and narrow tabletop layouts.
