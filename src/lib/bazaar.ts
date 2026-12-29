@@ -1,9 +1,10 @@
-import { GOOD_IDS, WAREHOUSE_CAPACITY, quoteItem, stockOf } from './markets.ts';
+import { GOOD_IDS, WAREHOUSE_CAPACITY, quoteBasket, quoteItem, stockOf } from './markets.ts';
 import { canExchangeStock, canTrade } from './playerRules.ts';
 import { createRNG } from './random.ts';
 import { canEnter } from './war.ts';
 import { BAZAAR_SPEECH_BANK } from './bazaarSpeechBank.ts';
-import { GOODS, type GoodId, type Inventory, type Player, type World } from './types.ts';
+import { COMPOUND_SPEECH_BANK } from './bazaarCompoundSpeechBank.ts';
+import { GOODS, type CityState, type GoodId, type Inventory, type Player, type World } from './types.ts';
 
 export const MAX_LIVE_OFFERS = 5;
 export const OFFER_INTERVAL_MS = 2400;
@@ -13,21 +14,57 @@ export interface BazaarOffer {
   id: string;
   cityId: string;
   day: number;
-  giveGood: GoodId;
-  giveCount: number;
-  takeGood: GoodId;
-  takeCount: number;
+  give: Inventory;
+  take: Inventory;
   speaker: number;
   status: OfferStatus;
   revealedAt?: number;
 }
-export const liveOffer = (o: BazaarOffer) => o.status === 'active' || o.status === 'announcing';
-export const offerBasket = (o: BazaarOffer): { give: Inventory; take: Inventory } => ({
-  give: { [o.giveGood]: o.giveCount }, take: { [o.takeGood]: o.takeCount },
-});
-export const offerKey = (o: BazaarOffer) => `${o.giveGood}:${o.giveCount}:${o.takeGood}:${o.takeCount}`;
-export const offerText = (o: BazaarOffer) => `Get x${o.takeCount} ${GOODS[o.takeGood]} for x${o.giveCount} ${GOODS[o.giveGood]}.`;
 
+interface MerchantProfile {
+  preferred: readonly GoodId[];
+  limit: number;
+  generosity: number;
+  compound: number;
+  bulk: number;
+}
+// These actor indices refer to the established six AI voices. Their
+// commercial personality is independent from the availability of recordings.
+export const MERCHANTS: readonly MerchantProfile[] = [
+  {preferred:['fuel','scrap'],limit:2,generosity:.82,compound:.25,bulk:.42},
+  {preferred:['water','food'],limit:3,generosity:.99,compound:.38,bulk:.17},
+  {preferred:['food','ammo'],limit:2,generosity:.90,compound:.43,bulk:.70},
+  {preferred:['medicine','scrap'],limit:2,generosity:.86,compound:.65,bulk:.40},
+  {preferred:['ammo','fuel'],limit:2,generosity:.70,compound:.18,bulk:.65},
+  {preferred:['medicine','water'],limit:3,generosity:.96,compound:.50,bulk:.25},
+] as const;
+export const MAX_DAILY_OFFERS = MERCHANTS.reduce((n,m)=>n+m.limit,0);
+export const liveOffer = (o: BazaarOffer) => o.status === 'active' || o.status === 'announcing';
+export const offerBasket = (o: BazaarOffer): { give: Inventory; take: Inventory } => ({give:o.give,take:o.take});
+const entries = (basket: Inventory) => GOOD_IDS.filter(g=>(basket[g]??0)>0).map(g=>[g,basket[g]!] as const);
+const size = (basket: Inventory) => entries(basket).length;
+const quantity = (basket:Inventory) => entries(basket).reduce((a,[,n])=>a+n,0);
+const basketKey = (basket:Inventory) => entries(basket).map(([g,n])=>`${g}:${n}`).join('+');
+export const offerKey = (o: Pick<BazaarOffer,'give'|'take'>) => {
+  const a=basketKey(o.give),b=basketKey(o.take);
+  return size(o.give)===1&&size(o.take)===1?`${a}:${b}`:`${a}>${b}`;
+};
+export const offerRecording = (o:BazaarOffer) => {
+  const key=offerKey(o);
+  const compound=COMPOUND_SPEECH_BANK[`${o.speaker}|${key}`];
+  const single=BAZAAR_SPEECH_BANK[key];
+  return compound??(single?.[0]===o.speaker?single:undefined);
+};
+const list = (values:string[]) => values.length<=1?values.join(''):values.length===2?values.join(' and '):`${values.slice(0,-1).join(', ')}, and ${values.at(-1)}`;
+const textBasket = (basket:Inventory) => list(entries(basket).map(([g,n])=>`x${n} ${GOODS[g]}`));
+export const offerText = (o: BazaarOffer) => `Get ${textBasket(o.take)} for ${textBasket(o.give)}.`;
+const firstNames=[['Hale','Caleb','Eli','Orson','Vern','Jonas','Bram','Wade','Levi','Gus','Silas','Roy'],['Nora','Mae','Ruth','June','Mara','Ivy','Tess','Clara','Ada','Rose','Eva','Mabel']];
+export function merchantName(cityId:string,speaker:number):string {
+  // Same face/name on return to the same settlement, including after capture.
+  const names=firstNames[speaker%2];
+  const base=createRNG(0,0,`merchant-names:${cityId}`).int(0,names.length);
+  return names[(base+Math.floor(speaker/2)*4)%names.length];
+}
 function spokenGood(good: GoodId, count: number): string {
   const units: Record<GoodId, [string,string]> = {
     water: ['jug of water','jugs of water'], food: ['can of food','cans of food'],
@@ -36,18 +73,20 @@ function spokenGood(good: GoodId, count: number): string {
   };
   return `${count} ${units[good][count === 1 ? 0 : 1]}`;
 }
-// Whole sentences in a single voice; never assemble recorded numbers/words.
+const spokenBasket = (basket:Inventory) => list(entries(basket).map(([g,n])=>spokenGood(g,n)));
+// Full utterance, no separate recorded words or mismatched actor recordings.
 export function offerSpeech(o: BazaarOffer): string {
-  const give = spokenGood(o.giveGood,o.giveCount);
-  const take = spokenGood(o.takeGood,o.takeCount);
+  const give=spokenBasket(o.give),take=spokenBasket(o.take);
   return [
-    `I've got ${take}. Give me ${give} and they're yours.`,
-    `Hey, trader! How about ${take} for ${give}?`,
-    `I need ${give}. I can offer you ${take} in return.`,
-    `Listen, I'll trade you ${take} for ${give}. What do you say?`,
-  ][o.speaker % 4];
+    `I've got ${take}. Give me ${give} and we have a deal.`,
+    `Hey, friend! How about ${take} for ${give}?`,
+    `I need ${give}. I can offer ${take} in return.`,
+    `I'll trade you ${take} for ${give}. Make it quick.`,
+    `Listen. ${take} for ${give}. That's my price.`,
+    `Look, I can spare ${take} if you bring me ${give}.`,
+  ][o.speaker%MERCHANTS.length];
 }
-
+export const offersRations=(o:BazaarOffer) => (o.take.water??0)+(o.take.food??0)>0;
 export function offerAvailable(world: World, player: Player, offer: BazaarOffer): boolean {
   const {give,take}=offerBasket(offer);
   return offer.cityId===player.cityId && offer.day===world.tick && canExchangeStock(world,player,give,take);
@@ -56,58 +95,140 @@ export function refreshOffers(world: World, player: Player, offers: readonly Baz
   return offers.map(o => liveOffer(o) && !offerAvailable(world,player,o)
     ? {...o,status:'expired',revealedAt:o.revealedAt??0} : o);
 }
+type Candidate={give:Inventory; take:Inventory; value:number; budget:number; key:string};
+const paymentCap=(city:CityState,player:Player,good:GoodId)=>Math.min(player.inv[good]??0,WAREHOUSE_CAPACITY-city.stock[good]);
 
-// Use the exact same marginal sell/buy quote as the manual barter panel.
-// Candidate enumeration consumes no goods and never advances the world.
-export function proposeBazaarOffer(world: World, player: Player, offers: readonly BazaarOffer[], sequence: number): BazaarOffer | null {
-  if (offers.filter(liveOffer).length>=MAX_LIVE_OFFERS || offers.some(o=>o.status==='announcing') ||
-      !canEnter(world,player,player.cityId) || world.war?.winner) return null;
+// Positive affordable target goods are deliberately independent of voice assets
+// and merchant preferences. Enumerate all one-good payments, two-good payments,
+// plus an all-goods fallback for tiny fragmented cargo. The latter makes every
+// individually affordable stocked good reachable, not only ones with audio.
+const candidateCache=new WeakMap<World,WeakMap<Player,Candidate[]>>();
+export function bazaarCandidates(world:World,player:Player):Candidate[] {
+  const existing=candidateCache.get(world)?.get(player);
+  if(existing)return existing;
   const city=world.cityStates[player.cityId];
-  if(!city)return null;
+  if(!city||!canEnter(world,player,player.cityId)||world.war?.winner)return [];
   const stock=stockOf(city);
-  const active=new Set(offers.filter(liveOffer).map(offerKey));
-  const recent=new Set(offers.slice(-8).map(offerKey));
-  const candidates: {offer:BazaarOffer;best:boolean}[]=[];
-  const rng=createRNG(world.seed,world.tick,`bazaar:${player.cityId}:${sequence}`);
-  for(const giveGood of GOOD_IDS) {
-    const maxGive=Math.min(player.inv[giveGood]??0,WAREHOUSE_CAPACITY-stock[giveGood],6);
-    for(const takeGood of GOOD_IDS) {
-      if(giveGood===takeGood||!stock[takeGood])continue;
-      for(let giveCount=1;giveCount<=maxGive;giveCount++) {
-        const budget=quoteItem(city,giveGood,giveCount,'sell');
-        let best=0;
-        // City stock can exceed a small deal, but a verbal bid stays concise.
-        for(let n=1;n<=Math.min(stock[takeGood],12);n++){
-          if(quoteItem(city,takeGood,n,'buy')>budget)break;
-          best=n;
-        }
-        if(!best)continue;
-        for(const takeCount of new Set([best,Math.max(1,Math.floor(best*.75))])){
-          const offer:BazaarOffer={
-            id:`${world.tick}:${player.cityId}:${sequence}`,cityId:player.cityId,day:world.tick,
-            giveGood,giveCount,takeGood,takeCount,speaker:sequence%4,status:'announcing',
-          };
-          const {give,take}=offerBasket(offer);
-          if(!active.has(offerKey(offer))&&canTrade(world,player,give,take))candidates.push({offer,best:takeCount===best});
+  const caps=Object.fromEntries(GOOD_IDS.map(g=>[g,paymentCap(city,player,g)])) as Record<GoodId,number>;
+  const pays:Inventory[]=[];
+  for(const g of GOOD_IDS){
+    for(let n=1;n<=caps[g];n++)pays.push({[g]:n});
+  }
+  for(let i=0;i<GOOD_IDS.length;i++)for(let j=i+1;j<GOOD_IDS.length;j++){
+    const a=GOOD_IDS[i],b=GOOD_IDS[j];
+    // Frequent small mixed payments; allow larger lots via the complete
+    // single-good space and the coverage fallback below.
+    for(let n=1;n<=Math.min(caps[a],6);n++)for(let m=1;m<=Math.min(caps[b],6);m++)pays.push({[a]:n,[b]:m});
+  }
+  const values=new Map<GoodId,number[]>();
+  for(const g of GOOD_IDS)values.set(g,Array.from({length:stock[g]+1},(_,i)=>quoteItem(city,g,i,'buy')));
+  const maxBuy=(g:GoodId,budget:number,max=stock[g])=>{
+    const prices=values.get(g)!;
+    let n=0;while(n<max&&prices[n+1]<=budget)n++;
+    return n;
+  };
+  const result:Candidate[]=[];const seen=new Set<string>();
+  const add=(give:Inventory,take:Inventory,budget:number)=>{
+    const key=offerKey({give,take});
+    if(seen.has(key)||!canTrade(world,player,give,take))return;
+    seen.add(key);result.push({give,take,budget,value:quoteBasket(city,take,'buy'),key});
+  };
+  for(const give of pays){
+    const budget=quoteBasket(city,give,'sell');
+    if(!budget)continue;
+    const targets=GOOD_IDS.filter(g=>!give[g]&&stock[g]>0);
+    for(const g of targets){
+      // Near-market or poorer firm proposals, and common small unit counts.
+      const best=maxBuy(g,budget);
+      if(!best)continue;
+      const counts=new Set([best,maxBuy(g,Math.floor(budget*.85)),maxBuy(g,Math.floor(budget*.7)),Math.min(best,2),1]);
+      if(best>=4)counts.add(4);
+      for(const n of counts)if(n>0)add(give,{[g]:n},budget);
+    }
+    // Two different received goods. Limit one side to two possible quantities
+    // to keep the candidate space bounded even with six full piles.
+    if(size(give)===1&&quantity(give)<=8){
+      for(let i=0;i<targets.length;i++)for(let j=i+1;j<targets.length;j++){
+        const a=targets[i],b=targets[j];
+        for(const n of [1,2]){
+          if(stock[a]<n)continue;
+          const remaining=budget-values.get(a)![n];
+          const m=maxBuy(b,remaining);
+          if(m>0){
+            add(give,{[a]:n,[b]:m},budget);
+            if(m>1)add(give,{[a]:n,[b]:Math.max(1,Math.floor(m*.7))},budget);
+          }
         }
       }
     }
   }
+  // Even if all the player's value is fragmented across several goods, a
+  // stocked target with affordable marginal price must not be excluded.
+  for(const target of GOOD_IDS){
+    if(!stock[target]||result.some(c=>c.take[target]))continue;
+    const give:Inventory={};let budget=0;
+    const price=values.get(target)![1];
+    for(const g of GOOD_IDS){
+      if(g===target)continue;
+      for(let n=1;n<=caps[g]&&budget<price;n++){
+        budget+=quoteItem(city,g,n,'sell')-quoteItem(city,g,n-1,'sell');give[g]=n;
+      }
+      if(budget>=price)break;
+    }
+    if(budget>=price)add(give,{[target]:1},budget);
+  }
+  let byPlayer=candidateCache.get(world);
+  if(!byPlayer){byPlayer=new WeakMap();candidateCache.set(world,byPlayer);}
+  byPlayer.set(player,result);
+  return result;
+}
+
+export function proposeBazaarOffer(world: World, player: Player, offers: readonly BazaarOffer[], sequence: number, requested:GoodId|null=null): BazaarOffer | null {
+  if(sequence>=MAX_DAILY_OFFERS||offers.length>=MAX_DAILY_OFFERS||
+      offers.filter(liveOffer).length>=MAX_LIVE_OFFERS||offers.some(o=>o.status==='announcing'))return null;
+  const used=new Set(offers.map(offerKey));
+  const candidates=bazaarCandidates(world,player).filter(c=>!used.has(c.key));
   if(!candidates.length)return null;
-  // Avoid identical concurrent bids and recently rejected ones if there are
-  // alternatives. Once the pool is exhausted, fresh merchants may repeat.
-  const fresh=candidates.filter(c=>!recent.has(offerKey(c.offer)));
-  const pool=fresh.length?fresh:candidates;
-  const exact=rng.bool(.7);
-  const preferred=pool.filter(c=>c.best===exact);
-  // Favor fully recorded bids without changing the legal candidate set,
-  // physical availability or the chosen full-value/discount category.
-  const matching=preferred.length?preferred:pool;
-  const recorded=matching.filter(c=>BAZAAR_SPEECH_BANK[offerKey(c.offer)]);
-  const sameVoice=recorded.filter(c=>BAZAAR_SPEECH_BANK[offerKey(c.offer)][0]===sequence%6);
-  // Retain a chance for less common larger lots even if no recording
-  // exists yet; they still use the exact original quote and full speech.
-  const voiced=recorded.length>0&&rng.bool(.92);
-  const selected=rng.choice(voiced?(sameVoice.length?sameVoice:recorded):matching).offer;
-  return selected;
+  const rng=createRNG(world.seed,world.tick,`bazaar:${player.cityId}:${sequence}`);
+  const targetGoods=GOOD_IDS.filter(g=>candidates.some(c=>c.take[g]));
+  const covered=new Set(offers.flatMap(o=>entries(o.take).map(([g])=>g)));
+  const uncovered=targetGoods.filter(g=>!covered.has(g));
+  const rations=targetGoods.filter(g=>g==='food'||g==='water');
+  const hungry=(player.inv.food??0)+(player.inv.water??0)===0;
+  // Make survival offers possible even if the player requested another good.
+  const target=hungry&&rations.length?rng.choice(rations):
+    requested&&targetGoods.includes(requested)&&rng.bool(.72)?requested:
+      rng.choice(uncovered.length?uncovered:targetGoods);
+  const targetPool=candidates.filter(c=>c.take[target]);
+  const actors=MERCHANTS.map((m,i)=>({m,i,spent:offers.filter(o=>o.speaker===i).length})).filter(a=>a.spent<a.m.limit);
+  if(!actors.length)return null;
+  // A returning player sees the same six merchants. Spread first bids across
+  // the actual people before spending their remaining attention.
+  const least=Math.min(...actors.map(a=>a.spent));
+  const available=actors.filter(a=>a.spent===least);
+  const mixed=targetPool.filter(c=>size(c.give)>1||size(c.take)>1);
+  const simple=targetPool.filter(c=>size(c.give)===1&&size(c.take)===1);
+  // Allow recorded offers to select the same actual actor, never a different
+  // character. Target and independently selected deal shape are already fixed.
+  const initialActor=rng.choice(available);
+  const wantMixed=rng.bool(initialActor.m.compound);
+  const shape=wantMixed&&mixed.length?mixed:!wantMixed&&simple.length?simple:targetPool;
+  const recordingFor=(c:Candidate,i:number)=>offerRecording({...c,id:'',day:world.tick,cityId:player.cityId,speaker:i,status:'announcing'});
+  const voicedActors=available.filter(a=>shape.some(c=>recordingFor(c,a.i)&&Math.abs(c.value/c.budget-a.m.generosity)<=.28));
+  const useVoiced=voicedActors.length>0&&rng.bool(.88);
+  const actor=useVoiced?rng.choice(voicedActors):initialActor;
+  const persona=actor.m;
+  // Personality prices and preferences are independent of audio, which only
+  // chooses a complete recording from otherwise admissible alternatives.
+  const goal=persona.generosity+(rng.next()-.5)*.16;
+  let pool=useVoiced?shape.filter(c=>recordingFor(c,actor.i)&&Math.abs(c.value/c.budget-persona.generosity)<=.28):shape;
+  const minDistance=Math.min(...pool.map(c=>Math.abs(c.value/c.budget-goal)));
+  pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+.16);
+  const favors=pool.filter(c=>persona.preferred.some(g=>c.give[g]));
+  if(favors.length&&rng.bool(.65))pool=favors;
+  const larger=pool.filter(c=>quantity(c.give)>=3||quantity(c.take)>=3);
+  if(larger.length&&rng.bool(persona.bulk))pool=larger;
+  const chosen=rng.choice(pool);
+  return {id:`${world.tick}:${player.cityId}:${sequence}`,cityId:player.cityId,day:world.tick,
+    give:chosen.give,take:chosen.take,speaker:actor.i,status:'announcing'};
 }

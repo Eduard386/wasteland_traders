@@ -184,7 +184,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.match(html,/Wait \(1 water or 1 food\)/);
     assert.match(html,/aria-label="Game sound" aria-pressed="true"/);
     assert.doesNotMatch(html,/class="city-content"/);
-    assert.match(html,/aria-label="Manual barter" aria-pressed="false"/);
+    assert.doesNotMatch(html,/aria-label="Manual barter"/);
     assert.match(html,/aria-label="Your goods"/);
     assert.match(html,/class="handshake-scale-reference"/);
     assert.doesNotMatch(html,/city-background|Typically produces/);

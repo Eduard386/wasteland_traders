@@ -1,0 +1,35 @@
+{
+  "slot": 3.2,
+  "rows": [
+    {
+      "key": "water",
+      "line": "Looking for Water.",
+      "slotStart": 0
+    },
+    {
+      "key": "food",
+      "line": "Looking for Food.",
+      "slotStart": 3.2
+    },
+    {
+      "key": "fuel",
+      "line": "Looking for Fuel.",
+      "slotStart": 6.4
+    },
+    {
+      "key": "ammo",
+      "line": "Looking for Ammo.",
+      "slotStart": 9.600000000000001
+    },
+    {
+      "key": "scrap",
+      "line": "Looking for Spare parts.",
+      "slotStart": 12.8
+    },
+    {
+      "key": "medicine",
+      "line": "Looking for Medicine.",
+      "slotStart": 16
+    }
+  ]
+}

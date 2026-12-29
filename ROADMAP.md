@@ -71,46 +71,32 @@ causal simulation. The bazaar experiment is implemented alongside the existing b
 replacing it permanently remains subject to testing. The setting and video
 proposals are not approved replacements of the current presentation.
 
-1. **P0 — Audible, offer-driven bazaar (experimental first pass implemented).**
-   Notes is selected by default; Trade is a second page on the same worn
-   notebook. The old barter panel is hidden by default but remains available
-   through the map's cards icon. All six cargo quantities are permanently
-   visible in the notebook footer; the sound icon moves to the map corner. Only while Trade is open, a new local merchant
-   proposes a feasible single-good exchange using the same stock-based
-   marginal quotes. Small lots (up to 6 given and 12 received) include
-   economically favorable and less favorable bids. A complete English
-   sentence plays from a bank of six AI-performed merchant voices, then
-   the precise terms are handwritten with pencil Foley. Exact recorded
-   terms are preferred; complete browser speech is reserved for uncommon
-   combinations and playback failures. Text is always authoritative.
-   - At most five active/announcing bids, no total daily offer cap for
-     this experiment. Decline crosses out that entry and a replacement
-     arrives after the normal interval. No automatic expiry simply from
-     reading, and no simultaneous identical bids. Dealt entries remain
-     checked and their terms struck through; infeasible competing bids are automatically struck through
-     after either barter path or other stock/inventory changes. Existing bids
-     keep their original exchange ratio even if the current market quote
-     changes; only subsequent bids use the new rate. The board
-     is persisted for the current city/day and resets after waiting or
-     departing. Every committed exchange uses the shared physical barter transfer, updates
-     physical stocks and civic aid, and reuses the existing handshake and
-     Deal audio. A manual draft prevents a simultaneous notebook Deal.
-   - Freeze the current Notes reception clock while Trade is selected;
-     suppress incoming news and scripted local dialogue while retaining
-     the background soundscape. Return to Notes to continue reception.
-     Refreshing returns to Notes; a pending announcement resumes only when
-     Trade is opened again. No game days pass while listening or declining.
-   - Compare against the current barter loop in matched-seed simulations
-     and human sessions: feasibility of sourcing necessities, opportunity cost,
-     percentage of ordinary trade versus deliveries, time spent waiting,
-     offer diversity, recall of actionable news, and whether the bazaar feels
-     like people rather than randomized UI. Evaluate whether the unlimited
-     offer stream encourages pointless rerolls or locked overlapping bids
-     create excessive local arbitrage, whether to allow requests
-     for needed goods, and whether permanently to retire the manual market.
-     Expand the whole-utterance recording library for larger and uncommon
-     combinations as actual play data identifies those most useful.
-     Keep the current interface until the experiment is demonstrably better.
+1. **P0 — Audible, offer-driven bazaar (implemented, balance iteration).**
+   Notes is selected by default; Trade is a second page on the same
+   notebook. All six cargo icons are always visible. Each icon can request
+   a desired good, using a separate English player voice ("Looking for ...");
+   the request increases the likelihood of a feasible matching bid without
+   changing stock or rates. It can be cleared or replaced. The old panel
+   remains in code for comparison/debugging via `?manual=1` only.
+   - Real stock-backed mixed payment and receipt baskets, all affordable
+     goods eligible, including fragmented cargo. Six stable local merchants
+     differ in voice, generosity, favored goods, lot sizes and patience.
+     Each may make two or three distinct offers per city/day, 14 total;
+     five active/announcing at once. Decline, Deal and expired terms stay
+     crossed out; a specific bid is never repeated on the same day.
+   - Spoken rates are firm; a change in either side's stock or available
+     cargo invalidates affected bids, not still-fulfillable ones. All trades
+     use the same atomic physical transfer including actual civic aid.
+     A completed Deal plays the existing handshake and voice.
+   - Trade pauses Notes and local scripted speech, keeping ambient sounds.
+     Player inquiries pause merchant announcements. Exact one-piece merchant
+     recordings cover single and common compound exchanges; rarer exact bids
+     use complete browser synthesis, never phoneme/word splicing. Keep
+     adding high-frequency compound and larger bids based on play data.
+   - **Next:** evaluate survival, strategic requests, finite demand, actual
+     trade vs delivery share and desire to wait for better bids across
+     matched seeds and human sessions. Tune patience, bargaining margin and
+     scarcity without hiding affordable goods or incentivizing rerolls.
 
 2. **P0 — Establish an original setting before reskinning the game.** Explore
    an unfamiliar arid post-collapse frontier where ancient customs, mystery,

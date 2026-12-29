@@ -33,7 +33,7 @@ The game has no server and makes no network requests for simulation data.
   `journal.ts`: immutable dated recordings; `notebook.ts`: flat presentation;
   `notebookTimeline.ts`: deterministic real-time reveal schedule.
 - `src/state/store.ts`: Zustand transaction/controller layer, persistent
-  world/player/personal map notes/committed trip/notebook arrival timestamps/briefing state/daylight scene, current-day bazaar bids and paused note-clock timestamp.
+  world/player/personal map notes/committed trip/notebook arrival timestamps/briefing state/daylight scene, current-day bazaar bids, merchant demand consumption, requested good and paused note-clock timestamp.
   Phase derives from the trip, campaign result, exile, bankruptcy or opening briefing.
   The briefing blocks actions and begins the first news clock on acknowledgement. Selection and escort dialog are ephemeral.
 - `src/lib/tripPresentation.ts`: frozen departure view and path geometry.
@@ -98,7 +98,7 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v17 namespace resets older entries
+Only the current schema is supported. The v19 namespace resets older entries
 so carried delivery records and inline completion statuses start consistently. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
@@ -125,40 +125,49 @@ The square printed atlas is fitted uniformly inside a stable map frame, with the
 
 The daily simulation and road lengths, supply costs, contracts and random encounters are unchanged. The new game starts in morning light. An isolated seeded arrival stream selects a different morning/day/evening/night scene only when the committed trip is revealed, including a return after an encounter. A day of waiting retains the lighting, and the current scene persists across reloads. DeskLighting crossfades four fixed, noninteractive gradient layers over the entire tabletop (paper and cards included). Night adds a warm, diffuse localized pool over the atlas and notebook, with the barter region dimmer but still readable. Reduced-motion users receive an immediate transition. Existing saves without a scene default to morning.
 
-### Experimental audible bazaar
+### Audible bazaar
 
-`bazaar.ts` enumerates feasible one-good-for-one-good bids from actual
-`quoteItem`/warehouse bounds and the player's positive inventory. It uses
-an isolated deterministic selection stream (sequence persisted), never
-advances simulation days, and chooses full-value or less favorable terms.
-Live entries are capped at five including the one currently announcing;
-decline/deal/expired statuses preserve order and strike through closed terms.
-The old barter panel is retained, hidden by default, and toggled by the cards
-icon at the map corner. All six cargo quantities remain visible in the
-notebook footer on Notes and Trade; the sound toggle is next to the cards
-icon. The Wait action sits beside travel and escort controls. The vacant
-barter area retains its handshake scale and leaves room for future scenes. Both execution paths share `playerRules.settleFirmBarter`, including
-physical stock conservation and civic aid. Ordinary barter and newly quoted
-bids use current marginal prices; a live NPC bid locks its original rate.
-The store rechecks physical availability, warehouse capacity and access after
-stock/inventory mutations, without repricing outstanding bids. A stale or
-consumed offer cannot be accepted twice, and invalidated alternatives remain
-crossed out even if later stock recovers. The board resets upon day advance or departure; only Notes is
-selected on new game, arrival or reload. The Trade tab pauses the current
-Notes clock by shifting its arrival timestamp when closed, and blocks both
-manual radio playback and incoming news. Scripted local conversations stop
-while the tab is open; environmental audio remains scheduled. The merchant audio bank contains AI-performed whole bids from six actors.
-The generator favors recorded exact legal offers within the requested
-full-value/discount category, while allowing unrecorded unusual or larger
-lots; those use one complete browser utterance, without assembling words.
-The authoritative terms appear in the form Get xN Good for xM Good.
-Audio is unlocked on the Trade tab click; mute/unsupported audio and watchdog
-timeouts preserve a functional transcript. Source manifests and the
-whole-utterance packing script are in scripts/. The normal arrival interval is
-2.4 seconds after writing or the existing Deal confirmation. No total
-offer count limit is imposed in the first experiment. The two methods
-share the existing Deal sound, handshake feedback and short confirmation
-window. Prior game saves use the obsolete namespace v17.
+The notebook is the normal trading interface. The old card barter component
+remains available for explicit comparison/debugging via `?manual=1`, not a
+normal-game bypass of the limited market. Click any of the six inventory icons
+(even at zero) to open Trade and request that good; clicking the active icon
+again clears the request. Requests prioritize the chosen good (72% target
+selection when affordable and not urgently hungry), never reveal stocks,
+create goods, change the quote, or reset demand. Each of the six player request
+lines is a separate recording. Merchant speech waits for the inquiry to finish.
+
+`bazaar.ts` enumerates one-for-one and mixed payment/receipt baskets using
+marginal warehouse quotes. One-good quantities reach the physical stock/cargo
+bounds; two-good baskets and a fragmented-payment fallback cover every
+individually affordable stocked good. Target coverage is chosen before sound,
+merchant preferences, or lot style; unrequested stock types are also offered.
+New proposals never exceed the player's available cargo, market stock,
+warehouse capacity or actual exchange value. A firm previously announced quote
+keeps its terms and survives marginal price changes but expires if any
+quantity is no longer physically available. Transfers use the same atomic
+`settleFirmBarter` path as the old panel (including civic aid).
+
+Six persistent local merchant identities use the six established recorded
+actors. Profiles differ in preferred payments, quote generosity, mixed/large
+lot frequency and patience (two or three distinct offers each, 14 in total
+per city/day). All seen terms, including declined, expired and completed bids,
+consume the budget and cannot recur that day. Five offers may be active or
+announcing at once. The finite history and selected request survive reload
+and tab changes; day advance and travel reset them. No new game days pass
+from listening or rejecting. Exhausted demand is communicated on the page;
+no-ration traders who can neither secure supplies nor complete a contract
+cannot remain indefinitely in a dead-end market. The previous offer can
+still be accepted at its original price if available.
+
+Trade pauses Notes reception and local scripted dialogue, not ambient Foley.
+Offers play complete AI-recorded exact terms with the correct merchant actor
+when available, otherwise one whole browser-synthesized sentence. The
+recording bank is never a stock or feasibility gate. Compound voice banks
+and six player inquiries are bundled separately; no words/numbers are
+stitched together. The precise `Get xN Good and xM Good for ...` terms then
+write into the notebook. Audio can be muted without preventing play.
+Original manifests and packing code live in scripts/. The current save
+namespace is v19; old v18 runs are intentionally not imported.
 
 ### Successful barter handshake (native alpha video)
 

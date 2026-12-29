@@ -22,7 +22,7 @@ import JourneyMarker from './JourneyMarker';
 import RouteInk from './RouteInk';
 import { ROUTE_DRAW_MS, TARGET_STROKE_MS, TARGET_STROKE_GAP_MS, TARGET_DRAW_MS, strokeProgress } from '../lib/routeInk';
 
-function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual }: { pendingTrade?: boolean; journal?: ReactNode; manualOpen?:boolean; onToggleManual?:()=>void }) {
+function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, showWait=false }: { pendingTrade?: boolean; journal?: ReactNode; manualOpen?:boolean; onToggleManual?:()=>void; showWait?:boolean }) {
   const state = useGameStore();
   const { escortOpen, setEscortOpen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
   const { world, player } = deskView(state.world, state.player, trip);
@@ -313,7 +313,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual }
             }}>Agree &amp; travel</button>
           </div>
         </div> : <div className="map-actions">
-          {onToggleManual&&<button type="button" className="btn wait-btn" aria-label="Wait (1 water or 1 food)"
+          {showWait&&<button type="button" className="btn wait-btn" aria-label="Wait (1 water or 1 food)"
             title="Wait one day (1 water or 1 food)" disabled={traveling||pendingTrade||rationCount(player.inv)<1}
             onClick={()=>state.doTick()}>Wait</button>}
           <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>

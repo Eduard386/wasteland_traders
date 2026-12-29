@@ -18,6 +18,7 @@ function App() {
   const { world, initializeGame, trip, dismissEncounter, escortOpen } = state;
   const [pendingTrade, setPendingTrade] = useState(false);
   const [manualOpen,setManualOpen]=useState(false);
+  const manualExperiment=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('manual')==='1';
   useEffect(() => { if (!world.cities.length) initializeGame(); }, [world.cities.length, initializeGame]);
   if (!world.cities.length) return <div>Loading...</div>;
   const phase = gamePhase(state);
@@ -32,7 +33,7 @@ function App() {
           <TableSurface cityId={visible.player.cityId} />
           <div className="planning-desk">
             <section className="game-scene map-pane" aria-label="World map">
-              <MapScreen manualOpen={manualOpen} onToggleManual={()=>setManualOpen(open=>!open)} pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />} />
+              <MapScreen manualOpen={manualOpen} showWait onToggleManual={manualExperiment?()=>setManualOpen(open=>!open):undefined} pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />} />
             </section>
           </div>
           <KeepsakeDisplay world={visible.world} player={visible.player} area="table" />

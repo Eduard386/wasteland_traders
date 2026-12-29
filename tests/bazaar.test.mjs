@@ -5,9 +5,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { readFile } from 'node:fs/promises';
 import { BAZAAR_SPEECH_BANK } from '../src/lib/bazaarSpeechBank.ts';
+import { COMPOUND_SPEECH_BANK } from '../src/lib/bazaarCompoundSpeechBank.ts';
 import { newGame, canTrade, barter } from '../src/lib/playerRules.ts';
 import { quoteBasket, GOOD_IDS, withStock } from '../src/lib/markets.ts';
-import { proposeBazaarOffer, offerBasket, offerKey, offerText, offerSpeech, refreshOffers, liveOffer, MAX_LIVE_OFFERS } from '../src/lib/bazaar.ts';
+import { proposeBazaarOffer, bazaarCandidates, offerBasket, offerKey, offerText, offerSpeech, offerRecording, merchantName, refreshOffers, liveOffer, MAX_LIVE_OFFERS, MAX_DAILY_OFFERS, MERCHANTS } from '../src/lib/bazaar.ts';
 
 const memory=new Map();
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
@@ -39,7 +40,7 @@ test('bazaar bids use the manual market quote across cities, stocks and reserves
       const {give,take}=offerBasket(o);
       assert.ok(canTrade(world,player,give,take));
       assert.ok(!offers.some(other=>offerKey(other)===offerKey(o)));
-      assert.ok(o.giveCount<=(player.inv[o.giveGood]??0));
+      for(const [g,n] of Object.entries(give))assert.ok(n<=(player.inv[g]??0));
       const city=world.cityStates[player.cityId];
       const given=quoteBasket(city,give,'sell'),taken=quoteBasket(city,take,'buy');
       assert.ok(given>=taken);
@@ -83,12 +84,17 @@ test('only the open notebook receives one spoken offer at once and at most five 
   assert.equal(state().bazaarOffers[0].id,first.id);
   assert.equal(state().bazaarOffers.at(-1).id,next.id);
   assert.equal(state().bazaarOffers.filter(liveOffer).length,5);
-  for(let i=0;i<25;i++){
+  for(let i=6;i<MAX_DAILY_OFFERS;i++){
     const active=state().bazaarOffers.find(o=>o.status==='active');
     assert.ok(state().declineBazaarOffer(active.id));
     announce();
   }
-  assert.equal(state().bazaarOffers.length,31);
+  assert.equal(state().bazaarOffers.length,MAX_DAILY_OFFERS);
+  for(const o of state().bazaarOffers.filter(liveOffer))assert.ok(state().declineBazaarOffer(o.id));
+  assert.equal(state().nextBazaarOffer(),false);
+  state().requestBazaarGood('fuel');
+  assert.equal(state().nextBazaarOffer(),false);
+  assert.equal(state().bazaarSequence,MAX_DAILY_OFFERS);
   assert.equal(state().world.tick,0);
 });
 
@@ -120,8 +126,8 @@ test('manual barter invalidates affected bids; a city/day change clears the mark
   const o=announce();
   // Sell the entire offered good using the same rule while retaining rations.
   const before=state(), city=before.world.cityStates[before.player.cityId];
-  const inventory={...before.player.inv,[o.giveGood]:o.giveCount};
-  const market=withStock(city,{...city.stock,[o.takeGood]:o.takeCount});
+  const inventory={...before.player.inv,...o.give};
+  const market=withStock(city,{...city.stock,...o.take});
   useGameStore.setState({player:{...before.player,inv:inventory},world:{...before.world,cityStates:{...before.world.cityStates,[before.player.cityId]:market}}});
   const {give,take}=offerBasket(o);
   if(state().proposeTrade(give,take)){
@@ -134,6 +140,7 @@ test('manual barter invalidates affected bids; a city/day change clears the mark
   assert.equal(state().notesPausedAt,null);
   assert.deepEqual(state().bazaarOffers,[]);
   assert.equal(state().bazaarSequence,0);
+  assert.equal(state().bazaarRequested,null);
 });
 
 test('news clock freezes while Trade is open; persisted page returns to Notes on reload',async()=>{
@@ -168,7 +175,7 @@ test('unavailable stock, hostility, location and day cannot produce or accept st
   assert.equal(refreshOffers(world,{...player,cityId:'garrison'},[o])[0].status,'expired');
   const text=offerText(o), speech=offerSpeech(o);
   assert.match(text,/Get x\d+ .+ for x\d+ .+\./);
-  assert.ok(speech.includes(String(o.giveCount))&&speech.includes(String(o.takeCount)));
+  for(const n of [...Object.values(o.give),...Object.values(o.take)])assert.ok(speech.includes(String(n)));
   assert.equal(new Set(Array.from({length:4},(_,speaker)=>offerSpeech({...o,speaker}))).size,4);
 });
 
@@ -213,17 +220,17 @@ test('buying a scarce good crosses out every competing bid that can no longer su
     world:{...before.world,cityStates:{...before.world.cityStates,[id]:withStock(city,stock)}},
     player:{...before.player,inv:{ammo:12,scrap:12,water:8}},
   });
-  const base={cityId:id,day:before.world.tick,takeGood:'food',speaker:0,status:'active',revealedAt:0};
-  const first={...base,id:'a',giveGood:'ammo',giveCount:4,takeCount:3};
-  const second={...base,id:'b',giveGood:'scrap',giveCount:4,takeCount:2};
-  const third={...base,id:'c',giveGood:'scrap',giveCount:2,takeCount:1};
+  const base={cityId:id,day:before.world.tick,speaker:0,status:'active',revealedAt:0};
+  const first={...base,id:'a',give:{ammo:4},take:{food:3}};
+  const second={...base,id:'b',give:{scrap:4},take:{food:2}};
+  const third={...base,id:'c',give:{scrap:2},take:{food:1}};
   assert.ok([first,second,third].every(o=>canTrade(state().world,state().player,offerBasket(o).give,offerBasket(o).take)));
   useGameStore.setState({bazaarOffers:[first,second,third]});
   assert.equal(state().dealBazaarOffer(first.id),true);
   assert.equal(state().world.cityStates[id].stock.food,1);
   assert.deepEqual(state().bazaarOffers.map(o=>o.status),['dealt','expired','active']);
   assert.equal(state().dealBazaarOffer(second.id),false);
-  assert.equal(state().bazaarOffers[1].takeCount,2);
+  assert.equal(state().bazaarOffers[1].take.food,2);
   useGameStore.setState({tradeConfirmedUntil:0});
   assert.equal(state().dealBazaarOffer(third.id),true);
   assert.equal(state().world.cityStates[id].stock.food,0);
@@ -238,7 +245,7 @@ test('a previously spoken rate is firm even after a legal exchange changes the m
     world:{...before.world,cityStates:{...before.world.cityStates,[id]:withStock(city,{...city.stock,ammo:10,food:5})}},
     player:{...before.player,inv:{ammo:12,scrap:5,water:6}},
   });
-  const old={id:'firm',cityId:id,day:before.world.tick,giveGood:'ammo',giveCount:4,takeGood:'food',takeCount:2,speaker:1,status:'active',revealedAt:0};
+  const old={id:'firm',cityId:id,day:before.world.tick,give:{ammo:4},take:{food:2},speaker:1,status:'active',revealedAt:0};
   const {give,take}=offerBasket(old);
   assert.ok(canTrade(state().world,state().player,give,take));
   useGameStore.setState({bazaarOffers:[old]});
@@ -296,7 +303,7 @@ test('an affordable firm offer of rations remains usable when the current market
   const stock={...city.stock,ammo:16,food:1,water:0};
   const player={...before.player,inv:{ammo:1}};
   const world={...before.world,cityStates:{...before.world.cityStates,[id]:withStock(city,stock)}};
-  const quote={id:'lifeline',cityId:id,day:world.tick,giveGood:'ammo',giveCount:1,takeGood:'food',takeCount:1,speaker:0,status:'active',revealedAt:0};
+  const quote={id:'lifeline',cityId:id,day:world.tick,give:{ammo:1},take:{food:1},speaker:0,status:'active',revealedAt:0};
   assert.equal(canTrade(world,player,offerBasket(quote).give,offerBasket(quote).take),false);
   assert.equal(gamePhase({...before,world,player,bazaarOffers:[]}), 'bankrupt');
   useGameStore.setState({world,player,bazaarOffers:[quote]});
@@ -306,7 +313,7 @@ test('an affordable firm offer of rations remains usable when the current market
 });
 
 
-test('recorded merchant bank indexes full exact bids and existing actor files; most opening bids use recordings',async()=>{
+test('recorded merchant bank indexes full exact bids and existing actor files; ship matching recordings without restricting available goods',async()=>{
   const entries=Object.entries(BAZAAR_SPEECH_BANK);
   assert.ok(entries.length>=100);
   const actors=new Set();
@@ -327,8 +334,135 @@ test('recorded merchant bank indexes full exact bids and existing actor files; m
     for(let i=0;i<5;i++){
       const o=proposeBazaarOffer(world,player,offers,i);
       assert.ok(o);offers.push({...o,status:'active'});total++;
-      if(BAZAAR_SPEECH_BANK[offerKey(o)])recorded++;
+      if(offerRecording(o))recorded++;
     }
   }
-  assert.ok(recorded/total>.8,recorded+'/'+total);
+  assert.ok(recorded/total>.15,recorded+'/'+total);
+});
+
+
+test('every stocked and affordable good has legal candidates; request biases the destination without revealing stock or changing price',()=>{
+  let normal=0,requested=0,count=0,mixed=0;
+  for(let seed=0;seed<60;seed++){
+    const {world,player}=newGame(seed);
+    const city=world.cityStates[player.cityId];
+    const candidates=bazaarCandidates(world,player);
+    for(const good of GOOD_IDS){
+      if(city.stock[good]===0)continue;
+      const available=Object.fromEntries(GOOD_IDS.filter(g=>g!==good&&Math.min(player.inv[g]??0,24-city.stock[g])>0).map(g=>[g,Math.min(player.inv[g],24-city.stock[g])]));
+      if(quoteBasket(city,available,'sell')>=quoteBasket(city,{[good]:1},'buy'))assert.ok(candidates.some(c=>c.take[good]>0),good);
+    }
+    for(const good of GOOD_IDS){
+      if(!candidates.some(c=>c.take[good]))continue;
+      const a=proposeBazaarOffer(world,player,[],0),b=proposeBazaarOffer(world,player,[],0,good);
+      count++;normal+=Number(!!a.take[good]);requested+=Number(!!b.take[good]);
+      mixed+=Number(Object.keys(b.give).length>1||Object.keys(b.take).length>1);
+      assert.ok(canTrade(world,player,b.give,b.take));
+    }
+  }
+  assert.ok(requested/count>.60,{requested,count});
+  assert.ok(requested>normal*2,{requested,normal,count});
+  assert.ok(mixed>0);
+});
+
+test('mixed deals are atomic, keep spoken terms, and invalidate only quotes that cannot be fulfilled',()=>{
+  setup();
+  const before=state(),id=before.player.cityId,city=before.world.cityStates[id];
+  const stock={water:8,food:1,fuel:6,ammo:1,scrap:10,medicine:10};
+  const world={...before.world,cityStates:{...before.world.cityStates,[id]:withStock(city,stock)}};
+  const player={...before.player,inv:{food:6,ammo:6,water:3,medicine:3}};
+  const first={id:'mixed',cityId:id,day:world.tick,give:{food:2,ammo:1},take:{fuel:3},speaker:0,status:'active',revealedAt:0};
+  const other={id:'other',cityId:id,day:world.tick,give:{medicine:2},take:{fuel:4},speaker:1,status:'active'};
+  assert.equal(offerText(first),'Get x3 Fuel for x2 Food and x1 Ammo.');
+  assert.ok(canTrade(world,player,first.give,first.take));
+  useGameStore.setState({world,player,bazaarOffers:[first,other]});
+  assert.equal(state().dealBazaarOffer(first.id),true);
+  assert.deepEqual(state().player.inv,{food:4,ammo:5,water:3,medicine:3,fuel:3});
+  assert.equal(state().bazaarOffers[1].status,'expired');
+  for(const g of GOOD_IDS)assert.equal((player.inv[g]??0)+stock[g],(state().player.inv[g]??0)+state().world.cityStates[id].stock[g]);
+});
+
+test('merchant attention and names are stable and finite, even after repeated decline and reload',async()=>{
+  setup(22);
+  const before=state();
+  state().requestBazaarGood('medicine');
+  assert.equal(state().bazaarRequested,'medicine');
+  for(let i=0;i<MAX_DAILY_OFFERS;i++){
+    const o=announce();
+    assert.ok(state().declineBazaarOffer(o.id));
+  }
+  const history=state().bazaarOffers;
+  assert.equal(new Set(history.map(offerKey)).size,history.length);
+  for(let i=0;i<MERCHANTS.length;i++)assert.equal(history.filter(o=>o.speaker===i).length,MERCHANTS[i].limit);
+  assert.equal(new Set(MERCHANTS.map((_,i)=>merchantName(before.player.cityId,i))).size,6);
+  assert.equal(state().nextBazaarOffer(),false);
+  await useGameStore.persist.rehydrate();state().setNotebookTrade(true);
+  assert.equal(state().bazaarRequested,'medicine');
+  assert.equal(state().nextBazaarOffer(),false);
+  assert.deepEqual(state().bazaarOffers,history);
+  assert.equal(state().world.tick,before.world.tick);
+});
+
+test('a good may be affordable only via fragmented cargo: coverage fallback does not exclude it',()=>{
+  const {world,player}=newGame(123);
+  const city=world.cityStates[player.cityId];
+  const stock={water:15,food:15,fuel:1,ammo:15,scrap:15,medicine:15};
+  const w={...world,cityStates:{...world.cityStates,[player.cityId]:withStock(city,stock)}};
+  const p={...player,inv:{water:1,food:1,ammo:1,scrap:1}};
+  assert.ok(bazaarCandidates(w,p).some(c=>c.take.fuel&&canTrade(w,p,c.give,c.take)));
+  assert.ok(bazaarCandidates(w,p).every(c=>!c.give.fuel));
+});
+
+
+test('every affordable target appears over a normal full market day, and no sold-out good is offered',()=>{
+  for(let seed=0;seed<20;seed++){
+    const {world,player}=newGame(seed),city=world.cityStates[player.cityId];
+    const empty=GOOD_IDS[seed%GOOD_IDS.length];
+    const w={...world,cityStates:{...world.cityStates,[player.cityId]:withStock(city,{...city.stock,[empty]:0})}};
+    const feasible=GOOD_IDS.filter(g=>bazaarCandidates(w,player).some(c=>c.take[g]));
+    const seen=[];
+    for(let i=0;i<MAX_DAILY_OFFERS;i++){
+      const o=proposeBazaarOffer(w,player,seen,i);if(!o)break;
+      assert.ok(!o.take[empty]);seen.push({...o,status:'declined'});
+    }
+    for(const good of feasible)assert.ok(seen.some(o=>o.take[good]),good+' seed '+seed);
+  }
+});
+
+test('recorded mixed bids bind the exact two baskets to the same merchant; all six player requests ship',async()=>{
+  assert.ok(Object.keys(COMPOUND_SPEECH_BANK).length>=36);
+  for(const [key,[speaker,start,duration]] of Object.entries(COMPOUND_SPEECH_BANK)){
+    assert.equal(Number(key.split('|')[0]),speaker);
+    assert.ok(key.includes('>')&&start>=0&&duration>1);
+  }
+  for(const good of GOOD_IDS){
+    const data=await readFile(new URL('../public/assets/bazaar/request-'+good+'.mp3',import.meta.url));
+    assert.ok(data.length>1000);
+  }
+  const {announcePlayerRequest}=await import('../src/lib/bazaarVoice.ts');
+  const players=[];let finished=0;
+  globalThis.Audio=class {
+    constructor(src){this.src=src;players.push(this);}
+    play(){return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
+  try{
+    const cancel=announcePlayerRequest('fuel',true,()=>finished++);
+    assert.match(players[0].src,/request-fuel\.mp3$/);
+    cancel();assert.ok(players[0].paused);assert.equal(finished,0);
+    announcePlayerRequest('medicine',true,()=>finished++);
+    assert.match(players[1].src,/request-medicine\.mp3$/);
+    players[1].onended();
+    assert.equal(finished,1);
+  }finally{delete globalThis.Audio;}
+});
+
+test('exhausted daily demand cannot trap a trader without rations in an idle market',async()=>{
+  const {gamePhase}=await import('../src/state/store.ts');
+  setup();
+  const before=state();
+  const player={...before.player,inv:{ammo:8},contracts:[]};
+  assert.equal(gamePhase({...before,player,bazaarSequence:MAX_DAILY_OFFERS,bazaarOffers:[]}), 'bankrupt');
+  const ration={id:'saved',cityId:player.cityId,day:before.world.tick,give:{ammo:1},take:{food:1},speaker:0,status:'active'};
+  assert.equal(gamePhase({...before,player,bazaarSequence:MAX_DAILY_OFFERS,bazaarOffers:[ration]}), 'planning');
 });

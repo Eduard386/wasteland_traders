@@ -1,0 +1,578 @@
+[
+  {
+    "name": "compound-0",
+    "speaker": 0,
+    "rows": [
+      {
+        "key": "food:2+medicine:5>ammo:7",
+        "line": "I've got seven boxes of ammo. Give me two cans of food and five packs of medicine and we have a deal.",
+        "slotStart": 0
+      },
+      {
+        "key": "scrap:2+medicine:4>water:6",
+        "line": "I've got six jugs of water. Give me two sets of spare parts and four packs of medicine and we have a deal.",
+        "slotStart": 8.3
+      },
+      {
+        "key": "fuel:1+medicine:5>food:6",
+        "line": "I've got six cans of food. Give me one can of fuel and five packs of medicine and we have a deal.",
+        "slotStart": 16.6
+      },
+      {
+        "key": "food:2+ammo:5>fuel:4",
+        "line": "I've got four cans of fuel. Give me two cans of food and five boxes of ammo and we have a deal.",
+        "slotStart": 24.900000000000002
+      },
+      {
+        "key": "food:3+medicine:1>fuel:4",
+        "line": "I've got four cans of fuel. Give me three cans of food and one pack of medicine and we have a deal.",
+        "slotStart": 33.2
+      },
+      {
+        "key": "food:3>water:1+fuel:4",
+        "line": "I've got one jug of water and four cans of fuel. Give me three cans of food and we have a deal.",
+        "slotStart": 41.5
+      },
+      {
+        "key": "scrap:4+medicine:4>food:6",
+        "line": "I've got six cans of food. Give me four sets of spare parts and four packs of medicine and we have a deal.",
+        "slotStart": 49.800000000000004
+      },
+      {
+        "key": "ammo:2>food:2+scrap:1",
+        "line": "I've got two cans of food and one set of spare parts. Give me two boxes of ammo and we have a deal.",
+        "slotStart": 58.10000000000001
+      },
+      {
+        "key": "water:1+scrap:5>food:2",
+        "line": "I've got two cans of food. Give me one jug of water and five sets of spare parts and we have a deal.",
+        "slotStart": 66.4
+      },
+      {
+        "key": "water:1+scrap:3>fuel:4",
+        "line": "I've got four cans of fuel. Give me one jug of water and three sets of spare parts and we have a deal.",
+        "slotStart": 74.7
+      },
+      {
+        "key": "scrap:5+medicine:4>fuel:6",
+        "line": "I've got six cans of fuel. Give me five sets of spare parts and four packs of medicine and we have a deal.",
+        "slotStart": 83
+      },
+      {
+        "key": "scrap:2+medicine:5>food:7",
+        "line": "I've got seven cans of food. Give me two sets of spare parts and five packs of medicine and we have a deal.",
+        "slotStart": 91.30000000000001
+      },
+      {
+        "key": "water:1+scrap:5>fuel:4",
+        "line": "I've got four cans of fuel. Give me one jug of water and five sets of spare parts and we have a deal.",
+        "slotStart": 99.60000000000001
+      },
+      {
+        "key": "water:2+medicine:1>scrap:3",
+        "line": "I've got three sets of spare parts. Give me two jugs of water and one pack of medicine and we have a deal.",
+        "slotStart": 107.9
+      },
+      {
+        "key": "scrap:6>food:2+ammo:2",
+        "line": "I've got two cans of food and two boxes of ammo. Give me six sets of spare parts and we have a deal.",
+        "slotStart": 116.20000000000002
+      },
+      {
+        "key": "fuel:2+medicine:4>ammo:6",
+        "line": "I've got six boxes of ammo. Give me two cans of fuel and four packs of medicine and we have a deal.",
+        "slotStart": 124.50000000000001
+      },
+      {
+        "key": "fuel:3+medicine:2>scrap:5",
+        "line": "I've got five sets of spare parts. Give me three cans of fuel and two packs of medicine and we have a deal.",
+        "slotStart": 132.8
+      },
+      {
+        "key": "scrap:4>food:1+ammo:1",
+        "line": "I've got one can of food and one box of ammo. Give me four sets of spare parts and we have a deal.",
+        "slotStart": 141.10000000000002
+      }
+    ]
+  },
+  {
+    "name": "compound-1",
+    "speaker": 1,
+    "rows": [
+      {
+        "key": "water:3+medicine:1>scrap:4",
+        "line": "Hey, friend! How about four sets of spare parts for three jugs of water and one pack of medicine?",
+        "slotStart": 0
+      },
+      {
+        "key": "water:3+food:2>ammo:4",
+        "line": "Hey, friend! How about four boxes of ammo for three jugs of water and two cans of food?",
+        "slotStart": 8.3
+      },
+      {
+        "key": "food:2+fuel:4>scrap:6",
+        "line": "Hey, friend! How about six sets of spare parts for two cans of food and four cans of fuel?",
+        "slotStart": 16.6
+      },
+      {
+        "key": "food:1+medicine:2>ammo:2",
+        "line": "Hey, friend! How about two boxes of ammo for one can of food and two packs of medicine?",
+        "slotStart": 24.900000000000002
+      },
+      {
+        "key": "water:1+scrap:5>ammo:4",
+        "line": "Hey, friend! How about four boxes of ammo for one jug of water and five sets of spare parts?",
+        "slotStart": 33.2
+      },
+      {
+        "key": "water:2+scrap:4>fuel:4",
+        "line": "Hey, friend! How about four cans of fuel for two jugs of water and four sets of spare parts?",
+        "slotStart": 41.5
+      },
+      {
+        "key": "food:3+ammo:6>water:5",
+        "line": "Hey, friend! How about five jugs of water for three cans of food and six boxes of ammo?",
+        "slotStart": 49.800000000000004
+      },
+      {
+        "key": "water:1+ammo:5>food:2",
+        "line": "Hey, friend! How about two cans of food for one jug of water and five boxes of ammo?",
+        "slotStart": 58.10000000000001
+      },
+      {
+        "key": "food:1+scrap:3>water:4",
+        "line": "Hey, friend! How about four jugs of water for one can of food and three sets of spare parts?",
+        "slotStart": 66.4
+      },
+      {
+        "key": "food:3>ammo:1+scrap:4",
+        "line": "Hey, friend! How about one box of ammo and four sets of spare parts for three cans of food?",
+        "slotStart": 74.7
+      },
+      {
+        "key": "food:2+ammo:5>fuel:6",
+        "line": "Hey, friend! How about six cans of fuel for two cans of food and five boxes of ammo?",
+        "slotStart": 83
+      },
+      {
+        "key": "food:1+medicine:1>fuel:3",
+        "line": "Hey, friend! How about three cans of fuel for one can of food and one pack of medicine?",
+        "slotStart": 91.30000000000001
+      },
+      {
+        "key": "water:3+medicine:2>scrap:5",
+        "line": "Hey, friend! How about five sets of spare parts for three jugs of water and two packs of medicine?",
+        "slotStart": 99.60000000000001
+      },
+      {
+        "key": "water:2+scrap:2>ammo:4",
+        "line": "Hey, friend! How about four boxes of ammo for two jugs of water and two sets of spare parts?",
+        "slotStart": 107.9
+      },
+      {
+        "key": "fuel:4+medicine:4>water:6",
+        "line": "Hey, friend! How about six jugs of water for four cans of fuel and four packs of medicine?",
+        "slotStart": 116.20000000000002
+      },
+      {
+        "key": "food:3+medicine:3>fuel:6",
+        "line": "Hey, friend! How about six cans of fuel for three cans of food and three packs of medicine?",
+        "slotStart": 124.50000000000001
+      },
+      {
+        "key": "water:1+medicine:2>scrap:5",
+        "line": "Hey, friend! How about five sets of spare parts for one jug of water and two packs of medicine?",
+        "slotStart": 132.8
+      },
+      {
+        "key": "food:3+medicine:3>water:6",
+        "line": "Hey, friend! How about six jugs of water for three cans of food and three packs of medicine?",
+        "slotStart": 141.10000000000002
+      }
+    ]
+  },
+  {
+    "name": "compound-2",
+    "speaker": 2,
+    "rows": [
+      {
+        "key": "food:1+medicine:3>water:5",
+        "line": "I need one can of food and three packs of medicine. I can offer five jugs of water in return.",
+        "slotStart": 0
+      },
+      {
+        "key": "medicine:3>food:1+fuel:4",
+        "line": "I need three packs of medicine. I can offer one can of food and four cans of fuel in return.",
+        "slotStart": 8.3
+      },
+      {
+        "key": "food:3>fuel:2+ammo:4",
+        "line": "I need three cans of food. I can offer two cans of fuel and four boxes of ammo in return.",
+        "slotStart": 16.6
+      },
+      {
+        "key": "food:2+medicine:1>scrap:4",
+        "line": "I need two cans of food and one pack of medicine. I can offer four sets of spare parts in return.",
+        "slotStart": 24.900000000000002
+      },
+      {
+        "key": "medicine:5>fuel:1+scrap:6",
+        "line": "I need five packs of medicine. I can offer one can of fuel and six sets of spare parts in return.",
+        "slotStart": 33.2
+      },
+      {
+        "key": "medicine:3>fuel:1+scrap:2",
+        "line": "I need three packs of medicine. I can offer one can of fuel and two sets of spare parts in return.",
+        "slotStart": 41.5
+      },
+      {
+        "key": "fuel:6>water:2+scrap:2",
+        "line": "I need six cans of fuel. I can offer two jugs of water and two sets of spare parts in return.",
+        "slotStart": 49.800000000000004
+      },
+      {
+        "key": "ammo:4>food:1+scrap:2",
+        "line": "I need four boxes of ammo. I can offer one can of food and two sets of spare parts in return.",
+        "slotStart": 58.10000000000001
+      },
+      {
+        "key": "food:3+medicine:5>fuel:6",
+        "line": "I need three cans of food and five packs of medicine. I can offer six cans of fuel in return.",
+        "slotStart": 66.4
+      },
+      {
+        "key": "food:3>ammo:1+scrap:1",
+        "line": "I need three cans of food. I can offer one box of ammo and one set of spare parts in return.",
+        "slotStart": 74.7
+      },
+      {
+        "key": "food:1+medicine:4>scrap:5",
+        "line": "I need one can of food and four packs of medicine. I can offer five sets of spare parts in return.",
+        "slotStart": 83
+      },
+      {
+        "key": "water:1+medicine:4>food:4",
+        "line": "I need one jug of water and four packs of medicine. I can offer four cans of food in return.",
+        "slotStart": 91.30000000000001
+      },
+      {
+        "key": "ammo:4+medicine:3>fuel:6",
+        "line": "I need four boxes of ammo and three packs of medicine. I can offer six cans of fuel in return.",
+        "slotStart": 99.60000000000001
+      },
+      {
+        "key": "food:3+ammo:5>scrap:6",
+        "line": "I need three cans of food and five boxes of ammo. I can offer six sets of spare parts in return.",
+        "slotStart": 107.9
+      },
+      {
+        "key": "food:2+fuel:3>water:6",
+        "line": "I need two cans of food and three cans of fuel. I can offer six jugs of water in return.",
+        "slotStart": 116.20000000000002
+      },
+      {
+        "key": "food:2+medicine:2>water:5",
+        "line": "I need two cans of food and two packs of medicine. I can offer five jugs of water in return.",
+        "slotStart": 124.50000000000001
+      },
+      {
+        "key": "food:2>water:2+scrap:1",
+        "line": "I need two cans of food. I can offer two jugs of water and one set of spare parts in return.",
+        "slotStart": 132.8
+      },
+      {
+        "key": "food:2>water:2+fuel:2",
+        "line": "I need two cans of food. I can offer two jugs of water and two cans of fuel in return.",
+        "slotStart": 141.10000000000002
+      }
+    ]
+  },
+  {
+    "name": "compound-3",
+    "speaker": 3,
+    "rows": [
+      {
+        "key": "medicine:5>water:1+ammo:6",
+        "line": "I'll trade you one jug of water and six boxes of ammo for five packs of medicine. Make it quick.",
+        "slotStart": 0
+      },
+      {
+        "key": "ammo:3+medicine:2>fuel:3",
+        "line": "I'll trade you three cans of fuel for three boxes of ammo and two packs of medicine. Make it quick.",
+        "slotStart": 8.3
+      },
+      {
+        "key": "medicine:5>fuel:1+ammo:6",
+        "line": "I'll trade you one can of fuel and six boxes of ammo for five packs of medicine. Make it quick.",
+        "slotStart": 16.6
+      },
+      {
+        "key": "medicine:2>water:2+ammo:1",
+        "line": "I'll trade you two jugs of water and one box of ammo for two packs of medicine. Make it quick.",
+        "slotStart": 24.900000000000002
+      },
+      {
+        "key": "medicine:3>fuel:2+scrap:4",
+        "line": "I'll trade you two cans of fuel and four sets of spare parts for three packs of medicine. Make it quick.",
+        "slotStart": 33.2
+      },
+      {
+        "key": "scrap:2+medicine:4>fuel:5",
+        "line": "I'll trade you five cans of fuel for two sets of spare parts and four packs of medicine. Make it quick.",
+        "slotStart": 41.5
+      },
+      {
+        "key": "water:1+medicine:5>fuel:4",
+        "line": "I'll trade you four cans of fuel for one jug of water and five packs of medicine. Make it quick.",
+        "slotStart": 49.800000000000004
+      },
+      {
+        "key": "water:1+medicine:4>fuel:6",
+        "line": "I'll trade you six cans of fuel for one jug of water and four packs of medicine. Make it quick.",
+        "slotStart": 58.10000000000001
+      },
+      {
+        "key": "ammo:1+medicine:5>water:6",
+        "line": "I'll trade you six jugs of water for one box of ammo and five packs of medicine. Make it quick.",
+        "slotStart": 66.4
+      },
+      {
+        "key": "medicine:5>water:2+ammo:4",
+        "line": "I'll trade you two jugs of water and four boxes of ammo for five packs of medicine. Make it quick.",
+        "slotStart": 74.7
+      },
+      {
+        "key": "scrap:4>fuel:2+ammo:1",
+        "line": "I'll trade you two cans of fuel and one box of ammo for four sets of spare parts. Make it quick.",
+        "slotStart": 83
+      },
+      {
+        "key": "water:3+medicine:4>ammo:7",
+        "line": "I'll trade you seven boxes of ammo for three jugs of water and four packs of medicine. Make it quick.",
+        "slotStart": 91.30000000000001
+      },
+      {
+        "key": "food:3+medicine:4>water:4",
+        "line": "I'll trade you four jugs of water for three cans of food and four packs of medicine. Make it quick.",
+        "slotStart": 99.60000000000001
+      },
+      {
+        "key": "fuel:1+medicine:4>water:4",
+        "line": "I'll trade you four jugs of water for one can of fuel and four packs of medicine. Make it quick.",
+        "slotStart": 107.9
+      },
+      {
+        "key": "medicine:4>food:2+ammo:2",
+        "line": "I'll trade you two cans of food and two boxes of ammo for four packs of medicine. Make it quick.",
+        "slotStart": 116.20000000000002
+      },
+      {
+        "key": "ammo:4+medicine:1>food:5",
+        "line": "I'll trade you five cans of food for four boxes of ammo and one pack of medicine. Make it quick.",
+        "slotStart": 124.50000000000001
+      },
+      {
+        "key": "water:2+medicine:1>food:4",
+        "line": "I'll trade you four cans of food for two jugs of water and one pack of medicine. Make it quick.",
+        "slotStart": 132.8
+      },
+      {
+        "key": "medicine:3>fuel:2+ammo:1",
+        "line": "I'll trade you two cans of fuel and one box of ammo for three packs of medicine. Make it quick.",
+        "slotStart": 141.10000000000002
+      }
+    ]
+  },
+  {
+    "name": "compound-4",
+    "speaker": 4,
+    "rows": [
+      {
+        "key": "scrap:2+medicine:5>fuel:4",
+        "line": "Listen. four cans of fuel for two sets of spare parts and five packs of medicine. That's my price.",
+        "slotStart": 0
+      },
+      {
+        "key": "water:3+medicine:1>food:3",
+        "line": "Listen. three cans of food for three jugs of water and one pack of medicine. That's my price.",
+        "slotStart": 8.3
+      },
+      {
+        "key": "fuel:1+medicine:3>food:3",
+        "line": "Listen. three cans of food for one can of fuel and three packs of medicine. That's my price.",
+        "slotStart": 16.6
+      },
+      {
+        "key": "scrap:6+medicine:3>fuel:3",
+        "line": "Listen. three cans of fuel for six sets of spare parts and three packs of medicine. That's my price.",
+        "slotStart": 24.900000000000002
+      },
+      {
+        "key": "medicine:5>ammo:1+scrap:4",
+        "line": "Listen. one box of ammo and four sets of spare parts for five packs of medicine. That's my price.",
+        "slotStart": 33.2
+      },
+      {
+        "key": "ammo:3+medicine:5>scrap:5",
+        "line": "Listen. five sets of spare parts for three boxes of ammo and five packs of medicine. That's my price.",
+        "slotStart": 41.5
+      },
+      {
+        "key": "scrap:2+medicine:1>fuel:3",
+        "line": "Listen. three cans of fuel for two sets of spare parts and one pack of medicine. That's my price.",
+        "slotStart": 49.800000000000004
+      },
+      {
+        "key": "scrap:1+medicine:5>water:5",
+        "line": "Listen. five jugs of water for one set of spare parts and five packs of medicine. That's my price.",
+        "slotStart": 58.10000000000001
+      },
+      {
+        "key": "water:2+food:3>fuel:3",
+        "line": "Listen. three cans of fuel for two jugs of water and three cans of food. That's my price.",
+        "slotStart": 66.4
+      },
+      {
+        "key": "food:3+medicine:2>scrap:4",
+        "line": "Listen. four sets of spare parts for three cans of food and two packs of medicine. That's my price.",
+        "slotStart": 74.7
+      },
+      {
+        "key": "water:1+food:2>ammo:2",
+        "line": "Listen. two boxes of ammo for one jug of water and two cans of food. That's my price.",
+        "slotStart": 83
+      },
+      {
+        "key": "medicine:2>water:2+scrap:1",
+        "line": "Listen. two jugs of water and one set of spare parts for two packs of medicine. That's my price.",
+        "slotStart": 91.30000000000001
+      },
+      {
+        "key": "water:2+medicine:5>ammo:6",
+        "line": "Listen. six boxes of ammo for two jugs of water and five packs of medicine. That's my price.",
+        "slotStart": 99.60000000000001
+      },
+      {
+        "key": "water:1+scrap:4>ammo:4",
+        "line": "Listen. four boxes of ammo for one jug of water and four sets of spare parts. That's my price.",
+        "slotStart": 107.9
+      },
+      {
+        "key": "fuel:4>ammo:1+scrap:2",
+        "line": "Listen. one box of ammo and two sets of spare parts for four cans of fuel. That's my price.",
+        "slotStart": 116.20000000000002
+      },
+      {
+        "key": "food:1+medicine:3>fuel:4",
+        "line": "Listen. four cans of fuel for one can of food and three packs of medicine. That's my price.",
+        "slotStart": 124.50000000000001
+      },
+      {
+        "key": "scrap:4+medicine:2>ammo:5",
+        "line": "Listen. five boxes of ammo for four sets of spare parts and two packs of medicine. That's my price.",
+        "slotStart": 132.8
+      },
+      {
+        "key": "water:3+food:2>scrap:2",
+        "line": "Listen. two sets of spare parts for three jugs of water and two cans of food. That's my price.",
+        "slotStart": 141.10000000000002
+      }
+    ]
+  },
+  {
+    "name": "compound-5",
+    "speaker": 5,
+    "rows": [
+      {
+        "key": "water:2>fuel:1+scrap:1",
+        "line": "Look, I can spare one can of fuel and one set of spare parts if you bring me two jugs of water.",
+        "slotStart": 0
+      },
+      {
+        "key": "water:2+medicine:4>scrap:7",
+        "line": "Look, I can spare seven sets of spare parts if you bring me two jugs of water and four packs of medicine.",
+        "slotStart": 8.3
+      },
+      {
+        "key": "medicine:5>water:1+scrap:6",
+        "line": "Look, I can spare one jug of water and six sets of spare parts if you bring me five packs of medicine.",
+        "slotStart": 16.6
+      },
+      {
+        "key": "water:1+medicine:2>food:4",
+        "line": "Look, I can spare four cans of food if you bring me one jug of water and two packs of medicine.",
+        "slotStart": 24.900000000000002
+      },
+      {
+        "key": "water:3+scrap:4>food:5",
+        "line": "Look, I can spare five cans of food if you bring me three jugs of water and four sets of spare parts.",
+        "slotStart": 33.2
+      },
+      {
+        "key": "water:3+fuel:6>scrap:7",
+        "line": "Look, I can spare seven sets of spare parts if you bring me three jugs of water and six cans of fuel.",
+        "slotStart": 41.5
+      },
+      {
+        "key": "fuel:4+medicine:5>ammo:5",
+        "line": "Look, I can spare five boxes of ammo if you bring me four cans of fuel and five packs of medicine.",
+        "slotStart": 49.800000000000004
+      },
+      {
+        "key": "medicine:5>water:1+food:6",
+        "line": "Look, I can spare one jug of water and six cans of food if you bring me five packs of medicine.",
+        "slotStart": 58.10000000000001
+      },
+      {
+        "key": "medicine:5>water:1+fuel:6",
+        "line": "Look, I can spare one jug of water and six cans of fuel if you bring me five packs of medicine.",
+        "slotStart": 66.4
+      },
+      {
+        "key": "water:3>fuel:2+ammo:3",
+        "line": "Look, I can spare two cans of fuel and three boxes of ammo if you bring me three jugs of water.",
+        "slotStart": 74.7
+      },
+      {
+        "key": "medicine:3>fuel:1+ammo:4",
+        "line": "Look, I can spare one can of fuel and four boxes of ammo if you bring me three packs of medicine.",
+        "slotStart": 83
+      },
+      {
+        "key": "ammo:6>water:1+fuel:3",
+        "line": "Look, I can spare one jug of water and three cans of fuel if you bring me six boxes of ammo.",
+        "slotStart": 91.30000000000001
+      },
+      {
+        "key": "water:1+food:1>ammo:1",
+        "line": "Look, I can spare one box of ammo if you bring me one jug of water and one can of food.",
+        "slotStart": 99.60000000000001
+      },
+      {
+        "key": "water:1+medicine:3>fuel:3",
+        "line": "Look, I can spare three cans of fuel if you bring me one jug of water and three packs of medicine.",
+        "slotStart": 107.9
+      },
+      {
+        "key": "scrap:2>water:1+ammo:1",
+        "line": "Look, I can spare one jug of water and one box of ammo if you bring me two sets of spare parts.",
+        "slotStart": 116.20000000000002
+      },
+      {
+        "key": "medicine:4>food:2+scrap:5",
+        "line": "Look, I can spare two cans of food and five sets of spare parts if you bring me four packs of medicine.",
+        "slotStart": 124.50000000000001
+      },
+      {
+        "key": "scrap:5>food:2+fuel:1",
+        "line": "Look, I can spare two cans of food and one can of fuel if you bring me five sets of spare parts.",
+        "slotStart": 132.8
+      },
+      {
+        "key": "food:2+medicine:3>ammo:5",
+        "line": "Look, I can spare five boxes of ammo if you bring me two cans of food and three packs of medicine.",
+        "slotStart": 141.10000000000002
+      }
+    ]
+  }
+]

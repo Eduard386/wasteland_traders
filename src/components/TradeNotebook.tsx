@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { gamePhase, useGameStore } from '../state/store';
-import { liveOffer, MAX_LIVE_OFFERS, OFFER_INTERVAL_MS, offerAvailable, offerText, type BazaarOffer } from '../lib/bazaar';
+import { liveOffer, MAX_LIVE_OFFERS, MAX_DAILY_OFFERS, OFFER_INTERVAL_MS, merchantName, offerAvailable, offerText, type BazaarOffer } from '../lib/bazaar';
 import { announceBazaarOffer } from '../lib/bazaarVoice';
 import { isNotebookWriting, revealedNotes, scheduleNotebookNote } from '../lib/notebookTimeline';
 import { AmbienceContext } from '../context/ambience';
@@ -11,6 +11,7 @@ export function BazaarEntry({offer,text,locked,onDeal,onDecline}:{offer:BazaarOf
   const active=offer.status==='active';
   const complete=text===offerText(offer);
   return <li className={`journal-note bazaar-entry bazaar-${offer.status}`} data-offer-id={offer.id}>
+    <div className="bazaar-merchant">{merchantName(offer.cityId,offer.speaker)}</div>
     <div className="bazaar-terms">{text}</div>
     {complete&&<div className="bazaar-actions">
       <label className="contract-accept"><span>Deal</span><input type="checkbox" checked={offer.status==='dealt'}
@@ -21,7 +22,7 @@ export function BazaarEntry({offer,text,locked,onDeal,onDecline}:{offer:BazaarOf
   </li>;
 }
 
-export default function TradeNotebook({open,pendingTrade,footerControl}:{open:boolean;pendingTrade:boolean;footerControl:ReactNode}) {
+export default function TradeNotebook({open,pendingTrade,footerControl,requestSpeaking=false}:{open:boolean;pendingTrade:boolean;footerControl:ReactNode;requestSpeaking?:boolean}) {
   const state=useGameStore();
   const sound=useContext(AmbienceContext);
   const {bazaarOffers:offers,world,player,tradeConfirmedUntil,nextBazaarOffer,revealBazaarOffer,dealBazaarOffer,declineBazaarOffer}=state;
@@ -37,6 +38,7 @@ export default function TradeNotebook({open,pendingTrade,footerControl}:{open:bo
   const eligible=open&&visible&&gamePhase(state)==='planning'&&!state.escortOpen&&canEnter(world,player,player.cityId);
   const current=offers.find(o=>o.status==='announcing');
   const count=offers.filter(liveOffer).length;
+  const exhausted=state.bazaarSequence>=MAX_DAILY_OFFERS;
   const written=useMemo(()=>offers.filter(o=>o.status!=='announcing').map(o=>scheduleNotebookNote(
     {key:o.id,kind:'text',text:offerText(o)},o.revealedAt??0)),[offers]);
   const lastEnd=written.at(-1)?.endsAt??0;
@@ -61,18 +63,18 @@ export default function TradeNotebook({open,pendingTrade,footerControl}:{open:bo
   },[open,sound.enabled,writing,setNotebookWriting]);
 
   useEffect(()=>{
-    if(!eligible||current||count>=MAX_LIVE_OFFERS)return;
+    if(!eligible||requestSpeaking||current||exhausted||state.bazaarQuiet||count>=MAX_LIVE_OFFERS)return;
     // Wait until the previous line is written and the existing Deal
     // confirmation finishes; one offer at a time, no background backlog.
     const delay=Math.max(0,lastEnd-Date.now(),tradeConfirmedUntil-Date.now())+OFFER_INTERVAL_MS;
     const timer=window.setTimeout(()=>nextBazaarOffer(),delay);
     return ()=>window.clearTimeout(timer);
-  },[eligible,current,count,lastEnd,tradeConfirmedUntil,nextBazaarOffer,offers,world,player]);
+  },[eligible,requestSpeaking,current,count,lastEnd,tradeConfirmedUntil,nextBazaarOffer,offers,world,player,exhausted,state.bazaarRequested,state.bazaarQuiet]);
 
   useEffect(()=>{
-    if(!eligible||!current||waiting)return;
+    if(!eligible||!current||waiting||requestSpeaking)return;
     return announceBazaarOffer(current,sound.enabled,()=>revealBazaarOffer(current.id));
-  },[eligible,current,waiting,sound.enabled,revealBazaarOffer]);
+  },[eligible,current,waiting,sound.enabled,revealBazaarOffer,requestSpeaking]);
 
   const rows=revealedNotes(written,now);
   const newest=rows.at(-1);
@@ -95,6 +97,7 @@ export default function TradeNotebook({open,pendingTrade,footerControl}:{open:bo
               onDecline={()=>{if(eligible&&declineBazaarOffer(offer.id))sound.playEffect('item-select');}}/>;
           })}
         </ul>
+        {open&&!current&&(exhausted||state.bazaarQuiet)&&<p className="journal-note bazaar-quiet">{exhausted?"No new offers today.":"No other offers at the moment."}</p>}
       </div>
     </section>
     <nav className="journal-navigation" aria-label="Notebook controls">{footerControl}</nav>

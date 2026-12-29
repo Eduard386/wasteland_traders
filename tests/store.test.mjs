@@ -355,7 +355,7 @@ test('old schema is not loaded; current save stores world, player, trip, persona
   memory.set('wasteland-traders-save',JSON.stringify({state:{world:{tick:999}}}));
   startGame(19);
   const saved=JSON.parse(memory.get(SAVE_KEY)).state;
-  assert.deepEqual(Object.keys(saved).sort(),['bazaarOffers','bazaarSequence','daylight','introPending','mapNotes','notebookArrivals','notesPausedAt','player','trip','world']);
+  assert.deepEqual(Object.keys(saved).sort(),['bazaarOffers','bazaarQuiet','bazaarRequested','bazaarSequence','daylight','introPending','mapNotes','notebookArrivals','notesPausedAt','player','trip','world']);
   await store.persist.rehydrate();
   assert.equal(store.getState().world.tick,0);
   assert.equal(store.getState().world.seed,19);

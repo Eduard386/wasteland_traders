@@ -192,3 +192,17 @@
   text-decoration:line-through; text-decoration-color:#614735; opacity:.65;
 }
 .bazaar-dealt .bazaar-terms { color:#485b3a; }
+
+/* A pencil mark beneath the selected cargo icon, not a stock/price badge. */
+.cargo-inquiry {
+  color:inherit; font:inherit; background:transparent; border:0; padding:2px 1px;
+  display:flex; width:100%; flex-direction:column; align-items:center; cursor:pointer;
+  border-bottom:2px solid transparent; border-radius:2px;
+}
+.cargo-inquiry:disabled { cursor:default; }
+.cargo-inquiry:not(:disabled):hover { background:#765f3816; }
+.cargo-inquiry[aria-pressed="true"] { border-bottom-color:#65452b; }
+.cargo-inquiry[aria-pressed="true"] img { opacity:1; filter:none; }
+.cargo-inquiry:focus-visible { outline:1px dashed #84633c; outline-offset:1px; }
+.bazaar-merchant { font-size:.82em; color:#765737; }
+.bazaar-quiet { color:#755e46; font-style:italic; padding-bottom:var(--line); }
