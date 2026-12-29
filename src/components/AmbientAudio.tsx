@@ -21,7 +21,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLAudioElement>(null);
   const { prepareEffects, stopEffects, playEffect:playImmediateEffect, audioElements } = useGameEffects(enabled);
   const { track, volume, fire } = ambienceScene(world, player.cityId, inSettlement);
-  const {setForegroundVoice,setNotebookWriting,suppressDialogue} = useSettlementAudio(enabled,inSettlement,player.cityId,isFront(world,player.cityId),factionSoundContext(world,player),world.seed);
+  const {setForegroundVoice,setNotebookWriting,suppressDialogue} = useSettlementAudio(enabled,inSettlement,player.cityId,isFront(world,player.cityId),factionSoundContext(world,player),world.seed,state.notebookTradeOpen);
   const playEffect=useCallback((effect:GameEffect)=>{
     // These confirmations contain speech or important acoustic feedback;
     // ordinary card clicks should never cut off a conversation.

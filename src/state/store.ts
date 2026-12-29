@@ -7,10 +7,11 @@ import type { World, Player, Inventory, GoodId, RoadServiceKind } from '../lib/t
 import { markNotebookArrival } from '../lib/notebookTimeline.ts';
 import { receiveNotebook } from '../lib/notebookReception.ts';
 import { syncDailyDeliveries } from '../lib/journal.ts';
-import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/playerRules.ts';
+import { newGame, isBankrupt, rest, canTrade, barter, settleFirmBarter, journey } from '../lib/playerRules.ts';
 import { commissionRoadService } from '../lib/roadServices.ts';
 import { getRoad } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
+import { offerAvailable,offerBasket,proposeBazaarOffer,refreshOffers,TRADE_CONFIRMATION_MS,type BazaarOffer } from '../lib/bazaar.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
 export type GamePhase = 'briefing' | 'planning' | 'travelling' | 'encounter' | 'bankrupt' | 'finished' | 'exiled';
@@ -21,11 +22,22 @@ interface SavedGame {
   trip: TripPresentation | null;
   notebookArrivals: Record<number, number>;
   introPending: boolean;
+  bazaarOffers: BazaarOffer[];
+  bazaarSequence: number;
+  notesPausedAt: number | null;
   daylight: Daylight; // presentation only; changes on committed arrival
 }
 interface GameState extends SavedGame {
   selectedCityId: string | null;
   escortOpen: boolean;
+  notebookTradeOpen: boolean;
+  tradeConfirmedUntil: number;
+  bazaarConfirmation: number;
+  setNotebookTrade: (open: boolean) => void;
+  nextBazaarOffer: () => boolean;
+  revealBazaarOffer: (id: string) => void;
+  declineBazaarOffer: (id: string) => boolean;
+  dealBazaarOffer: (id: string) => boolean;
   doTick: () => boolean;
   fundRoadService: (kind: RoadServiceKind, from: string, to: string) => boolean;
   acceptOrder: (id: string) => boolean;
@@ -44,11 +56,18 @@ interface GameState extends SavedGame {
   beginCampaign: () => void;
 }
 
-export function gamePhase({world, player, trip, introPending}: Pick<SavedGame,'world'|'player'|'trip'> & {introPending?: boolean}): GamePhase {
+export function gamePhase({world, player, trip, introPending, bazaarOffers=[]}: Pick<SavedGame,'world'|'player'|'trip'> & {introPending?: boolean;bazaarOffers?:BazaarOffer[]}): GamePhase {
   if (trip) return trip.encounter?.phase === 'paused' ? 'encounter' : 'travelling';
   if(world.war?.winner)return 'finished';
   if(isExiled(world,player))return 'exiled';
-  return world.cities.length && isBankrupt(world, player) ? 'bankrupt' : introPending ? 'briefing' : 'planning';
+  if(world.cities.length && isBankrupt(world,player)){
+    // A firm outstanding price can still buy a survival ration even when
+    // today's ordinary market would declare this trader insolvent.
+    const rescue=bazaarOffers.some(o=>(o.status==='active'||o.status==='announcing')&&
+      (o.takeGood==='water'||o.takeGood==='food')&&offerAvailable(world,player,o));
+    if(!rescue)return 'bankrupt';
+  }
+  return introPending ? 'briefing' : 'planning';
 }
 const canPlan = (state: GameState) => gamePhase(state) === 'planning';
 const legalRoadNote = (state:GameState, id:string) => state.world.roads.some(road=>roadKey(road)===id&&canUseRoad(state.world,state.player,road));
@@ -57,44 +76,100 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v17';
+export const SAVE_KEY = 'wasteland-traders-save-v18';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       world: { seed: 0, tick: 0, cities: [], roads: [], cityStates: {} },
       player: { cityId: '', inv: {} },
-      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning",
+      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       initializeGame: (seed) => set({
         ...newGame(seed ?? Math.floor(Math.random() * 1000000)),
-        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: true, daylight: "morning",
+        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: true, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       }),
       beginCampaign: () => {
         const state = get();
         if (gamePhase(state) !== 'briefing') return;
         set({ introPending: false, notebookArrivals: { [state.world.tick]: Date.now() } });
       },
+      setNotebookTrade: (open) => {
+        const state=get();
+        if(open===state.notebookTradeOpen || (open&&!canBarter(state)))return;
+        const now=Date.now(), day=state.world.tick;
+        const arrival=state.notebookArrivals[day];
+        set({
+          notebookTradeOpen:open, notesPausedAt:open?now:null,
+          notebookArrivals:!open&&state.notesPausedAt!==null&&arrival!==undefined
+            ? {...state.notebookArrivals,[day]:arrival+Math.max(0,now-state.notesPausedAt)}
+            : state.notebookArrivals,
+        });
+      },
+      nextBazaarOffer: () => {
+        const state=get();
+        if(!state.notebookTradeOpen||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
+        const refreshed=refreshOffers(state.world,state.player,state.bazaarOffers);
+        const next=proposeBazaarOffer(state.world,state.player,refreshed,state.bazaarSequence);
+        if(!next){
+          if(refreshed.some((o,i)=>o!==state.bazaarOffers[i]))set({bazaarOffers:refreshed});
+          return false;
+        }
+        set({bazaarOffers:[...refreshed,next],bazaarSequence:state.bazaarSequence+1});
+        return true;
+      },
+      revealBazaarOffer: (id) => {
+        const state=get();
+        if(!state.notebookTradeOpen||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return;
+        const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='announcing');
+        if(!row)return;
+        set({bazaarOffers:state.bazaarOffers.map(o=>o===row?{...o,
+          status:offerAvailable(state.world,state.player,o)?'active':'expired',revealedAt:Date.now()}:o)});
+      },
+      declineBazaarOffer: (id) => {
+        const state=get();
+        if(!state.notebookTradeOpen||!canBarter(state))return false;
+        const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='active');
+        if(!row)return false;
+        set({bazaarOffers:state.bazaarOffers.map(o=>o===row?{...o,status:'declined'}:o)});
+        return true;
+      },
+      dealBazaarOffer: (id) => {
+        const state=get();
+        if(!state.notebookTradeOpen||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
+        const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='active');
+        if(!row)return false;
+        if(!offerAvailable(state.world,state.player,row)){
+          set({bazaarOffers:refreshOffers(state.world,state.player,state.bazaarOffers)});
+          return false;
+        }
+        const {give,take}=offerBasket(row);
+        const next=settleFirmBarter(state.world,state.player,give,take);
+        if(!next)return false;
+        set({...next,bazaarOffers:refreshOffers(next.world,next.player,state.bazaarOffers.map(o=>o===row?{...o,status:'dealt'}:o)),
+          bazaarConfirmation:state.bazaarConfirmation+1,tradeConfirmedUntil:Date.now()+TRADE_CONFIRMATION_MS});
+        return true;
+      },
       doTick: () => {
         const state = get();
         if (!canBarter(state)) return false;
         const next = rest(state.world, state.player);
         if (!next) return false;
-        set({ ...next, ...legalSelection(state,next.world,next.player), notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
+        set({ ...next, ...legalSelection(state,next.world,next.player), notebookTradeOpen:false, notesPausedAt:null, bazaarOffers:[], bazaarSequence:0, tradeConfirmedUntil:0, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
       fundRoadService: (kind, from, to) => {
         const state=get(); if(!canBarter(state))return false;
         const next=commissionRoadService(state.world,state.player,{from,to},kind);
-        if(!next)return false; set(next); return true;
+        if(!next)return false; set({...next,bazaarOffers:refreshOffers(next.world,next.player,state.bazaarOffers)}); return true;
       },
       acceptOrder: (id) => {
         const state=get(); if(!canBarter(state))return false;
         const next=acceptContract(state.world,state.player,id);
-        if(!next)return false; set(next); return true;
+        if(!next)return false; set({...next,bazaarOffers:refreshOffers(next.world,next.player,state.bazaarOffers)}); return true;
       },
       deliverOrder: (id) => {
         const state=get(); if(!canBarter(state))return false;
         const next=deliverContract(state.world,state.player,id);
-        if(!next)return false; set({...next,...legalSelection(state,next.world,next.player)}); return true;
+        if(!next)return false; set({...next,...legalSelection(state,next.world,next.player),bazaarOffers:refreshOffers(next.world,next.player,state.bazaarOffers)}); return true;
       },
       proposeTrade: (give, take) => {
         const state = get();
@@ -102,10 +177,10 @@ export const useGameStore = create<GameState>()(
       },
       executeTrade: (give, take) => {
         const state = get();
-        if (!canBarter(state)) return false;
+        if (!canBarter(state)||Date.now()<state.tradeConfirmedUntil) return false;
         const next = barter(state.world, state.player, give, take);
         if (!next) return false;
-        set(next);
+        set({...next,bazaarOffers:refreshOffers(next.world,next.player,state.bazaarOffers),tradeConfirmedUntil:Date.now()+TRADE_CONFIRMATION_MS});
         return true;
       },
       setEscortOpen: (open) => {
@@ -146,7 +221,7 @@ export const useGameStore = create<GameState>()(
           departureWorld: world, departureInventory: player.inv, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
-        set({ world: result.world, player: result.player, trip, selectedCityId: null, escortOpen: false });
+        set({ world: result.world, player: result.player, trip, selectedCityId: null, escortOpen: false, notebookTradeOpen:false,notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,tradeConfirmedUntil:0 });
         return true;
       },
       pauseEncounter: () => {
@@ -167,13 +242,19 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: SAVE_KEY,
-      partialize: ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight }),
+      partialize: ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight, bazaarOffers,bazaarSequence,notesPausedAt }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight,bazaarOffers,bazaarSequence,notesPausedAt }),
       merge: (persisted, current) => {
         const saved = persisted as SavedGame | undefined;
         if (!saved?.world?.cities.length || !saved.player || !saved.world.cityStates[saved.player.cityId]) return current;
+        const arrivals=saved.notebookArrivals??{};
+        const day=saved.world.tick;
+        const paused=typeof saved.notesPausedAt==='number'&&arrivals[day]!==undefined;
         return { ...current,
+          notebookTradeOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
+          bazaarOffers:saved.trip?[]:refreshOffers(saved.world,saved.player,saved.bazaarOffers??[]),
+          bazaarSequence:saved.bazaarSequence??0,
           world: saved.world, player: saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player), trip: saved.trip ?? null,
-          notebookArrivals: saved.notebookArrivals ?? {}, introPending: saved.introPending === true,
+          notebookArrivals: paused?{...arrivals,[day]:arrivals[day]+Math.max(0,Date.now()-saved.notesPausedAt!)}:arrivals, introPending: saved.introPending === true,
           daylight: isDaylight(saved.daylight) ? saved.daylight : "morning",
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),
           selectedCityId: null, escortOpen: false,

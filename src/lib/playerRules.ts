@@ -59,7 +59,9 @@ export function isBankrupt(world: World, player: Player): boolean {
   return available < cheapest;
 }
 
-export function canTrade(world: World, player: Player, give: Inventory, take: Inventory): boolean {
+// A live merchant's spoken quote is firm for its stated quantities. Check
+// possession, physical warehouse bounds and access separately from pricing.
+export function canExchangeStock(world: World, player: Player, give: Inventory, take: Inventory): boolean {
   const city = world.cityStates[player.cityId];
   if (!city || world.war?.winner || !canEnter(world,player,player.cityId)) return false;
   const stock = stockOf(city);
@@ -70,11 +72,21 @@ export function canTrade(world: World, player: Player, give: Inventory, take: In
     if (count > (player.inv[good] ?? 0) || count + stock[good] > WAREHOUSE_CAPACITY || take[good]) return false;
   }
   for (const [good, count] of Object.entries(take) as [GoodId, number][]) if (count > stock[good]) return false;
+  return true;
+}
+
+export function canTrade(world: World, player: Player, give: Inventory, take: Inventory): boolean {
+  if(!canExchangeStock(world,player,give,take))return false;
+  const city=world.cityStates[player.cityId];
   return quoteBasket(city, give, 'sell') >= quoteBasket(city, take, 'buy');
 }
 
-export function barter(world: World, player: Player, give: Inventory, take: Inventory) {
-  if (!canTrade(world, player, give, take)) return null;
+// Both fresh card trades and previously quoted NPC bids use exactly the
+// same physical transfer and civic-aid accounting. Only the price gate
+// differs; a firm bid must be validated when it is generated and committed
+// by its existing ID, never by an arbitrary player-supplied basket.
+export function settleFirmBarter(world: World, player: Player, give: Inventory, take: Inventory) {
+  if (!canExchangeStock(world, player, give, take)) return null;
   const inv = { ...player.inv };
   for (const good of GOOD_IDS) {
     const count = (inv[good] ?? 0) - (give[good] ?? 0) + (take[good] ?? 0);
@@ -82,6 +94,10 @@ export function barter(world: World, player: Player, give: Inventory, take: Inve
   }
   const next={...world,cityStates:{...world.cityStates,[player.cityId]:exchangeStock(world.cityStates[player.cityId],give,take)}};
   return {world:recordPlayerSupply(world,next,player.cityId,give,take),player:{...player,inv}};
+}
+
+export function barter(world: World, player: Player, give: Inventory, take: Inventory) {
+  return canTrade(world,player,give,take)?settleFirmBarter(world,player,give,take):null;
 }
 
 export function rest(world: World, player: Player) {

@@ -67,45 +67,49 @@ presentation without adding screens or changing the economy.
 New direction: make the player feel like a real merchant listening, judging and
 negotiating in an unfamiliar living world. Retain the actual resource economy,
 finite stocks, freight, contracts, shortages, risks, faction consequences and
-causal simulation. These proposals are experiments, not approved replacements
-of the current presentation.
+causal simulation. The bazaar experiment is implemented alongside the existing barter interface;
+replacing it permanently remains subject to testing. The setting and video
+proposals are not approved replacements of the current presentation.
 
-1. **P0 — Prototype an audible, offer-driven bazaar.** Compare with the
-   existing open barter panel before replacing it.
-   - Conceal city inventory and exchange rates. Keep the trader's own goods
-     visibly on the desk, with cards/stacks and quantities. Local NPC merchants
-     independently propose exchanges based on actual stock, demand, reserve
-     needs, current marginal values and plausible individual motives. Example:
-     “I'll give you two cans of fuel for five water.” Include attractive,
-     average and unfavorable deals, not universally profitable transactions.
-   - Stagger spoken proposals from varied voices, then record them by hand
-     on a dedicated market page/tab of the notebook. Start with 3–5 live
-     offers; a new arrival crosses out the oldest. Keep expired, declined
-     and fulfilled entries visibly inactive rather than rewriting history.
-     Deal/Decline beside a live entry. Decline withdraws that proposal; a
-     replacement arrives after the normal cadence, not an unlimited immediate
-     profitable reroll. Keep offers long enough to listen and read; never
-     punish a player simply for listening to news or using accessibility
-     features. No game days advance while reading or waiting for bids.
-   - Revalidate actual player/city quantities and eligibility atomically at
-     acceptance; an expired offer cannot execute twice. Preserve market
-     stock conservation, price response, survival reserves and civic aid.
-     Define offer freshness, finite daily demand and refresh behavior so idle
-     waiting/declining/reloading cannot manufacture favorable trades or
-     bypass scarcity. Existing local aid and delivery contracts remain.
-     Consider an optional way for the trader to announce what they seek if
-     the initial passive bazaar cannot reliably provide travel necessities.
-   - Queue human voices and radio/news so essential information never competes
-     with shouted offers; write the concise exact exchange in the journal,
-     with consistent direction and counts. Prototype the interaction in text
-     first, then use complete natural utterances rather than spliced quantities
-     or commodity names. Preserve existing card-transfer/Deal feedback.
+1. **P0 — Audible, offer-driven bazaar (experimental first pass implemented).**
+   Notes is selected by default; Trade is a second page on the same worn
+   notebook. Keep the current barter panel, visible inventory and cards
+   during comparison. Only while Trade is open, a new local merchant
+   proposes a feasible single-good exchange using the same stock-based
+   marginal quotes. Small lots (up to 6 given and 12 received) include
+   economically favorable and less favorable bids. A complete English
+   sentence plays in one of the installed browser voices, then the precise
+   terms are handwritten with pencil Foley. Prototype speech uses native
+   browser synthesis, not prerecorded professional performances; voices
+   and availability depend on the device. Text is always authoritative.
+   - At most five active/announcing bids, no total daily offer cap for
+     this experiment. Decline crosses out that entry and a replacement
+     arrives after the normal interval. No automatic expiry simply from
+     reading, and no simultaneous identical bids. Dealt entries remain
+     checked; infeasible competing bids are automatically struck through
+     after either barter path or other stock/inventory changes. Existing bids
+     keep their original exchange ratio even if the current market quote
+     changes; only subsequent bids use the new rate. The board
+     is persisted for the current city/day and resets after waiting or
+     departing. Every committed exchange uses the shared physical barter transfer, updates
+     physical stocks and civic aid, and reuses the existing handshake and
+     Deal audio. A manual draft prevents a simultaneous notebook Deal.
+   - Freeze the current Notes reception clock while Trade is selected;
+     suppress incoming news and scripted local dialogue while retaining
+     the background soundscape. Return to Notes to continue reception.
+     Refreshing returns to Notes; a pending announcement resumes only when
+     Trade is opened again. No game days pass while listening or declining.
    - Compare against the current barter loop in matched-seed simulations
      and human sessions: feasibility of sourcing necessities, opportunity cost,
      percentage of ordinary trade versus deliveries, time spent waiting,
      offer diversity, recall of actionable news, and whether the bazaar feels
-     like people rather than randomized UI. Keep the current interface until
-     the experiment is demonstrably better.
+     like people rather than randomized UI. Evaluate whether the unlimited
+     offer stream encourages pointless rerolls or locked overlapping bids
+     create excessive local arbitrage, whether to allow requests
+     for needed goods, and whether to hide city inventory in a later pass.
+     Replace browser synthesis with professionally performed whole bids
+     after the proposal design and feasible quantity vocabulary stabilize.
+     Keep the current interface until the experiment is demonstrably better.
 
 2. **P0 — Establish an original setting before reskinning the game.** Explore
    an unfamiliar arid post-collapse frontier where ancient customs, mystery,

@@ -22,7 +22,9 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
   const sound = useContext(AmbienceContext);
   const flight = useCardFlights();
   const [shaking, setShaking] = useState(false);
+  const [cooldown, setCooldown] = useState(false);
   const committedDraft = useRef(false);
+  const lastBazaarConfirmation=useRef(state.bazaarConfirmation);
   const handshakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inMarket = gamePhase(state) === 'planning' && !state.escortOpen;
   const finishHandshake=useCallback(()=>{
@@ -87,18 +89,16 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
     </div>
   );
 
-  if (!currentCity || !currentCityState) {
-    return <div>Loading...</div>;
-  }
-
+  useEffect(()=>{
+    const remaining=state.tradeConfirmedUntil-Date.now();
+    setCooldown(remaining>0);
+    if(remaining<=0)return;
+    const timer=window.setTimeout(()=>setCooldown(false),remaining);
+    return ()=>window.clearTimeout(timer);
+  },[state.tradeConfirmedUntil]);
   const isValidTrade = proposeTrade(giveItems, takeItems);
 
-  const handleTrade = () => {
-    // The animation acknowledges an already-committed trade. A second
-    // activation cannot commit the same draft during the confirmation.
-    if (committedDraft.current || handshakeTimer.current !== null || !isValidTrade) return;
-    if (!executeTrade(giveItems, takeItems)) return;
-    committedDraft.current=true;
+  const confirmTrade = () => {
     sound.playEffect('trade-success');
     flight.cancel();
     clear();
@@ -106,9 +106,27 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
       // Keep the immediate audio/quantity feedback without moving imagery.
       return;
     }
+    if(handshakeTimer.current!==null)clearTimeout(handshakeTimer.current);
     setShaking(true);
     handshakeTimer.current = setTimeout(finishHandshake, HANDSHAKE_MS);
   };
+  // Both the legacy card interface and notebook deals share the exact same
+  // acknowledgement, after the store commits the exchange.
+  useEffect(()=>{
+    if(lastBazaarConfirmation.current===state.bazaarConfirmation)return;
+    const previous=lastBazaarConfirmation.current;
+    lastBazaarConfirmation.current=state.bazaarConfirmation;
+    if(state.bazaarConfirmation>previous)confirmTrade();
+  });
+
+  const handleTrade = () => {
+    if (committedDraft.current || handshakeTimer.current !== null || !isValidTrade || Date.now()<state.tradeConfirmedUntil) return;
+    if (!executeTrade(giveItems, takeItems)) return;
+    committedDraft.current=true;
+    confirmTrade();
+  };
+
+  if (!currentCity || !currentCityState) return <div>Loading...</div>;
 
   // Проверяем наличие ресурсов для действий
   const hasWater = (player.inv['water'] || 0) > 0;
@@ -166,7 +184,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
               type="button"
               aria-label="Barter"
               onClick={handleTrade}
-              disabled={!isValidTrade || shaking}
+              disabled={!isValidTrade || shaking || cooldown}
             >
               <svg className="handshake-icon" viewBox="0 0 32 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
                 <path d="M2 5l5 1 2 2-5 9-3-1zM30 5l-5 1-2 2 5 9 3-1z" />

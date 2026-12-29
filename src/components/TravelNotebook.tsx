@@ -13,6 +13,8 @@ import { useRadioPlayback, type RadioPlayback } from '../hooks/useRadioPlayback'
 
 interface NotebookProps {
   world: World;
+  hidden?: boolean;
+  pausedAt?: number | null;
   player: Player;
   arrivals?: Record<number, number>;
   receptionPaused?: boolean;
@@ -47,7 +49,7 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
   );
 }
 
-export default function TravelNotebook({ world, player, arrivals, receptionPaused = false, radioBlocked = false, contractsLocked = false, acceptanceLocked = contractsLocked, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
+export default function TravelNotebook({ hidden=false, pausedAt=null, world, player, arrivals, receptionPaused = false, radioBlocked = false, contractsLocked = false, acceptanceLocked = contractsLocked, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = useMemo(() => notebookPages(world, player), [world, player]);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
@@ -58,7 +60,8 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   // Historical pages are available in full, even if the player left before
   // the last note finished writing. Only today has a live reception clock.
   const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? (arrivals?.[page.day] ?? -Infinity) + (page.day===0&&items.some(item=>item.kind==='delivery'&&item.prewritten&&item.delivery.offer.id===world.opening?.offerId)?4000:0) : -Infinity), [items, arrivals, page.day, index, receptionPaused, world.opening]);
-  const [now, setNow] = useState(Date.now);
+  const [clock, setNow] = useState(Date.now);
+  const now = pausedAt ?? clock;
   // A successful delivery is an immediate annotation, not an incoming news
   // item. Only the page on which the player checked Deliver animates it.
   const [payment, setPayment] = useState<{ key: string; day: number; startsAt: number } | null>(null);
@@ -69,16 +72,17 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   const revealed = revealedNotes(timeline, now);
   const radio = useRadioPlayback(page.day, radioBlocked);
   const sound = useContext(AmbienceContext);
-  const receiving = index===0 && !radioBlocked && !receptionPaused;
+  const receiving = !hidden && index===0 && !radioBlocked && !receptionPaused;
   useIncomingAudio(timeline, now, sound.enabled, receiving && !radio.active, receiving,
     () => sound.playEffect('radio-arrival'));
   const foreground = !!radio.active || (receiving && timeline.some(note =>
     note.speechAt!==undefined && now>=note.speechAt && now<note.startsAt-2000));
   const setForegroundVoice=sound.setForegroundVoice;
   useEffect(()=>{
+    if(hidden)return;
     setForegroundVoice(sound.enabled && foreground);
     return ()=>setForegroundVoice(false);
-  },[sound.enabled,foreground,setForegroundVoice]);
+  },[sound.enabled,foreground,setForegroundVoice,hidden]);
   const paymentText = revealedNotes(paymentTimeline, now)[0]?.text ?? '';
   const paymentVisible = payment?.day === page.day && revealed.some(item => item.key === payment.key && item.kind === 'delivery' && item.delivery.resolution?.kind === 'delivered');
   // One pencil recording serves both channels, so a receipt and incoming
@@ -90,9 +94,10 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   const writingAudio = useWritingSound(writingActive);
   const setNotebookWriting = sound.setNotebookWriting;
   useEffect(()=>{
+    if(hidden)return;
     setNotebookWriting(writingActive);
     return ()=>setNotebookWriting(false);
-  },[writingActive,setNotebookWriting]);
+  },[writingActive,setNotebookWriting,hidden]);
   const onDelivered = (key: string) => {
     const startsAt = Date.now();
     setPayment({ key, day: page.day, startsAt });
@@ -101,6 +106,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   };
 
   useEffect(() => {
+    if(pausedAt!==null)return;
     const update = () => setNow(Date.now());
     update();
     if (lastEnd <= Date.now()) return;
@@ -109,7 +115,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
       if (Date.now() >= lastEnd) window.clearInterval(timer);
     }, 36);
     return () => window.clearInterval(timer);
-  }, [lastEnd, page.day]);
+  }, [lastEnd, page.day, pausedAt]);
 
   useEffect(() => {
     const sheet = entries.current;
@@ -125,7 +131,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   }, [index, latest?.key, latest?.text, paymentText]);
 
   return (
-    <div className="journal-layout">
+    <div className="journal-layout" hidden={hidden} id="notes-sheet" role="tabpanel" aria-labelledby="notes-tab">
       {writingAudio}
       <section ref={entries} className="field-entries" tabIndex={0} aria-label="Journey entries"
         onScroll={event => {

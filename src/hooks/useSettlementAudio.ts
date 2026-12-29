@@ -23,7 +23,7 @@ const files=['home-contacts','settlement-soundscape','faction-north-m','faction-
 // One audio bus for local conversations/effects and a quieter independent
 // faction bed. Never overlap two intelligible conversations; foreground
 // notebook/radio/effect voices immediately take priority.
-export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number) {
+export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number,dialoguePaused=false) {
   const context=useRef<AudioContext|null>(null);
   const prepareRef=useRef<()=>void>(()=>{});
   const banks=useRef(new Map<string,AudioBuffer>());
@@ -35,6 +35,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   const dialogueEpoch=useRef(0);
   const bed=useRef<{source:AudioBufferSourceNode;gain:GainNode;file:string}|null>(null);
   const speaking=useRef(false);
+  const pauseConversations=useRef(dialoguePaused);
   const writing=useRef(false);
   const quietUntil=useRef(0);
   const quietTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -81,9 +82,14 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     const ctx=context.current;if(!ctx)return;
     const busy=speaking.current||performance.now()<quietUntil.current;
     bus.current?.gain.setTargetAtTime(busy ? .30 : writing.current ? .60 : 1,ctx.currentTime,.10);
-    speechBus.current?.gain.setTargetAtTime(busy ? 0 : writing.current ? .38 : 1,ctx.currentTime,.04);
+    speechBus.current?.gain.setTargetAtTime(busy || pauseConversations.current ? 0 : writing.current ? .38 : 1,ctx.currentTime,.04);
     bedBus.current?.gain.setTargetAtTime(busy ? .28 : writing.current ? .55 : 1,ctx.currentTime,.15);
   },[]);
+  useEffect(()=>{
+    pauseConversations.current=dialoguePaused;
+    if(dialoguePaused)stopDialogue();
+    duck();
+  },[dialoguePaused,stopDialogue,duck]);
   const setForegroundVoice=useCallback((value:boolean)=>{
     speaking.current=value;
     if(value)stopDialogue();
@@ -193,7 +199,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         if(document.hidden)return;
         duck();
         const local=latest.current,busy=speaking.current||performance.now()<quietUntil.current;
-        if(conversationNext&&local&&!busy){
+        if(conversationNext&&local&&!busy&&!pauseConversations.current){
           const scene=chooseFactionDialogue(local,heard.current,recent.current,Math.random);
           if(scene){
             const duration=playDialogue(scene);
@@ -211,7 +217,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
             }
           }
         }
-        if(conversationNext&&local&&busy){schedule(1200+Math.random()*600);return;}
+        if(conversationNext&&local&&busy&&!pauseConversations.current){schedule(1200+Math.random()*600);return;}
         const scene=settlementScene(front,first,Math.random,previous);
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;

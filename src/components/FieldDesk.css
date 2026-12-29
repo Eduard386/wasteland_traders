@@ -150,3 +150,29 @@
 .journal-day { transform-origin: top center; animation: spiral-page-in 260ms ease-out both; }
 @keyframes spiral-page-in { from { opacity: .35; transform: perspective(800px) rotateX(-12deg); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .journal-day { animation: none; } }
+
+/* The second notebook page is part of the same worn paper object. */
+.field-desk .journal-layout[hidden] { display:none; }
+.notebook-tabs {
+  display:flex; justify-content:center; gap:clamp(18px,2vw,34px);
+  flex:none; padding:0 0 3px; border-bottom:1px solid #788c9e44;
+}
+.notebook-tabs button {
+  border:0; background:transparent; color:#887560; cursor:pointer;
+  font:600 clamp(21px,1.65vw,29px)/1.15 'Caveat','Bradley Hand','Segoe Print',cursive;
+  padding:2px 9px 4px; position:relative;
+}
+.notebook-tabs button[aria-selected="true"] { color:#563928; }
+.notebook-tabs button[aria-selected="true"]::after {
+  content:''; position:absolute; bottom:1px; left:5px; right:5px;
+  height:2px; background:#6d513a; border-radius:40%; transform:rotate(-2deg);
+}
+.notebook-tabs button:disabled { opacity:.45; cursor:default; }
+.notebook-tabs button:focus-visible { outline:1px dashed #84633c; outline-offset:2px; }
+.bazaar-notes { padding-top:var(--line); }
+.bazaar-entry { margin-bottom:var(--line); }
+.bazaar-actions { display:flex; gap:clamp(12px,1.8vw,30px); flex-wrap:wrap; }
+.bazaar-entry.bazaar-declined .bazaar-terms,.bazaar-entry.bazaar-expired .bazaar-terms {
+  text-decoration:line-through; text-decoration-color:#614735; opacity:.65;
+}
+.bazaar-dealt .bazaar-terms { color:#485b3a; }

@@ -48,10 +48,13 @@ test('a missing clip cannot delay barter, and the trade sound follows a successf
   const handler=panel.slice(panel.indexOf('const handleTrade ='),panel.indexOf('// Проверяем наличие ресурсов'));
   assert.match(handler,/committedDraft\.current \|\| handshakeTimer\.current !== null \|\| !isValidTrade/);
   assert.match(handler,/if \(!executeTrade\(giveItems, takeItems\)\) return;/);
-  assert.ok(handler.indexOf('executeTrade(')<handler.indexOf("playEffect('trade-success')"));
-  assert.ok(handler.indexOf('committedDraft.current=true')<handler.indexOf("playEffect('trade-success')"));
-  assert.match(handler,/if \(!handshakeClip \|\| window.matchMedia/);
-  assert.ok(handler.indexOf('if (!handshakeClip')<handler.indexOf('setShaking(true)'));
+  assert.ok(handler.indexOf('executeTrade(')<handler.indexOf('confirmTrade()'));
+  assert.ok(handler.indexOf('committedDraft.current=true')<handler.indexOf('confirmTrade()'));
+  const acknowledgement=panel.slice(panel.indexOf('const confirmTrade ='),panel.indexOf('const handleTrade ='));
+  assert.match(acknowledgement,/playEffect\('trade-success'\)/);
+  assert.match(acknowledgement,/if \(!handshakeClip \|\| window.matchMedia/);
+  assert.ok(acknowledgement.indexOf('if (!handshakeClip')<acknowledgement.indexOf('setShaking(true)'));
+  assert.match(acknowledgement,/state.bazaarConfirmation>previous\)confirmTrade\(\)/);
   assert.match(panel,/handshakeClip&&<TradeHandshake/);
   const css=(await read('src/components/TradeHandshake.css')).toString();
   assert.match(css,/position: fixed; inset: 0; z-index: 18/);

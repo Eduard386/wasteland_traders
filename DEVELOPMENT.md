@@ -33,7 +33,7 @@ The game has no server and makes no network requests for simulation data.
   `journal.ts`: immutable dated recordings; `notebook.ts`: flat presentation;
   `notebookTimeline.ts`: deterministic real-time reveal schedule.
 - `src/state/store.ts`: Zustand transaction/controller layer, persistent
-  world/player/personal map notes/committed trip/notebook arrival timestamps/briefing state/daylight scene.
+  world/player/personal map notes/committed trip/notebook arrival timestamps/briefing state/daylight scene, current-day bazaar bids and paused note-clock timestamp.
   Phase derives from the trip, campaign result, exile, bankruptcy or opening briefing.
   The briefing blocks actions and begins the first news clock on acknowledgement. Selection and escort dialog are ephemeral.
 - `src/lib/tripPresentation.ts`: frozen departure view and path geometry.
@@ -125,9 +125,36 @@ The square printed atlas is fitted uniformly inside a stable map frame, with the
 
 The daily simulation and road lengths, supply costs, contracts and random encounters are unchanged. The new game starts in morning light. An isolated seeded arrival stream selects a different morning/day/evening/night scene only when the committed trip is revealed, including a return after an encounter. A day of waiting retains the lighting, and the current scene persists across reloads. DeskLighting crossfades four fixed, noninteractive gradient layers over the entire tabletop (paper and cards included). Night adds a warm, diffuse localized pool over the atlas and notebook, with the barter region dimmer but still readable. Reduced-motion users receive an immediate transition. Existing saves without a scene default to morning.
 
+### Experimental audible bazaar
+
+`bazaar.ts` enumerates feasible one-good-for-one-good bids from actual
+`quoteItem`/warehouse bounds and the player's positive inventory. It uses
+an isolated deterministic selection stream (sequence persisted), never
+advances simulation days, and chooses full-value or less favorable terms.
+Live entries are capped at five including the one currently announcing;
+decline/deal/expired statuses preserve order. The old barter panel is
+unchanged in scope. Both execution paths share `playerRules.settleFirmBarter`, including
+physical stock conservation and civic aid. Ordinary barter and newly quoted
+bids use current marginal prices; a live NPC bid locks its original rate.
+The store rechecks physical availability, warehouse capacity and access after
+stock/inventory mutations, without repricing outstanding bids. A stale or
+consumed offer cannot be accepted twice, and invalidated alternatives remain
+crossed out even if later stock recovers. The board resets upon day advance or departure; only Notes is
+selected on new game, arrival or reload. The Trade tab pauses the current
+Notes clock by shifting its arrival timestamp when closed, and blocks both
+manual radio playback and incoming news. Scripted local conversations stop
+while the tab is open; environmental audio remains scheduled. A single
+browser SpeechSynthesis utterance reads each exact bid before handwriting;
+installed English voices rotate, and mute/unsupported audio and watchdog
+timeouts preserve a functional transcript. The normal arrival interval is
+2.4 seconds after writing or the existing Deal confirmation. No total
+offer count limit is imposed in the first experiment. The two methods
+share the existing Deal sound, handshake feedback and short confirmation
+window. Prior game saves use the obsolete namespace v17.
+
 ### Successful barter handshake (native alpha video)
 
-On successful `executeTrade`, BarterPanel commits once, cancels card flights,
+On successful `executeTrade` or `dealBazaarOffer`, BarterPanel acknowledges the committed exchange once, cancels card flights,
 clears the draft and plays the existing click and English “Deal!” voice on
 the dedicated trade channel. The superseded photographic WebP poses,
 Canvas motion sampler and sprite animations have been removed.
