@@ -73,3 +73,16 @@ test('all twelve trading surfaces and generated frontier and radio effects are b
   const {NEWS_VOICES}=await import('../src/lib/newsSpeechBank.ts');
   for(const file of ['radio-arrival','news-replies-v3',...NEWS_VOICES.map(voice=>'news-v3-'+voice)])assert.ok((await stat(new URL('../public/assets/notebook/'+file+'.mp3',import.meta.url))).size>1000);
 });
+
+test('the active Tide quiets only its local machinery; travel and unaffected towns do not expose the phenomenon',async()=>{
+  const {tideState}=await import('../src/lib/pilotWorld.ts');
+  const seed=17;
+  const phaseTick=phase=>Array.from({length:10},(_,tick)=>tick).find(tick=>tideState({seed,tick}).phase===phase);
+  const active={seed,tick:phaseTick('active'),events:[]};
+  const recovery={seed,tick:phaseTick('recovery'),events:[]};
+  for(const id of ['rust_town','iron_wells']){
+    assert.ok(ambienceScene(active,id,true).volume<ambienceScene(recovery,id,true).volume);
+    assert.deepEqual(ambienceScene(active,id,false),ambienceScene(recovery,id,false));
+  }
+  assert.deepEqual(ambienceScene(active,'metal_hill',true),ambienceScene(recovery,'metal_hill',true));
+});

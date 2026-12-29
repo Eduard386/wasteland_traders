@@ -119,7 +119,7 @@ export function initializeEvents(world: World, startingCityId?: string, opening 
   return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(ready, road => isRoadClosed(ready, road)))));
 }
 
-export function advanceWorld(world: World, options: { harvest?: boolean; hollowTide?: boolean } = {}): World {
+export function advanceWorld(world: World, options: { harvest?: boolean; hollowTide?: boolean; hollowTideLoading?: boolean } = {}): World {
   if (world.war?.winner) return world;
   const tick = world.tick + 1;
   let nextWorld = decayTraffic({ ...ensureEconomy(world), tick });
@@ -178,5 +178,5 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
     const raid = createRaid(nextWorld);
     if (raid) roadEvents.push(raid);
   }
-  return refreshContracts(publishRadio(publishMarketRumors(accountCivicStock(nextWorld,advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road))))));
+  return refreshContracts(publishRadio(publishMarketRumors(accountCivicStock(nextWorld,advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road), {hollowTideLoading:options.hollowTide!==false&&options.hollowTideLoading!==false})))));
 }

@@ -105,15 +105,19 @@ proposals are not approved replacements of the current presentation.
    Benton is a sandstone spaceport and Wells a monolith-based water settlement,
    with local ambience, surface materials, dialogue and observations. The
    Hollow Tide changes actual production for two days each cycle. Test
-   `?pilot=1` to start in one of the two using a separate save. Keep the
-   remaining ten settlements and full economy intact for comparison.
-   Benton/Wells visual references and Cottonwood/Hawthorne's first retheme
-   complete: original cultural details, ambience and optional future scene
-   materials (not an additional game screen). New cultural conversations
-   tie the two political ideals to the existing logistical policies.
-   Matched-seed economy test documented in WORLD_DESIGN.md. Next: listen/
-   playtest, strengthen the Tide's logistics relevance if needed, and expand
-   the remaining eight settlements according to the design table.
+   `?pilot=1` to start in one of the two using a separate save. Keep all twelve
+   settlements and the full economy intact for comparison.
+   Four development references exist; all twelve towns now have local
+   material profiles, customs, first-hand notes and resident roles. The map
+   is a dry Serev Basin freight survey. Tone is austere and disquieting,
+   not cheerful space fantasy; see WORLD_DESIGN.md. The Hollow Tide now
+   also suspends new bulk parts/water loads for two days, with bounded
+   dispatch notices in the notebook. Matched 100-seed three-mode audit
+   measures deliveries and importer scarcity. Next: human playtest, replace
+   old cheerful voice takes and finish the remaining distinctive sound beds
+   (four generated files could not be transferred), then evaluate a second
+   phenomenon with actual route/logistics consequences. Preserve original
+   human motives and the shared economy.
 
 3. **P1 — Brief windows into the world.** Test small, art-directed inset
    video frames while the existing marker travels on the atlas; later

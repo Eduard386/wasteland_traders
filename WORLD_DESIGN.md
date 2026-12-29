@@ -2,18 +2,34 @@
 
 ## Creative direction
 
-An inhabited arid planet, not a version of Earth after a nuclear war.
-Ancient, sometimes inexplicable physical phenomena coexist with industrial
-technology. A mechanic can repair a droid under a prayer tag; copper
-condensers can feed water into a traditional bathhouse; a bazaar can sell
-spacecraft parts beside ancient stone. People live ordinary lives inside
-an extraordinary world. Use original cultures, species, terminology, visual
-identity and history; never borrow specific franchise characters or assets.
+An inhabited arid planet, not Earth after nuclear war. The tone is severe,
+dry, mineral, ancient, industrial, and socially distrustful. This is not a
+whimsical space western, a cheerful fantasy bazaar, or a theme park of exotic
+creatures. No comic aliens, mascot droids, clean ornamental machinery,
+saturated candy palettes, or cheerful welcome from strangers. Design original
+cultures, species, terminology, material culture and history; do not clone
+recognizable worlds, creatures or assets from other games.
 
-The governing rule: **a strange detail must eventually matter to a trader
-or reveal how someone lives**, not just decorate a familiar post-collapse
-setting. Keep the tactile desk, handwritten notes, radio, real supply chains,
-contract choices and current goal of survival through the war.
+**Art and sound direction (binding):** harsh mineral light, bleached stone,
+dark oxidized metal, worn copper, dust-filled seams, functional ceramic,
+strained workers and sparse field recordings. Give silences room to breathe.
+Machines are maintained because people depend on them, not because they are
+spectacular. Customs can be restrictive, ambiguous or cruel, not quaint.
+A resident may show real loyalty, fear or gratitude after a demonstrated deed;
+avoid automatic friendliness and smiling sales pitches. Dialogue can be
+emotional without being theatrical or cute.
+
+**Mystery through material consequences:** the old infrastructure works to
+a point, but neither side knows everything about it. A family may live off a
+monolith's water, a mechanic may refuse to cut stamped metal, and an old
+observatory may be a fuel plant. Explain what happens and what people believe,
+not the final origin of every phenomenon. Strange details should affect
+work, survival, law, trade, health, logistics or local memory. Avoid a generic
+fantasy encyclopedia and arbitrary magical punishment.
+
+Preserve the tactile desk, handwriting, radio, finite real supply chains,
+contract decisions and the goal of surviving a war whose costs the player
+can actually influence. Neither faction is the designated hero or villain.
 
 ## P0 — Two-settlement vertical slice (implemented; playtest pending)
 
@@ -51,7 +67,7 @@ contract choices and current goal of survival through the war.
   not a claim that patients have recovered. Later physical aid and the
   campaign report continue to depend on actual consumption.
 
-## P1 — The cultures and the next settlement pair (in progress)
+## P1 — The cultures and twelve material settlement profiles (implemented; audio expansion pending)
 
 ### Trading and politics: two ideas about one infrastructure
 
@@ -92,7 +108,7 @@ ambient bed for each. Existing production, droughts, industry breakdowns,
 epidemics, harvests and physical contracts remain the rules. Old conventional
 livestock and truck sounds are excluded in the four rethemed settlements.
 
-### Remaining eight town designs (planned, not yet in game)
+### Eight further settlements (local descriptions, first-hand notes and roles implemented)
 
 | Settlement | Setting and custom | Keep its current industry |
 |---|---|---|
@@ -101,15 +117,32 @@ livestock and truck sounds are excluded in the four rethemed settlements.
 | Alkali | Salt mirror fields, steam collectors, cartridge foundries in shade | Fuel/ammo; water imports |
 | Cedar Junction | Cliffside freight junction, field surgeons, stone waystones recording safe passage | Ammo/medicine; food imports |
 | Dunham | Wind-powered distillery at a ruined observatory, fuel seals stamped with old star charts | Fuel; medicine imports |
-| Marlow | Ceramic foundries, apprentice craft competitions, echo chambers in old cisterns | Ammo; water imports |
+| Marlow | Ceramic firing chambers, old cisterns with unknown depth and delayed echoes | Ammo; water imports |
 | Brookfield | Terraced farms supplied by an ancient subterranean river, shared water-wheel distribution | Food/water; fuel imports |
 | Garrison | Repair yards under a fortress carved into an extinct volcanic vent, prosthetic device clinic | Spare parts/medicine; food imports |
 
-Each future batch will add an identifiable structure, resource chain, cultural
-habit, voices, local sound and a decision that matters to trading. Avoid
-simply re-skinning the same backdrop.
+All twelve are now distinct in the running notebook and resident roles.
+The first-hand observations are permanent local knowledge, not fabricated
+current events. Only one new setting observation per town/day; a dispatch
+warning can take priority over permanent scenery. Even after capture, the
+built environment and practices stay local. New custom sound beds for casting
+galleries, mineral grottos, salt mirrors and the buried river were submitted
+and completed by the audio generator, but the file transfer was unavailable.
+They are **not shipped**. Existing generated/bundled industrial, wind and
+oasis beds are shared with the new locations for now. Existing voices are
+not re-recorded yet; routine friendly return comments now require goodwill,
+verified civic aid or actual occupation/recapture. No Earth livestock or
+conventional jeep/truck sounds in the twelve reinterpreted towns. Ambient
+silence is also a cue; the affected heavy installations are quieter during
+the active Tide.
 
-### Matched-seed physical economy measurement (completed)
+The atlas uses SEREV BASIN / FREIGHT ROUTE SURVEY printing, dry exposed
+strata instead of green woodland fills, seasonal tributaries and numbered
+infrastructure relays instead of invented extra settlements. Printed town
+footprints, graph routes and hit geometry are unchanged. The two plates are
+rebaked with the original art substrate and the updated survey manifest.
+
+### Initial matched-seed production-only measurement (historical)
 
 Run `node scripts/simulate-hollow-tide.mjs 100 40`. Both simulations start
 with identical seeded worlds and stop paired observation at a terminal state;
@@ -122,11 +155,42 @@ observations per market. See [results](art/hollow-tide-audit.json).
 | Wells water | 14.81 | 12.50 | 0.28% / 1.52% |
 
 The event has a genuine effect (particularly Wells), but underlying surpluses
-often absorb it. Do not inflate prices artificially. Next: human playtest
-and a stronger logistics-oriented consequence if the player can understand
-and exploit the warning. Evaluate temporary bulk freight loading delays,
-including impact on actual deliveries, without blocking player access or
-altering an already moving convoy. No new freight restriction in this batch.
+often absorb it. Do not inflate prices artificially. Next design iteration implemented below: temporary heavy cargo loading
+suspension, on the affected good only.
+
+### Hollow Tide: heavy loading suspension (implemented, matched experiment)
+
+During the two active days, no new NPC parts shipment can load at Benton,
+and no new NPC water shipment can load at Wells. Other goods, hand-loaded
+player barter, contracts, road access and previously loaded caravans are
+unaffected. Failed launches consume no cargo or provisions. On recovery a
+city may dispatch normally if its stocks and orders allow. Directly connected
+same-faction towns may receive a dated dispatch warning or suspension notice;
+no knowledge of private stock, attack chances or future exact prices.
+No extra map UI and no information from across an enemy frontier.
+
+Run `node scripts/simulate-tide-logistics.mjs 100 40`; identical initial worlds,
+three modes, 3,882 matched daily observations per market. Only production
+loss and bulk loading switches differ; all reported deliveries are actual
+cargo arrivals. Initial day-zero dispatch is identical in every mode. See
+[the audit](art/tide-logistics-audit.json).
+
+| Affected flow | No Tide | Production only | Production + loading suspension |
+|---|---:|---:|---:|
+| Benton parts delivered by its convoy | 3,298 | 3,254 | 2,964 |
+| Wells water delivered by its convoy | 4,193 | 3,725 | 3,381 |
+| Parts shortage at importing towns | 29.93% | 29.91% | 33.51% |
+| Water shortage at importing towns | 86.84% | 88.65% | 88.18% |
+| New affected shipments during active days | 669 | 643 | 0 |
+
+The loading rule reduces both affected exporters' delivered units by about
+9% relative to production only, although substitution by other convoys and
+changes in wartime logistics mean water-importer scarcity did not increase
+further. Exporter stock can rise because it cannot be loaded. This is a real
+incentive to buy before other routes run short, not a guarantee of profit.
+Human playtest is still required to establish whether the warning is useful
+and whether water is already too scarce. Do not amplify the anomaly until
+this is checked.
 
 More phenomena should only be added when they create understandable trading
 choices: seasonal routes, inaccessible installations, anomalous storage or
@@ -134,8 +198,16 @@ navigation; no arbitrary punishment.
 
 ## P2 — Expand presentation after validation
 
-* Commission coherent local scenes, unique voices, soundscapes and
-  settlement silhouettes, then update atlas printing and civic objects.
+* Upgrade the remaining eight towns' sound assets and neutral/return
+  dialogue to fit the severe direction. Keep original recorded actors where
+  possible; redo cheerful old market phrases in restrained, urgent delivery.
+  Commission local scenes only when they will serve actual arrival/travel/
+  loading video, not as an unused gallery.
+* Next anomaly candidate: contradictory navigation signals or anomalous
+  travel time near an old installation. Define observable warning signs,
+  explicit travel-day/resource effect for both NPC and player, escrow/
+  deadline consequences, and matched simulations first; no unexplained
+  random penalty or hidden future state in the UI.
 * Consider short filmed openings, travel, dialogue, loading and epilogues.
   Use the exact simulated state; do not invent a different outcome in video.
   Keep skippable accessible fallbacks, and avoid dependence on paid APIs.

@@ -297,9 +297,11 @@ delivery without duplicating a reward or changing payment/reputation.
 
 ### Setting expansion
 
-`settlementSetting.ts` describes Cottonwood and Hawthorne; wildlife/vehicle
-sound selection treats them as rethemed towns. Their beds are independent
-looping generated recordings. `factionCulture.ts` describes the existing
+`settlementSetting.ts` describes ten towns beyond the two pilot towns; all twelve use the same
+local setting profile for notebook landmarks and sound selection. Cottonwood
+and Hawthorne have their own beds; eight new profiles reuse existing beds
+until four completed but unavailable sound exports can be materialized.
+No old conventional livestock/vehicle calls are selected in these towns. `factionCulture.ts` describes the existing
 ownership-dependent economic policies; notebook reception learns local
 customs and political observations once, with one setting observation
 per city/day. `cultureDialogueBank.ts` contains indexed full lines,
@@ -310,3 +312,19 @@ GitHub Pages and do not create a new UI panel.
 `node scripts/simulate-hollow-tide.mjs 100 40` uses an opt-out only at
 the simulation rule boundary; normal gameplay always enables the Tide.
 Matched economy results are documented in WORLD_DESIGN.md.
+
+### Severe original-world iteration and freight
+
+`tideLoadingSuspended` gates new affected-good loads before the physical
+inventory/expense transaction; never pauses a loaded caravan. Simulation-only
+flags isolate production and loading. `tideDispatchNotice` checks direct
+adjacency and same faction before adding a warning to the normal reception
+queue. Urgent warnings outrank permanent new scenery; once-per-day setting
+note and deduplication still hold. Existing local ambience quiets during the
+active Tide. `node scripts/simulate-tide-logistics.mjs 100 40` compares
+physical export/arrival and importer scarcity across the three modes.
+
+The two atlas plates are deterministically rebaked from the same physical
+substrate and interactive geometry with an original Serev freight survey and
+drier exposed strata. Map selection, road paths and ownership names remain
+the authoritative game state. No new asset delivery dependency.

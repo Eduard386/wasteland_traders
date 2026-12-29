@@ -52,3 +52,36 @@ test('pilot notes exist locally once per phase and the full spoken lines are pac
     assert.ok(statSync(new URL('../public/assets/ambience/'+clip[0]+'.mp3',import.meta.url)).size>10000);
   }
 });
+
+test('Hollow Tide stalls new bulk loading without deleting stock or stopping loaded convoys',async()=>{
+  const {advanceFreight}=await import('../src/lib/freight.ts');
+  const {tideLoadingSuspended}=await import('../src/lib/pilotWorld.ts');
+  for(const [source,good,target] of [['rust_town','scrap','dusty_oasis'],['iron_wells','water','salt_flats']]){
+    const seed=12,warning=Array.from({length:10},(_,tick)=>tick).find(tick=>tideState({seed,tick}).phase==='warning');
+    const make=tick=>({
+      seed,tick,cities:[source,target].map(id=>({id,name:id,neighbors:[],x:0,y:0})),
+      roads:[{from:source,to:target,length:2,risk:0}],
+      cityStates:Object.fromEntries([source,target].map(id=>[id,withStock(initialCityState(id,seed,0),
+        Object.fromEntries(GOOD_IDS.map(g=>[g,g===good?(id===source?20:0):12])))])),
+      caravans:[],events:[],
+    });
+    const active=make(warning+1);
+    assert.equal(tideLoadingSuspended(active,source,good),true);
+    assert.equal(tideLoadingSuspended(active,target,good),false);
+    const off=advanceFreight(active,()=>false,{hollowTideLoading:false});
+    const normal=off.caravans.find(c=>c.origin===source&&c.good===good);
+    assert.ok(normal);
+    const on=advanceFreight(active,()=>false);
+    assert.ok(!on.caravans.some(c=>c.origin===source&&c.good===good));
+    assert.equal(on.cityStates[source].stock[good],20);
+    const recovery=advanceFreight({...on,tick:warning+3},()=>false);
+    assert.ok(recovery.caravans.some(c=>c.origin===source&&c.good===good));
+    const preloaded=advanceFreight(make(warning),()=>false);
+    const shipment=preloaded.caravans.find(c=>c.origin===source&&c.good===good);
+    assert.ok(shipment);
+    const underway=advanceFreight({...preloaded,tick:warning+1},()=>false);
+    assert.equal(underway.caravans.find(c=>c.id===shipment.id).leg.remaining,1);
+    const arrived=advanceFreight({...underway,tick:warning+2},()=>false);
+    assert.equal(arrived.deliveries.find(d=>d.caravanId===shipment.id).quantity,shipment.quantity);
+  }
+});

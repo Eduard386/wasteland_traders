@@ -75,6 +75,9 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
     if(gratitude&&residents.length)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${residents[0].id}-thanks`],true,.72));
     for(const person of residents){
       const type=town.visits===1?'intro':'return';
+      // The same stranger is not welcomed as a friend on every return.
+      // Personal warmth remains possible after allegiance or tangible aid.
+      if(type==='return'&&standing!=='friendly'&&standing!=='trusted'&&!gratitude&&!occupation)continue;
       local.push(pair(`resident-visit:${cityId}:${town.visits}:${person.id}`,[`resident-${person.id}-${type}`],true,.69));
     }
     // Material concerns follow a real local crisis. Checkpoint comments

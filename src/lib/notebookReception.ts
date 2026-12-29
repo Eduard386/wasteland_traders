@@ -5,7 +5,7 @@ import { localLegacy, rememberHomeNews } from './legacy.ts';
 // Receipt is a single daily batch: collect the local reports, snapshots of
 // contracts, and any first-hand travel/rest observations. Shuffle once with
 // an isolated deterministic stream and persist order on the records.
-import { pilotNote } from './pilotWorld.ts';
+import { pilotNote, tideDispatchNotice, tideState } from './pilotWorld.ts';
 import { postedContracts } from './contracts.ts';
 import { addJournal, receiveJournalRadio, recordDelivery, syncDailyDeliveries } from './journal.ts';
 import { createRNG } from './random.ts';
@@ -17,14 +17,18 @@ export function receiveNotebook(world: World, player: Player): Player {
   const observation=pilotNote(world,next.cityId);
   const local=expandedSettlement(next.cityId)?.observation;
   const culture=localFactionCulture(world,next.cityId)?.observation;
+  const dispatch=canEnter(world,next,next.cityId)?tideDispatchNotice(world,next.cityId):undefined;
   // Only one new setting note per reception. Describe a phenomenon before
   // routine scenery; once learned, a faction's general policy is not repeated.
-  const detail=observation&&!next.journal?.some(e=>e.detail===observation.detail&&e.cityId===next.cityId&& (observation.key.startsWith("pilot-intro:")||world.tick-e.day<5))
-    ?observation.detail:local&&!next.journal?.some(e=>e.detail===local&&e.cityId===next.cityId)
-      ?local:culture&&!next.journal?.some(e=>e.detail===culture)&&canEnter(world,next,next.cityId)?culture:undefined;
+  const receivedDispatch=dispatch&&next.journal?.some(e=>e.detail===dispatch.detail&&world.tick-e.day<5);
+  const newDispatch=dispatch&&!receivedDispatch?dispatch.detail:undefined;
+  const newLocal=local&&!next.journal?.some(e=>e.detail===local&&e.cityId===next.cityId)?local:undefined;
+  const newCulture=culture&&!next.journal?.some(e=>e.detail===culture)&&canEnter(world,next,next.cityId)?culture:undefined;
+  const newObservation=observation&&!next.journal?.some(e=>e.detail===observation.detail&&e.cityId===next.cityId&&(observation.key.startsWith('pilot-intro:')||world.tick-e.day<5))?observation.detail:undefined;
+  const detail=newObservation??(tideState(world).phase==='warning'?newDispatch:undefined)??newLocal??newDispatch??newCulture;
   // Re-running reception must not introduce a second setting note on the
   // same city/day. Other regular news and contracts still follow their rules.
-  const settingNotes=[observation?.detail,local,culture].filter(Boolean);
+  const settingNotes=[observation?.detail,local,dispatch?.detail,culture].filter(Boolean);
   if(detail&&!next.journal?.some(e=>e.day===world.tick&&e.cityId===next.cityId&&settingNotes.includes(e.detail))){
     next=addJournal(next,{day:world.tick,cityId:next.cityId,kind:'memory',title:'',detail});
   }

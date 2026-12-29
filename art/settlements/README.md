@@ -11,3 +11,9 @@ architecture, landmarks and lighting for future local videos/arrival shots.
 
 Use the same recognizable structures in later footage; never show an invented
 battle, capture, shortage or outcome in a stock landscape.
+
+Future scenes must follow the severe direction in WORLD_DESIGN.md: stark
+industrial survival, desiccated geology, worn functional equipment, uncertain
+ancient mechanisms and restrained people. Do not turn these references into
+a cheerful space-bazaar aesthetic. Keep them out of the deployed interface
+until there is a concrete scene that uses them.

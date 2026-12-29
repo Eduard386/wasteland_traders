@@ -51,10 +51,10 @@ test('fictional regional survey prints coherent natural and historic infrastruct
   const graph=createWorldGraph(), geometry=atlasPrintGeometry(graph);
   assert.deepEqual(new Set(geometry.roads.map(roadClass)),new Set(['primary','secondary','unsealed']));
   assert.ok(Math.max(...geometry.towns.map(t=>t.width*t.height)) / Math.min(...geometry.towns.map(t=>t.width*t.height)) > 4);
-  assert.ok(watercourses.some(r=>r.name==='Cedar River'&&r.coords.length>20));
+  assert.ok(watercourses.some(r=>r.name==='Serev Wash'&&r.coords.length>20));
   for(const frame of Object.values(ATLAS_FIELDS)){
     const svg=cartographicLayers(geometry,frame,1600);
-    for(const text of ['CEDAR VALLEY','Cedar River','Alkali Lake','8 km','REGIONAL HIGHWAY SURVEY','stroke-dasharray'])
+    for(const text of ['SEREV BASIN','Serev Wash','Alkali Pan','8 km','FREIGHT ROUTE SURVEY','stroke-dasharray'])
       assert.ok(svg.includes(text),text);
     // Rendered historic features cannot expand the actual route graph.
     assert.equal(geometry.roads.length,21);

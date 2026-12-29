@@ -1,29 +1,30 @@
 // Original setting pilot. City IDs, road lengths, goods and faction ownership
 // remain the existing simulation's single source of truth.
 import { createRNG } from './random.ts';
-import type { GoodId, World } from './types.ts';
+import { GOODS, type GoodId, type World } from './types.ts';
+import { sameFaction } from './war.ts';
 
 export const WORLD_NAME='The Serev Basin';
 export const PILOT_SETTLEMENTS={
   rust_town:{
-    landmark:'Sandstone spaceport, droid workshops and spare-parts bazaar; imported fuel keeps the loading rails moving',
+    landmark:'Sandstone spaceport and worn droid workshops; fuel keeps the ancient loading rails moving',
     good:'scrap' as GoodId,
     sound:'port' as const,
     circuit:'port' as const,
-    intro:'A prayer tag on every loading rail. Droids and mechanics work side by side under the port awnings.',
-    warning:'The rails are humming. Locals expect the Hollow Tide tomorrow; spare-parts output will slow for two days.',
-    active:'The Hollow Tide is interfering with the port hoists. Spare-parts workshops are working by hand.',
-    recovery:'The port rails are running again. Spare-parts reserves will take time to recover.',
+    intro:'Copper prayer tags are fixed to the old loading rails. The mechanics will not remove them, even when a rail is replaced. The port keeps its droids working with salvaged fittings.',
+    warning:'The rails are humming. The Hollow Tide is expected tomorrow. Parts output will slow and no new bulk parts convoys will load for two days.',
+    active:'The Hollow Tide has stalled the heavy hoists. Workshops are working by hand; new bulk spare-parts shipments are suspended. Loaded convoys can still travel.',
+    recovery:'The hoists can load freight again. Parts reserves and dispatch orders will take time to recover.',
   },
   iron_wells:{
-    landmark:'Ancient water-bearing monolith, copper condensers, mushroom shade and communal baths; guards need ammunition',
+    landmark:'Water-bearing monolith and copper condensers beneath fungal shade; guards need ammunition',
     good:'water' as GoodId,
     sound:'monolith' as const,
     circuit:'well' as const,
-    intro:'Copper pipes run from the ancient stone into drinking cisterns and bathhouses. The keepers cannot explain why it yields water.',
-    warning:'The stone is humming low. Keepers expect the Hollow Tide tomorrow; water production will slow for two days.',
-    active:'The Hollow Tide is here. The ancient stone still yields water, but the collectors are producing less.',
-    recovery:'The collectors are running normally again. The drinking cisterns need time to refill.',
+    intro:'The monolith feeds cisterns through copper condensers. Keepers forbid cutting the stone; the collectors are maintained, but no one understands the source.',
+    warning:'The stone is humming low. Keepers expect the Hollow Tide tomorrow. Water production and bulk tanker loading will suffer for two days.',
+    active:'The monolith still yields water, but the bulk pumps have stalled. New water convoys cannot load; drinking cisterns and trade remain open.',
+    recovery:'The collectors and tanker pumps are working again. The drinking cisterns need time to refill.',
   },
 } as const;
 export type PilotCityId=keyof typeof PILOT_SETTLEMENTS;
@@ -45,9 +46,32 @@ export function tideProductionLoss(world:Pick<World,'seed'|'tick'>,cityId:string
   const settlement=pilotSettlement(cityId);
   return settlement&&tideState(world).phase==='active'?{good:settlement.good,units:2}:undefined;
 }
+// Bulk loading cannot use the affected pump/hoist during the active pulse.
+// This applies only before a new NPC cargo is committed, never to loaded
+// caravans or the player's small barter lots.
+export function tideLoadingSuspended(world:Pick<World,'seed'|'tick'>,cityId:string,good:GoodId):boolean{
+  return pilotSettlement(cityId)?.good===good&&tideState(world).phase==='active';
+}
 export function pilotNote(world:Pick<World,'seed'|'tick'>,cityId:string):{key:string;detail:string}|undefined{
   const settlement=pilotSettlement(cityId);if(!settlement)return;
   const {cycle,phase}=tideState(world);
   return phase==='ordinary'?{key:`pilot-intro:${cityId}`,detail:settlement.intro}:
     {key:`pilot-tide:${cityId}:${cycle}:${phase}`,detail:settlement[phase]};
+}
+
+// A connected town can receive a dated dispatch notice from the affected
+// installation, not secret cargo or stock information. No wartime cross-border
+// business notices, no map-wide omniscience, no exact prices.
+export function tideDispatchNotice(world:World,cityId:string):{key:string;detail:string}|undefined{
+  const {phase,cycle}=tideState(world);
+  if(phase!=='warning'&&phase!=='active')return;
+  const source=pilotCityIds.find(id=>id!==cityId&&sameFaction(world,id,cityId)&&world.roads.some(r=>
+    (r.from===id&&r.to===cityId)||(r.to===id&&r.from===cityId)));
+  if(!source)return;
+  const name=world.cities.find(c=>c.id===source)?.name;
+  if(!name)return;
+  const good=GOODS[PILOT_SETTLEMENTS[source].good];
+  return {key:`pilot-dispatch:${source}:${cycle}:${phase}`,detail:phase==='warning'?
+    `Dispatch notice from ${name}: the Hollow Tide is expected tomorrow. New bulk ${good} shipments will wait for two days.`:
+    `Dispatch notice from ${name}: new bulk ${good} loads are suspended during the Hollow Tide. Previously loaded convoys can still arrive.`};
 }

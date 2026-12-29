@@ -1,3 +1,4 @@
+import { tideLoadingSuspended } from './pilotWorld.ts';
 import { factionPolicy, factionFreightPriority } from './factionEconomy.ts';
 import { sameFaction } from './war.ts';
 import { getRoad } from './graph.ts';
@@ -89,7 +90,7 @@ export function cargoSummary(cargo: Pick<Caravan, 'good' | 'quantity'>[]): strin
 
 // Pure daily freight step. Every cargo unit stays in stock or a convoy, or
 // is explicitly lost/spent. No NPC currency or teleporting stock.
-export function advanceFreight(world: World, closed: RoadClosed): World {
+export function advanceFreight(world: World, closed: RoadClosed, options: { hollowTideLoading?: boolean } = {}): World {
   let cityStates = { ...world.cityStates };
   let events = world.events, activityWorld=world;
   const outfits=Object.fromEntries(world.cities.map(city=>[city.id,{...(world.freightOutfits?.[city.id]??emptyOutfit())}]));
@@ -202,6 +203,7 @@ export function advanceFreight(world: World, closed: RoadClosed): World {
     const rng=createRNG(world.seed,world.tick,`freight:dispatch:${origin}`);
     for(const good of GOOD_IDS){
       if(good===offlineGood||activeFire(world,origin)?.goods.includes(good))continue;
+      if(options.hollowTideLoading!==false&&tideLoadingSuspended(world,origin,good))continue;
       if(dailyProduction(origin,good)<=dailyDemand(origin,good))continue;
       const source=cityStates[origin];
       const available=sourceStock[good]-policy.reserveDays*dailyDemand(origin,good)

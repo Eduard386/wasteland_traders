@@ -1,0 +1,76 @@
+{
+  "seeds": 100,
+  "days": 40,
+  "noTide": {
+    "rust_town": {
+      "samples": 3882,
+      "meanStock": 19.51,
+      "scarcePct": 0.08,
+      "importerScarcePct": 29.93,
+      "newLoads": 2016,
+      "loadUnits": 3673,
+      "activeLoads": 409,
+      "activeLoadUnits": 786,
+      "deliveredUnits": 3298
+    },
+    "iron_wells": {
+      "samples": 3882,
+      "meanStock": 14.79,
+      "scarcePct": 0.52,
+      "importerScarcePct": 86.84,
+      "newLoads": 1299,
+      "loadUnits": 4937,
+      "activeLoads": 260,
+      "activeLoadUnits": 936,
+      "deliveredUnits": 4193
+    }
+  },
+  "production": {
+    "rust_town": {
+      "samples": 3882,
+      "meanStock": 17.3,
+      "scarcePct": 0.15,
+      "importerScarcePct": 29.91,
+      "newLoads": 2009,
+      "loadUnits": 3625,
+      "activeLoads": 408,
+      "activeLoadUnits": 802,
+      "deliveredUnits": 3254
+    },
+    "iron_wells": {
+      "samples": 3882,
+      "meanStock": 12.59,
+      "scarcePct": 1.49,
+      "importerScarcePct": 88.65,
+      "newLoads": 1274,
+      "loadUnits": 4203,
+      "activeLoads": 235,
+      "activeLoadUnits": 700,
+      "deliveredUnits": 3725
+    }
+  },
+  "loading": {
+    "rust_town": {
+      "samples": 3882,
+      "meanStock": 18.51,
+      "scarcePct": 0.18,
+      "importerScarcePct": 33.51,
+      "newLoads": 1673,
+      "loadUnits": 3265,
+      "activeLoads": 0,
+      "activeLoadUnits": 0,
+      "deliveredUnits": 2964
+    },
+    "iron_wells": {
+      "samples": 3882,
+      "meanStock": 13.67,
+      "scarcePct": 1.39,
+      "importerScarcePct": 88.18,
+      "newLoads": 1158,
+      "loadUnits": 3844,
+      "activeLoads": 0,
+      "activeLoadUnits": 0,
+      "deliveredUnits": 3381
+    }
+  }
+}

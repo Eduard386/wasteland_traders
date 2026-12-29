@@ -14,7 +14,7 @@ for(let seed=0;seed<seeds;seed++){
   const {world}=newGame(seed,false,true);let on=world,off=structuredClone(world);
   for(let day=0;day<days;day++){
     if(on.war?.winner||off.war?.winner)break;
-    on=advanceWorld(on);off=advanceWorld(off,{hollowTide:false});
+    on=advanceWorld(on,{hollowTideLoading:false});off=advanceWorld(off,{hollowTide:false});
     for(const [mode,w] of [['on',on],['off',off]])for(const [id,good] of targets){
       const s=result[mode][id],state=w.cityStates[id],quantity=state.stock[good],price=stockPrice(id,good,quantity,state.repairParts??0,state.clinicDemand??0,state.fireWater??0);
       s.samples++;s.stock+=quantity;s.scarce+=price===4;s.plentiful+=price===1;s.empty+=quantity===0;

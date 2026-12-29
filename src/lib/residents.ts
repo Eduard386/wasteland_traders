@@ -17,13 +17,13 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "metal_hill",
     "id": "owen",
     "name": "Owen",
-    "role": "machinist"
+    "role": "casting gallery machinist"
   },
   {
     "city": "metal_hill",
     "id": "ruth",
     "name": "Ruth",
-    "role": "canteen keeper"
+    "role": "shift canteen keeper"
   },
   {
     "city": "iron_wells",
@@ -65,85 +65,85 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "bottle_cap_canyon",
     "id": "nora",
     "name": "Nora",
-    "role": "doctor"
+    "role": "grotto physician"
   },
   {
     "city": "bottle_cap_canyon",
     "id": "sam",
     "name": "Sam",
-    "role": "farmer"
+    "role": "cliff terrace grower"
   },
   {
     "city": "salt_flats",
     "id": "jo",
     "name": "Jo",
-    "role": "fuel broker"
+    "role": "salt-mirror fuel broker"
   },
   {
     "city": "salt_flats",
     "id": "rafael",
     "name": "Rafael",
-    "role": "workshop owner"
+    "role": "cartridge workshop keeper"
   },
   {
     "city": "cinder_crossing",
     "id": "miriam",
     "name": "Miriam",
-    "role": "medical supplier"
+    "role": "field surgery supplier"
   },
   {
     "city": "cinder_crossing",
     "id": "dean",
     "name": "Dean",
-    "role": "armourer"
+    "role": "cliff armorer"
   },
   {
     "city": "dunham",
     "id": "ed",
     "name": "Ed",
-    "role": "refinery operator"
+    "role": "observatory still operator"
   },
   {
     "city": "dunham",
     "id": "lena",
     "name": "Lena",
-    "role": "market clerk"
+    "role": "fuel seal clerk"
   },
   {
     "city": "marlow",
     "id": "ben",
     "name": "Ben",
-    "role": "supply sergeant"
+    "role": "furnace supply sergeant"
   },
   {
     "city": "marlow",
     "id": "ada",
     "name": "Ada",
-    "role": "storekeeper"
+    "role": "cistern storekeeper"
   },
   {
     "city": "brookfield",
     "id": "will",
     "name": "Will",
-    "role": "grower"
+    "role": "terrace grower"
   },
   {
     "city": "brookfield",
     "id": "rose",
     "name": "Rose",
-    "role": "market vendor"
+    "role": "sluice keeper"
   },
   {
     "city": "garrison",
     "id": "frank",
     "name": "Frank",
-    "role": "veteran mechanic"
+    "role": "vent repair mechanic"
   },
   {
     "city": "garrison",
     "id": "eve",
     "name": "Eve",
-    "role": "clinic worker"
+    "role": "prosthetic clinic worker"
   }
 ];
 export const residentsOf=(city:string,world?:World):readonly Resident[]=>{

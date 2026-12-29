@@ -18,6 +18,7 @@ random streams between unrelated processes.
 | Breakdown | Stops affected specialty output and new exports; consumes actual spare parts, then labour time. |
 | Epidemic | Medicine treatment reduces severity; untreated outbreaks worsen, suppress production and may spread on actual caravan arrival. |
 | Warehouse fire | Destroys real stock and suspends affected exports; containment requires actual water, otherwise continuing losses. |
+| Hollow Tide | A predictable ten-day phase cycle; two active days reduce Benton parts and Wells water output, and stop new NPC bulk loads of those goods. Previously loaded convoys and player trade remain possible. No stock or expenses are deducted for a blocked load. |
 | Harvest | Short extra growing window: real water and workers/storage are required; other crises can limit realized extra food. |
 
 A new game includes drought, washout and an eligible local patrol. On ordinary
@@ -63,8 +64,10 @@ These numbers are tuning parameters, not displayed in the game.
 Market broadcasts sample genuine stock-quote categories after world update:
 shortage, abundance and easing. A city samples at most once per two days,
 normally with a 70% chance; transitions outrank reminders, and simultaneous
-opposite extremes may both appear. No price, exact quantity or forecast is
-published. The public player map shows no generated hazard markers; faction ownership, hostile status and the front
+opposite extremes may both appear. No price or exact quantity is published. Market broadcasts do not forecast prices.
+The separately dated Hollow Tide dispatch notice can warn about tomorrow’s physical
+loading suspension in a directly connected same-faction town; it cannot expose hidden
+stock or promise a shipment arrival. The public player map shows no generated hazard markers; faction ownership, hostile status and the front
 are public. Road hazards have only
 manually drawn pencil annotations, which do not affect the simulation. The physical
 simulation can change before a report is heard.

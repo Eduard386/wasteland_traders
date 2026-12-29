@@ -5,12 +5,12 @@ import type { FactionId, World } from './types.ts';
 // These notes describe the policies the economic simulation already uses.
 export const FACTION_CULTURES:Readonly<Record<FactionId,{observation:string;claim:string;cost:string}>>={
   north:{
-    observation:'Union dispatchers favour frontier fuel and ammunition. A common set of fittings keeps the transport network running.',
+    observation:'Union dispatch ledgers put frontier fuel and ammunition before civilian freight. Workshop fittings have to meet the common standard.',
     claim:'Shared infrastructure needs common standards and coordinated supplies.',
     cost:'Central priorities and compulsory requisitions can leave individual towns short.',
   },
   south:{
-    observation:'Alliance councils give relief cargo and ordinary provisions priority. Each town keeps its own rules and workshop patterns.',
+    observation:'Alliance councils keep the provision and relief lists locally. A keeper answers to the council, not to a distant dispatcher.',
     claim:'People living beside the old installations should control them.',
     cost:'Local autonomy can make inter-town coordination and repairs more difficult.',
   },

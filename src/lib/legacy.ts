@@ -141,7 +141,7 @@ export function campaignLegacy(world:World,player:Player):string[] {
     else if(relation(player,faction)==='hostile')lines.push(`${FACTION_NAMES[faction]} closed its gates to you.`);
   }
   const visited=Object.keys(legacy.towns).length,absent=Object.values(legacy.towns).flatMap(t=>t.absentResidents);
-  if(visited)lines.push(`You visited ${visited} of 12 settlements. ${new Set(absent).size? `${new Set(absent).size} familiar residents were last known to have left their towns.` : 'You made your own way through the valley.'}`);
+  if(visited)lines.push(`You visited ${visited} of 12 settlements. ${new Set(absent).size? `${new Set(absent).size} familiar residents were last known to have left their towns.` : 'You made your own way through the basin.'}`);
   const retained=heldKeepsakes(player).length,lost=legacy.keepsakes.length-retained;
   if(retained||lost)lines.push(`You kept ${retained} ${retained===1?'keepsake':'keepsakes'}; ${lost} official ${lost===1?'decoration was':'decorations were'} revoked.`);
   return lines;

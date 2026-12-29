@@ -1,6 +1,6 @@
 # Wasteland Traders
 
-A single-player post-nuclear barter and survival game played on a physical trading table with a different material in each settlement.
+A single-player barter and survival game set in the Serev Basin, on an arid inhabited planet where ancient infrastructure, industrial technology, and a war over dwindling supplies shape life. Played on a physical trading table with a different material in each settlement.
 The atlas, notebook and market are always present. Curving roads and distinct settlement footprints are printed into the
 weathered atlas; adjacent town names change ink color with territorial ownership and
 hostility, without city pins. Trade physical goods, read

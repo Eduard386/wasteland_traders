@@ -1,4 +1,4 @@
-// Original cartographic geography for the Cedar Valley survey.
+// Original cartographic geography for the Serev Basin survey.
 // All coordinates use the same continuous projection as the gameplay routes.
 // Nothing here introduces a new traversable road or an interactable town.
 const p=(x,y)=>({x,y});
@@ -27,17 +27,17 @@ function elevation(x,y){
   }
   return z;
 }
-// Cedar River drains the northern reservoir through the central valley;
-// Mill Creek and the Brook branch join downstream. Their floodplains and
+// Serev Wash drains the northern reservoir through the central valley;
+// Mill Creek and the Brook channel join downstream. Their seasonal floodplains and
 // cultivated tracts are drawn from these same lines.
 export const watercourses=[
-  {name:'Cedar River',width:4.4,coords:[[.41,-.065],[.369,-.023],[.375,.028],[.367,.061],[.372,.10],[.419,.134],[.46,.168],[.479,.207],[.507,.243],[.533,.292],[.555,.333],[.535,.374],[.52,.409],[.486,.445],[.458,.49],[.436,.544],[.414,.583],[.401,.634],[.425,.674],[.435,.723],[.461,.758],[.511,.801],[.55,.845],[.56,.883],[.588,.932],[.611,.992],[.59,1.065]]},
+  {name:'Serev Wash',width:4.4,coords:[[.41,-.065],[.369,-.023],[.375,.028],[.367,.061],[.372,.10],[.419,.134],[.46,.168],[.479,.207],[.507,.243],[.533,.292],[.555,.333],[.535,.374],[.52,.409],[.486,.445],[.458,.49],[.436,.544],[.414,.583],[.401,.634],[.425,.674],[.435,.723],[.461,.758],[.511,.801],[.55,.845],[.56,.883],[.588,.932],[.611,.992],[.59,1.065]]},
   {name:'Mill Creek',width:1.9,coords:[[-.38,.32],[-.19,.335],[-.073,.36],[.04,.343],[.105,.378],[.188,.371],[.278,.386],[.342,.379],[.405,.393],[.465,.421],[.52,.409]]},
   {name:'Brook',width:1.4,coords:[[-.34,.75],[-.24,.788],[-.135,.827],[-.03,.846],[.073,.848],[.16,.849],[.232,.857],[.32,.869],[.408,.889],[.482,.895],[.56,.883]]},
   {name:'Dunham Creek',width:1.2,coords:[[1.075,.015],[.988,.036],[.926,.048],[.845,.071],[.782,.085],[.71,.067],[.639,.046],[.568,.054],[.486,.071],[.423,.088],[.372,.10]]},
   {name:'Dry Creek',width:1.1,coords:[[1.095,.417],[.994,.421],[.914,.448],[.857,.487],[.813,.512],[.738,.51],[.675,.489],[.614,.479],[.552,.472],[.458,.49]]},
 ];
-const woodlands=[
+const rockExposures=[
   [[-.82,.02],[-.54,-.02],[-.36,.07],[-.20,.13],[-.14,.25],[-.24,.29],[-.38,.23],[-.55,.25],[-.72,.18]],
   [[-.7,.53],[-.52,.43],[-.31,.46],[-.18,.54],[-.14,.63],[-.21,.73],[-.44,.81],[-.62,.73]],
   [[-.14,.08],[.03,.034],[.146,.06],[.167,.131],[.095,.2],[-.017,.221],[-.122,.17]],
@@ -48,9 +48,9 @@ const woodlands=[
   [[-.12,.915],[.045,.906],[.09,.967],[.033,1.036],[-.19,1.055],[-.2,.972]],
 ];
 const lakes=[
-  {name:'Cedar Reservoir',shape:[[.355,-.04],[.399,-.048],[.436,-.029],[.421,-.005],[.393,.007],[.407,.026],[.386,.037],[.361,.025],[.361,.002],[.336,-.012]]},
-  {name:'Alkali Lake',shape:[[.949,.535],[.986,.542],[1.012,.566],[1.016,.601],[.984,.623],[.943,.606],[.93,.577],[.945,.563]]},
-  {name:'Westmere',shape:[[-.548,.32],[-.489,.3],[-.445,.32],[-.455,.349],[-.43,.373],[-.482,.396],[-.544,.375],[-.578,.35]]},
+  {name:'North Cistern',shape:[[.355,-.04],[.399,-.048],[.436,-.029],[.421,-.005],[.393,.007],[.407,.026],[.386,.037],[.361,.025],[.361,.002],[.336,-.012]]},
+  {name:'Alkali Pan',shape:[[.949,.535],[.986,.542],[1.012,.566],[1.016,.601],[.984,.623],[.943,.606],[.93,.577],[.945,.563]]},
+  {name:'West Saltpan',shape:[[-.548,.32],[-.489,.3],[-.445,.32],[-.455,.349],[-.43,.373],[-.482,.396],[-.544,.375],[-.578,.35]]},
 ];
 // Pre-war minor roads: very fine, no interactive route trace. Ends at
 // farm clusters, dead settlements, and the edge of this atlas sheet.
@@ -74,11 +74,11 @@ const minorRoads=[
   [[.48,.086],[.476,.035],[.506,-.04]],
   [[.553,.496],[.52,.553],[.535,.591],[.604,.628],[.656,.669]],
 ];
-const hamlets=[
-  [-.45,.17,'Westford'],[-.28,.411,'Hensley'],[-.17,.775,'Oak Vale'],[.305,.178,'Harlow'],
-  [.929,.076,'Northgate'],[.811,.236,'Lowden'],[.019,.31,'West End'],[.857,.416,'Old Quarry'],
-  [.109,.614,'Sawmill'],[.885,.55,'Salt Works'],[.608,.817,'East Farm'],[.049,.924,'Lower Brook'],
-  [.897,.981,'Southgate'],[.535,.591,'Stonebridge'],
+const surveySites=[
+  [-.45,.17,'Relay 03'],[-.28,.411,'Dry Shaft'],[-.17,.775,'Old Gate'],[.305,.178,'Intake 4'],
+  [.929,.076,'Relay 11'],[.811,.236,'Vent 7'],[.019,.31,'Dry Tank'],[.857,.416,'Old Quarry'],
+  [.109,.614,'Casting Pit'],[.885,.55,'Salt Works'],[.608,.817,'Sluice 2'],[.049,.924,'Lower Weir'],
+  [.897,.981,'Relay 18'],[.535,.591,'Stonebridge'],
 ];
 const railway=[[-.6,.12],[-.377,.196],[-.14,.224],[.133,.27],[.12,.32],[.18,.401],[.226,.46],[.19,.55],[.214,.602],[.272,.683],[.314,.747],[.395,.759],[.487,.75],[.579,.734],[.644,.718],[.693,.765],[.719,.834],[.745,.913],[.84,1.05]];
 
@@ -111,7 +111,7 @@ export function cartographicLayers(geometry,frame,size){
   const label=(str,x,y,attr='')=>{const [u,v]=at(x,y);return '<text x="'+fmt(u)+'" y="'+fmt(v)+'" '+attr+'>'+esc(str)+'</text>';};
   const lx=(.03-frame.left)/frame.width,rx=(.97-frame.left)/frame.width,ty=(.035-frame.top)/frame.height,by=(.965-frame.top)/frame.height;
   // Detailed land-cover boundaries are subdivided with correlated lateral
-  // variations, so forest edges follow irregular survey parcels, not blobs.
+  // variations, so exposed strata follow irregular survey parcels, not blobs.
   function roughBoundary(coords,seed,amplitude=.014){
     const result=[];
     for(let i=0;i<coords.length;i++){
@@ -161,22 +161,22 @@ export function cartographicLayers(geometry,frame,size){
     }
     contours.push(makePath(d,'fill="none" stroke="#a39b7c" stroke-width="'+w(level===.54?1.1:.70)+'" opacity="'+(level===.54?.67:.45)+'" stroke-linecap="round"'));
   }
-  const forests=woodlands.map((coords,i)=>makePath(polygonPath(roughBoundary(coords,i,.02)),'fill="'+['#c3d0b8','#bfcdaf','#cbd4b6'][i%3]+'" stroke="#aebda0" stroke-width="'+w(.5)+'" opacity=".57"')).join('');
-  const plains=watercourses.slice(0,3).map((river,i)=>makePath(floodplain(river.coords,i===0?.033:.014,i),'fill="#d3dfbd" opacity=".49"')).join('');
+  const rockInk=rockExposures.map((coords,i)=>makePath(polygonPath(roughBoundary(coords,i,.02)),'fill="'+['#d3c0a2','#c4b498','#d5c9af'][i%3]+'" stroke="#b2a087" stroke-width="'+w(.5)+'" opacity=".57"')).join('');
+  const plains=watercourses.slice(0,3).map((river,i)=>makePath(floodplain(river.coords,i===0?.033:.014,i),'fill="#d6c7a7" opacity=".49"')).join('');
   const fields=[];
   // Irregular small cultivated parcels near the river (not checkerboard towns).
   for(const [x,y,dx,dy] of [[.28,.127,.1,.064],[.592,.31,.08,.07],[.59,.39,.095,.056],[.295,.48,.075,.056],[.26,.812,.075,.04],[.45,.78,.075,.05],[-.18,.355,.18,.07],[.68,.07,.08,.04]]){
     for(let j=0;j<4;j++)for(let i=0;i<5;i++){
       const a=x+dx*(i/5-.5),b=y+dy*(j/4-.5),rw=dx*.16,rh=dy*.205;
-      if(hash(i+x,j+y,2)>.13) fields.push(makePath('M'+pair(p(a,b))+' L'+pair(p(a+rw,b-.002))+' L'+pair(p(a+rw*.92,b+rh))+' L'+pair(p(a+.002,b+rh*.96))+' Z','fill="'+(['#e6e1b9','#d7dcb3','#e9e2c8'][Math.floor(hash(i,j,5)*3)])+'" stroke="#bfc5aa" stroke-width="'+w(.45)+'" opacity=".67"'));
+      if(hash(i+x,j+y,2)>.13) fields.push(makePath('M'+pair(p(a,b))+' L'+pair(p(a+rw,b-.002))+' L'+pair(p(a+rw*.92,b+rh))+' L'+pair(p(a+.002,b+rh*.96))+' Z','fill="'+(['#dfd5b1','#cccaab','#e9e2c8'][Math.floor(hash(i,j,5)*3)])+'" stroke="#b9ab92" stroke-width="'+w(.45)+'" opacity=".67"'));
     }
   }
-  const water=watercourses.map(r=>makePath(curve(r.coords),'fill="none" stroke="#7ea1ad" stroke-width="'+w(r.width)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".83"')).join('')+
+  const water=watercourses.map(r=>makePath(curve(r.coords),'fill="none" stroke="#7ea1ad" stroke-width="'+w(r.width)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".83"'+(r.width<2?' stroke-dasharray="'+w(4)+' '+w(3)+'"':'')+'')).join('')+
     lakes.map((l,i)=>makePath(polygonPath(roughBoundary(l.shape,i+12,.009)),'fill="#a4bbc2" stroke="#7e9aa6" stroke-width="'+w(.9)+'" opacity=".78"')).join('');
   const secondary=minorRoads.map(coords=>makePath(curve(coords),'fill="none" stroke="#a9a99d" stroke-width="'+w(1.1)+'" stroke-linecap="round" opacity=".72"')).join('');
   const rail=makePath(curve(railway),'fill="none" stroke="#85857d" stroke-width="'+w(1.15)+'" opacity=".82"')+
     makePath(curve(railway),'fill="none" stroke="#85857d" stroke-width="'+w(4.1)+'" stroke-dasharray="'+w(1.05)+' '+w(5.8)+'" opacity=".72"');
-  const smallTowns=hamlets.map(([x,y,name],index)=>{
+  const smallTowns=surveySites.map(([x,y,name],index)=>{
     const [u,v]=at(x,y),blocks=[[-2,-1],[2,1],[-1,3]].map(([dx,dy],i)=>'<rect x="'+fmt(u+dx*factor)+'" y="'+fmt(v+dy*factor)+'" width="'+w(2.2+(i%2))+'" height="'+w(2.6)+'" fill="#a29d8e"/>').join('');
     const anchor=index%2?'start':'end',labelX=x+(index%2?.015:-.013);
     const edge=labelX+(anchor==='start'?name.length*.006:-name.length*.006);
@@ -269,14 +269,14 @@ export function cartographicLayers(geometry,frame,size){
     return '<g opacity=".85"><rect x="'+fmt(x-9*factor)+'" y="'+fmt(y-6.2*factor)+'" width="'+w(18)+'" height="'+w(12.4)+'" rx="'+w(1.6)+'" fill="#f0dfad" stroke="#a99269" stroke-width="'+w(.7)+'"/><text x="'+fmt(x)+'" y="'+fmt(y+3.4*factor)+'" text-anchor="middle" font-family="DejaVu Sans" font-size="'+w(9.6)+'" fill="#776347">'+n+'</text></g>';
   }).join('');
   const waterText='font-family="DejaVu Serif" font-style="italic" fill="#6b8b9b" font-size="'+w(12)+'"';
-  const naturalLabels=label('Cedar River',.459,.557,waterText+' transform="rotate(-66 '+at(.459,.557).join(' ')+')"')
+  const naturalLabels=label('Serev Wash',.459,.557,waterText+' transform="rotate(-66 '+at(.459,.557).join(' ')+')"')
     +label('Mill Creek',.08,.363,waterText)
-    +label('Alkali Lake',.921,.625,waterText+' text-anchor="middle"')
-    +label('C E D A R   V A L L E Y',.47,.627,'font-family="DejaVu Sans" fill="#a2a087" font-size="'+w(13.5)+'" text-anchor="middle" opacity=".77"')
-    +(lx<-.1?label('Pine Ridge',-.055,.585,geographicText+' font-style="italic"'):'')
+    +label('Alkali Pan',.921,.625,waterText+' text-anchor="middle"')
+    +label('S E R E V   B A S I N',.47,.627,'font-family="DejaVu Sans" fill="#a2a087" font-size="'+w(13.5)+'" text-anchor="middle" opacity=".77"')
+    +(lx<-.1?label('Ash Ridge',-.055,.585,geographicText+' font-style="italic"'):'')
     +label('Dry Hills',.95,.315,geographicText+' font-style="italic" text-anchor="middle"')
-    +label('Westmere',-.52,.41,waterText)
-    +label('Cedar Reservoir',.47,.027,waterText);
+    +label('West Saltpan',-.52,.41,waterText)
+    +label('North Cistern',.47,.027,waterText);
   const gridLines=[];
   for(let x=Math.ceil(lx/.2)*.2;x<rx;x+=.2)gridLines.push(makePath(path([[x,ty],[x,by]]),'stroke="#a7a99a" stroke-width=".65" opacity=".32"'));
   for(let y=Math.ceil(ty/.15)*.15;y<by;y+=.15)gridLines.push(makePath(path([[lx,y],[rx,y]]),'stroke="#a7a99a" stroke-width=".65" opacity=".32"'));
@@ -285,9 +285,9 @@ export function cartographicLayers(geometry,frame,size){
   const scale='<g font-family="DejaVu Sans" font-size="'+w(10.5)+'" fill="#666858" opacity=".85">'+
     '<text x="'+scaleX+'" y="'+(scaleY-12)+'">0</text><text x="'+(scaleX+scaleLen/2)+'" y="'+(scaleY-12)+'" text-anchor="middle">4</text><text x="'+(scaleX+scaleLen)+'" y="'+(scaleY-12)+'" text-anchor="end">8 km</text>'+
     '<rect x="'+scaleX+'" y="'+(scaleY-5)+'" width="'+scaleLen+'" height="'+w(4)+'" fill="#fff" stroke="#747568" stroke-width="1"/><rect x="'+scaleX+'" y="'+(scaleY-5)+'" width="'+scaleLen/2+'" height="'+w(4)+'" fill="#747568"/></g>';
-  const header='<text x="'+size*.06+'" y="'+size*.056+'" font-family="DejaVu Sans" font-weight="bold" font-size="'+w(16)+'" letter-spacing="1.8" fill="#787867">CEDAR VALLEY</text>'+
-    '<text x="'+size*.06+'" y="'+size*.068+'" font-family="DejaVu Sans" font-size="'+w(8.8)+'" letter-spacing=".9" fill="#8e8a77">REGIONAL HIGHWAY SURVEY</text>';
+  const header='<text x="'+size*.06+'" y="'+size*.056+'" font-family="DejaVu Sans" font-weight="bold" font-size="'+w(16)+'" letter-spacing="1.8" fill="#787867">SEREV BASIN</text>'+
+    '<text x="'+size*.06+'" y="'+size*.068+'" font-family="DejaVu Sans" font-size="'+w(8.8)+'" letter-spacing=".9" fill="#8e8a77">FREIGHT ROUTE SURVEY</text>';
   const north='<g transform="translate('+size*.94+' '+size*.07+')" fill="#77796b" opacity=".8"><path d="M0 -19 L-4 -4 L0 -8 L4 -4 Z"/><text y="-24" text-anchor="middle" font-family="DejaVu Sans" font-size="11">N</text></g>';
-  return '<defs>'+mapClip+'</defs><g clip-path="url(#map-field)">'+forests+plains+fields.join('')+contours.join('')+gridLines.join('')+water+secondary+rail+smallTowns+towns+highways+bridgeInk+overpasses.join('')+shields+naturalLabels+'</g>'+
+  return '<defs>'+mapClip+'</defs><g clip-path="url(#map-field)">'+rockInk+plains+fields.join('')+contours.join('')+gridLines.join('')+water+secondary+rail+smallTowns+towns+highways+bridgeInk+overpasses.join('')+shields+naturalLabels+'</g>'+
     '<rect x="'+size*.03+'" y="'+size*.035+'" width="'+size*.94+'" height="'+size*.93+'" stroke="#a4a28d" stroke-width="1.1" opacity=".48" fill="none"/>'+header+scale+north;
 }
