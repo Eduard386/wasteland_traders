@@ -190,6 +190,29 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
    towns, rewards retained/lost and the fate of the final cargo. Also show
    the record when the player fails, rather than only a generic game over.
 
+   **Next ending improvement — filmed epilogues (assets needed, not implemented).**
+   Replace both terminal result modals with skippable, photorealistic English
+   video epilogues, consistent with the opening briefing and recurring local
+   residents. Produce at least one victory and one bankruptcy scene; vary
+   the speaker, settlement backdrop and tone when more footage is available.
+   - Victory: reflect that the war has ended, acknowledge the actual winning
+     faction and the player's verified contribution, and show what became of
+     the hometown. Keep the tone grounded rather than declaring either side
+     morally good or crediting the trader with every victory.
+   - Bankruptcy: a fitting final scene for a trader who can no longer continue,
+     with consequences consistent with the real fate of home, reputation and
+     possessions. Do not imply death or events unsupported by the simulation.
+   - Both endings: combine complete natural video takes with a state-driven
+     closing record (days survived, deliveries, proven civic aid, faction
+     relations, retained/reclaimed awards, home and final cargo). Select
+     footage by the actual outcome; never fabricate achievements or splice
+     spoken names into dialogue. Keep captions, sound controls, skip/replay,
+     an accessible static result fallback and a clear New Game action.
+   Start only once the terminal state is committed, with gameplay paused.
+   Preserve the current factual result dialogs until the footage is available
+   and both outcome paths have been tested. Use available free generation
+   credits or supplied footage; do not depend on a paid video API.
+
 Validate the opening with actual players (first minute, retention, repeat
 play), inspect the physical desk on small and wide layouts, listen to all
 resident performances and measure contract versus ordinary barter again.
