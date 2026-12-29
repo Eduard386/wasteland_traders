@@ -18,7 +18,7 @@ export function publishRadio(world: World): World {
       const timing = { id, day, availableAt: day };
       const report: RadioReport = 'cityId' in event
         ? cityCrisisReport(event, change)
-        : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}) };
+        : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}), ...(event.kind==='washout'&&event.blockade?{blockade:true as const}:{}) };
       reports.set(id, report);
     }
   }

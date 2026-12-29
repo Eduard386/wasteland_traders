@@ -118,6 +118,7 @@ body {
 /* A single physical surface behind every interactive object. */
 .table-surfaces { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
 .table-surface { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.25s ease; }
+.table-surface::after { content: ""; position: absolute; inset: 0; background: var(--desk-wear, none) center / cover no-repeat; opacity: var(--wear-opacity, .75); transform: rotate(var(--wear-turn, 0deg)) scaleX(var(--wear-flip, 1)); pointer-events: none; }
 .table-surface.active { opacity: 1; z-index: 1; }
 /* One continuous light field crosses the paper, cards and table. No extra
    panel, lamp sprite or hit area. The night pool leaves the inventory usable. */

@@ -123,7 +123,7 @@ export function noteText(entry: JournalEntry): string {
   if (entry.kind === 'start' || entry.kind === 'delivery') return '';
   if (entry.kind === 'travel') {
     if (entry.detail.startsWith('Entry denied')) return entry.detail;
-    if (entry.detail.startsWith('The road to ') && entry.detail.includes(' was washed out.')) return entry.detail;
+    if (entry.detail.startsWith('The road to ') && (entry.detail.includes(' was washed out.')||entry.detail.includes(' was blocked.'))) return entry.detail;
     return entry.detail.match(/Ambushed; .*\.$/)?.[0] ?? '';
   }
   if (entry.kind === 'wait') return 'Rested for a day.';

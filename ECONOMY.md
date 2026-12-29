@@ -166,3 +166,32 @@ civic aid. Ignoring it or letting it lapse is not a faction offense.
 Ordinary local barter can help the same clinic; no scripted charity
 requirement. Changes to market inventory or travel hazards can alter the
 choice.
+
+## Paid road services
+
+A road annotation is never an order. In the road menu, the player may instead
+confirm a paid service. Costs leave the inventory immediately, cannot be
+refunded, and are not minted as city warehouse goods. The next daily step
+resolves work before military logistics and freight; active roads affect NPC
+and player traffic through the same hazard and closure functions.
+
+| Service | Cost | Window and conditions |
+| --- | --- | --- |
+| Fund ranger patrol | Ammo ×2, Fuel ×1 | Four days, same-faction local road; can displace an existing raid with 72% chance, subject to capacity |
+| Disrupt freight | Ammo ×2, Food ×1 | Three days, same-faction road; 75% chance if no closure, patrol or rival gang and capacity available |
+| Block road | Spare Parts ×2, Fuel ×1 | Two days; 80% chance if no existing closure or patrol |
+| Clear road | Spare Parts ×2, Fuel ×1 | Local known obstruction; reopen on next day if still closed |
+
+One outstanding job globally (except paying to remove one's own active
+blockade). Patrol and repair require an adjacent edge; sabotage can reach
+a road touching a neighboring settlement. The menu never reveals hidden
+live hazards or cargo. A failed job still costs goods. A successful raid
+or blockade has an independent 55% chance of exposure, reducing relations
+with the factions controlling its endpoints at resolution by 14 each.
+No positive reputation for sabotage; no stolen cargo paid to the trader.
+Road work cannot guarantee interruption of a particular caravan. A raid
+may miss, an outfit might use a detour, and an existing convoy may already
+have passed its ambush check. A blockade stalls existing road legs, may
+reroute dispatches, and closes that physical edge to armies and players.
+Patrols never cross a hostile faction boundary. Natural road closures
+and deliberate obstructions both clear through the same shared mechanism.

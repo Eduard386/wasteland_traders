@@ -76,14 +76,14 @@ export function lastWashoutReport(player: Player, road: Pick<Road, 'from' | 'to'
 
 // Inspection of an adjacent road at the gate records a fresh observation.
 // It never creates a remote broadcast or changes world simulation.
-export function rememberPassage(player: Player, road: Road, day: number, closed: boolean): Player {
+export function rememberPassage(player: Player, road: Road, day: number, closed: boolean, blockade = false): Player {
   const change = closed ? 'started' : 'ended';
   const last = lastWashoutReport(player, road);
   if (!closed && !last) return player;
   if (last?.kind === 'washout' && last.change === change && last.day === day && last.source === 'inspection') return player;
   const id = `inspection:${day}:${[road.from, road.to].sort().join(':')}:${change}`;
   return { ...player, reports: [...(player.reports ?? []).filter(r => r.id !== id),
-    { id, day, availableAt: day, source: 'inspection', kind: 'washout', change, from: road.from, to: road.to }].slice(-MAX_RECEIVED) as RadioReport[] };
+    { id, day, availableAt: day, source: 'inspection', kind: 'washout', change, from: road.from, to: road.to, ...(blockade ? { blockade: true as const } : {}) }].slice(-MAX_RECEIVED) as RadioReport[] };
 }
 
 export function latestThreatReport(player: Player, road: Pick<Road, 'from' | 'to'>) {

@@ -113,6 +113,13 @@
   color: inherit; font: inherit; cursor: pointer; }
 .road-note-menu button:hover, .road-note-menu button:focus-visible { outline: none; background: #ad936b36; }
 .road-note-menu button[aria-pressed="true"] { font-weight: 650; }
+.road-note-menu.service-menu { width: min(276px, calc(100vw - 16px)); }
+.road-note-menu button:disabled { cursor: default; opacity: .55; background: transparent; }
+.road-note-menu .road-service-entry { border-top: 1px solid #a5967977; margin-top: 3px; }
+.road-note-menu .road-service-item { padding-block: 8px; }
+.road-service-item small { display: block; font-size: 11px; margin-top: 2px; color: #665443; }
+.road-service-title { display: block; padding: 7px; font-size: 15px; }
+.road-note-menu .road-service-confirm:not(:disabled) { background: #594936; color: #f8eddb; justify-content: center; }
 .map-footer {
   flex: 0 0 45px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; padding: 4px 10px 0;
   margin-left: 52%; margin-right: 2.5%;

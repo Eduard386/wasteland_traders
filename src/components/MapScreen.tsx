@@ -1,7 +1,8 @@
 import { canEnter, factionOf, FACTION_NAMES, relation } from '../lib/war';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useGameStore } from '../state/store';
-import { GOODS, type GoodId } from '../lib/types';
+import { GOODS, type GoodId, type RoadServiceKind } from '../lib/types';
+import { currentRoadOrder, ROAD_SERVICE_KINDS, ROAD_SERVICES, roadServiceLabel, roadServiceQuote } from '../lib/roadServices';
 import { getRoad } from '../lib/graph';
 import { rationCount, quoteGuards, travelSupplyCost } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
@@ -88,6 +89,14 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
   const isErasing = (note: MapNote) => erasing.some(fading=>fading.note===note);
   const roadLabels=useMemo(()=>new Map(drawings.map(d=>[d.id,d.label])),[drawings]);
   const menuRoad=menu&&drawings.find(d=>d.id===menu.roadId);
+  const roadOrder=currentRoadOrder(world);
+  const getServiceQuotes=(road:typeof world.roads[number])=>Object.fromEntries(ROAD_SERVICE_KINDS.map(kind=>[kind,pendingTrade||escortOpen?{cost:ROAD_SERVICES[kind].cost,reason:'Finish your current action first.'}:roadServiceQuote(world,player,road,kind)])) as Record<RoadServiceKind,ReturnType<typeof roadServiceQuote>>;
+  const fundService=(kind:RoadServiceKind)=>{
+    if(!menuRoad||pendingTrade||traveling)return false;
+    const paid=state.fundRoadService(kind,menuRoad.road.from,menuRoad.road.to);
+    if(paid)sound.playEffect('item-select');
+    return paid;
+  };
   const toggleNote=(kind:MapNoteKind,cargo?:GoodId)=>{
     if(!menuRoad||traveling)return;
     const roadId = menuRoad.id;
@@ -294,7 +303,10 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
         </div>}
       </section>
       {!traveling&&menu&&menuRoad&&<RoadNoteMenu key={menuRoad.id} label={menuRoad.label} caravanCargo={mapNotes.find(n=>n.roadId===menuRoad.id&&n.kind==='caravan')?.cargo} x={menu.x} y={menu.y}
-        kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} erasingKinds={erasing.filter(pencil=>pencil.note.roadId===menuRoad.id).map(pencil=>pencil.note.kind)} writingKinds={mapNotes.filter(note=>note.roadId===menuRoad.id && writing.has(`${note.roadId}:${note.kind}`)).map(note=>note.kind)} onToggle={toggleNote} onClose={closeMenu}/>}
+        kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} erasingKinds={erasing.filter(pencil=>pencil.note.roadId===menuRoad.id).map(pencil=>pencil.note.kind)} writingKinds={mapNotes.filter(note=>note.roadId===menuRoad.id && writing.has(`${note.roadId}:${note.kind}`)).map(note=>note.kind)} onToggle={toggleNote} onClose={closeMenu}
+        serviceQuotes={getServiceQuotes(menuRoad.road)}
+        serviceStatus={roadOrder ? `${ROAD_SERVICES[roadOrder.kind].label}: ${roadServiceLabel(world,roadOrder)} · ${roadOrder.status==='pending'?'starts tomorrow':'underway'}` : undefined}
+        onFund={fundService}/>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { settleRoadServices } from './roadServices.ts';
 import { recordPlayerSupply } from './civicAid.ts';
 import { openingMarketEstimate } from './opening.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
@@ -84,7 +85,7 @@ export function rest(world: World, player: Player) {
   const inv = consumeRations(player.inv, 1, world.seed, world.tick);
   if (!inv) return null;
   const next = advanceWorld(world);
-  const settled=settleContracts(next,{...player,inv});
+  const settled=settleContracts(next,settleRoadServices(next,{...player,inv}));
   return { world: settled.world, player: receiveNotebook(settled.world, addJournal(settled.player,
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
 }
@@ -97,13 +98,13 @@ export function journey(world: World, player: Player, target: string, guarded = 
   if (!result || !road) return null;
   const failed = result.blockedOn !== undefined;
   const observed = result.returnedAfterAmbush || result.denied ? result.player :
-    rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed);
+    rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed, result.blockedBy==='blockade');
   // A first-hand closure is recorded as a travel outcome, even if the
   // observation day was in transit. A successful crossing updates stale intel.
   const latest = observed !== result.player ? observed.reports?.at(-1) : undefined;
   const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
   const detail = [
-    failed ? `The road to ${cityName(world, target)} was washed out. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
+    failed ? `The road to ${cityName(world, target)} was ${result.blockedBy==='blockade'?'blocked':'washed out'}. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
     result.denied ? `Entry denied in ${cityName(world,target)}. Returned to ${cityName(world,player.cityId)}.` : '',
     result.ambushed ? guarded
       ? `Ambushed; guards repelled the raiders. No goods stolen. ${result.denied?'Returned to':'Arrived in'} ${cityName(world, result.player.cityId)}.`

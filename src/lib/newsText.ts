@@ -71,6 +71,9 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'patrol') return r.change === 'started'
     ? { title: `Rangers secured the road · ${road}`, detail: `${r.routine ? 'Rangers are patrolling' : 'Rangers defeated the raider gang and are patrolling'} the road ${between}.` }
     : { title: `Ranger patrol has withdrawn · ${road}`, detail: `Rangers have stopped patrolling the road ${between}. Their protection is no longer available.` };
+  if (r.kind === 'washout' && r.blockade) return r.change === 'started'
+    ? { title: `Road blocked · ${road}`, detail: `A roadblock has closed the road ${between}.` }
+    : { title: `Road reopened · ${road}`, detail: `The road ${between} has reopened.` };
   if (r.kind === 'washout' && r.source === 'inspection') return r.change === 'started'
     ? { title: `Road checked · ${road}`, detail: `Found flood damage blocking the road ${between}.` }
     : { title: `Road checked · ${road}`, detail: `Found the road ${between} open again.` };

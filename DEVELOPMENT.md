@@ -17,6 +17,10 @@ The game has no server and makes no network requests for simulation data.
   supply expenditure, frontier battles and conquest. `contracts.ts`: funded
   requests, escrow, delivery/deadline/capture settlement and reputation.
 - `src/lib/travel.ts`: provisions, escort tender, physical trip and theft.
+- `src/lib/roadServices.ts`: goods-funded, delayed road work, settled once on rest
+  or arrival; charges inventory up front, validates local contact range and
+  known reports, and changes the same hazards, closures and future freight.
+  `reputation.ts` centralizes crossed-threshold notifications for contracts and sabotage.
 - `src/lib/roadThreat.ts`: real shared road hazard; `values.ts` uses the
   same stock-based price rule for cargo valuation and escort fees.
 - `src/lib/broadcasts.ts`, `marketRumors.ts`: publish world-side observations.
@@ -53,7 +57,9 @@ The game has no server and makes no network requests for simulation data.
   record rather than removing or relocating it; still-open contracts are recorded
   on the next day as fully written entries above the new reception queue (no writing time or pencil sound). Active deliveries are authoritative; `syncDailyDeliveries` repairs missing snapshots and preserves contracts resolved en route. Each request has a single one-way checkbox: the checked Accept delivery label stays unchanged until the player reaches the destination, where Deliver replaces it. Expiry and due dates are not displayed, deadlines still apply, and accepted orders cannot be abandoned. Successful delivery preserves the checked `Deliver` label; `Payment received.` is written underneath immediately, letter by letter with the shared pencil sound while the recipient voice plays. Previously completed receipts render fully written, including after reload, without replaying audio or adding a duplicate note. Later events append after the existing sequence; `BriefingDialog` explains the campaign goals and `CampaignDialog` renders conquest or exile. Pencil notes
   are player-authored, with collision-aware label placement on a fixed-size atlas. Dense handwriting scales down rather than creating a scrolling sheet. Barter cards fit both pane dimensions; only the notebook scrolls internally. Click a road
-  to add or erase one of the four note types. New marks reveal their label
+  to add or erase one of the four note types. Road services are a separate
+  submenu with explicit goods costs and confirmation; annotations never pay
+  or affect simulation. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
   immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes. The journal is a real-looking
   top-bound spiral notebook asset (`desk/field-notebook.webp`, transparent 760×1110),
@@ -80,7 +86,7 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v13 namespace resets older entries
+Only the current schema is supported. The v15 namespace resets older entries
 so carried delivery records and inline completion statuses start consistently. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload

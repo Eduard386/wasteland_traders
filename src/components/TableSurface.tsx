@@ -1,5 +1,5 @@
 import { DAYLIGHTS, type Daylight } from '../lib/daylight';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { SETTLEMENTS } from '../lib/ambience';
 import { createWorldGraph } from '../lib/graph';
 import { getAssetPath } from '../utils/assets';
@@ -16,8 +16,8 @@ export default function TableSurface({ cityId }: { cityId: string }) {
   }, [cityId]);
   const buffered = new Set([...visited, cityId, ...(nearby.get(cityId) ?? [])]);
   return <div className="table-surfaces" aria-hidden="true">
-    {Object.keys(SETTLEMENTS).map(id => <div key={id} className={`table-surface${id === cityId ? ' active' : ''}`}
-      style={buffered.has(id) ? {backgroundImage: `url("${getAssetPath(`desk/tables/${id}.webp`)}")`} : undefined} />)}
+    {Object.keys(SETTLEMENTS).map((id,index) => <div key={id} className={`table-surface${id === cityId ? ' active' : ''}`}
+      style={buffered.has(id) ? {backgroundImage: `url("${getAssetPath(`desk/tables/${id}.webp`)}")`, '--desk-wear': `url("${getAssetPath('desk/wear.webp')}")`, '--wear-flip': index%2 ? -1 : 1, '--wear-turn': index%4<2?'0deg':'180deg', '--wear-opacity': .68+(index%3)*.10} as CSSProperties : undefined} />)}
   </div>;
 }
 

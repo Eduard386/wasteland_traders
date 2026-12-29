@@ -1,3 +1,4 @@
+import { changeReputation } from './reputation.ts';
 import { accountCivicStock, recordPlayerSupply } from './civicAid.ts';
 import { isHomeRequest } from './opening.ts';
 import { legacyOf, receiveRecognition, recordDeliveryMemory, recordFailureMemory } from './legacy.ts';
@@ -5,21 +6,13 @@ import { factionPolicy } from './factionEconomy.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
 import { addJournal, markDeliveryAccepted, markDeliveryResolved } from './journal.ts';
-import { canEnter, FACTION_NAMES, factionOf, isFront, relation, rival } from './war.ts';
-import { GOODS, type ActiveContract, type ContractOffer, type FactionId, type GoodId, type Player, type World } from './types.ts';
+import { canEnter, FACTION_NAMES, factionOf, isFront, rival } from './war.ts';
+import { GOODS, type ActiveContract, type ContractOffer, type GoodId, type Player, type World } from './types.ts';
 
 export const MAX_ACTIVE_CONTRACTS=2;
 const failurePenalty=18;
-const clamp=(n:number)=>Math.max(-100,Math.min(100,n));
 const name=(world:World,id:string)=>world.cities.find(c=>c.id===id)?.name??id;
 const note=(world:World,player:Player,detail:string)=>addJournal(player,{day:world.tick,kind:'contract',title:'',detail});
-function changeReputation(world:World,player:Player,faction:FactionId,delta:number):Player {
-  const before=relation(player,faction);
-  let next:Player={...player,reputation:{north:0,south:0,...player.reputation,[faction]:clamp((player.reputation?.[faction]??0)+delta)}};
-  const after=relation(next,faction);
-  if(before!==after)next=note(world,next,after==='hostile'?`${FACTION_NAMES[faction]} now considers you an enemy. Its towns are closed to you.`:after==='trusted'?`${FACTION_NAMES[faction]} now trusts you as an ally.`:`${FACTION_NAMES[faction]} has returned to neutral relations with you.`);
-  return next;
-}
 const urgentNeed=(world:World,cityId:string,good:GoodId)=>{
   const s=world.cityStates[cityId];
   const extra=good==='scrap'?s.repairParts??0:good==='water'?s.fireWater??0:good==='medicine'?(s.clinicDemand??0)*3:0;

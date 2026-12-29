@@ -1,3 +1,4 @@
+import { advanceRoadServices } from './roadServices.ts';
 import { accountCivicStock } from './civicAid.ts';
 import { openingSituation } from './opening.ts';
 import { advanceFactionEconomy } from './factionEconomy.ts';
@@ -9,7 +10,7 @@ import { activeBreakdown, advanceIndustry } from './industry.ts';
 import { activeEpidemic, advanceEpidemics } from './epidemic.ts';
 import { advanceHarvest } from './harvest.ts';
 import { advanceFires } from './fire.ts';
-import { activePatrol, activeRaid } from './roadThreat.ts';
+import { activePatrol, activeRaid, MAX_PATROLS } from './roadThreat.ts';
 import { publishMarketRumors } from './marketRumors.ts';
 import { publishRadio } from './broadcasts.ts';
 import { advanceFreight } from './freight.ts';
@@ -60,9 +61,10 @@ export function isRoadClosed(world: World, road: Pick<Road, 'from' | 'to'>): boo
 }
 
 function createWashout(world: World): WashoutEvent | undefined {
-  if (!world.roads.length) return undefined;
+  const candidates=world.roads.filter(road=>!isRoadClosed(world,road));
+  if (!candidates.length) return undefined;
   const rng = createRNG(world.seed, world.tick, 'event:washout');
-  const road = rng.choice(world.roads);
+  const road = rng.choice(candidates);
   return {
     id: `washout:${world.tick}:${[road.from, road.to].sort().join(':')}`,
     kind: 'washout',
@@ -86,7 +88,6 @@ function createRaid(world: World): RaidEvent | undefined {
 
 // Rangers have their own patrol schedule, not just a response to gangs.
 // A limited force prioritizes busy corridors without securing every road.
-const MAX_PATROLS = 3;
 const patrolCount = (world: World) =>
   (world.events ?? []).filter(e => e.kind === 'patrol' && e.startsAt <= world.tick && e.endsAt > world.tick).length;
 
@@ -133,11 +134,12 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
       nextWorld=accountCivicStock(nextWorld,damaged);
     }
   }
-  if (!events.some(event => event.kind === 'washout') &&
+  if (!events.some(event => event.kind === 'washout' && !event.blockade) &&
       createRNG(world.seed, tick, 'event:spawn:washout').bool(0.12)) {
     const washout = createWashout(nextWorld);
     if (washout) events.push(washout);
   }
+  nextWorld=advanceRoadServices(nextWorld);
   nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
   nextWorld=accountCivicStock(nextWorld,advanceIndustry(nextWorld),'workshop');
   nextWorld=accountCivicStock(nextWorld,advanceEpidemics(nextWorld),'clinic');

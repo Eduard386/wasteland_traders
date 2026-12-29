@@ -16,6 +16,8 @@ presentation without adding screens or changing the economy.
 2. **P0 — Twelve settlement-specific table surfaces (implemented).** One
    photographic surface per city, independent of faction ownership; fades
    on committed arrival while illustrations, map and cards remain in place.
+   A photographic transparent wear layer adds dust, stains, worn edges and
+   cup rings with settlement-dependent placement; tune perceived dirt in browser.
 3. **P0 — Unified scale, lighting and composition (implemented).** Fit the
    square printed atlas uniformly in both axes; its notebook overlap, map
    interaction geometry and label anchors all follow the same physical sheet.
@@ -88,13 +90,16 @@ presentation without adding screens or changing the economy.
    manually. Verify whether useful freight intelligence improves decisions,
    not just the number of reports. Avoid adding event types merely to make the
    notebook busier.
-   - **Proposed, not implemented:** funded road services and interference.
+   - **Implemented, first balance pass:** funded road services and interference.
      Local offers to fund a ranger patrol (same-faction roads only), pay
      for a risky raider disruption, or temporarily block/repair a road.
      Use actual goods, delayed and uncertain outcomes, limited concurrent
      commitments, faction consequences and existing physical hazard/freight
-     systems. No free loot or guaranteed profitable manipulation; evaluate
-     after independent balance tests. Keep map marks purely informational.
+     systems. No free loot or guaranteed profitable manipulation. Keep map marks
+     purely informational. Click a road → Road services → select → confirm.
+     Patrols and repairs are local; disruption and blockades may reach one
+     additional settlement. Revisit prices, effectiveness and political risk
+     in human sessions; test the value of a current caravan sighting.
 5. **P2 — Information quality and atmosphere.** Improve useful but incomplete
    report wording and prioritize actionable changes over repetition. Delayed
    typed notes and playable road radio are implemented; validate real-time
@@ -125,6 +130,32 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
    Actual treatment and supplies determine later gratitude. Capture reports
    prompt a personal reflection; resident displacement/return depends on
    real jurisdiction and visits. The ending states the fate of home.
+   **Next opening improvement — filmed briefing (asset needed, not implemented).**
+   Replace the introductory modal with a skippable 20–30 second, grounded
+   photorealistic English briefing, presented before the tabletop. One or
+   more recurring local speakers (men and women), varied believable clinics,
+   workshops and streets matching the starting town. Address the player
+   directly, explain the war without picking a morally correct faction,
+   and ask for four medicine packs for the actual hometown clinic. Acknowledge
+   that trading the same medicine elsewhere could pay much more. Show how
+   to listen, note useful news in the notebook, mark the atlas, buy where
+   goods are plentiful and sell where they are scarce, and save food/water
+   for travel. Suggested dialogue: “You know this town. It's home. The Union
+   and the Alliance are tearing the valley apart. Our clinic needs four
+   packs of medicine. I can't pay much. You could get more down the road.
+   Your call. Listen to the traders, write down what matters, mark your
+   roads. Buy where there's plenty, sell where there's need. Keep something
+   to eat and drink. Come back in one piece.”
+   Generate up to twelve distinct city scenes only when footage is available
+   without new paid credits; begin with a few complete, coherent takes.
+   Avoid speaking dynamic city/faction names through spliced syllables;
+   retain the real state-specific opening request and nearby market note.
+   Provide captions, mute/skip and a static accessible fallback. Start the
+   journal clock only after the briefing ends or is skipped. Avoid replaying
+   the existing introductory voice dialogue when the video already speaks it.
+   Never force the first delivery. Current briefing remains until footage
+   can be tested and integrated.
+
 2. **P0 — Visible consequences and physical recognition (implemented).** Observe actual
    player-supplied goods used by clinics, workshops, fire crews and food/water
    relief. Only award a keepsake for demonstrated contribution: effective clinic

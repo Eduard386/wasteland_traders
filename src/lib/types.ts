@@ -51,6 +51,7 @@ export interface Player {
   completedContracts?: number;
   failedContracts?: number;
   legacy?: PlayerLegacy;
+  roadOrderReceipts?: string[]; // settled, once-only contractor messages and consequences
 
 }
 
@@ -92,6 +93,7 @@ export interface DroughtEvent extends EventTiming {
 }
 export interface WashoutEvent extends EventTiming {
   kind: "washout";
+  blockade?: true; // commissioned temporary obstruction, not flood damage
   from: string;
   to: string;
 }
@@ -229,6 +231,23 @@ export interface WarState {
 }
 
 // Мир демо
+export type RoadServiceKind = 'patrol' | 'raid' | 'blockade' | 'repair';
+export interface RoadServiceOrder {
+  id: string;
+  kind: RoadServiceKind;
+  from: string;
+  to: string;
+  commissionedAt: number;
+  origin: string;
+  cost: Inventory;
+  status: 'pending' | 'active' | 'completed' | 'failed';
+  resolvedAt?: number;
+  endsAt?: number;
+  eventId?: string;
+  exposedTo?: FactionId[];
+}
+
+// Мир демо
 export interface World {
   seed: number;
   tick: number;           // номер тика рынков
@@ -243,6 +262,7 @@ export interface World {
   freightOutfits?: Record<string, FreightOutfit>;
   freightOrders?: { day: number; orders: FreightOrder[] };
   factionExpenses?: FactionExpense[]; // actual local military/logistics overhead for the day
+  roadOrders?: RoadServiceOrder[]; // paid, physical service commitments
   freightExpenses?: FreightExpense[]; // actual resources spent this day
   war?: WarState;
   opening?: OpeningSituation;
@@ -274,7 +294,7 @@ export type RadioReport =
   | (RadioObservation & { kind: 'fire'; change: 'started' | 'ended'; cityId: string; goods: GoodId[] })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'harvest'; change: 'started' | 'ended'; cityId: string })
-  | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string; routine?: true })
+  | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string; routine?: true; blockade?: true })
   | (RadioObservation & { kind: 'capture'; cityId: string; faction: FactionId })
   | CaravanSighting
   | MarketRumor

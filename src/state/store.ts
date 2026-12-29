@@ -3,11 +3,12 @@ import { acceptContract, deliverContract } from '../lib/contracts.ts';
 import { isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { World, Player, Inventory, GoodId } from '../lib/types.ts';
+import type { World, Player, Inventory, GoodId, RoadServiceKind } from '../lib/types.ts';
 import { markNotebookArrival } from '../lib/notebookTimeline.ts';
 import { receiveNotebook } from '../lib/notebookReception.ts';
 import { syncDailyDeliveries } from '../lib/journal.ts';
 import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/playerRules.ts';
+import { commissionRoadService } from '../lib/roadServices.ts';
 import { getRoad } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
@@ -26,6 +27,7 @@ interface GameState extends SavedGame {
   selectedCityId: string | null;
   escortOpen: boolean;
   doTick: () => boolean;
+  fundRoadService: (kind: RoadServiceKind, from: string, to: string) => boolean;
   acceptOrder: (id: string) => boolean;
   deliverOrder: (id: string) => boolean;
   proposeTrade: (give: Inventory, take: Inventory) => boolean;
@@ -53,7 +55,7 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v14';
+export const SAVE_KEY = 'wasteland-traders-save-v15';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -76,6 +78,11 @@ export const useGameStore = create<GameState>()(
         if (!next) return false;
         set({ ...next, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
         return true;
+      },
+      fundRoadService: (kind, from, to) => {
+        const state=get(); if(!canBarter(state))return false;
+        const next=commissionRoadService(state.world,state.player,{from,to},kind);
+        if(!next)return false; set(next); return true;
       },
       acceptOrder: (id) => {
         const state=get(); if(!canBarter(state))return false;

@@ -389,3 +389,26 @@ remain uncertain. Matched help/ignore trials in 128 hometowns had lower
 epidemic severity the next day and verified clinical aid in all 128
 helped cases. Both cohorts are deterministic regression checks, not
 human first-minute engagement measurements.
+
+## Paid roads: initial controlled freight experiment
+
+Run `node --test tests/roadServices.test.mjs`. Each of 160 matched seeds
+(1–160) starts with a six-pack escorted medicine convoy departing Benton for
+Mill Creek, a medicine-empty receiving warehouse, and no other hazards or
+dispatch orders. The actual freight step resolves after the service step;
+the ordinary road risk and the convoy ID are identical across the three arms.
+
+| Arm | Medicine lost (960 total) |
+| --- | ---: |
+| No intervention | 34 |
+| Paid disruption (124/160 initiated successfully) | 173 |
+| Paid ranger patrol | 3 |
+
+66 of 160 paid disruptions were exposed (including failed orders in the
+denominator). The closure/repair case also verifies delayed delivery, a
+temporarily higher medicine sell quote, and eventual delivery of the
+physical remaining goods. This is a deliberately controlled mechanic test,
+not a campaign survival or profit estimate: payment, player travel,
+alternative routes, regular events and player information timing matter
+in actual play. Evaluate profitable timing and lobbying pressure in
+subsequent full campaigns; do not guarantee successful manipulation.

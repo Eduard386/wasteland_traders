@@ -1,6 +1,8 @@
 import { sameFaction } from './war.ts';
 import type { PatrolEvent, RaidEvent, Road, World } from './types.ts';
 
+export const MAX_PATROLS = 3;
+
 export function activeRaid(world: World, road?: Pick<Road, 'from' | 'to'>): RaidEvent | undefined {
   return world.events?.find((event): event is RaidEvent =>
     event.kind === 'raiders' && event.startsAt <= world.tick && world.tick < event.endsAt &&

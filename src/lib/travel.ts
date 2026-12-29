@@ -1,3 +1,4 @@
+import { settleRoadServices } from './roadServices.ts';
 import { rememberArrival } from './legacy.ts';
 import { canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
@@ -6,7 +7,7 @@ import { estimatedRoadRisk } from './intelligence.ts';
 import { roadRisk, guardedRisk, activeRaid } from './roadThreat.ts';
 import { createRNG } from './random.ts';
 import { recordTraffic } from './roadActivity.ts';
-import { advanceWorld, isRoadClosed } from './worldEvents.ts';
+import { advanceWorld, activeWashout } from './worldEvents.ts';
 import { getAllPrices, inventoryValue, guardCost } from './values.ts';
 import { GOODS, type GoodId, type Inventory, type Player, type World } from './types.ts';
 
@@ -79,7 +80,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
 
 export interface TripResult {
   world: World; player: Player; stolenItems: Inventory; ambushed: boolean;
-  returnedAfterAmbush: boolean; blockedOn?: number; denied?: boolean; guardPayment: Inventory;
+  returnedAfterAmbush: boolean; blockedOn?: number; blockedBy?: 'blockade' | 'flood'; denied?: boolean; guardPayment: Inventory;
 }
 
 // Risk is per attempt, not per day; every outcome advances the same scheduled
@@ -108,8 +109,10 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   // an ambush that promises safe arrival or an even chance of turning back.
   let nextWorld = recordTraffic(world, road, inventoryValue(inv, market));
   let blockedOn: number | undefined;
+  let blockedBy: TripResult['blockedBy'];
   for (let day = 0; day < road.length; day++) {
-    if (blockedOn === undefined && isRoadClosed(nextWorld, road)) blockedOn = nextWorld.tick;
+    const obstruction=activeWashout(nextWorld,road);
+    if (blockedOn === undefined && obstruction){blockedOn=nextWorld.tick;blockedBy=obstruction.blockade?'blockade':'flood';}
     nextWorld = advanceWorld(nextWorld);
   }
   const ambushed = blockedOn === undefined && roll.bool(guarded ? guardedRisk(risk) : risk);
@@ -142,7 +145,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     }
   }
   const provisional=blockedOn!==undefined||returnedAfterAmbush?player.cityId:target;
-  const settled=settleContracts(nextWorld,{...player,inv,cityId:provisional});
+  const settled=settleContracts(nextWorld,settleRoadServices(nextWorld,{...player,inv,cityId:provisional}));
   const denied=provisional===target&&!canEnter(settled.world,settled.player,target);
   const destination = denied ? player.cityId : provisional;
   if(denied&&settled.player.journal)settled.player={...settled.player,journal:settled.player.journal.map((entry,i)=>i>=(player.journal?.length??0)&&entry.day===nextWorld.tick?{...entry,cityId:destination}:entry)};
@@ -150,6 +153,6 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     world: settled.world,
     player: rememberArrival(settled.world,{ ...settled.player, cityId: destination }),
     ...(denied?{denied:true}:{}),
-    stolenItems, ambushed, returnedAfterAmbush, blockedOn, guardPayment,
+    stolenItems, ambushed, returnedAfterAmbush, blockedOn, blockedBy, guardPayment,
   };
 }

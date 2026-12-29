@@ -530,3 +530,25 @@ test('capture during a multi-day journey updates the actual owner and current ma
   const historic=pages.find(p=>p.day===4);
   assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.kind==='radio'&&i.text==='Report from Day 5: The Southern Alliance has taken Fairview.'));
 });
+
+test('road-service confirmation is persisted, cannot repeat after reload, and settles on one tick', async () => {
+  const store=useGameStore;
+  store.getState().initializeGame(123);
+  const initial=store.getState();
+  const road=initial.world.roads.find(r=>r.from==='rust_town'&&r.to==='metal_hill');
+  store.setState({player:{...initial.player,cityId:road.from,inv:{ammo:5,fuel:5,food:5,water:6,scrap:4}}});
+  assert.equal(store.getState().fundRoadService('patrol',road.from,road.to),false);
+  store.getState().beginCampaign();
+  assert.equal(store.getState().fundRoadService('patrol',road.from,road.to),true);
+  assert.equal(store.getState().player.inv.ammo,3);
+  const paid=JSON.parse(memory.get(SAVE_KEY)).state;
+  assert.equal(paid.world.roadOrders[0].status,'pending');
+  await store.persist.rehydrate();
+  assert.equal(store.getState().fundRoadService('patrol',road.to,road.from),false);
+  assert.equal(store.getState().player.inv.ammo,3);
+  assert.equal(store.getState().doTick(),true);
+  assert.equal(store.getState().player.roadOrderReceipts.length,1);
+  assert.equal(store.getState().world.tick,initial.world.tick+1);
+  await store.persist.rehydrate();
+  assert.equal(store.getState().player.roadOrderReceipts.length,1);
+});
