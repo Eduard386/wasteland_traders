@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { gamePhase, useGameStore } from '../state/store';
 import { liveOffer, MAX_LIVE_OFFERS, MAX_DAILY_OFFERS, OFFER_INTERVAL_MS, merchantName, offerAvailable, offerText, type BazaarOffer } from '../lib/bazaar';
-import { announceBazaarOffer } from '../lib/bazaarVoice';
+import { announceBazaarOffer, merchantDealEffect } from '../lib/bazaarVoice';
 import { isNotebookWriting, revealedNotes, scheduleNotebookNote } from '../lib/notebookTimeline';
 import { AmbienceContext } from '../context/ambience';
 import { useWritingSound } from '../hooks/useWritingSound';
@@ -53,6 +53,13 @@ export default function TradeNotebook({open,pendingTrade,footerControl,requestSp
     return ()=>window.clearInterval(timer);
   },[open,end]);
   const waiting=now<tradeConfirmedUntil;
+  const setForegroundVoice=sound.setForegroundVoice;
+  useEffect(()=>{
+    if(!open)return;
+    setForegroundVoice(sound.enabled&&eligible&&(requestSpeaking||!!current&&!waiting));
+    return ()=>setForegroundVoice(false);
+  },[open,sound.enabled,eligible,requestSpeaking,current,waiting,setForegroundVoice]);
+
   const writing=eligible&&isNotebookWriting(written,now);
   const writingAudio=useWritingSound(sound.enabled&&writing);
   const setNotebookWriting=sound.setNotebookWriting;
@@ -93,7 +100,7 @@ export default function TradeNotebook({open,pendingTrade,footerControl,requestSp
             const offer=byId.get(row.key)!;
             return <BazaarEntry key={offer.id} offer={offer} text={row.text}
               locked={!eligible||pendingTrade||waiting||!offerAvailable(world,player,offer)}
-              onDeal={()=>{if(!pendingTrade&&eligible)dealBazaarOffer(offer.id);}}
+              onDeal={()=>{if(!pendingTrade&&eligible&&dealBazaarOffer(offer.id)){sound.playEffect('item-select');sound.playEffect(merchantDealEffect(offer.speaker));}}}
               onDecline={()=>{if(eligible&&declineBazaarOffer(offer.id))sound.playEffect('item-select');}}/>;
           })}
         </ul>

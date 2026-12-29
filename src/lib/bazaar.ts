@@ -214,14 +214,17 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const wantMixed=rng.bool(initialActor.m.compound);
   const shape=wantMixed&&mixed.length?mixed:!wantMixed&&simple.length?simple:targetPool;
   const recordingFor=(c:Candidate,i:number)=>offerRecording({...c,id:'',day:world.tick,cityId:player.cityId,speaker:i,status:'announcing'});
-  const voicedActors=available.filter(a=>shape.some(c=>recordingFor(c,a.i)&&Math.abs(c.value/c.budget-a.m.generosity)<=.28));
-  const useVoiced=voicedActors.length>0&&rng.bool(.88);
+  const recordedFor=(a:typeof available[number],pool:Candidate[])=>pool.some(c=>recordingFor(c,a.i)&&Math.abs(c.value/c.budget-a.m.generosity)<=.28);
+  const shapeActors=available.filter(a=>recordedFor(a,shape));
+  const voicedActors=shapeActors.length?shapeActors:available.filter(a=>recordedFor(a,targetPool));
+  const voiceShape=shapeActors.length?shape:targetPool;
+  const useVoiced=voicedActors.length>0;
   const actor=useVoiced?rng.choice(voicedActors):initialActor;
   const persona=actor.m;
   // Personality prices and preferences are independent of audio, which only
   // chooses a complete recording from otherwise admissible alternatives.
   const goal=persona.generosity+(rng.next()-.5)*.16;
-  let pool=useVoiced?shape.filter(c=>recordingFor(c,actor.i)&&Math.abs(c.value/c.budget-persona.generosity)<=.28):shape;
+  let pool=useVoiced?voiceShape.filter(c=>recordingFor(c,actor.i)&&Math.abs(c.value/c.budget-persona.generosity)<=.28):shape;
   const minDistance=Math.min(...pool.map(c=>Math.abs(c.value/c.budget-goal)));
   pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+.16);
   const favors=pool.filter(c=>persona.preferred.some(g=>c.give[g]));

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { GameEffect } from '../context/ambience';
+import { createRef, useCallback, useEffect, useMemo, useRef } from 'react';
+import { MERCHANT_DEAL_EFFECTS, type GameEffect } from '../context/ambience';
 import { getAssetPath } from '../utils/assets';
 
-const channel = (effect: GameEffect) => effect === 'trade-success' ? 'trade' : effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : (effect.startsWith('contract-') || effect==='home-relief-delivered') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
+const channel = (effect: GameEffect) => (effect === 'trade-success' || effect.startsWith('merchant-deal-')) ? 'trade' : effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : (effect.startsWith('contract-') || effect==='home-relief-delivered') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
 
 // Decode the short effects once and trigger playback immediately on input.
 export function useGameEffects(enabled: boolean) {
@@ -19,8 +19,11 @@ export function useGameEffects(enabled: boolean) {
   const engineStart = useRef<HTMLAudioElement>(null);
   const engineStop = useRef<HTMLAudioElement>(null);
   const radioArrival = useRef<HTMLAudioElement>(null);
+  const merchantDeals=useMemo(()=>MERCHANT_DEAL_EFFECTS.map(()=>createRef<HTMLAudioElement>()),[]);
   const effects = useMemo(() => ({ 'page-turn': pageTurn, 'item-select': itemSelect, 'trade-success': tradeSuccess,
-    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'home-relief-delivered': homeRelief, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival }), []);
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'home-relief-delivered': homeRelief, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival,
+    'merchant-deal-0':merchantDeals[0], 'merchant-deal-1':merchantDeals[1], 'merchant-deal-2':merchantDeals[2],
+    'merchant-deal-3':merchantDeals[3], 'merchant-deal-4':merchantDeals[4], 'merchant-deal-5':merchantDeals[5] }), [merchantDeals]);
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   // Map Foley and ordinary UI sounds use independent channels: making an
@@ -108,6 +111,7 @@ export function useGameEffects(enabled: boolean) {
         engineStart.current?.pause();
         engineStop.current?.pause();
         radioArrival.current?.pause();
+        merchantDeals.forEach(ref=>ref.current?.pause());
       }
     };
     document.addEventListener('visibilitychange', stopIfHidden);
@@ -118,11 +122,12 @@ export function useGameEffects(enabled: boolean) {
       void effectContext.current?.close().catch(() => {});
       effectContext.current = null;
     };
-  }, []);
+  }, [merchantDeals]);
 
   const audioElements = <>
     <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3?v=2')} preload="auto" />
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
+    {merchantDeals.map((ref,i)=><audio key={i} ref={ref} src={getAssetPath(`bazaar/deal-${i}.mp3`)} preload="auto" />)}
     <audio ref={tradeSuccess} src={getAssetPath('barter/trade-deal.mp3?v=2')} preload="auto" />
     <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3?v=2')} preload="auto" />
     <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3?v=2')} preload="auto" />

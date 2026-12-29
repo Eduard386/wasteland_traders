@@ -1,0 +1,290 @@
+[
+  {
+    "speaker": 0,
+    "slot": 4,
+    "rows": [
+      {
+        "key": "deal",
+        "line": "Deal!",
+        "direction": "[gruff, satisfied, decisive]",
+        "slotStart": 0
+      },
+      {
+        "key": "water",
+        "line": "I've got water. Take a look at this offer.",
+        "direction": "[direct, conversational, slightly weathered]",
+        "slotStart": 4
+      },
+      {
+        "key": "food",
+        "line": "I've got food. Take a look at this offer.",
+        "direction": "[direct, conversational, slightly weathered]",
+        "slotStart": 8
+      },
+      {
+        "key": "fuel",
+        "line": "I've got fuel. Take a look at this offer.",
+        "direction": "[direct, conversational, slightly weathered]",
+        "slotStart": 12
+      },
+      {
+        "key": "ammo",
+        "line": "I've got ammo. Take a look at this offer.",
+        "direction": "[direct, conversational, slightly weathered]",
+        "slotStart": 16
+      },
+      {
+        "key": "scrap",
+        "line": "I've got spare parts. Take a look at this offer.",
+        "direction": "[direct, conversational, slightly weathered]",
+        "slotStart": 20
+      },
+      {
+        "key": "medicine",
+        "line": "I've got medicine. Take a look at this offer.",
+        "direction": "[direct, conversational, slightly weathered]",
+        "slotStart": 24
+      }
+    ]
+  },
+  {
+    "speaker": 1,
+    "slot": 4,
+    "rows": [
+      {
+        "key": "deal",
+        "line": "Deal!",
+        "direction": "[warm, relieved, smiling, emphatic]",
+        "slotStart": 0
+      },
+      {
+        "key": "water",
+        "line": "Hey, friend! I've got some water for you.",
+        "direction": "[animated, friendly, inviting]",
+        "slotStart": 4
+      },
+      {
+        "key": "food",
+        "line": "Hey, friend! I've got some food for you.",
+        "direction": "[animated, friendly, inviting]",
+        "slotStart": 8
+      },
+      {
+        "key": "fuel",
+        "line": "Hey, friend! I've got some fuel for you.",
+        "direction": "[animated, friendly, inviting]",
+        "slotStart": 12
+      },
+      {
+        "key": "ammo",
+        "line": "Hey, friend! I've got some ammo for you.",
+        "direction": "[animated, friendly, inviting]",
+        "slotStart": 16
+      },
+      {
+        "key": "scrap",
+        "line": "Hey, friend! I've got some spare parts for you.",
+        "direction": "[animated, friendly, inviting]",
+        "slotStart": 20
+      },
+      {
+        "key": "medicine",
+        "line": "Hey, friend! I've got some medicine for you.",
+        "direction": "[animated, friendly, inviting]",
+        "slotStart": 24
+      }
+    ]
+  },
+  {
+    "speaker": 2,
+    "slot": 4,
+    "rows": [
+      {
+        "key": "deal",
+        "line": "Deal!",
+        "direction": "[confident, pleased, clipped]",
+        "slotStart": 0
+      },
+      {
+        "key": "water",
+        "line": "I can offer you water. Here's my price.",
+        "direction": "[practical, persuasive]",
+        "slotStart": 4
+      },
+      {
+        "key": "food",
+        "line": "I can offer you food. Here's my price.",
+        "direction": "[practical, persuasive]",
+        "slotStart": 8
+      },
+      {
+        "key": "fuel",
+        "line": "I can offer you fuel. Here's my price.",
+        "direction": "[practical, persuasive]",
+        "slotStart": 12
+      },
+      {
+        "key": "ammo",
+        "line": "I can offer you ammo. Here's my price.",
+        "direction": "[practical, persuasive]",
+        "slotStart": 16
+      },
+      {
+        "key": "scrap",
+        "line": "I can offer you spare parts. Here's my price.",
+        "direction": "[practical, persuasive]",
+        "slotStart": 20
+      },
+      {
+        "key": "medicine",
+        "line": "I can offer you medicine. Here's my price.",
+        "direction": "[practical, persuasive]",
+        "slotStart": 24
+      }
+    ]
+  },
+  {
+    "speaker": 3,
+    "slot": 4,
+    "rows": [
+      {
+        "key": "deal",
+        "line": "Deal!",
+        "direction": "[brisk, businesslike, firm]",
+        "slotStart": 0
+      },
+      {
+        "key": "water",
+        "line": "Water. Look, this is what I'm asking.",
+        "direction": "[impatient, brisk]",
+        "slotStart": 4
+      },
+      {
+        "key": "food",
+        "line": "Food. Look, this is what I'm asking.",
+        "direction": "[impatient, brisk]",
+        "slotStart": 8
+      },
+      {
+        "key": "fuel",
+        "line": "Fuel. Look, this is what I'm asking.",
+        "direction": "[impatient, brisk]",
+        "slotStart": 12
+      },
+      {
+        "key": "ammo",
+        "line": "Ammo. Look, this is what I'm asking.",
+        "direction": "[impatient, brisk]",
+        "slotStart": 16
+      },
+      {
+        "key": "scrap",
+        "line": "Spare parts. Look, this is what I'm asking.",
+        "direction": "[impatient, brisk]",
+        "slotStart": 20
+      },
+      {
+        "key": "medicine",
+        "line": "Medicine. Look, this is what I'm asking.",
+        "direction": "[impatient, brisk]",
+        "slotStart": 24
+      }
+    ]
+  },
+  {
+    "speaker": 4,
+    "slot": 4,
+    "rows": [
+      {
+        "key": "deal",
+        "line": "Deal!",
+        "direction": "[low, guarded, approving, emphatic]",
+        "slotStart": 0
+      },
+      {
+        "key": "water",
+        "line": "Listen. I've got water. Take a look.",
+        "direction": "[skeptical, firm]",
+        "slotStart": 4
+      },
+      {
+        "key": "food",
+        "line": "Listen. I've got food. Take a look.",
+        "direction": "[skeptical, firm]",
+        "slotStart": 8
+      },
+      {
+        "key": "fuel",
+        "line": "Listen. I've got fuel. Take a look.",
+        "direction": "[skeptical, firm]",
+        "slotStart": 12
+      },
+      {
+        "key": "ammo",
+        "line": "Listen. I've got ammo. Take a look.",
+        "direction": "[skeptical, firm]",
+        "slotStart": 16
+      },
+      {
+        "key": "scrap",
+        "line": "Listen. I've got spare parts. Take a look.",
+        "direction": "[skeptical, firm]",
+        "slotStart": 20
+      },
+      {
+        "key": "medicine",
+        "line": "Listen. I've got medicine. Take a look.",
+        "direction": "[skeptical, firm]",
+        "slotStart": 24
+      }
+    ]
+  },
+  {
+    "speaker": 5,
+    "slot": 4,
+    "rows": [
+      {
+        "key": "deal",
+        "line": "Deal!",
+        "direction": "[bright, delighted, sincere]",
+        "slotStart": 0
+      },
+      {
+        "key": "water",
+        "line": "I can spare some water. Have a look.",
+        "direction": "[warm, quietly hopeful]",
+        "slotStart": 4
+      },
+      {
+        "key": "food",
+        "line": "I can spare some food. Have a look.",
+        "direction": "[warm, quietly hopeful]",
+        "slotStart": 8
+      },
+      {
+        "key": "fuel",
+        "line": "I can spare some fuel. Have a look.",
+        "direction": "[warm, quietly hopeful]",
+        "slotStart": 12
+      },
+      {
+        "key": "ammo",
+        "line": "I can spare some ammo. Have a look.",
+        "direction": "[warm, quietly hopeful]",
+        "slotStart": 16
+      },
+      {
+        "key": "scrap",
+        "line": "I can spare some spare parts. Have a look.",
+        "direction": "[warm, quietly hopeful]",
+        "slotStart": 20
+      },
+      {
+        "key": "medicine",
+        "line": "I can spare some medicine. Have a look.",
+        "direction": "[warm, quietly hopeful]",
+        "slotStart": 24
+      }
+    ]
+  }
+]

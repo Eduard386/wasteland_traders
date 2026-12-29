@@ -54,14 +54,16 @@ test('a missing clip cannot delay barter, and the trade sound follows a successf
   assert.match(acknowledgement,/playEffect\('trade-success'\)/);
   assert.match(acknowledgement,/if \(!handshakeClip \|\| window.matchMedia/);
   assert.ok(acknowledgement.indexOf('if (!handshakeClip')<acknowledgement.indexOf('setShaking(true)'));
-  assert.match(acknowledgement,/state.bazaarConfirmation>previous\)confirmTrade\(\)/);
+  assert.match(acknowledgement,/state.bazaarConfirmation>previous\)confirmTrade\(false\)/);
   assert.match(panel,/handshakeClip&&<TradeHandshake/);
+  const notebook=(await read('src/components/TradeNotebook.tsx')).toString();
+  assert.match(notebook,/dealBazaarOffer\(offer.id\).*sound.playEffect\('item-select'\);sound.playEffect\(merchantDealEffect\(offer.speaker\)\)/);
   const css=(await read('src/components/TradeHandshake.css')).toString();
   assert.match(css,/position: fixed; inset: 0; z-index: 18/);
   assert.match(css,/pointer-events: none/);
   assert.match(css,/object-fit: contain/);
   assert.match(css,/prefers-reduced-motion: reduce/);
-  assert.match((await read('src/hooks/useGameEffects.tsx')).toString(),/effect === 'trade-success' \? 'trade'/);
+  assert.match((await read('src/hooks/useGameEffects.tsx')).toString(),/effect === 'trade-success' \|\| effect.startsWith\('merchant-deal-'\)/);
   assert.ok((await read('public/assets/barter/trade-deal.mp3')).length>30_000);
 });
 

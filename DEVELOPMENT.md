@@ -161,8 +161,11 @@ still be accepted at its original price if available.
 
 Trade pauses Notes reception and local scripted dialogue, not ambient Foley.
 Offers play complete AI-recorded exact terms with the correct merchant actor
-when available, otherwise one whole browser-synthesized sentence. The
-recording bank is never a stock or feasibility gate. Compound voice banks
+when available. If the exact legal basket is not recorded, the same actor
+introduces a real offered good and the exact quantities are written in the
+notebook. Browser speech synthesis has been removed entirely. Prefer exact
+recordings when compatible with the chosen target, price and merchant quota;
+the recording bank is never a stock or feasibility gate. Compound voice banks
 and six player inquiries are bundled separately; no words/numbers are
 stitched together. The precise `Get xN Good and xM Good for ...` terms then
 write into the notebook. Audio can be muted without preventing play.
@@ -172,8 +175,10 @@ namespace is v19; old v18 runs are intentionally not imported.
 ### Successful barter handshake (native alpha video)
 
 On successful `executeTrade` or `dealBazaarOffer`, BarterPanel acknowledges the committed exchange once, cancels card flights,
-clears the draft and plays the existing click and English “Deal!” voice on
-the dedicated trade channel. The superseded photographic WebP poses,
+clears the draft, and plays the handshake. Notebook acceptance plays the
+existing item click and the accepted offer's merchant-specific recorded “Deal!”
+on the dedicated trade channel. The hidden manual panel retains its older
+confirmation only. The superseded photographic WebP poses,
 Canvas motion sampler and sprite animations have been removed.
 
 `src/assets/barter/handshake.webm` is a silent, 90-frame, 30 fps VP9 alpha

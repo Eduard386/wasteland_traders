@@ -103,8 +103,8 @@ const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraf
   },[state.tradeConfirmedUntil]);
   const isValidTrade = proposeTrade(giveItems, takeItems);
 
-  const confirmTrade = () => {
-    sound.playEffect('trade-success');
+  const confirmTrade = (legacyVoice=true) => {
+    if(legacyVoice)sound.playEffect('trade-success');
     flight.cancel();
     clear();
     if (!handshakeClip || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -115,13 +115,13 @@ const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraf
     setShaking(true);
     handshakeTimer.current = setTimeout(finishHandshake, HANDSHAKE_MS);
   };
-  // Both the legacy card interface and notebook deals share the exact same
-  // acknowledgement, after the store commits the exchange.
+  // Both interfaces share the animation. Notebook Deals play their own
+  // merchant's confirmation in the click handler, not the legacy voice.
   useEffect(()=>{
     if(lastBazaarConfirmation.current===state.bazaarConfirmation)return;
     const previous=lastBazaarConfirmation.current;
     lastBazaarConfirmation.current=state.bazaarConfirmation;
-    if(state.bazaarConfirmation>previous)confirmTrade();
+    if(state.bazaarConfirmation>previous)confirmTrade(false);
   });
 
   const handleTrade = () => {

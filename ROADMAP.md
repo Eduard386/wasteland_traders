@@ -90,8 +90,10 @@ proposals are not approved replacements of the current presentation.
      A completed Deal plays the existing handshake and voice.
    - Trade pauses Notes and local scripted speech, keeping ambient sounds.
      Player inquiries pause merchant announcements. Exact one-piece merchant
-     recordings cover single and common compound exchanges; rarer exact bids
-     use complete browser synthesis, never phoneme/word splicing. Keep
+     recordings cover single and common compound exchanges; rarer exact bids use a recorded introduction from that same merchant
+     with exact terms written in the notebook. No browser voice synthesis or
+     phoneme/word splicing. Each accepted bid plays its own merchant's
+     recorded Deal. Keep
      adding high-frequency compound and larger bids based on play data.
    - **Next:** evaluate survival, strategic requests, finite demand, actual
      trade vs delivery share and desire to wait for better bids across

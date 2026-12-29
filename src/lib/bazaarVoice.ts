@@ -1,4 +1,8 @@
-import { offerRecording, offerSpeech, type BazaarOffer } from './bazaar.ts';
+import { offerRecording, type BazaarOffer } from './bazaar.ts';
+
+import { GOOD_IDS } from './markets.ts';
+import type { GoodId } from './types.ts';
+import { MERCHANT_DEAL_EFFECTS, type MerchantDealEffect } from '../context/ambience.ts';
 
 let context:AudioContext|undefined;
 const recordings=new Map<string,Promise<AudioBuffer>>();
@@ -6,7 +10,7 @@ function load(actor:number,ctx:AudioContext,compound:boolean):Promise<AudioBuffe
   const key=compound?`compound-${actor}`:`merchant-${actor}`;
   const cached=recordings.get(key);
   if(cached)return cached;
-  const pending=fetch(`${import.meta.env.BASE_URL}assets/bazaar/${key}.mp3`)
+  const pending=fetch(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/${key}.mp3`)
     .then(r=>{if(!r.ok)throw new Error('Merchant recording unavailable');return r.arrayBuffer();})
     .then(bytes=>ctx.decodeAudioData(bytes))
     .catch(error=>{recordings.delete(key);throw error;});
@@ -23,13 +27,20 @@ export function prepareBazaarVoice():void{
   }catch{/* audio unavailable: complete-sentence fallback */}
 }
 
-// The prerecorded line must match both goods and quantities. Never splice
-// numbers or names. Unsupported or rare exact offers use one full utterance.
+// Exact prerecorded terms are preferred. If a rare basket has no matching
+// recording, the SAME actor introduces a written offer, naming a good that
+// is actually for sale. Never use browser TTS or splice partial words.
+export function offerCueGood(offer:BazaarOffer):GoodId {
+  return GOOD_IDS.find(g=>(offer.take[g]??0)>0)??'water';
+}
+export function merchantDealEffect(speaker:number):MerchantDealEffect {
+  return MERCHANT_DEAL_EFFECTS[speaker]??MERCHANT_DEAL_EFFECTS[0];
+}
 export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finished: () => void): () => void {
-  let cancelled=false, completed=false, utterance:SpeechSynthesisUtterance|undefined;
+  let cancelled=false, completed=false;
   let timeout:ReturnType<typeof setTimeout>;
   let source:AudioBufferSourceNode|undefined;
-  const synth=typeof window!=='undefined'?window.speechSynthesis:undefined;
+  let cue:HTMLAudioElement|undefined;
   const finish=()=>{
     if(cancelled||completed)return;
     completed=true;
@@ -39,24 +50,17 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
   const fallback=()=>{
     if(cancelled||completed)return;
     clearTimeout(timeout);
-    if(!enabled||!synth||typeof SpeechSynthesisUtterance==='undefined'){
+    if(!enabled||typeof Audio==='undefined'){
       timeout=setTimeout(finish,350);return;
     }
-    try{
-      const voices=synth.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
-      const ranked=[...voices].sort((a,b)=>Number(/natural|enhanced|premium/i.test(b.name))-Number(/natural|enhanced|premium/i.test(a.name)));
-      utterance=new SpeechSynthesisUtterance(offerSpeech(offer));
-      const voice=ranked[offer.speaker%ranked.length];
-      if(voice)utterance.voice=voice;
-      utterance.lang=voice?.lang??'en-US';
-      utterance.rate=[.94,1.06,.91,1.08,.88,1][offer.speaker%6];
-      utterance.pitch=ranked.length>1?1:[.91,1.09,.98,1.04,.85,1.12][offer.speaker%6];
-      utterance.volume=.9;
-      utterance.onend=finish;
-      utterance.onerror=finish;
-      synth.speak(utterance);
-      timeout=setTimeout(()=>{if(!completed){synth.cancel();finish();}},12_000);
-    }catch{timeout=setTimeout(finish,350);}
+    try {
+      cue=new Audio(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/offer-${offer.speaker}-${offerCueGood(offer)}.mp3`);
+      cue.volume=.95;
+      cue.onended=finish;
+      cue.onerror=finish;
+      timeout=setTimeout(()=>{cue?.pause();finish();},5000);
+      void cue.play().catch(finish);
+    } catch { timeout=setTimeout(finish,350); }
   };
   const recording=offerRecording(offer);
   if(enabled&&recording&&context&&context.state==='running'){
@@ -78,9 +82,7 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
   return ()=>{
     cancelled=true;clearTimeout(timeout);
     if(source){source.onended=null;try{source.stop();}catch{/* ended */}}
-    if(utterance&&!completed){
-      utterance.onend=null;utterance.onerror=null;synth?.cancel();
-    }
+    if(cue){cue.onended=null;cue.onerror=null;cue.pause();}
   };
 }
 

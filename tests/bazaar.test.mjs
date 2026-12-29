@@ -263,36 +263,43 @@ test('a previously spoken rate is firm even after a legal exchange changes the m
   assert.equal(state().bazaarOffers[0].status,'dealt');
 });
 
-test('live speech uses distinct complete English utterances and records the offer only after speech; cancelling does not reveal it',async()=>{
-  const {announceBazaarOffer}=await import('../src/lib/bazaarVoice.ts');
-  const voiced=[];
-  const voices=['Mae','Len','Nora','Elias'].map(name=>({name,lang:'en-US',voiceURI:name,localService:true}));
-  globalThis.window={speechSynthesis:{
-    getVoices:()=>voices,speak:u=>voiced.push(u),cancel:()=>{},
-  }};
-  globalThis.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+test('rare offers use the same merchant’s prerecorded cue, never a synthesized voice; cancelling cannot reveal terms',async()=>{
+  const {announceBazaarOffer,merchantDealEffect,offerCueGood}=await import('../src/lib/bazaarVoice.ts');
+  const played=[];
+  globalThis.window={speechSynthesis:{speak(){throw Error('browser voice must never run');}}};
+  globalThis.Audio=class {
+    constructor(src){this.src=src;played.push(this);}
+    play(){return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
   try{
     const {world,player}=newGame(123);
-    const base=proposeBazaarOffer(world,player,[],0);
+    const base={id:'rare',cityId:player.cityId,day:world.tick,give:{water:12,food:2},take:{fuel:9},speaker:0,status:'announcing'};
+    assert.equal(offerCueGood(base),'fuel');
     let count=0;
-    for(let speaker=0;speaker<4;speaker++){
+    for(let speaker=0;speaker<6;speaker++){
       const cancel=announceBazaarOffer({...base,speaker},true,()=>{count++;});
-      const line=voiced.at(-1);
-      assert.equal(line.text,offerSpeech({...base,speaker}));
-      assert.equal(line.voice,voices[speaker]);
+      const line=played.at(-1);
+      assert.match(line.src,new RegExp('offer-'+speaker+'-fuel[.]mp3$'));
+      assert.equal(merchantDealEffect(speaker),'merchant-deal-'+speaker);
       assert.equal(count,0);
       cancel();
+      assert.ok(line.paused);
     }
-    assert.equal(new Set(voiced.map(u=>u.voice.name)).size,4);
+    assert.equal(new Set(played.map(u=>u.src)).size,6);
     const cancel=announceBazaarOffer(base,true,()=>{count++;});
-    voiced.at(-1).onend();
+    played.at(-1).onended();
     assert.equal(count,0);
     await new Promise(resolve=>setTimeout(resolve,640));
     assert.equal(count,1);
     cancel();
+    for(let speaker=0;speaker<6;speaker++){
+      for(const good of GOOD_IDS)assert.ok((await readFile(new URL('../public/assets/bazaar/offer-'+speaker+'-'+good+'.mp3',import.meta.url))).length>1000);
+      assert.ok((await readFile(new URL('../public/assets/bazaar/deal-'+speaker+'.mp3',import.meta.url))).length>1000);
+    }
   }finally{
     delete globalThis.window;
-    delete globalThis.SpeechSynthesisUtterance;
+    delete globalThis.Audio;
   }
 });
 
