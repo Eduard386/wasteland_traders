@@ -107,6 +107,27 @@ The square printed atlas is fitted uniformly inside a stable map frame, with the
 
 The daily simulation and road lengths, supply costs, contracts and random encounters are unchanged. The new game starts in morning light. An isolated seeded arrival stream selects a different morning/day/evening/night scene only when the committed trip is revealed, including a return after an encounter. A day of waiting retains the lighting, and the current scene persists across reloads. DeskLighting crossfades four fixed, noninteractive gradient layers over the entire tabletop (paper and cards included). Night adds a warm, diffuse localized pool over the atlas and notebook, with the barter region dimmer but still readable. Reduced-motion users receive an immediate transition. Existing saves without a scene default to morning.
 
-### Successful barter handshake
+### Successful barter handshake (video pending)
 
-The trade rules and state are unchanged. On successful `executeTrade`, BarterPanel commits the exchange once, clears the draft, plays the click and English “Deal!” confirmation on its own effect channel and briefly disables only the confirmation button. TradeHandshake preloads and decodes three separate 1024×1536 transparent photographic WebP poses (open, contact and clasp). A direct desk portal positions a noninteractive fixed overlay below DeskLighting, so sleeves enter and withdraw beyond the actual viewport edges, never through a feathered central cutout. Over 3000ms, independently timed curved reach and withdrawal motions turn the wrists, crossfade into contact and clasp, and move continuously during the grip. A device-density canvas uses interpolated motion with soft sleeve deformation and extends the sleeve regions as necessary without distorting hands in narrow layouts. The new deliberately gravelly voice begins approximately 1.17s after the original click, during the clasp, and ends around 2s. The effect never starts on a rejected offer, does not capture input or persist to saves, and skips moving imagery for reduced-motion preferences. The photo poses are AI-generated, not footage; no video decoder is required. A real motion/video capture asset remains a possible future quality upgrade.
+On successful `executeTrade`, BarterPanel commits once, cancels card flights,
+clears the draft and plays the existing click and English “Deal!” voice on
+the dedicated trade channel. The superseded three photographic WebP poses,
+Canvas motion sampler and all sprite animations have been removed. No
+replacement video has been generated or approved yet; while absent there is
+no media request and no 3-second animation lock.
+
+The native video integration only activates if both
+`src/assets/barter/handshake.webm` and `src/assets/barter/handshake.json`
+are supplied at build time. The JSON must contain the measured native
+`width`, `height`, `gripWidth`, `gripX` and `gripY` (pixel coordinates at
+the firm clasp). The projected grip width is twice the existing unrotated
+goods-card face width; uniform scaling preserves the video aspect ratio.
+Do not stretch the hand to fill the viewport; if the source cannot extend
+both sleeves past the viewport edges at the calibrated scale, skip the
+visual. Once supplied, validate an actual approximately 3-second
+transparent clip (at least 1080p where supported), 5 digits on each hand in
+all frames, believable anatomy and natural timing, different jacket colours,
+consistent lighting, fully transparent first/last frames, edge entry/exit,
+and browser support. The portal stays below desk lighting and does not take
+input; the sound is unchanged. Reduced motion skips the visual. Capture or
+generation and frame-by-frame verification remain outstanding.

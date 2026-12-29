@@ -24,17 +24,20 @@ presentation without adding screens or changing the economy.
    independent card flights at their original aspect ratios under the same
    lighting. Preserve the fixed desktop and stacked narrow layout. Review
    real-play readability and spacing at different viewport sizes.
-4. **P1 — Photoreal animated handshake (implemented).** After a successful barter, hands
-   enter through the actual top and bottom viewport edges and retract there. The
-   three-second sequence uses three full 1024×1536 photographs, independently
-   curved approaches and retreats, wrist rotation, soft sleeve deformation and
-   a continuously moving clasp under the shared desk lighting. The original click is
-   followed by a new, slower and gruffer English "Deal!" voice at contact; the
-   confirmation has its own audio channel. Reduced motion skips
-   the visual sequence. The animation is presentation only: the successful
-   exchange is committed once, no duplicate trading, no separate screen, and
-   no animation on rejected offers. If photo interpolation still looks artificial in human play, replace it with
-   a high-resolution transparent video/motion-capture overlay.
+4. **P1 — Photoreal handshake video (awaiting approved footage).** Retire all
+   photographic-sprite/Canvas animations. Generate or capture a continuous,
+   three-second overhead video with transparent background, natural approach,
+   grip and release, and two distinct worn jacket colours (muted olive and brown).
+   Verify both adult right hands each have exactly five anatomically consistent
+   digits across the entire clip, including open/release frames. Confirm the
+   clenched grip and sleeves do not morph, jump or disappear in mid-air.
+   Calibrate the visible grip to approximately two unrotated goods-card widths,
+   preserve the footage aspect ratio, keep the hands entering and leaving through
+   opposite viewport edges, and test the result on desktop and narrow layouts.
+   Use a real alpha video (WebM), no GIF or simulated stills; validate browser
+   decoding and transparency on target browsers. The current confirmation uses
+   the original trade click and gruff English “Deal!” audio with no visual or
+   animation lock until approved footage exists. Trade rules remain unchanged.
 
 5. **P1 — Daylight cycle (implemented).** Preserve the existing day-based economy.
    On committed intercity arrival (including a return), choose one of the other

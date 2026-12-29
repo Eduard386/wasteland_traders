@@ -1,94 +1,58 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { handshakeLayers, HANDSHAKE_MS } from '../src/lib/handshakeMotion.ts';
+import { handshakeVideoRect, isHandshakeCalibration, HANDSHAKE_MS } from '../src/lib/handshakeVideo.ts';
 
-const read = path => readFile(new URL('../' + path, import.meta.url));
+const read=path=>readFile(new URL('../'+path,import.meta.url));
+const calibration={width:1080,height:1920,gripWidth:240,gripX:550,gripY:960};
 
-test('the handshake is preloaded, decorative, and mounts only on confirmation', async () => {
-  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
-  try {
-    const { default: Handshake } = await vite.ssrLoadModule('/src/components/TradeHandshake.tsx');
-    assert.equal(HANDSHAKE_MS, 3000);
-    const idle = renderToStaticMarkup(createElement(Handshake, { active: false }));
-    for (const pose of ['open','contact','clasp']) {
-      assert.ok(idle.includes('handshake-'+pose+'.webp'));
-    }
-    assert.doesNotMatch(idle, /class="trade-handshake"/);
-    const active = renderToStaticMarkup(createElement(Handshake, { active: true }));
-    assert.match(active, /class="trade-handshake" aria-hidden="true"/);
-    assert.match(active, /class="handshake-stage"/);
-    assert.doesNotMatch(active, /<button|<dialog|tabindex/);
-  } finally {
-    await vite.close();
-  }
+test('the native video is decorative and normally hidden, with no fake frame animation',async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:Handshake}=await vite.ssrLoadModule('/src/components/TradeHandshake.tsx');
+    const {handshakeClip}=await vite.ssrLoadModule('/src/lib/handshakeAsset.ts');
+    assert.equal(handshakeClip,null,'there is no approved clip yet');
+    const html=renderToStaticMarkup(createElement(Handshake,{clip:{url:'fixture.webm',calibration},active:false,onFinished:()=>{}}));
+    assert.match(html,/class="trade-handshake" aria-hidden="true" hidden=""/);
+    assert.match(html,/<video[^>]*src="fixture.webm"[^>]*preload="auto"[^>]*muted=""[^>]*playsInline=""/i);
+    assert.doesNotMatch(html,/<canvas|<img|<button|<dialog|tabindex|autoplay/i);
+  }finally{await vite.close();}
+  assert.deepEqual((await readdir(new URL('../public/assets/barter/',import.meta.url))).sort(),['item-select.mp3','trade-deal.mp3']);
 });
 
-test('the full-resolution photographic poses carry alpha and are light enough to preload', async () => {
-  let total=0;
-  for(const pose of ['open','contact','clasp']){
-    const image=await read('public/assets/barter/handshake-'+pose+'.webp');
-    assert.equal(image.toString('ascii',0,4),'RIFF');
-    assert.equal(image.toString('ascii',8,12),'WEBP');
-    assert.equal(image.toString('ascii',12,16),'VP8X');
-    assert.ok(image[20]&0x10,'WebP carries alpha');
-    assert.equal(image.readUIntLE(24,3)+1,1024);
-    assert.equal(image.readUIntLE(27,3)+1,1536);
-    total+=image.length;
-  }
-  assert.ok(total<900_000,'three photos stay light enough to preload');
-  const css=(await read('src/components/TradeHandshake.css')).toString();
-  assert.match(css,/pointer-events: none/);
-  assert.match(css,/position: fixed; inset: 0; z-index: 18/);
-  assert.match(css,/76dvh/);
-  assert.match(css,/114dvh/);
-  const component=(await read('src/components/TradeHandshake.tsx')).toString();
-  assert.match(component,/document\.querySelector\('\.game-desk'\)/);
-  assert.match(component,/createPortal\(animation, desk\)/);
-  assert.match(component,/requestAnimationFrame\(draw\)/);
-  assert.match(component,/canvas.getBoundingClientRect/);
-  assert.match(component,/image.decode\(\)/);
-  assert.ok((await read('public/assets/barter/trade-deal.mp3')).length>30_000);
-  assert.match(css,/prefers-reduced-motion: reduce/);
-});
-
-test('the three-second choreography has independently curving arms, changing contact, a continuous grip and asymmetric release',()=>{
+test('physical sizing follows the unrotated card face and preserves the video aspect ratio',()=>{
+  assert.ok(isHandshakeCalibration(calibration));
+  assert.equal(isHandshakeCalibration({...calibration,gripWidth:0}),false);
+  assert.equal(isHandshakeCalibration({...calibration,gripX:1}),false);
   assert.equal(HANDSHAKE_MS,3000);
-  assert.deepEqual(handshakeLayers(3000),[]);
-  const layer=(ms,pose)=>handshakeLayers(ms).find(o=>o.pose===pose);
-  const start=handshakeLayers(0);
-  assert.ok(start[0].motion[1]<-.60 && start[1].motion[1]>.60);
-  for(const pose of ['upper','lower']){
-    const [,y0,r0]=layer(180,pose).motion;
-    const [x,y,r]=layer(700,pose).motion;
-    assert.notEqual(x,layer(180,pose).motion[0]);
-    assert.notEqual(y,y0);
-    assert.notEqual(r,r0);
-    assert.notDeepEqual(layer(700,pose).motion,layer(2540,pose).motion);
+  for(const cardWidth of [27,45,63,85,103]){
+    const rect=handshakeVideoRect(calibration,cardWidth,1150,480);
+    const scale=rect.width/calibration.width;
+    assert.ok(Math.abs(rect.width/rect.height-calibration.width/calibration.height)<1e-10);
+    assert.ok(Math.abs(scale*calibration.gripWidth-2*cardWidth)<1e-10);
+    assert.ok(Math.abs(rect.left+calibration.gripX*scale-1150)<1e-10);
+    assert.ok(Math.abs(rect.top+calibration.gripY*scale-480)<1e-10);
   }
-  assert.ok(layer(1000,'contact') && layer(1000,'upper'));
-  assert.ok(layer(1160,'clasp') && layer(1160,'contact'));
-  for(let ms=1250;ms<1975;ms+=25){
-    assert.equal(layer(ms,'clasp').opacity,1);
-    assert.notDeepEqual(layer(ms,'clasp').motion,layer(ms+25,'clasp').motion);
-  }
-  assert.ok(layer(2120,'contact')&&layer(2120,'clasp'));
-  assert.ok(layer(2260,'contact')&&layer(2260,'lower'));
-  assert.ok(layer(2999,'upper').motion[1]<-.60 && layer(2999,'lower').motion[1]>.60);
 });
 
-test('barter is committed before feedback and confirmation audio is independent of clicks', async () => {
-  const panel = (await read('src/components/BarterPanel.tsx')).toString();
-  const handler = panel.slice(panel.indexOf('const handleTrade ='), panel.indexOf('// Проверяем наличие ресурсов'));
-  assert.match(handler, /handshakeTimer\.current !== null \|\| !isValidTrade/);
-  assert.match(handler, /if \(!executeTrade\(giveItems, takeItems\)\) return;/);
-  assert.ok(handler.indexOf('executeTrade(') < handler.indexOf("playEffect('trade-success')"));
-  assert.ok(handler.indexOf("playEffect('trade-success')") < handler.indexOf('setShaking(true)'));
-  assert.match(handler, /prefers-reduced-motion: reduce/);
-  assert.match(panel, /disabled=\{!isValidTrade \|\| shaking\}/);
-  assert.match(panel, /<TradeHandshake active=\{shaking && inMarket\}/);
-  assert.match((await read('src/hooks/useGameEffects.tsx')).toString(), /effect === 'trade-success' \? 'trade'/);
+test('a missing clip cannot delay barter, and the trade sound follows a successful commit once',async()=>{
+  const panel=(await read('src/components/BarterPanel.tsx')).toString();
+  const handler=panel.slice(panel.indexOf('const handleTrade ='),panel.indexOf('// Проверяем наличие ресурсов'));
+  assert.match(handler,/committedDraft\.current \|\| handshakeTimer\.current !== null \|\| !isValidTrade/);
+  assert.match(handler,/if \(!executeTrade\(giveItems, takeItems\)\) return;/);
+  assert.ok(handler.indexOf('executeTrade(')<handler.indexOf("playEffect('trade-success')"));
+  assert.ok(handler.indexOf('committedDraft.current=true')<handler.indexOf("playEffect('trade-success')"));
+  assert.match(handler,/if \(!handshakeClip \|\| window.matchMedia/);
+  assert.ok(handler.indexOf('if (!handshakeClip')<handler.indexOf('setShaking(true)'));
+  assert.match(panel,/handshakeClip&&<TradeHandshake/);
+  const css=(await read('src/components/TradeHandshake.css')).toString();
+  assert.match(css,/position: fixed; inset: 0; z-index: 18/);
+  assert.match(css,/pointer-events: none/);
+  assert.match(css,/object-fit: contain/);
+  assert.match(css,/prefers-reduced-motion: reduce/);
+  assert.match((await read('src/hooks/useGameEffects.tsx')).toString(),/effect === 'trade-success' \? 'trade'/);
+  assert.ok((await read('public/assets/barter/trade-deal.mp3')).length>30_000);
 });
