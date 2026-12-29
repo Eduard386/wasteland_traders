@@ -119,7 +119,7 @@ export function initializeEvents(world: World, startingCityId?: string, opening 
   return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(ready, road => isRoadClosed(ready, road)))));
 }
 
-export function advanceWorld(world: World, options: { harvest?: boolean } = {}): World {
+export function advanceWorld(world: World, options: { harvest?: boolean; hollowTide?: boolean } = {}): World {
   if (world.war?.winner) return world;
   const tick = world.tick + 1;
   let nextWorld = decayTraffic({ ...ensureEconomy(world), tick });
@@ -144,7 +144,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean } = {}):
   nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
   nextWorld=accountCivicStock(nextWorld,advanceIndustry(nextWorld),'workshop');
   nextWorld=accountCivicStock(nextWorld,advanceEpidemics(nextWorld),'clinic');
-  const daily={...nextWorld,cityStates:Object.fromEntries(Object.entries(nextWorld.cityStates).map(([cityId,state])=>[cityId,dailyStockUpdate(state,tick,!!activeDrought(nextWorld,cityId),activeBreakdown(nextWorld,cityId)?.good,activeEpidemic(nextWorld,cityId)?.severity,tideProductionLoss(nextWorld,cityId))]))};
+  const daily={...nextWorld,cityStates:Object.fromEntries(Object.entries(nextWorld.cityStates).map(([cityId,state])=>[cityId,dailyStockUpdate(state,tick,!!activeDrought(nextWorld,cityId),activeBreakdown(nextWorld,cityId)?.good,activeEpidemic(nextWorld,cityId)?.severity,options.hollowTide===false?undefined:tideProductionLoss(nextWorld,cityId))]))};
   nextWorld=accountCivicStock(nextWorld,daily,'relief');
   if (options.harvest !== false) nextWorld=accountCivicStock(nextWorld,advanceHarvest(nextWorld));
   nextWorld=accountCivicStock(nextWorld,advanceFactionEconomy(nextWorld));

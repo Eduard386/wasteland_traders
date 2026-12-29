@@ -1,0 +1,44 @@
+{
+  "seeds": 100,
+  "days": 40,
+  "on": {
+    "rust_town": {
+      "samples": 3886,
+      "meanStock": 17.34,
+      "scarcePct": 0.18,
+      "plentifulPct": 91.46,
+      "emptyPct": 0,
+      "arrivedUnits": 290,
+      "activeMeanStock": 16.58
+    },
+    "iron_wells": {
+      "samples": 3886,
+      "meanStock": 12.5,
+      "scarcePct": 1.52,
+      "plentifulPct": 68.91,
+      "emptyPct": 0.13,
+      "arrivedUnits": 533,
+      "activeMeanStock": 11.6
+    }
+  },
+  "off": {
+    "rust_town": {
+      "samples": 3886,
+      "meanStock": 19.57,
+      "scarcePct": 0.08,
+      "plentifulPct": 97.38,
+      "emptyPct": 0.03,
+      "arrivedUnits": 320,
+      "activeMeanStock": 19.59
+    },
+    "iron_wells": {
+      "samples": 3886,
+      "meanStock": 14.81,
+      "scarcePct": 0.28,
+      "plentifulPct": 82.53,
+      "emptyPct": 0.08,
+      "arrivedUnits": 535,
+      "activeMeanStock": 14.93
+    }
+  }
+}

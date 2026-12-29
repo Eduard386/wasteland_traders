@@ -1,3 +1,5 @@
+import {expandedSettlement} from '../src/lib/settlementSetting.ts';
+import {localFactionCulture} from '../src/lib/factionCulture.ts';
 import {pilotNote} from '../src/lib/pilotWorld.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -87,7 +89,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   assert.deepEqual(arrived.journal.slice(0, resolved.player.journal.length).map(({notebookOrder,...e})=>e),resolved.player.journal.map(({notebookOrder,...e})=>e));
   const received = arrived.journal.slice(resolved.player.journal.length);
   assert.ok(received.length > 0);
-  assert.ok(received.every(e => (e.delivery||e.report&&e.report.day <= 2) && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
+  assert.ok(received.every(e => (e.delivery||e.report&&e.report.day <= 2||e.kind==='memory'&&e.detail===localFactionCulture(resolved.world,'bottle_cap_canyon')?.observation) && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
   assert.ok(received.filter(e=>e.report&&e.report.day<e.day).every(e=>['drought','epidemic','fire','breakdown','harvest','patrol','raiders','washout','capture'].includes(e.report.kind)));
   assert.equal(new Set(arrived.reports.map(r => r.id)).size, arrived.reports.length);
   assert.equal(gamePhase(store.getState()), 'planning');
@@ -148,7 +150,7 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   assert.equal(started.player.journal[0].kind, 'start');
   assert.ok(started.player.reports.length > 0);
   assert.equal(started.player.journal.filter(e=>!e.delivery&&e.kind!=='memory').length, started.player.reports.filter(r=>r.kind!=='market' || r.cityId!==started.player.cityId).length + 1);
-  assert.ok(started.player.journal.slice(1).every(e => (e.report||e.delivery||e.kind==='memory'&&(e.immediate||e.detail===pilotNote(started.world,started.player.cityId)?.detail)) && e.cityId === started.player.cityId && e.day === 0));
+  assert.ok(started.player.journal.slice(1).every(e => (e.report||e.delivery||e.kind==='memory'&&(e.immediate||[pilotNote(started.world,started.player.cityId)?.detail,expandedSettlement(started.player.cityId)?.observation,localFactionCulture(started.world,started.player.cityId)?.observation].includes(e.detail))) && e.cityId === started.player.cityId && e.day === 0));
   assert.equal(unreadReports(started.world, started.player).length, 0);
   const report = { id: 'later', day: 0, availableAt: 1, kind: 'drought', change: 'started', cityId: started.player.cityId };
   const remoteCity = started.world.cities.find(c => c.id !== started.player.cityId && !c.neighbors.includes(started.player.cityId));

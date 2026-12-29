@@ -1,3 +1,4 @@
+import {FACTION_CULTURES} from '../src/lib/factionCulture.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame } from '../src/lib/playerRules.ts';
@@ -39,7 +40,8 @@ test('receipt shuffles all three channels together, once, with deterministic sav
     const items=itemsFor(world,received);
     assert.equal(items.filter(i=>i.kind==='delivery').length,2);
     assert.equal(items.filter(i=>i.kind==='radio').length,2);
-    assert.equal(items.filter(i=>i.kind==='text').length,2);
+    assert.equal(items.filter(i=>i.kind==='text').length,3);
+    assert.equal(items.filter(i=>i.kind==='text'&&i.text===FACTION_CULTURES.north.observation).length,1);
     const kinds=items.map(i=>i.kind);
     patterns.add(kinds.join(','));
     mixed ||= kinds.some((kind,i)=>kind==='delivery'&&i>0&&i<kinds.length-1&&kinds[i-1]!=='delivery'&&kinds[i+1]!=='delivery');

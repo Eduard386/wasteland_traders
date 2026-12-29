@@ -18,7 +18,7 @@ test('every economic settlement has a recognizable place and a sound profile', (
 test('a local drought dries the oasis sound, and the sound returns when it ends', () => {
   const world = w([event('drought','dusty_oasis',{endsAt:4})]);
   assert.equal(ambienceScene(world,'dusty_oasis',true).track,'wind');
-  assert.equal(ambienceScene({...world,tick:4},'dusty_oasis',true).track,'oasis');
+  assert.equal(ambienceScene({...world,tick:4},'dusty_oasis',true).track,'fungus-farm');
   assert.equal(ambienceScene(world,'iron_wells',true).track,'monolith');
 });
 

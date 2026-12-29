@@ -41,25 +41,25 @@ export const RESIDENTS:readonly Resident[]=[
     "city": "ash_depot",
     "id": "hank",
     "name": "Hank",
-    "role": "fuel mechanic"
+    "role": "solar distillery mechanic"
   },
   {
     "city": "ash_depot",
     "id": "june",
     "name": "June",
-    "role": "depot forewoman"
+    "role": "distillery forewoman"
   },
   {
     "city": "dusty_oasis",
     "id": "cal",
     "name": "Cal",
-    "role": "farmer"
+    "role": "fungus grower"
   },
   {
     "city": "dusty_oasis",
     "id": "ida",
     "name": "Ida",
-    "role": "well keeper"
+    "role": "moisture farm keeper"
   },
   {
     "city": "bottle_cap_canyon",

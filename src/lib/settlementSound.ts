@@ -1,3 +1,4 @@
+import { expandedSettlement } from './settlementSetting.ts';
 import { pilotSettlement } from './pilotWorld.ts';
 import { SETTLEMENT_AUDIO_BANK } from './settlementAudioBank.ts';
 
@@ -38,7 +39,7 @@ function chooseCategory(items: readonly Category[], random: () => number, previo
 export function settlementScene(front: boolean, first: boolean, random: () => number, previous?: string, cityId?:string): SoundScene {
   if(front && first && bank['frontier-gunfire']) return {clip:'frontier-gunfire',volume:.55,pan:random()*.8-.4};
   // Alternate naturally between everyday life and the hostile frontier.
-  const localCommon=cityId&&pilotSettlement(cityId)?common.slice(2):common;
+  const localCommon=cityId&&(pilotSettlement(cityId)||expandedSettlement(cityId))?common.slice(2):common;
   const categories=front && random()<.62 ? combat : localCommon;
   const category=chooseCategory(categories,random,previous);
   const candidates=category.clips.filter(clip=>bank[clip]&&clip!==previous);

@@ -1,3 +1,6 @@
+import { expandedSettlement } from './settlementSetting.ts';
+import { localFactionCulture } from './factionCulture.ts';
+import { canEnter } from './war.ts';
 import { localLegacy, rememberHomeNews } from './legacy.ts';
 // Receipt is a single daily batch: collect the local reports, snapshots of
 // contracts, and any first-hand travel/rest observations. Shuffle once with
@@ -12,8 +15,18 @@ export function receiveNotebook(world: World, player: Player): Player {
   let next=rememberHomeNews(world,syncDailyDeliveries(world,receiveJournalRadio(world,localLegacy(world,player))));
   // A local observation, not information about remote stocks or private reports.
   const observation=pilotNote(world,next.cityId);
-  if(observation&&!next.journal?.some(e=>e.detail===observation.detail&&e.cityId===next.cityId&& (observation.key.startsWith("pilot-intro:")||world.tick-e.day<5))) {
-    next=addJournal(next,{day:world.tick,cityId:next.cityId,kind:"memory",title:"",detail:observation.detail});
+  const local=expandedSettlement(next.cityId)?.observation;
+  const culture=localFactionCulture(world,next.cityId)?.observation;
+  // Only one new setting note per reception. Describe a phenomenon before
+  // routine scenery; once learned, a faction's general policy is not repeated.
+  const detail=observation&&!next.journal?.some(e=>e.detail===observation.detail&&e.cityId===next.cityId&& (observation.key.startsWith("pilot-intro:")||world.tick-e.day<5))
+    ?observation.detail:local&&!next.journal?.some(e=>e.detail===local&&e.cityId===next.cityId)
+      ?local:culture&&!next.journal?.some(e=>e.detail===culture)&&canEnter(world,next,next.cityId)?culture:undefined;
+  // Re-running reception must not introduce a second setting note on the
+  // same city/day. Other regular news and contracts still follow their rules.
+  const settingNotes=[observation?.detail,local,culture].filter(Boolean);
+  if(detail&&!next.journal?.some(e=>e.day===world.tick&&e.cityId===next.cityId&&settingNotes.includes(e.detail))){
+    next=addJournal(next,{day:world.tick,cityId:next.cityId,kind:'memory',title:'',detail});
   }
   if(world.war&&!world.war.winner){
     for(const offer of postedContracts(world,next)){

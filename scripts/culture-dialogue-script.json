@@ -1,0 +1,53 @@
+[
+  {
+    "key": "north-clerk",
+    "rows": [
+      {
+        "id": "culture-north-standard-a",
+        "line": "[matter of fact, then passionate] One common coupling for every pump in the basin. That's what the Union built. A broken pump shouldn't be a death sentence."
+      },
+      {
+        "id": "culture-north-ledger-a",
+        "line": "[brisk, impatient] I have to know where those fuel canisters are going. If everybody keeps their own books, how do we keep the supply lines open?"
+      },
+      {
+        "id": "culture-north-rail-a",
+        "line": "[quiet pride] My father worked on the loading rails. Every settlement had a different fitting. He wanted one standard for the whole basin."
+      }
+    ]
+  },
+  {
+    "key": "north-carrier",
+    "rows": [
+      {
+        "id": "culture-north-standard-b",
+        "line": "[warm, then wryly frustrated] That's true. But don't tell me a little repair shop has to wait for a stamp just to borrow a wrench."
+      },
+      {
+        "id": "culture-north-ledger-b",
+        "line": "[heated, then softer] A book doesn't carry a canister. I do. Leave me enough to get home, and I'll bring you whatever you need."
+      },
+      {
+        "id": "culture-north-rail-b",
+        "line": "[thoughtful, bittersweet] I remember those days. Good idea, that standard. Trouble is, now the people who own the drawings think they own us too."
+      }
+    ]
+  },
+  {
+    "key": "south-grower",
+    "rows": [
+      {
+        "id": "culture-south-cistern-a",
+        "line": "[firm, personal] Our council knows which homes have empty jars. A clerk a hundred miles away cannot decide who gets the first cup."
+      },
+      {
+        "id": "culture-south-oath",
+        "line": "[open, directly to a visitor, a little amused] See the marks on that handle? A water keeper swears to leave enough for the next family. Even when the market is good."
+      },
+      {
+        "id": "culture-south-workshop",
+        "line": "[proud but troubled, speaking to a trader] Each town keeps its own patterns for spare parts. We don't like being told how to build. Makes it hard to fix a neighbour's pump, though."
+      }
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import {CULTURE_DIALOGUE_BANK} from '../src/lib/cultureDialogueBank.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {existsSync,statSync} from 'node:fs';
@@ -96,6 +97,6 @@ test('recorded complete phrases cover all dialogue variants with distinct voice 
   assert.equal(reels.size,4);
   for(const faction of ['north','south']){
     assert.ok(existsSync(new URL('faction-'+faction+'-bed.mp3',base)));
-    for(const dialogue of CIVIL_DIALOGUES[faction])for(const clip of dialogue.clips)assert.ok(FACTION_AUDIO_BANK[clip],clip);
+    for(const dialogue of CIVIL_DIALOGUES[faction])for(const clip of dialogue.clips)assert.ok(FACTION_AUDIO_BANK[clip]||CULTURE_DIALOGUE_BANK[clip],clip);
   }
 });

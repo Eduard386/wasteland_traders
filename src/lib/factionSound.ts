@@ -1,3 +1,4 @@
+import { CULTURE_DIALOGUE_BANK } from './cultureDialogueBank.ts';
 import { pilotSettlement, tideState } from './pilotWorld.ts';
 import { PILOT_DIALOGUE_BANK } from './pilotDialogueBank.ts';
 import { presentResidents } from './residents.ts';
@@ -64,6 +65,12 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
       const kind=tide.phase==='ordinary'?'intro':tide.phase;
       const clip=`pilot-${pilot.circuit}-${pilot.circuit==='port'?'a':'b'}-${kind}`;
       if(PILOT_DIALOGUE_BANK[clip])local.push(pair(kind==='intro'?`pilot-visit:${cityId}:${town.visits}`:`pilot-tide:${cityId}:${tide.cycle}:${kind}`,[clip],true,.81));
+      if(kind==='intro'&&cityId==='rust_town'&&faction==='north'&&CULTURE_DIALOGUE_BANK['culture-north-rail-a']&&CULTURE_DIALOGUE_BANK['culture-north-rail-b']){
+        local.push(pair(`culture-port:${town.visits}`,['culture-north-rail-a','culture-north-rail-b'],true,.68));
+      }
+      if(kind==='intro'&&cityId==='iron_wells'&&CULTURE_DIALOGUE_BANK['culture-south-oath']){
+        local.push(pair(`culture-well:${town.visits}`,['culture-south-oath'],true,.72));
+      }
     }
     if(gratitude&&residents.length)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${residents[0].id}-thanks`],true,.72));
     for(const person of residents){
@@ -83,6 +90,8 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
 export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
   north:[
     pair('north-order',['n-order-a','n-order-b']),
+    pair('north-standard',['culture-north-standard-a','culture-north-standard-b']),
+    pair('north-ledger',['culture-north-ledger-a','culture-north-ledger-b']),
     pair('north-passage',['n-passage-a','n-passage-b']),
     pair('north-command',['n-command-a','n-command-b']),
     pair('north-family',['n-family-a','s-family-b']),
@@ -91,6 +100,8 @@ export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
   ],
   south:[
     pair('south-free',['s-free-a','s-free-b']),
+    pair('south-cistern',['culture-south-cistern-a','s-free-b']),
+    pair('south-workshop',['culture-south-workshop']),
     pair('south-medic',['s-medic-a','s-medic-b']),
     pair('south-council',['s-council-a','s-council-b']),
     pair('south-family',['s-family-a','s-family-b']),

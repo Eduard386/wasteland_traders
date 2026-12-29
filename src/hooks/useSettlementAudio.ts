@@ -3,6 +3,7 @@ import { settlementScene, settlementDelay, soundSceneDuration, type SoundScene }
 import { SETTLEMENT_AUDIO_BANK } from '../lib/settlementAudioBank';
 import { FACTION_AUDIO_BANK } from '../lib/factionAudioBank';
 import { HOME_AUDIO_BANK } from '../lib/homeAudioBank';
+import { CULTURE_DIALOGUE_BANK } from '../lib/cultureDialogueBank';
 import { PILOT_DIALOGUE_BANK } from '../lib/pilotDialogueBank';
 import { pilotSettlement } from '../lib/pilotWorld';
 import { RESIDENT_AUDIO_BANK } from '../lib/residentAudioBank';
@@ -21,7 +22,7 @@ function loadBank(file:string) {
   }
   return request;
 }
-const files=['home-contacts','settlement-soundscape','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed'];
+const files=['home-contacts','settlement-soundscape','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set(Object.values(CULTURE_DIALOGUE_BANK).map(range=>range[0]))];
 // One audio bus for local conversations/effects and a quieter independent
 // faction bed. Never overlap two intelligible conversations; foreground
 // notebook/radio/effect voices immediately take priority.
@@ -176,7 +177,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   },[slice]);
   const playDialogue=useCallback((scene:Dialogue)=>{
     const ranges=scene.clips.map(id=>{
-      const resident=PILOT_DIALOGUE_BANK[id]??HOME_AUDIO_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
+      const resident=CULTURE_DIALOGUE_BANK[id]??PILOT_DIALOGUE_BANK[id]??HOME_AUDIO_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
       const faction=FACTION_AUDIO_BANK[id];return faction?[`faction-${faction[0]}`,faction[1],faction[2]] as const:undefined;
     });
     if(ranges.some(range=>!range||!banks.current.has(range[0])))return 0;

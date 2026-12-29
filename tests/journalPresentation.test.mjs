@@ -40,7 +40,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
     assert.match(middle,/Day 2\. <strong>Cottonwood<\/strong>\./);
-    assert.match(middle, /<p class="journal-landmark">Irrigated crops around the desert springs; pumps need spare parts<\/p>/);
+    assert.match(middle, /<p class="journal-landmark">Fungus terraces and moisture farms beneath living canopies; irrigation pumps need spare parts<\/p>/);
     assert.match(middle,/aria-label="Back"/);
     assert.match(middle,/aria-label="Next"><span aria-hidden="true">↓<\/span>/);
     assert.doesNotMatch(middle,/Fairview|Benton|Cottonwood has ample Water/);

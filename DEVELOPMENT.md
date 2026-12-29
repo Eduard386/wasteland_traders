@@ -294,3 +294,19 @@ The opening delivery grants a clinic thank-you letter as part of the same
 transaction; actual medical treatment still uses civic-aid accounting.
 The save merge can repair a missing letter from a proven completed home
 delivery without duplicating a reward or changing payment/reputation.
+
+### Setting expansion
+
+`settlementSetting.ts` describes Cottonwood and Hawthorne; wildlife/vehicle
+sound selection treats them as rethemed towns. Their beds are independent
+looping generated recordings. `factionCulture.ts` describes the existing
+ownership-dependent economic policies; notebook reception learns local
+customs and political observations once, with one setting observation
+per city/day. `cultureDialogueBank.ts` contains indexed full lines,
+loaded by the same interruptible conversation bus as existing residents.
+The four reference photographs in `art/settlements` are not deployed to
+GitHub Pages and do not create a new UI panel.
+
+`node scripts/simulate-hollow-tide.mjs 100 40` uses an opt-out only at
+the simulation rule boundary; normal gameplay always enables the Tide.
+Matched economy results are documented in WORLD_DESIGN.md.
