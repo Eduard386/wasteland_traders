@@ -109,13 +109,13 @@ proposals are not approved replacements of the current presentation.
    settlements and the full economy intact for comparison.
    Four development references exist; all twelve towns now have local
    material profiles, customs, first-hand notes and resident roles. The map
-   is a dry Serev Basin freight survey. Shared desert-clan customs, ordinary droids and spacecraft, and subtle
+   is a dry Serev Basin freight survey. Local desert-clan customs, the offworld Directorate's colonial expansion, ordinary droids and spacecraft, and subtle
    mysteries replace forced ancient/industrial juxtapositions. Tone is austere and disquieting,
    not cheerful space fantasy; see WORLD_DESIGN.md. The Hollow Tide now
    also suspends new bulk parts/water loads for two days, with bounded
    dispatch notices in the notebook. Matched 100-seed three-mode audit
    measures deliveries and importer scarcity. Next: human playtest, replace
-   old cheerful voice takes and record distinctive field beds (twelve runtime
+   old cheerful voice takes, record the new Directorate / Clan Accord dialogue and all 24 capture sentences, and record distinctive field beds (twelve runtime
    mixes and eight new tabletop materials are implemented; new audio file
    transfer failed), then evaluate a second
    phenomenon with actual route/logistics consequences. Preserve original
@@ -191,8 +191,8 @@ primary interactive objects.
    either side. Calibrate political consequences and campaign duration. The
    seeded no-player war simulations are implemented (see BALANCE.md); player
    intervention and human timing still need validation. The first asymmetric
-   faction economy and contextual soundscape pass is implemented: Union
-   centralized freight/requisition versus Alliance local relief, distinct
+   faction economy and contextual soundscape pass is implemented: Directorate
+   centralized freight/requisition versus Clan Accord local relief, distinct
    payout/risk policies, four voices, 48 complete phrases and ownership
    ambience. Validate whether the contrast is perceptible without new UI,
    whether occupation conversations sound natural, and whether neither
@@ -265,8 +265,8 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
    that trading the same medicine elsewhere could pay much more. Show how
    to listen, note useful news in the notebook, mark the atlas, buy where
    goods are plentiful and sell where they are scarce, and save food/water
-   for travel. Suggested dialogue: “You know this town. It's home. The Union
-   and the Alliance are tearing the valley apart. Our clinic needs four
+   for travel. Suggested dialogue: “You know this town. It's home. The Directorate
+   is pressing into clan territory. Our clinic needs four
    packs of medicine. I can't pay much. You could get more down the road.
    Your call. Listen to the traders, write down what matters, mark your
    roads. Buy where there's plenty, sell where there's need. Keep something

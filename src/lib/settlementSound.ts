@@ -1,5 +1,6 @@
 import { expandedSettlement } from './settlementSetting.ts';
 import { pilotSettlement } from './pilotWorld.ts';
+import type { FactionId } from './types.ts';
 import { SETTLEMENT_AUDIO_BANK } from './settlementAudioBank.ts';
 
 export type SoundScene = { clip: string; boots?: string; volume: number; pan: number; moving?: boolean };
@@ -47,6 +48,16 @@ export function settlementScene(front: boolean, first: boolean, random: () => nu
   const pan=category.moving?(random()<.5?-.75:.75):(random()-.5)*1.16;
   const boots=category.command && available('boots-').length && random()<.76 ? pick(available('boots-'),random) : undefined;
   return {clip,volume:category.volume,pan,...(category.moving?{moving:true}:{}),...(boots?{boots}:{})};
+}
+// Routine authority is audible even away from the front. A patrol is not
+// fictional combat: no gunfire, explosions, cries for medics or injured people.
+export function colonialPatrolScene(owner: FactionId | undefined, occupied: boolean, front: boolean, random: () => number): SoundScene | undefined {
+  if(owner!=='north'||front||random()>=(occupied ? .65 : .30))return;
+  const direction=random()<.5?-.72:.72;
+  const boots=pick(available('boots-'),random);
+  const orders=available('command-').filter(key=>key.endsWith('-move')||key.endsWith('-keep-moving'));
+  if(orders.length&&random()<.45)return {clip:pick(orders,random),boots,volume:.28,pan:direction,moving:true};
+  return {clip:boots,volume:.30,pan:direction,moving:true};
 }
 export function settlementDelay(front: boolean, first: boolean, random: number) {
   return first ? (front ? 3500+random*3500 : 4000+random*4500)

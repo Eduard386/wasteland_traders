@@ -8,7 +8,7 @@
   "n-gate": "[calling firmly down the street] Keep that gate clear! Have your cargo ready for inspection!",
   "n-requisition": "[tired, troubled] The command set aside supplies for the front. I hope they left enough for the market.",
   "n-loss": "[angry, grief under it] Heard a supply convoy was hit. Some of that cargo was meant for ordinary people.",
-  "n-liberate": "[calling to residents, cautiously reassuring] The town is under Union control now. Keep calm. The market stays open.",
+  "n-occupation-order": "[calling to residents, cautiously reassuring] The town is under Union control now. Keep calm. The market stays open.",
   "n-capture-victory": "[relieved, quietly proud] Another town's under our colours. Maybe the supply lines will hold this time.",
   "n-neutral": "[matter of fact, short] Trader. Let's see what you've brought.",
   "n-order-b": "[sharp, fires back] And how much does our own command take before a family sees a drop?",

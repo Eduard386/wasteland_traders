@@ -1,0 +1,22 @@
+{
+  "status": "Unshipped: new generated speech could not be transferred; existing recordings remain active.",
+  "direction": "Dry serious English speech. Local people are exhausted, restrained, sometimes angry. No theatrical villain or cheerful fantasy market.",
+  "directorate": [
+    {"id":"colonial-settler", "line":"The Directorate brought our settlements here. We need those water concessions to survive."},
+    {"id":"colonial-dissent", "line":"They're not empty wells. Those families have been drawing from them for generations."},
+    {"id":"colonial-requisition", "when":"actual frontier requisition", "line":"The next shipment goes to the frontier. That's the order from the governors."},
+    {"id":"colonial-occupation", "when":"actual Directorate capture", "line":"The occupation doesn't make these families our enemies. Keep the market open."}
+  ],
+  "clans": [
+    {"id":"clan-crossing", "line":"My grandfather crossed this basin without a permit. Now the Directorate wants a stamp for every crossing."},
+    {"id":"clan-water", "line":"Their drill ships arrived before their soldiers. If they own the water, they own our children."},
+    {"id":"clan-council", "line":"We can disagree in council, but no family should be driven off its well."},
+    {"id":"clan-return", "when":"actual Clan Accord recapture", "line":"Our people are back in this town. Leave the families who stayed alone."}
+  ],
+  "capture": {
+    "template": "The {faction} has taken {city}.",
+    "factions": ["Directorate", "Clan Accord"],
+    "cities": ["Benton","Mill Creek","Wells","Hawthorne","Cottonwood","Fairview","Alkali","Cedar Junction","Dunham","Marlow","Brookfield","Garrison"],
+    "rule": "Record each as one complete sentence, never splice names or goods."
+  }
+}

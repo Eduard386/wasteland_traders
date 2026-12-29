@@ -28,7 +28,9 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   const events:Dialogue[]=[];
   if(occupation){
     const isRecapture=world.war?.captures.some(c=>c.cityId===cityId&&c.day<occupation.day&&c.from===occupation.to);
-    const announcement=occupation.to==='south'&&!isRecapture?'s-capture-victory':`${prefix(occupation.to)}-liberate`;
+    // A Directorate occupation is an administrative order, not a liberation.
+    // On the Clan side, a return of control is distinguished from a first capture.
+    const announcement=occupation.to==='north'?'n-occupation-order':isRecapture?'s-liberate':'s-capture-victory';
     events.push(pair(`occupation:${cityId}:${occupation.day}`,[announcement,`${prefix(occupation.from)}-occupation`],true));
   }
   // Report-based news is bounded to the actual report archive, and never
@@ -93,10 +95,10 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
 export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
   north:[
     pair('north-order',['n-order-a','n-order-b']),
+    pair('north-command',['n-command-a','n-command-b']),
     pair('north-standard',['culture-north-standard-a','culture-north-standard-b']),
     pair('north-ledger',['culture-north-ledger-a','culture-north-ledger-b']),
     pair('north-passage',['n-passage-a','n-passage-b']),
-    pair('north-command',['n-command-a','n-command-b']),
     pair('north-family',['n-family-a','s-family-b']),
     pair('north-gate',['n-gate'],false,.48),
     pair('north-checkpoint',['n-checkpoint'],false,.42),

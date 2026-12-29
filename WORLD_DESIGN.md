@@ -19,8 +19,8 @@ A resident may show real loyalty, fear or gratitude after a demonstrated deed;
 avoid automatic friendliness and smiling sales pitches. Dialogue can be
 emotional without being theatrical or cute.
 
-**Cultural center:** settled descendants of desert nomads and still-traveling
-clans. Their practices of kinship, hospitality, water allocation, testimony,
+**Cultural center:** local communities descended from desert nomads and still-traveling
+clans. Offworld settlers have their own histories and many share local customs. Their practices of kinship, hospitality, water allocation, testimony,
 mourning and apprenticeship predate the present war and cross faction lines.
 A droid is an ordinary tool in a family's workshop; a pilot can heed an
 elder's knowledge of winds without treating the spacecraft as sacred.
@@ -76,32 +76,58 @@ can actually influence. Neither faction is the designated hero or villain.
 
 ## P1 — The cultures and twelve material settlement profiles (implemented; audio expansion pending)
 
-### Trading and politics: two ideas about one infrastructure
+### Colonial war: the Directorate and the Clan Accord
 
-The basin survives on old water collectors, rail fittings, condensers and
-transport machinery. A dispute over who can allocate these common resources
-became a fight over jurisdiction. Neither side owns the truth or represents
-a single ethnicity, religion, or species. Towns retain their own material
-culture even after capture; the authority and dispatch system change.
+The Serev Basin was inhabited by desert clans long before offworld settlers
+landed with cargo ships, drills and droids. Some clans welcomed trade and
+leased access to water. As settlements grew, the colonial administration
+turned concessions into permanent claims over wells, transport and land.
+The blue **Directorate** already controls six towns at the opening of the
+game, including established colonial settlements and communities brought
+under its administration. Its next offensive targets clan-held territory.
 
-| | Northern Union | Southern Alliance |
+The green **Clan Accord** is a wartime agreement among local clans, settled
+families and town councils to retain their land, routes and water rights.
+Its members have their own disputes over pasture, wells and obligations.
+They can reclaim towns or advance into Directorate-held communities. Native
+families also live in administered towns; settlers are not all officials or
+soldiers. Some oppose expansion but depend on its supply system. Neither
+faction is an ethnicity or species; do not turn civilian voices into a
+uniform moral chorus. The conflict is asymmetric in origin, not a prohibition
+on counterattack or a scripted winner. Towns keep their material culture
+when ownership changes.
+
+| | Directorate (blue) | Clan Accord (green) |
 |---|---|---|
-| Ideal | Common standards and shared infrastructure | Local custody of inherited sites and town councils |
-| Material culture | Matched fittings, stamped ledgers, dispatch stations, guild apprenticeship | Distinct workshop patterns, keeper's marks, communal cisterns, local councils |
-| Strong case | A repaired pump or a common spare part should work across the basin | A distant clerk cannot know which local families need water first |
-| Cost | Requisitions, central paperwork and unequal distribution | Friction coordinating supplies, incompatible parts and disagreements between councils |
-| Physical economic model | Standing frontier expense, priority fuel/ammo freight, more consistent contracts, stronger escorts | Local emergency expenses, relief/provisions freight, variable contracts, greater routing caution |
+| Aim | Expand colonial administration and secure wells, fuel and land | Preserve local custody of wells, land and routes; resist annexation |
+| Everyday signs | Concession ledgers, inspections, standardized fittings, dispatch stations | Kin obligations, witness agreements, keeper's marks, communal cisterns |
+| Argument | Settler families require water and stable supply; common parts keep machines running | Concessions do not erase older claims; councils know which families are in need |
+| Cost | Requisition, permits, loss of local control, dependence on command | Friction coordinating supplies, clan disputes and inherited obligations |
+| Physical economic model | Standing frontier expense, priority fuel/ammo freight, consistent contracts, stronger escorts | Local emergency expenses, relief/provision freight, variable contracts, greater routing caution |
 
-These are the existing tested ownership-dependent policies, not new story-only
-stat modifiers. The current faction names stay until all names, voices,
-awards, radio and interface can be changed together. First-hand observations
-in Notes are limited to one new setting observation per city/day; repeated
-reception does not create a flood. New voiced disagreements introduce a
-Union clerk, Union carrier and Alliance grower (nine separately indexed
-complete utterances on three actor reels); existing faction conversations
-remain. The Wells keeper custom and Benton rails memory are local and
-not omniscient reports. Audio levels, timing and decoding were checked;
-listening review remains pending.
+The Directorate has the first initiative on day four. Later attempts still
+alternate; physical readiness decides the outcome. Existing stock, pricing,
+road and ownership mechanics remain authoritative. First-hand faction
+observations describe the current administration, not hidden remote events.
+
+**Voice and sound direction:** colonial towns have intermittent patrol boots
+and short orders even away from the front, stronger during a recent capture.
+Non-front patrol ambience never simulates a battle or injury. Clan towns
+retain the quieter civilian soundscape. In a captured town one hears both
+the new authority and the former residents; no victory announcement without
+a real capture. Existing recorded political disagreements remain meaningfully
+connected to concessions, control, requisitions, local councils and kinship.
+
+The original recordings refer to the Northern Union and Southern Alliance,
+now the armed formations' established radio call signs. This is an explicit
+compatibility bridge, not the political names in the atlas, contracts or
+awards. New captures use the official names in journal data but their radio
+button selects a complete verified sentence (new political name when
+available, existing call sign otherwise); never assemble city or faction
+words from mismatched takes. Eight new colonial/indigenous lines and 24
+complete capture reports were requested as clean speech; transfer failed,
+so no new AI recording is claimed as shipped. The approved text for the next
+recording pass is in scripts/colonial-dialogue-script.json.
 
 ### Next two implemented locations
 

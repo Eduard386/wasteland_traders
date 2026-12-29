@@ -23,7 +23,7 @@ export function localCrisis(world: World, cityId:string) {
     ['epidemic','fire','drought','breakdown'].includes(e.kind));
 }
 // Freight responds to ownership now, not to the settlement's initial allegiance.
-// Union dispatchers prioritize military supply; Alliance towns prioritize crises.
+// Directorate dispatchers prioritize military supply; Clan towns prioritize crises.
 export function factionFreightPriority(world: World, destination:string, good:GoodId) {
   const faction=world.war?.owners[destination];
   if(faction==='north'&&factionFront(world,destination)&&(good==='fuel'||good==='ammo'))return 1.25;
@@ -37,8 +37,8 @@ function ownFront(world:World,faction:FactionId) {
 function emergency(world:World,id:string) {
   return localCrisis(world,id)||(world.events??[]).some(e=>e.kind==='raiders'&&e.startsAt<=world.tick&&e.endsAt>world.tick&&(e.from===id||e.to===id));
 }
-// Real, measured overhead. Union maintains a standing frontier organization;
-// Alliance funds a local emergency response only in a crisis. At most one
+// Real, measured overhead. Directorate maintains a standing frontier organization;
+// Clan Accord funds a local emergency response only in a crisis. At most one
 // physical unit per faction per three days, no phantom stock or battle buff.
 export function advanceFactionEconomy(world: World): World {
   const expenses:FactionExpense[]=[];

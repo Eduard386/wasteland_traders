@@ -85,7 +85,7 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
 const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
-export const SAVE_KEY = `wasteland-traders-save-v19${pilotMode?'-pilot':''}`;
+export const SAVE_KEY = `wasteland-traders-save-v20${pilotMode?'-pilot':''}`;
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({

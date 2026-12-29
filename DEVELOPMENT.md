@@ -331,3 +331,17 @@ The two atlas plates are deterministically rebaked from the same physical
 substrate and interactive geometry with an original Serev freight survey and
 drier exposed strata. Map selection, road paths and ownership names remain
 the authoritative game state. No new asset delivery dependency.
+
+### Colonial faction identity
+
+Internal faction IDs remain north/south; the public names are centralized
+in FACTION_NAMES. The Directorate begins with six administered settlements
+and the first offensive; the Clan Accord can counterattack normally.
+A new save key (v20) starts fresh campaigns. capture radio selects a whole
+recorded sentence, preferring the political name if bundled, otherwise the
+historic armed formation call sign. All 24 combinations remain playable
+without assembling words. colonialPatrolScene uses the existing recorded
+boots and short movement orders, only in non-front Directorate towns;
+recent occupation raises frequency, but never invents distant combat.
+Fresh voiced lines could not be transferred from the generator; scripts
+document their exact text for a later recording pass.

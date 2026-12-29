@@ -291,7 +291,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(neutral,/data-faction="north" data-relation="trusted"/);
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
     assert.doesNotMatch(neutral,/aria-label="Faction territories and relations"|faction-legend|map-route-info|Select a settlement to inspect its route/);
-    assert.match(neutral,/Delivery \(<strong>Wells · Southern Alliance<\/strong>\)/);
+    assert.match(neutral,/Delivery \(<strong>Wells · Clan Accord<\/strong>\)/);
     assert.equal((neutral.match(/class="contract-accept"/g)??[]).length,2);
     assert.equal((neutral.match(/<input type="checkbox"\/>/g)??[]).length,2);
     assert.doesNotMatch(neutral,/Other requests|more-contracts|Accepted deliveries|Delivery requests/);
@@ -321,11 +321,11 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     // Conquest changes only the town's live ink, not the baked road plate.
     snapshot.world={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};
     const captured=renderToStaticMarkup(createElement(App));
-    assert.match(captured,/data-faction="north" data-relation="trusted"[^>]*aria-label="Wells, direct road, Northern Union, trusted"/);
+    assert.match(captured,/data-faction="north" data-relation="trusted"[^>]*aria-label="Wells, direct road, Directorate, trusted"/);
     assert.doesNotMatch(captured,/map-marker|map-road-outline|road-highlight frontier/);
     snapshot.world={...world,war:{...world.war,winner:'north',owners:Object.fromEntries(world.cities.map(c=>[c.id,'north']))}};
     const won=renderToStaticMarkup(createElement(App));
-    assert.match(won,/Northern Union prevails/);
+    assert.match(won,/Directorate prevails/);
     assert.match(won,/finished as a trusted ally/);
     assert.match(won,/>New Game<\/button>/);
   }finally{await vite.close();}
@@ -342,8 +342,8 @@ test('a fresh campaign opens a central briefing with truthful rules and freezes 
     const briefing=renderToStaticMarkup(createElement(App));
     assert.match(briefing,/class="game-desk" inert=""/);
     assert.match(briefing,/<dialog class="game-dialog briefing-dialog"/);
-    assert.match(briefing,/Northern Union/);
-    assert.match(briefing,/Southern Alliance/);
+    assert.match(briefing,/Directorate/);
+    assert.match(briefing,/Clan Accord/);
     assert.match(briefing,/controls all twelve towns/);
     assert.match(briefing,/go bankrupt/);
     assert.match(briefing,/stranded behind hostile gates/);
@@ -363,7 +363,7 @@ test('actual conquest and recapture immediately recolour the corresponding town 
     const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const {advanceWorld}=await vite.ssrLoadModule('/src/lib/worldEvents.ts');
     const {factionOf,canEnter,FACTION_NAMES}=await vite.ssrLoadModule('/src/lib/war.ts');
-    let {world,player}=newGame(1);
+    let {world,player}=newGame(3);
     const snapshot=useGameStore.getInitialState();
     const cityButton=(id)=>renderToStaticMarkup(createElement(MapScreen)).match(new RegExp(`<button[^>]*data-city-id="${id}"[^>]*>`))?.[0];
     let count=0;

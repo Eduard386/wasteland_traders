@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { settlementScene, settlementDelay, soundSceneDuration, type SoundScene } from '../lib/settlementSound';
+import { settlementScene, colonialPatrolScene, settlementDelay, soundSceneDuration, type SoundScene } from '../lib/settlementSound';
 import { SETTLEMENT_AUDIO_BANK } from '../lib/settlementAudioBank';
 import { FACTION_AUDIO_BANK } from '../lib/factionAudioBank';
 import { HOME_AUDIO_BANK } from '../lib/homeAudioBank';
@@ -269,8 +269,9 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         if(conversationNext&&local&&busy&&!pauseConversations.current){schedule(1200+Math.random()*600);return;}
         // A normal town need not cough or cry every few seconds. Leave room
         // for the wind, machinery and merchant voices; frontier cues stay frequent.
-        if(!front&&Math.random()<.70){first=false;conversationNext=!!local;schedule(settlementDelay(false,false,Math.random())+6000);return;}
-        const scene=settlementScene(front,first,Math.random,previous,cityId);
+        const patrol=colonialPatrolScene(local?.faction,!!local?.occupation,front,Math.random);
+        if(!patrol&&!front&&Math.random()<.70){first=false;conversationNext=!!local;schedule(settlementDelay(false,false,Math.random())+6000);return;}
+        const scene=patrol??settlementScene(front,first,Math.random,previous,cityId);
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;
         schedule(settlementDelay(front,false,Math.random())+soundSceneDuration(scene)*1000);

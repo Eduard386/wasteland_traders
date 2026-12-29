@@ -3,12 +3,18 @@ import { GOOD_IDS, dailyDemand, withStock } from './markets.ts';
 import type { FactionId, Inventory, Player, Road, World, WarState } from './types.ts';
 
 export const FACTIONS: readonly FactionId[] = ['north', 'south'];
-export const FACTION_NAMES: Record<FactionId, string> = { north: 'Northern Union', south: 'Southern Alliance' };
+export const FACTION_NAMES: Record<FactionId, string> = { north: 'Directorate', south: 'Clan Accord' };
+// Radio traffic still uses the old operational formations' call signs. These
+// are not the political names shown on the atlas or in contracts.
+export const FACTION_RADIO_CALLSIGNS: Readonly<Record<FactionId,string>> = {
+  north: 'Northern Union', south: 'Southern Alliance',
+};
 export const rival = (faction: FactionId): FactionId => faction === 'north' ? 'south' : 'north';
+// Six settlements already under colonial administration when the campaign begins.
 const NORTH = new Set(['rust_town','metal_hill','dusty_oasis','bottle_cap_canyon','dunham','marlow']);
 export const initialWar = (world: Pick<World,'cities'|'seed'>): WarState => ({
   owners: Object.fromEntries(world.cities.map(c => [c.id, NORTH.has(c.id) ? 'north' : 'south'])),
-  nextAttack: createRNG(world.seed,0,'war:first').choice(FACTIONS), nextBattleAt: 4, captures: [], offers: [],
+  nextAttack: 'north', nextBattleAt: 4, captures: [], offers: [],
 });
 export const factionOf = (world: Pick<World,'war'>, cityId: string): FactionId | undefined => world.war?.owners[cityId];
 export const relation = (player: Player, faction: FactionId): 'trusted'|'neutral'|'hostile' => {

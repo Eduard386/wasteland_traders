@@ -462,10 +462,11 @@ test('accepted Mill Creek order stays checked across real store travel, reload a
 });
 
 test('real conquests are committed, globally reported once, and survive a reload; recapture does not rewrite history',async()=>{
-  const {factionOf,canEnter}=await import('../src/lib/war.ts');
+  const {factionOf,canEnter,FACTION_RADIO_CALLSIGNS}=await import('../src/lib/war.ts');
+  const {RADIO_WAR_BANK}=await import('../src/lib/radioWarBank.ts');
   const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
   const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
-  startGame(1);
+  startGame(3);
   const store=useGameStore;
   const initial=store.getState();
   store.setState({player:{...initial.player,inv:{water:30,food:30}}});
@@ -484,11 +485,12 @@ test('real conquests are committed, globally reported once, and survive a reload
       const page=notebookPages(after.world,after.player).find(p=>p.day===capture.day);
       const item=notebookItems(after.world,page.entries).find(i=>i.key===`report:${reportId}`);
       const name=after.world.cities.find(c=>c.id===capture.cityId).name;
-      const sentence=`The ${capture.to==='north'?'Northern Union':'Southern Alliance'} has taken ${name}.`;
+      const sentence=`The ${capture.to==='north'?'Directorate':'Clan Accord'} has taken ${name}.`;
       assert.equal(item.text,`Report from Day ${capture.day+1}: ${sentence}`);
-      assert.equal(radioVoiceParts(item.text).at(-1),sentence);
+      const recorded=RADIO_WAR_BANK[sentence]?sentence:`The ${FACTION_RADIO_CALLSIGNS[capture.to]} has taken ${name}.`;
+      assert.equal(radioVoiceParts(item.text).at(-1),recorded);
       assert.equal(canEnter(after.world,{...after.player,reputation:{[capture.to]:-30}},capture.cityId),false);
-      captures.push({capture,reportId,sentence});
+      captures.push({capture,reportId,sentence,recorded});
     }
     await store.persist.rehydrate();
     assert.deepEqual(store.getState().world.war.owners,after.world.war.owners);
@@ -500,7 +502,7 @@ test('real conquests are committed, globally reported once, and survive a reload
   assert.equal(player.journal.filter(e=>e.report?.id===recapture.reportId).length,1);
   const historicalPage=notebookPages(world,player).find(p=>p.day===recapture.capture.day);
   const historical=notebookItems(world,historicalPage.entries).find(i=>i.key===`report:${recapture.reportId}`);
-  assert.equal(radioVoiceParts(historical.text).at(-1),recapture.sentence);
+  assert.equal(radioVoiceParts(historical.text).at(-1),recapture.recorded);
   assert.match(historical.text,/^Report from Day /);
 });
 
@@ -508,30 +510,30 @@ test('capture during a multi-day journey updates the actual owner and current ma
   const {deskView}=await import('../src/lib/tripPresentation.ts');
   const {factionOf}=await import('../src/lib/war.ts');
   const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
-  startGame(1);
+  startGame(3);
   const store=useGameStore;
   store.setState({player:{...store.getState().player,inv:{food:30,water:30}}});
   for(let day=0;day<3;day++)assert.equal(store.getState().doTick(),true);
   const before=store.getState();
-  assert.equal(before.player.cityId,'bottle_cap_canyon');
-  assert.equal(factionOf(before.world,'bottle_cap_canyon'),'north');
+  assert.equal(before.player.cityId,'iron_wells');
+  assert.equal(factionOf(before.world,'iron_wells'),'south');
   // Freeze presentation on departure but commit the actual simulation once.
-  assert.ok(store.getState().startTravel('rust_town'));
+  assert.ok(store.getState().startTravel('ash_depot'));
   let journey=store.getState();
-  assert.ok(journey.world.war.captures.some(c=>c.cityId==='bottle_cap_canyon'&&c.to==='south'));
-  assert.equal(factionOf(journey.world,'bottle_cap_canyon'),'south');
-  assert.equal(factionOf(deskView(journey.world,journey.player,journey.trip).world,'bottle_cap_canyon'),'north');
+  assert.ok(journey.world.war.captures.some(c=>c.cityId==='iron_wells'&&c.to==='north'));
+  assert.equal(factionOf(journey.world,'iron_wells'),'north');
+  assert.equal(factionOf(deskView(journey.world,journey.player,journey.trip).world,'iron_wells'),'south');
   await store.persist.rehydrate();
   journey=store.getState();
   if(journey.trip.encounter){store.getState().pauseEncounter();store.getState().dismissEncounter();}
   assert.equal(store.getState().completeTravel(),true);
   const arrived=store.getState();
   assert.equal(arrived.trip,null);
-  assert.equal(factionOf(deskView(arrived.world,arrived.player,arrived.trip).world,'bottle_cap_canyon'),'south');
+  assert.equal(factionOf(deskView(arrived.world,arrived.player,arrived.trip).world,'iron_wells'),'north');
   const pages=notebookPages(arrived.world,arrived.player);
   assert.ok(pages[0].entries.every(e=>e.report?.kind!=='capture'||e.report.day===arrived.world.tick));
   const historic=pages.find(p=>p.day===4);
-  assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.kind==='radio'&&i.text==='Report from Day 5: The Southern Alliance has taken Fairview.'));
+  assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.kind==='radio'&&i.text==='Report from Day 5: The Directorate has taken Wells.'));
 });
 
 test('road-service confirmation is persisted, cannot repeat after reload, and settles on one tick', async () => {

@@ -33,7 +33,7 @@ road_end = round((max(offset + duration for offset, duration in bank.values()) +
 clips = [decode(source)[:road_end]]
 cursor = road_end
 for batch, path in enumerate(sys.argv[1:]):
-    faction = 'Northern Union' if batch < 2 else 'Southern Alliance'
+    faction = 'Directorate' if batch < 2 else 'Clan Accord'
     audio = decode(path)
     if len(audio) != 30 * RATE:
         raise ValueError(f'Expected a 30-second take, got {len(audio)/RATE}s')

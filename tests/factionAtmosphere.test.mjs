@@ -63,7 +63,7 @@ test('occupation uses both former residents and current ruler, then fades natura
   assert.deepEqual(event.clips,['s-capture-victory','n-occupation']);
   assert.equal(factionSoundContext({...occupied,tick:11},local).occupation,undefined);
   const retaken={...occupied,tick:9,war:{...occupied.war,owners:{...occupied.war.owners,[id]:'north'},captures:[capture,{cityId:id,day:9,from:'south',to:'north'}]}};
-  assert.deepEqual(chooseFactionDialogue(factionSoundContext(retaken,local),new Set(),[],()=>0).clips,['n-liberate','s-occupation']);
+  assert.deepEqual(chooseFactionDialogue(factionSoundContext(retaken,local),new Set(),[],()=>0).clips,['n-occupation-order','s-occupation']);
 });
 test('local dialogue requires actual published/received events, does not leak remote losses or fabricate deliveries',()=>{
   const {world,player}=fresh(),id=find(world,'south');
@@ -99,4 +99,20 @@ test('recorded complete phrases cover all dialogue variants with distinct voice 
     assert.ok(existsSync(new URL('faction-'+faction+'-bed.mp3',base)));
     for(const dialogue of CIVIL_DIALOGUES[faction])for(const clip of dialogue.clips)assert.ok(FACTION_AUDIO_BANK[clip]||CULTURE_DIALOGUE_BANK[clip],clip);
   }
+});
+
+test('colonial patrol ambience is bounded to Directorate towns and never fakes combat away from the front',async()=>{
+  const {colonialPatrolScene}=await import('../src/lib/settlementSound.ts');
+  assert.equal(colonialPatrolScene('south',true,false,()=>0),undefined);
+  assert.equal(colonialPatrolScene('north',true,true,()=>0),undefined);
+  assert.equal(colonialPatrolScene('north',false,false,()=>.5),undefined);
+  for(let seed=0;seed<100;seed++){
+    let n=seed;const random=()=>((n=n*1664525+1013904223>>>0)/4294967296);
+    const scene=colonialPatrolScene('north',true,false,random);
+    if(scene){
+      assert.match(scene.clip,/^(boots-|command-\d+-(?:move|keep-moving)$)/);
+      assert.ok(scene.volume<=.30);
+    }
+  }
+  assert.ok(colonialPatrolScene('north',true,false,()=>.5));
 });
