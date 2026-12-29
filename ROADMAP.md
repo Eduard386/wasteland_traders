@@ -24,20 +24,19 @@ presentation without adding screens or changing the economy.
    independent card flights at their original aspect ratios under the same
    lighting. Preserve the fixed desktop and stacked narrow layout. Review
    real-play readability and spacing at different viewport sizes.
-4. **P1 — Photoreal handshake video (awaiting approved footage).** Retire all
-   photographic-sprite/Canvas animations. Generate or capture a continuous,
-   three-second overhead video with transparent background, natural approach,
-   grip and release, and two distinct worn jacket colours (muted olive and brown).
-   Verify both adult right hands each have exactly five anatomically consistent
-   digits across the entire clip, including open/release frames. Confirm the
-   clenched grip and sleeves do not morph, jump or disappear in mid-air.
-   Calibrate the visible grip to approximately two unrotated goods-card widths,
-   preserve the footage aspect ratio, keep the hands entering and leaving through
-   opposite viewport edges, and test the result on desktop and narrow layouts.
-   Use a real alpha video (WebM), no GIF or simulated stills; validate browser
-   decoding and transparency on target browsers. The current confirmation uses
-   the original trade click and gruff English “Deal!” audio with no visual or
-   animation lock until approved footage exists. Trade rules remain unchanged.
+4. **P1 — Photoreal handshake video (implemented; browser review pending).**
+   Replaced stills, sprites and Canvas with the trader footage supplied by the
+   player. Reversed the natural withdrawal to create the approach, retained
+   the real clasp and forward release, removed the blue backdrop and all source
+   audio, and edited to a three-second VP9 alpha WebM. Different worn olive and
+   brown jackets, two hands, transparent first/last frames. Uniform physical
+   calibration follows the unrotated goods-card width (2–2.75 card widths);
+   skip the video where both viewport edges cannot be reached at that scale,
+   or reduced motion is requested. Existing trade click and English “Deal!”
+   are retained. The supplied video is only 360×640; upscaling does not restore
+   original detail. Frame review verified two arms and a consistent clasp;
+   occluded fingers cannot be individually counted in every pose. Browser
+   decoding/transparency and visual scale still merit live review.
 
 5. **P1 — Daylight cycle (implemented).** Preserve the existing day-based economy.
    On committed intercity arrival (including a return), choose one of the other

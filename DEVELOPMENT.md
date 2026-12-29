@@ -107,27 +107,30 @@ The square printed atlas is fitted uniformly inside a stable map frame, with the
 
 The daily simulation and road lengths, supply costs, contracts and random encounters are unchanged. The new game starts in morning light. An isolated seeded arrival stream selects a different morning/day/evening/night scene only when the committed trip is revealed, including a return after an encounter. A day of waiting retains the lighting, and the current scene persists across reloads. DeskLighting crossfades four fixed, noninteractive gradient layers over the entire tabletop (paper and cards included). Night adds a warm, diffuse localized pool over the atlas and notebook, with the barter region dimmer but still readable. Reduced-motion users receive an immediate transition. Existing saves without a scene default to morning.
 
-### Successful barter handshake (video pending)
+### Successful barter handshake (native alpha video)
 
 On successful `executeTrade`, BarterPanel commits once, cancels card flights,
 clears the draft and plays the existing click and English “Deal!” voice on
-the dedicated trade channel. The superseded three photographic WebP poses,
-Canvas motion sampler and all sprite animations have been removed. No
-replacement video has been generated or approved yet; while absent there is
-no media request and no 3-second animation lock.
+the dedicated trade channel. The superseded photographic WebP poses,
+Canvas motion sampler and sprite animations have been removed.
 
-The native video integration only activates if both
-`src/assets/barter/handshake.webm` and `src/assets/barter/handshake.json`
-are supplied at build time. The JSON must contain the measured native
-`width`, `height`, `gripWidth`, `gripX` and `gripY` (pixel coordinates at
-the firm clasp). The projected grip width is twice the existing unrotated
-goods-card face width; uniform scaling preserves the video aspect ratio.
-Do not stretch the hand to fill the viewport; if the source cannot extend
-both sleeves past the viewport edges at the calibrated scale, skip the
-visual. Once supplied, validate an actual approximately 3-second
-transparent clip (at least 1080p where supported), 5 digits on each hand in
-all frames, believable anatomy and natural timing, different jacket colours,
-consistent lighting, fully transparent first/last frames, edge entry/exit,
-and browser support. The portal stays below desk lighting and does not take
-input; the sound is unchanged. Reduced motion skips the visual. Capture or
-generation and frame-by-frame verification remain outstanding.
+`src/assets/barter/handshake.webm` is a silent, 90-frame, 30 fps VP9 alpha
+video (680×1200, exactly three seconds). The source is the supplied
+360×640, 24 fps trader footage. Its natural withdrawal runs backwards for
+the approach, followed by the real clasp and forward release/withdrawal.
+The blue screen has been keyed out, the colour spill reduced, the footage
+rotated uniformly for overhead entry and cropped/upscaled; the original
+audio is discarded. The first four and last five decoded frames are fully
+transparent. Upscaling does not add source detail.
+
+The asset and its JSON calibration are discovered at build time. The JSON
+records measured width, height, grip width and clasp centre in video pixels.
+The grip spans two unrotated goods-card face widths, adjusted uniformly up
+to 2.75 widths to place both sleeves beyond the actual viewport edges.
+If this is not possible, or reduced motion is enabled, skip the visual
+rather than stretch the hands. The noninteractive portal retains its
+original aspect ratio and stays below desk lighting. Tests verify asset
+discovery, sizing, optional-asset fallback and the unchanged trade commit
+and sound flow. Frame review shows two arms consistently; individual
+fingers can be hidden by the clasp. Live browser visual/decoding review
+is separate from these automated checks.

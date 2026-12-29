@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { handshakeVideoRect, isHandshakeCalibration, HANDSHAKE_MS } from '../src/lib/handshakeVideo.ts';
+import { handshakeVideoRect, handshakeViewportRect, isHandshakeCalibration, HANDSHAKE_MS, MAX_GRIP_CARD_RATIO } from '../src/lib/handshakeVideo.ts';
 
 const read=path=>readFile(new URL('../'+path,import.meta.url));
 const calibration={width:1080,height:1920,gripWidth:240,gripX:550,gripY:960};
@@ -14,12 +14,15 @@ test('the native video is decorative and normally hidden, with no fake frame ani
   try{
     const {default:Handshake}=await vite.ssrLoadModule('/src/components/TradeHandshake.tsx');
     const {handshakeClip}=await vite.ssrLoadModule('/src/lib/handshakeAsset.ts');
-    assert.equal(handshakeClip,null,'there is no approved clip yet');
+    assert.ok(handshakeClip,'the calibrated video must be bundled');
+    assert.match(handshakeClip.url,/handshake\.webm/);
+    assert.deepEqual(handshakeClip.calibration,JSON.parse(await read('src/assets/barter/handshake.json')));
     const html=renderToStaticMarkup(createElement(Handshake,{clip:{url:'fixture.webm',calibration},active:false,onFinished:()=>{}}));
     assert.match(html,/class="trade-handshake" aria-hidden="true" hidden=""/);
     assert.match(html,/<video[^>]*src="fixture.webm"[^>]*preload="auto"[^>]*muted=""[^>]*playsInline=""/i);
     assert.doesNotMatch(html,/<canvas|<img|<button|<dialog|tabindex|autoplay/i);
   }finally{await vite.close();}
+  assert.equal((await read('src/assets/barter/handshake.webm')).subarray(0,4).toString('hex'),'1a45dfa3');
   assert.deepEqual((await readdir(new URL('../public/assets/barter/',import.meta.url))).sort(),['item-select.mp3','trade-deal.mp3']);
 });
 
@@ -55,4 +58,21 @@ test('a missing clip cannot delay barter, and the trade sound follows a successf
   assert.match(css,/prefers-reduced-motion: reduce/);
   assert.match((await read('src/hooks/useGameEffects.tsx')).toString(),/effect === 'trade-success' \? 'trade'/);
   assert.ok((await read('public/assets/barter/trade-deal.mp3')).length>30_000);
+});
+
+test('the calibrated clip enters from both screen edges without stretching or giant hands',async()=>{
+  const clip=JSON.parse(await read('src/assets/barter/handshake.json'));
+  assert.ok(isHandshakeCalibration(clip));
+  for(const [cardWidth,height] of [[58,720],[62,768],[73,900],[94,1080],[100,1200]]){
+    const rect=handshakeViewportRect(clip,cardWidth,1000,height/2,height);
+    assert.ok(rect,`expected animation for ${cardWidth}px cards and ${height}px viewport`);
+    assert.ok(rect.top<=1e-8);
+    assert.ok(rect.top+rect.height>=height-1e-8);
+    assert.ok(Math.abs(rect.width/rect.height-clip.width/clip.height)<1e-10);
+    const ratio=rect.width/clip.width*clip.gripWidth/cardWidth;
+    assert.ok(ratio>=2-1e-10&&ratio<=MAX_GRIP_CARD_RATIO+1e-10);
+    assert.ok(Math.abs(rect.left+clip.gripX*rect.width/clip.width-1000)<1e-10);
+  }
+  assert.equal(handshakeViewportRect(clip,35,1000,500,1000),null);
+  assert.equal(handshakeViewportRect(clip,0,1000,400,800),null);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { handshakeVideoRect, type HandshakeClip } from '../lib/handshakeVideo';
+import { handshakeViewportRect, type HandshakeClip } from '../lib/handshakeVideo';
 import './TradeHandshake.css';
 
 type Props = {clip:HandshakeClip;active:boolean;onFinished:()=>void};
@@ -9,7 +9,7 @@ type Props = {clip:HandshakeClip;active:boolean;onFinished:()=>void};
 // fallback canvas. Audio is handled separately by the trade confirmation.
 export default function TradeHandshake({clip,active,onFinished}:Props) {
   const video=useRef<HTMLVideoElement>(null);
-  const [rect,setRect]=useState<ReturnType<typeof handshakeVideoRect>|null>(null);
+  const [rect,setRect]=useState<ReturnType<typeof handshakeViewportRect>>(null);
   useEffect(()=>{
     const element=video.current;
     if(!element)return;
@@ -19,17 +19,14 @@ export default function TradeHandshake({clip,active,onFinished}:Props) {
       const card=pane?.querySelector<HTMLElement>('[data-card-pile="market"] .good-card-face');
       if(!pane||!card||!card.offsetWidth)return null;
       const bounds=pane.getBoundingClientRect();
-      return handshakeVideoRect(clip.calibration,card.offsetWidth,bounds.left+bounds.width/2,innerHeight/2);
+      return handshakeViewportRect(clip.calibration,card.offsetWidth,bounds.left+bounds.width/2,innerHeight/2,innerHeight);
     };
     const initial=measure();
     if(!initial){onFinished();return;}
-    // Never stretch the hands to cover a viewport where the source clip
-    // cannot reach the screen edges at the calibrated physical scale.
-    if(initial.top>0||initial.top+initial.height<innerHeight){onFinished();return;}
     setRect(initial);
     const resize=()=>{
       const next=measure();
-      if(!next||next.top>0||next.top+next.height<innerHeight)onFinished();
+      if(!next)onFinished();
       else setRect(next);
     };
     window.addEventListener('resize',resize);

@@ -3,6 +3,7 @@
 // fixed screen ratio. A standard card is approximately 63 mm wide.
 export const HANDSHAKE_MS = 3000;
 export const GRIP_CARD_RATIO = 2;
+export const MAX_GRIP_CARD_RATIO = 2.75;
 export type HandshakeCalibration = {
   width: number;
   height: number;
@@ -30,4 +31,19 @@ export function handshakeVideoRect(clip:HandshakeCalibration,cardWidth:number,ce
     left:centerX-clip.gripX*scale,
     top:centerY-clip.gripY*scale,
   };
+}
+
+// The sleeves must cross the actual screen edges, not the edges of a
+// floating video rectangle. A modest uniform scale adjustment is allowed;
+// a tall/narrow viewport must never produce oversized or stretched hands.
+export function handshakeViewportRect(clip:HandshakeCalibration,cardWidth:number,centerX:number,centerY:number,viewportHeight:number){
+  if (![cardWidth,centerX,centerY,viewportHeight].every(Number.isFinite)
+      ||cardWidth<=0||viewportHeight<=0||centerY<=0||centerY>=viewportHeight)return null;
+  const scale=Math.max(
+    cardWidth*GRIP_CARD_RATIO/clip.gripWidth,
+    centerY/clip.gripY,
+    (viewportHeight-centerY)/(clip.height-clip.gripY),
+  );
+  if(scale*clip.gripWidth/cardWidth>MAX_GRIP_CARD_RATIO)return null;
+  return handshakeVideoRect(clip,scale*clip.gripWidth/GRIP_CARD_RATIO,centerX,centerY);
 }
