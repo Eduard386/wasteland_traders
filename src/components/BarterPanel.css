@@ -6,10 +6,12 @@
   position: relative; color: #fff4df; background: transparent;
   transition: opacity .25s ease-in-out;
 }
-.city-content {
+.city-screen {
   --desk-pad: clamp(8px, 1.25cqw, 14px);
   --item-size: clamp(24px, calc((100cqw - 2 * var(--desk-pad) - 42px) / 6), 108px);
   --card-row-height: calc(var(--item-size) * 1.51 + 18px);
+}
+.city-content {
   min-height: 100%; width: 100%; padding: var(--desk-pad);
   display: grid; grid-template-rows: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   min-width: 0; justify-items: center; align-items: start;
@@ -81,8 +83,10 @@
 /* Four card rows fit even when one offer side contains all six resource
    types. Size containment gives the cards a real height budget on desktop. */
 @media (min-width: 981px) {
-  .city-content {
+  .city-screen {
     --item-size: clamp(24px, min(calc((100cqw - 2 * var(--desk-pad) - 42px) / 6), calc((100cqh - 235px) / 6.04)), 108px);
+  }
+  .city-content {
     height: 100%; min-height: 0;
     gap: clamp(4px, 1cqh, 10px);
     grid-template-rows: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
@@ -91,7 +95,8 @@
   .city-screen .inventory-section { padding-bottom: 4px; }
 }
 @media (max-height: 620px) and (min-width: 981px) {
-  .city-content { --desk-pad: 5px; gap: 4px; }
+  .city-screen { --desk-pad: 5px; }
+  .city-content { gap: 4px; }
   .city-screen .action-btn { padding: 5px 9px; font-size: 12px; }
   .city-screen h3 { font-size: 14px; }
   .city-screen .trade-btn { min-height: 42px; padding: 5px 12px; }
@@ -101,3 +106,10 @@
 
 /* The hands temporarily replace the deal control without shifting any piles. */
 .city-screen .trade-btn.is-confirming { opacity: 0; pointer-events: none; }
+
+/* Keep the original full-size card's physical scale for the existing
+   handshake even when no actual market cards are rendered. */
+.handshake-scale-reference {
+  position:absolute; pointer-events:none; visibility:hidden; height:1px;
+  width:calc(var(--item-size) - 5 * clamp(.65px, calc(var(--item-size) * .016), 1.55px));
+}

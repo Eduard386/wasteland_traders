@@ -14,6 +14,7 @@ import { portraitPoint, roadPoints, roadPath, type RoadDrawing } from '../lib/ma
 import { atlasFieldStyle, townLayout } from '../lib/atlasLayout';
 import { layoutPencilNotes, MAP_WRITE_MS } from '../lib/pencilMapNotes';
 import { AmbienceContext } from '../context/ambience';
+import { prepareBazaarVoice } from '../lib/bazaarVoice';
 import RoadNoteMenu from './RoadNoteMenu';
 import KeepsakeDisplay from './KeepsakeDisplay';
 import PencilNotes from './PencilNotes';
@@ -21,7 +22,7 @@ import JourneyMarker from './JourneyMarker';
 import RouteInk from './RouteInk';
 import { ROUTE_DRAW_MS, TARGET_STROKE_MS, TARGET_STROKE_GAP_MS, TARGET_DRAW_MS, strokeProgress } from '../lib/routeInk';
 
-function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; journal?: ReactNode }) {
+function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual }: { pendingTrade?: boolean; journal?: ReactNode; manualOpen?:boolean; onToggleManual?:()=>void }) {
   const state = useGameStore();
   const { escortOpen, setEscortOpen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
   const { world, player } = deskView(state.world, state.player, trip);
@@ -202,6 +203,19 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
       '--cross-stroke-ms': `${TARGET_STROKE_MS}ms`,
       '--cross-gap-ms': `${TARGET_STROKE_GAP_MS}ms`,
     } as CSSProperties}>
+      <div className="map-corner-controls">
+        {onToggleManual&&<button type="button" className="map-icon-control" aria-label="Manual barter" aria-pressed={!!manualOpen}
+          title={manualOpen?'Hide manual barter':'Show manual barter'} disabled={traveling} onClick={onToggleManual}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="4" width="11" height="16" rx="1.5" transform="rotate(-12 11 12)"/><path d="M18 6l3 1-3 15-3-.5M8 9h6m-7 4h6"/></svg>
+        </button>}
+        <button type="button" className="map-icon-control map-sound-control" aria-label="Game sound" aria-pressed={sound.enabled}
+          title={sound.error?'Playback unavailable. Try again.':sound.enabled?'Mute game sound':'Enable game sound'} onClick={()=>{if(!sound.enabled&&state.notebookTradeOpen)prepareBazaarVoice();sound.toggle();}}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            {sound.enabled&&!sound.error?<><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></>:<path d="m16 9 5 6m0-6-5 6"/>}
+          </svg>
+        </button>
+      </div>
       <div className="atlas-frame">
         <div className="atlas-objects">
         <div className="atlas-sheet" style={atlasFieldStyle() as CSSProperties}>
@@ -299,6 +313,9 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
             }}>Agree &amp; travel</button>
           </div>
         </div> : <div className="map-actions">
+          {onToggleManual&&<button type="button" className="btn wait-btn" aria-label="Wait (1 water or 1 food)"
+            title="Wait one day (1 water or 1 food)" disabled={traveling||pendingTrade||rationCount(player.inv)<1}
+            onClick={()=>state.doTick()}>Wait</button>}
           <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>
           <button type="button" className="btn travel-btn" title={!traveling && selected && !route && selected.id !== player.cityId ? "No direct road from your city" : undefined} disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && depart(selected.id)}>
             {travelLabel}

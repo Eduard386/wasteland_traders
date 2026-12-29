@@ -73,20 +73,21 @@ proposals are not approved replacements of the current presentation.
 
 1. **P0 — Audible, offer-driven bazaar (experimental first pass implemented).**
    Notes is selected by default; Trade is a second page on the same worn
-   notebook. Keep the current barter panel, visible inventory and cards
-   during comparison. Only while Trade is open, a new local merchant
+   notebook. The old barter panel is hidden by default but remains available
+   through the map's cards icon. All six cargo quantities are permanently
+   visible in the notebook footer; the sound icon moves to the map corner. Only while Trade is open, a new local merchant
    proposes a feasible single-good exchange using the same stock-based
    marginal quotes. Small lots (up to 6 given and 12 received) include
    economically favorable and less favorable bids. A complete English
-   sentence plays in one of the installed browser voices, then the precise
-   terms are handwritten with pencil Foley. Prototype speech uses native
-   browser synthesis, not prerecorded professional performances; voices
-   and availability depend on the device. Text is always authoritative.
+   sentence plays from a bank of six AI-performed merchant voices, then
+   the precise terms are handwritten with pencil Foley. Exact recorded
+   terms are preferred; complete browser speech is reserved for uncommon
+   combinations and playback failures. Text is always authoritative.
    - At most five active/announcing bids, no total daily offer cap for
      this experiment. Decline crosses out that entry and a replacement
      arrives after the normal interval. No automatic expiry simply from
      reading, and no simultaneous identical bids. Dealt entries remain
-     checked; infeasible competing bids are automatically struck through
+     checked and their terms struck through; infeasible competing bids are automatically struck through
      after either barter path or other stock/inventory changes. Existing bids
      keep their original exchange ratio even if the current market quote
      changes; only subsequent bids use the new rate. The board
@@ -106,9 +107,9 @@ proposals are not approved replacements of the current presentation.
      like people rather than randomized UI. Evaluate whether the unlimited
      offer stream encourages pointless rerolls or locked overlapping bids
      create excessive local arbitrage, whether to allow requests
-     for needed goods, and whether to hide city inventory in a later pass.
-     Replace browser synthesis with professionally performed whole bids
-     after the proposal design and feasible quantity vocabulary stabilize.
+     for needed goods, and whether permanently to retire the manual market.
+     Expand the whole-utterance recording library for larger and uncommon
+     combinations as actual play data identifies those most useful.
      Keep the current interface until the experiment is demonstrably better.
 
 2. **P0 — Establish an original setting before reskinning the game.** Explore

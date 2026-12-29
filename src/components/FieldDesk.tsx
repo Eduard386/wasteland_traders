@@ -5,7 +5,9 @@ import { canEnter } from '../lib/war';
 import { notebookPages } from '../lib/notebook';
 import TravelNotebook from './TravelNotebook';
 import TradeNotebook from './TradeNotebook';
+import NotebookCargo from './NotebookCargo';
 import { AmbienceContext } from '../context/ambience';
+import { prepareBazaarVoice } from '../lib/bazaarVoice';
 import './FieldDesk.css';
 
 export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) {
@@ -26,14 +28,11 @@ export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) 
   const planning=gamePhase(state)==='planning'&&!state.escortOpen&&canEnter(world,player,player.cityId);
   const toggleTab=(trade:boolean)=>{
     if(trade===tradeOpen)return;
+    if(trade&&sound.enabled)prepareBazaarVoice();
     sound.playEffect('page-turn');
     state.setNotebookTrade(trade);
   };
-  const soundControl=<button type="button" className="sound-btn" aria-pressed={sound.enabled}
-    aria-label="Game sound" onClick={sound.toggle}
-    title={sound.error ? 'Playback unavailable. Try again.' : 'Toggle environmental and interaction sounds — radio recordings play separately'}>
-    {sound.error ? 'Sound unavailable' : sound.enabled ? 'Sound on' : 'Sound off'}
-  </button>;
+  const cargo=<NotebookCargo inventory={player.inv} />;
   return (
     <aside className="field-desk" aria-label="Travel journal">
       <div className="notebook-tabs" role="tablist" aria-label="Notebook sections">
@@ -43,8 +42,8 @@ export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) 
       <TravelNotebook hidden={tradeOpen} pausedAt={state.notesPausedAt} world={world} player={player} pageIndex={pageIndex}
         arrivals={state.notebookArrivals} receptionPaused={gamePhase(state) === 'briefing'} radioBlocked={tradeOpen || gamePhase(state) !== 'planning' && gamePhase(state) !== 'travelling'} contractsLocked={pendingTrade || gamePhase(state)!=='planning' || state.escortOpen} acceptanceLocked={gamePhase(state)!=='planning' || state.escortOpen}
         onBack={() => turnPage(1)} onNext={() => turnPage(-1)}
-        footerControl={!tradeOpen?soundControl:undefined} />
-      <TradeNotebook open={tradeOpen} pendingTrade={pendingTrade} footerControl={tradeOpen?soundControl:undefined} />
+        footerControl={!tradeOpen?cargo:undefined} />
+      <TradeNotebook open={tradeOpen} pendingTrade={pendingTrade} footerControl={tradeOpen?cargo:undefined} />
     </aside>
   );
 }

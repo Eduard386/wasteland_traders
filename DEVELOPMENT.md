@@ -132,8 +132,12 @@ The daily simulation and road lengths, supply costs, contracts and random encoun
 an isolated deterministic selection stream (sequence persisted), never
 advances simulation days, and chooses full-value or less favorable terms.
 Live entries are capped at five including the one currently announcing;
-decline/deal/expired statuses preserve order. The old barter panel is
-unchanged in scope. Both execution paths share `playerRules.settleFirmBarter`, including
+decline/deal/expired statuses preserve order and strike through closed terms.
+The old barter panel is retained, hidden by default, and toggled by the cards
+icon at the map corner. All six cargo quantities remain visible in the
+notebook footer on Notes and Trade; the sound toggle is next to the cards
+icon. The Wait action sits beside travel and escort controls. The vacant
+barter area retains its handshake scale and leaves room for future scenes. Both execution paths share `playerRules.settleFirmBarter`, including
 physical stock conservation and civic aid. Ordinary barter and newly quoted
 bids use current marginal prices; a live NPC bid locks its original rate.
 The store rechecks physical availability, warehouse capacity and access after
@@ -143,10 +147,14 @@ crossed out even if later stock recovers. The board resets upon day advance or d
 selected on new game, arrival or reload. The Trade tab pauses the current
 Notes clock by shifting its arrival timestamp when closed, and blocks both
 manual radio playback and incoming news. Scripted local conversations stop
-while the tab is open; environmental audio remains scheduled. A single
-browser SpeechSynthesis utterance reads each exact bid before handwriting;
-installed English voices rotate, and mute/unsupported audio and watchdog
-timeouts preserve a functional transcript. The normal arrival interval is
+while the tab is open; environmental audio remains scheduled. The merchant audio bank contains AI-performed whole bids from six actors.
+The generator favors recorded exact legal offers within the requested
+full-value/discount category, while allowing unrecorded unusual or larger
+lots; those use one complete browser utterance, without assembling words.
+The authoritative terms appear in the form Get xN Good for xM Good.
+Audio is unlocked on the Trade tab click; mute/unsupported audio and watchdog
+timeouts preserve a functional transcript. Source manifests and the
+whole-utterance packing script are in scripts/. The normal arrival interval is
 2.4 seconds after writing or the existing Deal confirmation. No total
 offer count limit is imposed in the first experiment. The two methods
 share the existing Deal sound, handshake feedback and short confirmation

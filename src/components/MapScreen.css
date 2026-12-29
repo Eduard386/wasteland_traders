@@ -222,3 +222,24 @@
   .map-route-ink.erasing, .map-target.erasing { animation:none; opacity:0; }
   .map-here.writing .map-here-label span { animation:none; }
 }
+
+/* Small controls in the outer corner of the map, off the journal paper. */
+.map-corner-controls {
+  position:absolute; display:flex; gap:4px;
+  top:1.3dvh; right:1.4%; z-index:12;
+}
+.map-icon-control {
+  border:0; padding:5px; width:33px; height:33px;
+  display:grid; place-items:center; background:#2f2923a0;
+  border-radius:50%; color:#f3e8d4; cursor:pointer;
+  box-shadow:0 1px 3px #2c21165c;
+}
+.map-icon-control svg { width:21px; height:21px; pointer-events:none; }
+.map-icon-control:hover,.map-icon-control[aria-pressed="true"]:not(.map-sound-control) { background:#5f5344d8; color:#fff9e9; }
+.map-icon-control:focus-visible { outline:2px solid #f4d3a0; outline-offset:2px; }
+.map-icon-control:disabled { opacity:.5; cursor:default; }
+.map-actions .wait-btn { background:#3f5547; }
+@media (max-width:620px) {
+  .map-corner-controls { top:7px; right:3px; flex-direction:column; gap:3px; }
+  .map-icon-control { width:30px; height:30px; padding:5px; }
+}

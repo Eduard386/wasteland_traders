@@ -81,8 +81,8 @@
 @keyframes radio-signal { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .radio-wave.is-playing i { animation: none; } }
 .journal-navigation {
-  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  min-height: 49px; padding: 3px 8px; align-items: center;
+  flex: 0 0 auto; display: grid; grid-template-columns: clamp(20px, 2.3cqw, 32px) minmax(0, 1fr) clamp(20px, 2.3cqw, 32px);
+  min-height: 49px; padding: 3px 2px; align-items: center;
   border-top: 1px solid #788c9e44;
 }
 .journal-navigation button {
@@ -93,8 +93,8 @@
 .journal-back { grid-column: 1; justify-self: start; }
 .journal-next { grid-column: 3; justify-self: end; }
 .journal-navigation .journal-back, .journal-navigation .journal-next {
-  color: #24211d; font: 600 26px/1 system-ui, sans-serif; min-width: 44px;
-  padding: 5px 10px 7px;
+  color: #24211d; font: 600 24px/1 system-ui, sans-serif; min-width: 0; width:100%;
+  padding: 3px 0 5px;
 }
 .journal-navigation .journal-back:hover, .journal-navigation .journal-next:hover {
   color: #12100e; background: #a2773e10;
@@ -102,12 +102,28 @@
 .journal-navigation .journal-back:focus:not(:focus-visible),
 .journal-navigation .journal-next:focus:not(:focus-visible) { outline: none; }
 
-/* Sound belongs to the shared workspace, not either location screen. */
-.journal-navigation .sound-btn {
-  grid-column: 2; grid-row: 1; justify-self: center; color: #745e46;
-  font: 600 12px/1.2 system-ui, sans-serif; padding: 7px 5px;
+/* Six permanent, compact inventory icons replace the old sound label.
+   Keep the up/down arrows in their own narrow tracks. */
+.notebook-cargo {
+  list-style:none; grid-column:2; grid-row:1; min-width:0;
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:center; gap:clamp(2px,.5cqw,5px);
+  margin:0; padding:0 2px;
+  color:#3b3228;
 }
-.journal-navigation .sound-btn[aria-pressed="true"] { color: #435b35; }
+.cargo-slot {
+  min-width:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:0;
+  font:700 clamp(13px,2.5cqw,18px)/1 'Caveat','Bradley Hand','Segoe Print',cursive;
+  font-variant-numeric:tabular-nums;
+}
+.cargo-slot img {
+  width:min(100%,37px); aspect-ratio:1; object-fit:cover;
+  border-radius:3px; box-shadow:0 1px 1px #33201475;
+  filter:saturate(.83); user-select:none;
+}
+.cargo-slot.empty img { opacity:.32; filter:grayscale(1); }
+.cargo-slot.empty span { opacity:.6; }
 .journal-back, .journal-next { grid-row: 1; }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
   .journal-layout { --margin: 13px; --line: 25px; }
@@ -172,7 +188,7 @@
 .bazaar-notes { padding-top:var(--line); }
 .bazaar-entry { margin-bottom:var(--line); }
 .bazaar-actions { display:flex; gap:clamp(12px,1.8vw,30px); flex-wrap:wrap; }
-.bazaar-entry.bazaar-declined .bazaar-terms,.bazaar-entry.bazaar-expired .bazaar-terms {
+.bazaar-entry.bazaar-declined .bazaar-terms,.bazaar-entry.bazaar-expired .bazaar-terms,.bazaar-entry.bazaar-dealt .bazaar-terms {
   text-decoration:line-through; text-decoration-color:#614735; opacity:.65;
 }
 .bazaar-dealt .bazaar-terms { color:#485b3a; }

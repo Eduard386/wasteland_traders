@@ -17,6 +17,7 @@ function App() {
   const state = useGameStore();
   const { world, initializeGame, trip, dismissEncounter, escortOpen } = state;
   const [pendingTrade, setPendingTrade] = useState(false);
+  const [manualOpen,setManualOpen]=useState(false);
   useEffect(() => { if (!world.cities.length) initializeGame(); }, [world.cities.length, initializeGame]);
   if (!world.cities.length) return <div>Loading...</div>;
   const phase = gamePhase(state);
@@ -31,19 +32,19 @@ function App() {
           <TableSurface cityId={visible.player.cityId} />
           <div className="planning-desk">
             <section className="game-scene map-pane" aria-label="World map">
-              <MapScreen pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />} />
+              <MapScreen manualOpen={manualOpen} onToggleManual={()=>setManualOpen(open=>!open)} pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />} />
             </section>
           </div>
           <KeepsakeDisplay world={visible.world} player={visible.player} area="table" />
-          <section className="game-scene barter-pane" aria-label="City barter" inert={escortOpen || phase !== 'planning'}>
-            <BarterPanel onDraftChange={setPendingTrade} />
+          <section className={`game-scene barter-pane${manualOpen ? '' : ' bazaar-mode'}`} aria-label="City barter" inert={escortOpen || phase !== 'planning'}>
+            <BarterPanel manualOpen={manualOpen} showWait={false} onDraftChange={setPendingTrade} />
           </section>
           <DeskLighting daylight={state.daylight} />
         </main>
         {phase === 'briefing' && <BriefingDialog world={world} player={state.player} onBegin={state.beginCampaign} />}
         {encounter && <RoadEncounterDialog guarded={encounter.guarded} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}
-        {(phase === 'finished' || phase === 'exiled') && <CampaignDialog world={world} player={state.player} exiled={phase === 'exiled'} onNewGame={() => { setPendingTrade(false); initializeGame(); }} />}
-        {bankrupt && <BankruptcyDialog world={world} player={state.player} onNewGame={() => { setPendingTrade(false); initializeGame(); }} />}
+        {(phase === 'finished' || phase === 'exiled') && <CampaignDialog world={world} player={state.player} exiled={phase === 'exiled'} onNewGame={() => { setPendingTrade(false); setManualOpen(false); initializeGame(); }} />}
+        {bankrupt && <BankruptcyDialog world={world} player={state.player} onNewGame={() => { setPendingTrade(false); setManualOpen(false); initializeGame(); }} />}
       </AmbientAudio>
     </div>
   );

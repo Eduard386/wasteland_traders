@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { readFile } from 'node:fs/promises';
+import { BAZAAR_SPEECH_BANK } from '../src/lib/bazaarSpeechBank.ts';
 import { newGame, canTrade, barter } from '../src/lib/playerRules.ts';
 import { quoteBasket, GOOD_IDS, withStock } from '../src/lib/markets.ts';
 import { proposeBazaarOffer, offerBasket, offerKey, offerText, offerSpeech, refreshOffers, liveOffer, MAX_LIVE_OFFERS } from '../src/lib/bazaar.ts';
@@ -165,7 +167,7 @@ test('unavailable stock, hostility, location and day cannot produce or accept st
   assert.equal(refreshOffers({...world,tick:world.tick+1},player,[o])[0].status,'expired');
   assert.equal(refreshOffers(world,{...player,cityId:'garrison'},[o])[0].status,'expired');
   const text=offerText(o), speech=offerSpeech(o);
-  assert.match(text,/Give .+ ×\d+ for .+ ×\d+/);
+  assert.match(text,/Get x\d+ .+ for x\d+ .+\./);
   assert.ok(speech.includes(String(o.giveCount))&&speech.includes(String(o.takeCount)));
   assert.equal(new Set(Array.from({length:4},(_,speaker)=>offerSpeech({...o,speaker}))).size,4);
 });
@@ -192,7 +194,14 @@ test('Notes selected by default, Trade on the same paper with exact bid terms an
     assert.match(declined,/bazaar-declined/);
     assert.equal((declined.match(/disabled=""/g)??[]).length,2);
     assert.equal((declined.match(/checked=""/g)??[]).length,1);
-    assert.match(renderToStaticMarkup(createElement(BazaarEntry,{...props,text:'Give'})),/bazaar-terms">Give</);
+    assert.match(renderToStaticMarkup(createElement(BazaarEntry,{...props,text:'Get'})),/bazaar-terms">Get</);
+    const dealt=renderToStaticMarkup(createElement(BazaarEntry,{...props,offer:{...o,status:'dealt'}}));
+    assert.match(dealt,/bazaar-dealt/);
+    assert.equal((dealt.match(/checked=""/g)??[]).length,1);
+    assert.equal((dealt.match(/disabled=""/g)??[]).length,2);
+    const css=await readFile(new URL('../src/components/FieldDesk.css',import.meta.url),'utf8');
+    assert.match(css,/\.bazaar-entry\.bazaar-dealt \.bazaar-terms[^}]*text-decoration:line-through/);
+    assert.equal((html.match(/class="cargo-slot(?: empty)?"/g)??[]).length,6);
   }finally{await vite.close();}
 });
 
@@ -294,4 +303,32 @@ test('an affordable firm offer of rations remains usable when the current market
   assert.equal(gamePhase(state()),'planning');
   assert.equal(state().dealBazaarOffer(quote.id),true);
   assert.deepEqual(state().player.inv,{food:1});
+});
+
+
+test('recorded merchant bank indexes full exact bids and existing actor files; most opening bids use recordings',async()=>{
+  const entries=Object.entries(BAZAAR_SPEECH_BANK);
+  assert.ok(entries.length>=100);
+  const actors=new Set();
+  for(const [key,[actor,offset,duration]] of entries){
+    const [give,n,take,m]=key.split(':');
+    assert.ok(GOOD_IDS.includes(give)&&GOOD_IDS.includes(take)&&give!==take);
+    assert.ok(Number(n)>0&&Number(m)>0&&offset>=0&&duration>=1);
+    actors.add(actor);
+  }
+  assert.ok(actors.size>=4);
+  for(const actor of actors){
+    const file=await readFile(new URL('../public/assets/bazaar/merchant-'+actor+'.mp3',import.meta.url));
+    assert.ok(file.length>10000);
+  }
+  let total=0,recorded=0;
+  for(let seed=0;seed<30;seed++){
+    const {world,player}=newGame(seed);const offers=[];
+    for(let i=0;i<5;i++){
+      const o=proposeBazaarOffer(world,player,offers,i);
+      assert.ok(o);offers.push({...o,status:'active'});total++;
+      if(BAZAAR_SPEECH_BANK[offerKey(o)])recorded++;
+    }
+  }
+  assert.ok(recorded/total>.8,recorded+'/'+total);
 });

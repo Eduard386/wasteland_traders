@@ -16,7 +16,8 @@ export default function TradeHandshake({clip,active,onFinished}:Props) {
     if(!active){element.pause();element.currentTime=0;return;}
     const measure=()=>{
       const pane=document.querySelector('.barter-pane');
-      const card=pane?.querySelector<HTMLElement>('[data-card-pile="market"] .good-card-face');
+      const visibleCard=pane?.querySelector<HTMLElement>('[data-card-pile="market"] .good-card-face');
+      const card=visibleCard?.offsetWidth?visibleCard:pane?.querySelector<HTMLElement>('.handshake-scale-reference');
       if(!pane||!card||!card.offsetWidth)return null;
       const bounds=pane.getBoundingClientRect();
       return handshakeViewportRect(clip.calibration,card.offsetWidth,bounds.left+bounds.width/2,innerHeight/2,innerHeight);

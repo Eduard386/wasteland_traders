@@ -64,6 +64,7 @@ body {
   background: transparent; border: 0; box-shadow: none;
 }
 .barter-pane[inert] { opacity: .7; }
+.barter-pane.bazaar-mode { pointer-events: none; }
 @media (min-width: 981px) { .barter-pane { container-type: size; } }
 /* On narrower screens keep the same table and full map, with trade below. */
 @media (max-width: 980px) {
@@ -147,3 +148,9 @@ body {
   .desk-lamp { background: radial-gradient(ellipse 70% 33% at 44% 26%, #ffdb9340, #ffc97522 48%, transparent 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .desk-light, .desk-lamp, .table-surface { transition: none; } }
+
+/* Reserve the right-hand physical tabletop for later scene work. On a
+   stacked display an unused manual panel must not add an empty screen. */
+@media (max-width:980px) {
+  .barter-pane.bazaar-mode { min-height:0; height:0; margin:0; width:100%; }
+}

@@ -15,7 +15,7 @@ import { GOOD_IDS, stockOf, WAREHOUSE_CAPACITY } from '../lib/markets';
 import './GoodItem.css';
 import './BarterPanel.css';
 
-const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => void }) => {
+const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraftChange?: (pending: boolean) => void; manualOpen?:boolean; showWait?:boolean }) => {
   const state = useGameStore();
   const { doTick, executeTrade, proposeTrade } = state;
   const { world, player } = deskView(state.world, state.player, state.trip);
@@ -47,9 +47,14 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
     useTradeDraft(player.inv, stock, () => sound.playEffect('item-select'));
   useEffect(() => {
     if(!hasDraft)committedDraft.current=false;
-    onDraftChange?.(hasDraft);
+    onDraftChange?.(manualOpen&&hasDraft);
     return () => onDraftChange?.(false);
-  }, [hasDraft, onDraftChange]);
+  }, [hasDraft, manualOpen, onDraftChange]);
+
+  // Closing the manual panel discards only a draft, never a committed deal.
+  useEffect(()=>{
+    if(!manualOpen&&hasDraft){flight.cancel();clear();}
+  });
 
   const renderMarketItems = () => {
     return GOOD_IDS.map(goodId => {
@@ -139,9 +144,10 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
     >
       {flight.overlay}
       {handshakeClip&&<TradeHandshake clip={handshakeClip} active={shaking&&inMarket} onFinished={finishHandshake} />}
-      <div className="city-content">
+      <div className="handshake-scale-reference" aria-hidden="true" />
+      {manualOpen&&<div className="city-content">
         <div className="city-market-area">
-          <button
+          {showWait&&<button
             className={`btn action-btn ${!hasResources ? 'disabled' : ''}`}
             disabled={!hasResources}
             onClick={() => {
@@ -152,7 +158,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
             }}
           >
             Wait (1 water or 1 food)
-          </button>
+          </button>}
 
           {/* Market Goods (Top Row) */}
           <div className="market-section">
@@ -206,7 +212,7 @@ const BarterPanel = ({ onDraftChange }: { onDraftChange?: (pending: boolean) => 
         </div>
 
 
-      </div>
+      </div>}
     </div>
   );
 };

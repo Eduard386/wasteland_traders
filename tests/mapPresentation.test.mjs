@@ -182,14 +182,16 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.equal((html.match(/Spare parts yards among the rusted ruins/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
     assert.match(html,/Wait \(1 water or 1 food\)/);
-    assert.match(html,/aria-pressed="true" aria-label="Game sound"[^>]*>Sound on<\/button>/);
-    assert.match(html,/class="city-content"/);
+    assert.match(html,/aria-label="Game sound" aria-pressed="true"/);
+    assert.doesNotMatch(html,/class="city-content"/);
+    assert.match(html,/aria-label="Manual barter" aria-pressed="false"/);
+    assert.match(html,/aria-label="Your goods"/);
+    assert.match(html,/class="handshake-scale-reference"/);
     assert.doesNotMatch(html,/city-background|Typically produces/);
-    assert.match(html,/Market Goods/);
-    assert.match(html,/Your Goods/);
+    assert.doesNotMatch(html,/Market Goods|Your Goods/);
     // The visible label is a handshake; the accessible name and native
     // disabled-state remain intact, and the composite audio is preloaded.
-    assert.match(html,/<button class="btn trade-btn" type="button" aria-label="Barter" disabled=""><svg class="handshake-icon"/);
+    assert.doesNotMatch(html,/aria-label="Barter"/);
     assert.doesNotMatch(html,/>Barter<\/button>/);
     assert.match(html,/<audio src="[^"]*barter\/trade-deal\.mp3\?v=2" preload="auto"/);
     assert.match(html,/<audio src="[^"]*barter\/item-select\.mp3" preload="auto"/);

@@ -2,6 +2,7 @@ import { GOOD_IDS, WAREHOUSE_CAPACITY, quoteItem, stockOf } from './markets.ts';
 import { canExchangeStock, canTrade } from './playerRules.ts';
 import { createRNG } from './random.ts';
 import { canEnter } from './war.ts';
+import { BAZAAR_SPEECH_BANK } from './bazaarSpeechBank.ts';
 import { GOODS, type GoodId, type Inventory, type Player, type World } from './types.ts';
 
 export const MAX_LIVE_OFFERS = 5;
@@ -25,7 +26,7 @@ export const offerBasket = (o: BazaarOffer): { give: Inventory; take: Inventory 
   give: { [o.giveGood]: o.giveCount }, take: { [o.takeGood]: o.takeCount },
 });
 export const offerKey = (o: BazaarOffer) => `${o.giveGood}:${o.giveCount}:${o.takeGood}:${o.takeCount}`;
-export const offerText = (o: BazaarOffer) => `Give ${GOODS[o.giveGood]} ×${o.giveCount} for ${GOODS[o.takeGood]} ×${o.takeCount}.`;
+export const offerText = (o: BazaarOffer) => `Get x${o.takeCount} ${GOODS[o.takeGood]} for x${o.giveCount} ${GOODS[o.giveGood]}.`;
 
 function spokenGood(good: GoodId, count: number): string {
   const units: Record<GoodId, [string,string]> = {
@@ -99,6 +100,14 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const pool=fresh.length?fresh:candidates;
   const exact=rng.bool(.7);
   const preferred=pool.filter(c=>c.best===exact);
-  const selected=rng.choice(preferred.length?preferred:pool).offer;
+  // Favor fully recorded bids without changing the legal candidate set,
+  // physical availability or the chosen full-value/discount category.
+  const matching=preferred.length?preferred:pool;
+  const recorded=matching.filter(c=>BAZAAR_SPEECH_BANK[offerKey(c.offer)]);
+  const sameVoice=recorded.filter(c=>BAZAAR_SPEECH_BANK[offerKey(c.offer)][0]===sequence%6);
+  // Retain a chance for less common larger lots even if no recording
+  // exists yet; they still use the exact original quote and full speech.
+  const voiced=recorded.length>0&&rng.bool(.92);
+  const selected=rng.choice(voiced?(sameVoice.length?sameVoice:recorded):matching).offer;
   return selected;
 }
