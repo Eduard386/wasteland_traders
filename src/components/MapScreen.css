@@ -68,6 +68,12 @@
   text-shadow: 0 0 1px #e4e1cd;
 }
 .map-city-label[data-two-lines="true"] { white-space: normal; width: 5.3em; text-align: center; line-height: 1.08; }
+.map-home-label {
+  position:absolute; transform:translate(-50%, .45em) rotate(-5deg); color:#42382c;
+  font:700 clamp(16px, 4.4cqw, 23px)/1 'Caveat','Bradley Hand','Segoe Print',cursive;
+  white-space:nowrap; pointer-events:none;
+}
+.map-home-label[data-two-lines="true"] { transform:translate(-50%, .95em) rotate(-5deg); }
 .map-city:focus-visible .map-city-label { text-shadow: 0 0 3px #f7efd3, 0 0 1px #f7efd3; }
 .map-city.current { z-index: 4; }
 .map-here { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }

@@ -24,7 +24,15 @@ test('the map highlights the current city without exposing specialties, journal 
     // the render, without running persistence or client-only effects.
     const snapshot = useGameStore.getInitialState();
     Object.assign(snapshot, { world, player: { cityId: from, inv: { food: 3 }, reports }, selectedCityId: to });
+    snapshot.player.homeCityId=from;
     const html = renderToStaticMarkup(createElement(MapScreen));
+    assert.equal((html.match(/class="map-home-label"/g)??[]).length,1);
+    assert.match(html,new RegExp('data-city-id="'+from+'" data-home="true"'));
+    snapshot.player.cityId=to;
+    const away=renderToStaticMarkup(createElement(MapScreen));
+    assert.match(away,new RegExp('data-city-id="'+from+'" data-home="true"'));
+    assert.equal((away.match(/class="map-home-label"/g)??[]).length,1);
+    snapshot.player.cityId=from;
     assert.doesNotMatch(html, /map-note-tray|palette-token|note-figure|map_figures/);
     assert.doesNotMatch(html, /note-instructions|Choose a road for|Drag or select|>Remove<|>Cancel</);
     assert.match(html, /class="road-hit"[^>]*role="button" aria-label="Mark road/);
@@ -44,7 +52,7 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.doesNotMatch(html, /town-drawing|map-initials|settlements\.webp/);
     assert.doesNotMatch(html, /data-note-road=|Return to City|map-header|Caravan reports|caravan-ledger|map-freight|Rations:|market-rumor|route-rumor|map-event|road-raid-marker|Reported en route|Today|Drought/);
     for (const city of graph.cities) {
-      const label = city.name + (city.id === from ? ', current city' : city.neighbors.includes(from) ? ', direct road' : '');
+      const label = city.name + (city.id === from ? ', home, current city' : city.neighbors.includes(from) ? ', direct road' : '');
       const cityButton = html.split(`aria-label="${label}"`)[1]?.split('</button>')[0];
       assert.ok(cityButton, city.name);
       assert.doesNotMatch(cityButton, /<img|Typically produces|map-good/);
@@ -95,7 +103,7 @@ test('the map highlights the current city without exposing specialties, journal 
     const transit=renderToStaticMarkup(createElement(MapScreen));
     assert.match(transit,/class="journey-marker"/);
     assert.match(transit,/class="map-route-ink"/); // restored trip is already traced
-    assert.match(transit,/aria-label="Benton, departure city"/);
+    assert.match(transit,/aria-label="Benton, home, departure city"/);
     assert.doesNotMatch(transit,/I(?:&#x27;|')m here|aria-current="location"/);
     assert.doesNotMatch(transit,/Benton → Mill Creek|Food or Water per day/);
     assert.match(transit,/Travelling…/);
@@ -350,7 +358,7 @@ test('actual conquest and recapture immediately recolour the corresponding town 
     const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const {advanceWorld}=await vite.ssrLoadModule('/src/lib/worldEvents.ts');
     const {factionOf,canEnter,FACTION_NAMES}=await vite.ssrLoadModule('/src/lib/war.ts');
-    let {world,player}=newGame(3);
+    let {world,player}=newGame(1);
     const snapshot=useGameStore.getInitialState();
     const cityButton=(id)=>renderToStaticMarkup(createElement(MapScreen)).match(new RegExp(`<button[^>]*data-city-id="${id}"[^>]*>`))?.[0];
     let count=0;

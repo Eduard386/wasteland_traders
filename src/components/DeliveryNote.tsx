@@ -2,6 +2,7 @@ import { Fragment, useContext } from 'react';
 import { AmbienceContext } from '../context/ambience';
 import { useGameStore } from '../state/store';
 import { availableContracts, canDeliver, MAX_ACTIVE_CONTRACTS } from '../lib/contracts';
+import { isHomeRequest } from '../lib/opening';
 import { canEnter } from '../lib/war';
 import type { Player, World } from '../lib/types';
 import { deliveryText, type NotebookItem } from '../lib/notebook';
@@ -35,7 +36,7 @@ export default function DeliveryNote({item,world,player,locked,acceptanceLocked=
   const limit=(player.contracts?.length??0)>=MAX_ACTIVE_CONTRACTS;
   const canAccept=!acceptanceLocked&&!accepted&&!resolution&&!limit&&available;
   const unavailable=world.tick>offer.expiresAt?'Offer expired.':limit?'Two deliveries already accepted.':!available?'Offer no longer available here.':null;
-  const accept=()=>{if(acceptOrder(offer.id))sound.playEffect('contract-accepted');};
+  const accept=()=>{if(acceptOrder(offer.id))sound.playEffect(isHomeRequest(world,offer)?'item-select':'contract-accepted');};
   const deliver=()=>{if(deliverOrder(offer.id))onDelivered(item.key);};
   const headingStart='Delivery (';
   const namePart=heading.slice(headingStart.length);
@@ -46,7 +47,7 @@ export default function DeliveryNote({item,world,player,locked,acceptanceLocked=
     : atDestination
       ? <Acceptance text="Deliver" accepted={false} disabled={locked||!deliverable} onAccept={deliver}/>
       : <Acceptance text="Accept delivery" accepted={accepted} disabled={!canAccept} onAccept={accept}/>;
-  return <li className="journal-note journal-delivery" data-delivery-id={offer.id} data-faction={offer.faction}>
+  return <li className="journal-note journal-delivery" data-delivery-id={offer.id} data-faction={isHomeRequest(world,offer)?undefined:offer.faction}>
     <article className="contract-slip">
       <h4 className="delivery-heading">{heading.slice(0,headingStart.length)}{namePart&&<strong>{namePart.endsWith(')')?namePart.slice(0,-1):namePart}</strong>}{namePart.endsWith(')')&&')'}</h4>
       {lines.map((line,index)=>index===acceptanceIndex?

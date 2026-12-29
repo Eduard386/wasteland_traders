@@ -35,7 +35,7 @@ test('seeded opening is a real shortage and a funded, immediately readable optio
     assert.ok(availableContracts(world,player).some(c=>c.id===o.offerId));
     assert.equal(player.contracts.length,0);
     const notes=revealedNotes(notebookTimeline(notebookItems(world,notebookPages(world,player)[0].entries,player.cityId),0),0);
-    assert.ok(notes.some(n=>n.kind==='text'&&n.text.includes('Help the clinic')));
+    assert.ok(notes.some(n=>n.kind==='text'&&n.text.includes('Help at home')));
     assert.ok(notes.some(n=>n.kind==='delivery'&&n.delivery.offer.id===o.offerId));
   }
   assert.equal(starts.size,12);
@@ -114,7 +114,9 @@ test('actual barter and delivery tag physical supplies once and battle consumpti
   const accepted=acceptContract(world,player,offer.id);
   const delivered=deliverContract(accepted.world,{...accepted.player,cityId:offer.cityId},offer.id);
   assert.equal(delivered.world.civicAid.find(a=>a.cityId===offer.cityId).tagged,offer.quantity);
-  assert.equal(delivered.player.legacy.delivered[offer.faction],offer.quantity);
+  assert.equal(delivered.player.legacy.homeReliefDelivered,offer.quantity);
+  assert.deepEqual(delivered.player.reputation,player.reputation);
+  assert.equal(delivered.player.legacy.delivered[offer.faction],0);
   const id=player.cityId;
   world=stock(world,id,'ammo',0);
   player={...player,inv:{...player.inv,ammo:8}};

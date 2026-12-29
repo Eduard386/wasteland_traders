@@ -57,7 +57,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
   const items = useMemo(() => notebookItems(world, page.entries, page.cityId), [world, page]);
   // Historical pages are available in full, even if the player left before
   // the last note finished writing. Only today has a live reception clock.
-  const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? arrivals?.[page.day] ?? -Infinity : -Infinity), [items, arrivals, page.day, index, receptionPaused]);
+  const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? (arrivals?.[page.day] ?? -Infinity) + (page.day===0&&items.some(item=>item.kind==='delivery'&&item.prewritten&&item.delivery.offer.id===world.opening?.offerId)?4000:0) : -Infinity), [items, arrivals, page.day, index, receptionPaused, world.opening]);
   const [now, setNow] = useState(Date.now);
   // A successful delivery is an immediate annotation, not an incoming news
   // item. Only the page on which the player checked Deliver animates it.
@@ -97,7 +97,7 @@ export default function TravelNotebook({ world, player, arrivals, receptionPause
     const startsAt = Date.now();
     setPayment({ key, day: page.day, startsAt });
     setNow(startsAt);
-    sound.playEffect('contract-delivered');
+    sound.playEffect(key===`delivery:${world.opening?.offerId}`?'home-relief-delivered':'contract-delivered');
   };
 
   useEffect(() => {

@@ -151,3 +151,18 @@ Tracked military supplies count only when materially consumed in combat, not
 merely delivered. The final summary reports contribution, never attributes
 conquest solely to player aid. These counters neither create goods nor change
 prices. Issued objects have no barter value.
+
+
+### Opening hometown
+
+The new campaign begins with a real local epidemic, medicine stock of zero
+and depleted exchangeable reserves. A neighboring, reachable market has a
+stocked export good and also needs medicine. Both quotes use the normal
+marginal market formula; there is no hidden discount or guaranteed future
+profit. A four-pack local clinic request has modest payment of two units,
+reserved from the actual home stock. Completing it transfers real goods,
+sets no political reputation delta, and subsequent treatment alone credits
+civic aid. Ignoring it or letting it lapse is not a faction offense.
+Ordinary local barter can help the same clinic; no scripted charity
+requirement. Changes to market inventory or travel hazards can alter the
+choice.

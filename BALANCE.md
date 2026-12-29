@@ -366,3 +366,26 @@ order legally in all 128. The clinic earned player gratitude within seven
 days in 39 worlds (37 on the next day); five outbreaks ended before delivery.
 No outcome is guaranteed. A verified effective treatment day now suffices
 for clinical gratitude, without claiming that the epidemic was cured.
+
+### Hometown opening (schema v14)
+
+Same paired cohort, 24 seeds each (11000–11023), 120-day horizon:
+
+| Policy | Wins | Bankrupt | Unresolved | Enemy victory | Median day |
+|---|---:|---:|---:|---:|---:|
+| Cautious | 12 | 11 | 1 | 0 | 48 |
+| Aggressive | 3 | 21 | 0 | 0 | 28.5 |
+| Hybrid | 8 | 14 | 0 | 2 | 45 |
+| Contract-only | 0 | 24 | 0 | 0 | 9 |
+
+Hybrid made 853 ordinary profit stops / 1008 trips (84.6%) and 92
+deliveries. No-player war, 64 independent seeds (13000–13063): 29 north,
+29 south, six unresolved, median finish day 68; median 20 conquests,
+13 recaptures. Automated opening verification over 512 seeds found a
+reachable, funded hometown request and an alternate opening market
+quote greater in item count than the best local barter basket plus the
+scheduled trip's daily provisions. Prices after travel and cargo losses
+remain uncertain. Matched help/ignore trials in 128 hometowns had lower
+epidemic severity the next day and verified clinical aid in all 128
+helped cases. Both cohorts are deterministic regression checks, not
+human first-minute engagement measurements.

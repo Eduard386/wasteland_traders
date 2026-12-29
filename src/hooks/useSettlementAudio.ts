@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { settlementScene, settlementDelay, soundSceneDuration, type SoundScene } from '../lib/settlementSound';
 import { SETTLEMENT_AUDIO_BANK } from '../lib/settlementAudioBank';
 import { FACTION_AUDIO_BANK } from '../lib/factionAudioBank';
+import { HOME_AUDIO_BANK } from '../lib/homeAudioBank';
 import { RESIDENT_AUDIO_BANK } from '../lib/residentAudioBank';
 import { chooseFactionDialogue, type FactionSoundContext, type Dialogue } from '../lib/factionSound';
 import { getAssetPath } from '../utils/assets';
@@ -18,7 +19,7 @@ function loadBank(file:string) {
   }
   return request;
 }
-const files=['settlement-soundscape','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed'];
+const files=['home-contacts','settlement-soundscape','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed'];
 // One audio bus for local conversations/effects and a quieter independent
 // faction bed. Never overlap two intelligible conversations; foreground
 // notebook/radio/effect voices immediately take priority.
@@ -165,7 +166,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   },[slice]);
   const playDialogue=useCallback((scene:Dialogue)=>{
     const ranges=scene.clips.map(id=>{
-      const resident=RESIDENT_AUDIO_BANK[id];if(resident)return resident;
+      const resident=HOME_AUDIO_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
       const faction=FACTION_AUDIO_BANK[id];return faction?[`faction-${faction[0]}`,faction[1],faction[2]] as const:undefined;
     });
     if(ranges.some(range=>!range||!banks.current.has(range[0])))return 0;
@@ -180,7 +181,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   },[slice,stopDialogue]);
   useEffect(()=>{
     if(!enabled||!active)return;
-    let timer:ReturnType<typeof setTimeout>,frontTimer:ReturnType<typeof setTimeout>,markTimer:ReturnType<typeof setTimeout>,first=true,conversationNext=!!faction,previous:string|undefined;
+    let timer:ReturnType<typeof setTimeout>,frontTimer:ReturnType<typeof setTimeout>,markTimer:ReturnType<typeof setTimeout>,first=true,conversationNext=!!faction,previous:string|undefined,openingRetries=0;
     const firstFrontier=()=>{
       if(!front||!faction)return;
       // Preserve the audible first burst on arrival independently of speech.
@@ -196,6 +197,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           const scene=chooseFactionDialogue(local,heard.current,recent.current,Math.random);
           if(scene){
             const duration=playDialogue(scene);
+            if(!duration&&scene.id.startsWith('home-opening:')&&openingRetries++<12){schedule(350);return;}
             if(duration){
               const epoch=dialogueEpoch.current;
               // Interrupted conversations are not marked as heard; retry later.
@@ -214,7 +216,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;
         schedule(settlementDelay(front,false,Math.random())+soundSceneDuration(scene)*1000);
-      },after??(faction?1300+Math.random()*1700:settlementDelay(front,first,Math.random())));
+      },after??(faction?(latest.current?.events.some(e=>e.id.startsWith('home-opening:')&&!heard.current.has(e.id))?250:1300+Math.random()*1700):settlementDelay(front,first,Math.random())));
     };
     const visibility=()=>{clearTimeout(timer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();if(!document.hidden){schedule();firstFrontier();}};
     if(!document.hidden){schedule();firstFrontier();}

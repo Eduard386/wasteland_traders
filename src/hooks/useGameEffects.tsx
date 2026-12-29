@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { GameEffect } from '../context/ambience';
 import { getAssetPath } from '../utils/assets';
 
-const channel = (effect: GameEffect) => effect === 'trade-success' ? 'trade' : effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : effect.startsWith('contract-') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
+const channel = (effect: GameEffect) => effect === 'trade-success' ? 'trade' : effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : (effect.startsWith('contract-') || effect==='home-relief-delivered') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
 
 // Decode the short effects once and trigger playback immediately on input.
 export function useGameEffects(enabled: boolean) {
@@ -14,12 +14,13 @@ export function useGameEffects(enabled: boolean) {
   const mapPencil = useRef<HTMLAudioElement>(null);
   const mapEraser = useRef<HTMLAudioElement>(null);
   const contractAccepted = useRef<HTMLAudioElement>(null);
+  const homeRelief = useRef<HTMLAudioElement>(null);
   const contractDelivered = useRef<HTMLAudioElement>(null);
   const engineStart = useRef<HTMLAudioElement>(null);
   const engineStop = useRef<HTMLAudioElement>(null);
   const radioArrival = useRef<HTMLAudioElement>(null);
   const effects = useMemo(() => ({ 'page-turn': pageTurn, 'item-select': itemSelect, 'trade-success': tradeSuccess,
-    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival }), []);
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'home-relief-delivered': homeRelief, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival }), []);
   const effectContext = useRef<AudioContext | null>(null);
   const effectBuffers = useRef(new Map<GameEffect, AudioBuffer>());
   // Map Foley and ordinary UI sounds use independent channels: making an
@@ -103,6 +104,7 @@ export function useGameEffects(enabled: boolean) {
         mapEraser.current?.pause();
         contractAccepted.current?.pause();
         contractDelivered.current?.pause();
+        homeRelief.current?.pause();
         engineStart.current?.pause();
         engineStop.current?.pause();
         radioArrival.current?.pause();
@@ -127,6 +129,7 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={mapPencil} src={getAssetPath('notebook/map-pencil.mp3')} preload="auto" />
     <audio ref={mapEraser} src={getAssetPath('notebook/map-eraser.mp3')} preload="auto" />
     <audio ref={contractAccepted} src={getAssetPath('contracts/accepted.mp3')} preload="auto" />
+    <audio ref={homeRelief} src={getAssetPath('contracts/home-relief-delivered.mp3')} preload="auto" />
     <audio ref={contractDelivered} src={getAssetPath('contracts/delivered.mp3')} preload="auto" />
     <audio ref={engineStart} src={getAssetPath('travel/engine-start.mp3')} preload="auto" />
     <audio ref={radioArrival} src={getAssetPath('notebook/radio-arrival.mp3?v=2')} preload="auto" />

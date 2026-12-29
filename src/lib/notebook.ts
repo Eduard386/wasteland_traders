@@ -1,4 +1,5 @@
 // Notebook presentation reads immutable records; it does not receive news.
+import { isHomeRequest } from './opening.ts';
 import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type Player, type RadioReport, type World } from './types.ts';
 import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
@@ -12,11 +13,11 @@ export type NotebookItem = {
   key: string;
   text: string;
   prewritten?: true;
-} & ({kind: 'text'|'radio';speech?:NewsSpeech} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true});
+} & ({kind: 'text'|'radio';speech?:NewsSpeech} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true;carried?:true});
 
 export function deliveryText(world: World, offer: ContractOffer): string {
   return [
-    `Delivery (${cityName(world,offer.cityId)} · ${FACTION_NAMES[offer.faction]})`,
+    isHomeRequest(world,offer)?`Delivery (${cityName(world,offer.cityId)} · Home clinic)`:`Delivery (${cityName(world,offer.cityId)} · ${FACTION_NAMES[offer.faction]})`,
     `${GOODS[offer.good]} ×${offer.quantity} needed. Payment: ${GOODS[offer.rewardGood]} ×${offer.rewardQuantity}.`,
     'Six days to deliver.',
     ...(offer.strategic?['Frontline supply; rival will strongly object.']:[]),
@@ -42,9 +43,10 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
         ...(resolution&&resolution.day<=world.tick?{resolution}:{})};
       // A carried contract was already accepted before this day's page.
       // Keep it fully written at the top even after it is resolved.
-      const prewritten=entry.immediate===true||delivery.acceptedAt!==undefined&&(delivery.acceptedAt<entry.day||entry.delivery.copied===true);
+      const carried=delivery.acceptedAt!==undefined&&(delivery.acceptedAt<entry.day||entry.delivery.copied===true);
+      const prewritten=entry.immediate===true||carried;
       items.push({key:`delivery:${offer.id}`,kind:'delivery',delivery,text:deliveryText(world,offer),
-        ...(prewritten?{prewritten:true as const}:{})});
+        ...(prewritten?{prewritten:true as const}:{}),...(carried?{carried:true as const}:{})});
       return;
     }
     const report = entry.report;
@@ -67,7 +69,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
   });
   // Stable partition: carried contracts precede fresh reception without
   // changing the established relative order of either group.
-  const carried=(item:NotebookItem)=>item.kind==='delivery'&&item.delivery.acceptedAt!==undefined&&item.prewritten===true;
+  const carried=(item:NotebookItem)=>item.kind==='delivery'&&item.carried===true;
   return [...items.filter(carried),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind==='text'),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind!=='text'),...items.filter(item=>!carried(item)&&!item.prewritten)];
 }
 

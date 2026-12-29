@@ -220,7 +220,8 @@ function chooseContract(state,mode,metrics,memory,policy,replenishOnly=false) {
     if(!plannedRoute||count(player.inv)<16)return state;
   }
   const candidates=availableContracts(world,player).filter(o=>posted.has(o.id)).map(o=>{
-    const days=distance.get(o.cityId);
+    const days=o.cityId===player.cityId?0:distance.get(o.cityId);
+    if(days===undefined)return null;
     const needed=Math.max(0,o.quantity-qty(player.inv,o.good));
     const offer=needed?makeOffer(world,player,o.good,needed,travelSupplyCost(player.inv,days)+1,null,null,true):null;
     if(needed&&(!offer||qty(offer.take,o.good)!==needed))return null;
@@ -240,6 +241,10 @@ function chooseContract(state,mode,metrics,memory,policy,replenishOnly=false) {
     if(!accepted)continue;
     if(offer){metrics.trades++;metrics.procurementTrades++;}
     metrics.accepted++;
+    if(o.cityId===player.cityId){
+      const done=deliverContract(accepted.world,accepted.player,o.id);
+      if(done){metrics.deliveryStops++;metrics.contractNetUnits+=o.rewardQuantity-o.quantity;return done;}
+    }
     return accepted;
   }
   return state;

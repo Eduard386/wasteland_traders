@@ -114,10 +114,17 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
 
 ## Player stakes and lasting memories (agreed order)
 
-1. **P0 — Opening dilemma (first pass implemented).** Begin in a random settlement, with a real,
-   reachable civilian shortage and a competing commercial opportunity. A
-   concise opening note is already on the page; no mandatory contract,
-   scripted outcome, or extra tutorial screen.
+1. **P0 — A reason to care in the first minute (implemented; playtest pending).** Start
+   in one of twelve random hometowns, marked permanently in pencil on the atlas.
+   Mae (clinic helper) and Len (old neighbor) address the player directly with
+   distinct voices. A real home outbreak and low local reserves compete with
+   an attractive neighboring export market. The optional four-pack medicine
+   request, funded payment and market rumor are already written; the player
+   may help by contract or ordinary barter, trade elsewhere, or keep the
+   cargo. No mandatory mission or political reward/penalty for civilian aid.
+   Actual treatment and supplies determine later gratitude. Capture reports
+   prompt a personal reflection; resident displacement/return depends on
+   real jurisdiction and visits. The ending states the fate of home.
 2. **P0 — Visible consequences and physical recognition (implemented).** Observe actual
    player-supplied goods used by clinics, workshops, fire crews and food/water
    relief. Only award a keepsake for demonstrated contribution: effective clinic

@@ -146,11 +146,14 @@ export const RESIDENTS:readonly Resident[]=[
     "role": "clinic worker"
   }
 ];
-export const residentsOf=(city:string)=>RESIDENTS.filter(r=>r.city===city);
+export const residentsOf=(city:string,world?:World):readonly Resident[]=>{
+  const local=RESIDENTS.filter(r=>r.city===city);
+  return world?.opening?.clinic===city?[...local,{city,id:'home-mae',name:'Mae',role:'clinic helper'},{city,id:'home-len',name:'Len',role:'old neighbor'}]:local;
+};
 // The second resident leaves town under its first opposing occupation,
 // returning only if the original side regains control. No fictional death.
 export function presentResidents(world:World,city:string):readonly Resident[]{
-  const local= residentsOf(city);
+  const local= residentsOf(city,world);
   const first=world.war?.captures.find(c=>c.cityId===city);
-  return first&&world.war?.owners[city]!==first.from?local.slice(0,1):local;
+  return first&&world.war?.owners[city]!==first.from?local.filter((r,i)=>i===0||r.id==='home-len'):local;
 }

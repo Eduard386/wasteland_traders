@@ -44,7 +44,16 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   if(strained)events.push(pair(`crisis:${cityId}:${day}`,[`${p}-crisis`],true));
   const town=player.legacy?.towns[cityId];
   if(town){
-    const residents=presentResidents(world,cityId);
+    const present=presentResidents(world,cityId);
+    const residents=present.filter(p=>!p.id.startsWith('home-'));
+    if(cityId===player.homeCityId&&world.opening){
+      if(day===0&&!player.legacy?.homeReliefDelivered)events.unshift(pair(`home-opening:${cityId}`,['home-mae-intro','home-len-intro'],true,.92));
+      else if(capture&&present.some(p=>p.id==='home-len')&&!present.some(p=>p.id==='home-mae')){
+        events.unshift(pair(`home-occupied:${capture.day}`,['home-len-worry'],true,.76));
+        if(town.visits>1)events.unshift(pair(`home-return:${town.visits}`,['home-len-return'],true,.76));
+      }
+      else if(town.visits>1)events.unshift(pair(`home-return:${town.visits}`,['home-mae-return','home-len-return'],true,.76));
+    }
     const gratitude=(world.civicAid??[]).filter(a=>a.cityId===cityId&&a.status==='earned').at(-1);
     const local:Dialogue[]=[];
     if(gratitude&&residents.length)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${residents[0].id}-thanks`],true,.72));
@@ -90,6 +99,7 @@ export function chooseFactionDialogue(ctx:FactionSoundContext,heard:ReadonlySet<
   const greeting=standingDialogue(ctx,random);
   if(ctx.standing==='hostile'&&!heard.has(greeting.id))return greeting;
   const occupation=ctx.events.find(e=>e.id.startsWith('occupation:')&&!heard.has(e.id));if(occupation)return occupation;
+  const home=ctx.events.find(e=>e.id.startsWith('home-')&&!heard.has(e.id));if(home)return home;
   const resident=ctx.events.find(e=>e.id.startsWith('resident-thanks:')&&!heard.has(e.id));if(resident)return resident;
   if(ctx.standing!=='neutral'&&!heard.has(greeting.id))return greeting;
   const event=ctx.events.find(e=>!heard.has(e.id));if(event)return event;

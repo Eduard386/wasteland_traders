@@ -79,8 +79,8 @@ export function rememberArrival(world:World,player:Player):Player {
     visits:(prior?.visits??0)+1,firstDay:prior?.firstDay??world.tick,lastDay:world.tick,lastOwner:faction,
     knownResidents:[...new Set([...(prior?.knownResidents??[]),...present])],absentResidents:absent}}};
   let next:Player={...player,legacy:updated};
-  for(const id of newlyAbsent){const resident=residentsOf(city).find(r=>r.id===id);if(resident)next=personalNote(world,next,`${resident.name}, the ${resident.role}, left ${cityName(world,city)} after it changed hands. I hope they're safe.`);}
-  for(const id of returned){const resident=residentsOf(city).find(r=>r.id===id);if(resident)next=personalNote(world,next,`${resident.name} has returned to ${cityName(world,city)}.`);}
+  for(const id of newlyAbsent){const resident=residentsOf(city,world).find(r=>r.id===id);if(resident)next=personalNote(world,next,`${resident.name}, the ${resident.role}, left ${cityName(world,city)} after it changed hands. I hope they're safe.`);}
+  for(const id of returned){const resident=residentsOf(city,world).find(r=>r.id===id);if(resident)next=personalNote(world,next,`${resident.name} has returned to ${cityName(world,city)}.`);}
   return receiveRecognition(world,loseDecorations(world,next));
 }
 // Waiting in an occupied city can also change its rulers. Local recognition
@@ -91,12 +91,34 @@ export function localLegacy(world:World,player:Player):Player {
   if(prior&&prior.lastOwner!==world.war.owners[player.cityId])return rememberArrival(world,player);
   return receiveRecognition(world,loseDecorations(world,player));
 }
+// A personal reflection follows a received capture report, not the hidden
+// ownership map. Never invent an injury or claim knowledge of absent people.
+export function rememberHomeNews(world:World,player:Player):Player {
+  if(!player.homeCityId)return player;
+  const legacy=legacyOf(player);
+  const seen=new Set(legacy.homeCaptureReports??[]);
+  let next=player;
+  for(const report of player.reports??[]){
+    if(report.kind!=='capture'||report.cityId!==player.homeCityId||seen.has(report.id))continue;
+    const again=seen.size>0;
+    seen.add(report.id);
+    next=personalNote(world,next,again?'Home has changed hands again. I should check on Mae and Len.':'Home. I need to find out whether Mae and Len are safe.');
+  }
+  return next===player?player:{...next,legacy:{...legacy,homeCaptureReports:[...seen]}};
+}
 export function campaignLegacy(world:World,player:Player):string[] {
   const legacy=legacyOf(player),lines:string[]=[];
   const earned=(world.civicAid??[]).filter(a=>a.status==='earned');
   const towns=[...new Set(earned.map(a=>a.cityId))];
   if(towns.length)lines.push(`Your supplies directly helped ${towns.map(id=>cityName(world,id)).join(', ')} treat patients, resolve emergencies or replenish critical reserves.`);
   else lines.push('No verified civilian assistance was directly credited to your supplies.');
+  if(player.homeCityId){
+    const home=player.homeCityId,owner=world.war?.owners[home],town=legacy.towns[home];
+    const changes=world.war?.captures.filter(c=>c.cityId===home).length??0;
+    lines.push(`Your home, ${cityName(world,home)}, ${owner?`ended under ${FACTION_NAMES[owner]} control`:'survived'}${changes?` after changing hands ${changes} ${changes===1?'time':'times'}`:''}. ${canEnter(world,player,home)?'Its gates remained open to you.':'You could no longer return.'}`);
+    if(legacy.homeReliefDelivered)lines.push(`You delivered ${legacy.homeReliefDelivered} medicine packs to your own clinic.`);
+    if(town?.absentResidents.includes('home-mae'))lines.push('Mae was last known to have left home. Her fate is unknown.');
+  }
   for(const faction of ['north','south'] as const){
     const support=world.warSupport?.[faction];
     if(support?.units)lines.push(`${FACTION_NAMES[faction]} used ${support.units} of your fuel or ammunition units in ${support.battles} ${support.battles===1?'battle':'battles'}.`);

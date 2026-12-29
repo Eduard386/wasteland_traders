@@ -1,4 +1,5 @@
 import { recordPlayerSupply } from './civicAid.ts';
+import { openingMarketEstimate } from './opening.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
 import { initialWar, canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
@@ -29,12 +30,12 @@ export function newGame(seed: number, opening = true): { world: World; player: P
   const cityId = createRNG(seed, 0, 'starting-city').choice(cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
   const world = initializeEvents({ ...base, war: initialWar(base) }, cityId, opening);
-  const initial:Player={cityId,inv,reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
+  const initial:Player={cityId,...(opening?{homeCityId:cityId}:{}),inv,reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
     journal:[{day:0,cityId,kind:'start',title:'',detail:''}]};
   if(world.opening){
-    const o=world.opening;
+    const o=world.opening,estimate=openingMarketEstimate(world);
     initial.journal!.push({day:0,cityId,kind:'memory',title:'',immediate:true,
-      detail:`The clinic in ${cityName(world,o.clinic)} is running out of medicine. ${cityName(world,o.market)} is buying medicine too. I only have ${inv.medicine??0} packs. Help the clinic, trade for profit, or keep my reserves?`});
+      detail:`${cityName(world,cityId)}. Home. Mae needs four medicine packs for our clinic. Our stores are low. I have ${inv.medicine??0} packs. ${cityName(world,o.market)} is short of medicine${estimate?`; four packs might fetch ${GOODS[estimate.good]} ×${estimate.quantity} there`:''}. Help at home, trade elsewhere, or keep my reserves?`});
   }
   const player=receiveNotebook(world,rememberArrival(world,initial));
   return { world, player };

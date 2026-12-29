@@ -26,6 +26,7 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
     // These confirmations contain speech or important acoustic feedback;
     // ordinary card clicks should never cut off a conversation.
     if(effect==='trade-success')suppressDialogue(3400);
+    else if(effect==='home-relief-delivered')suppressDialogue(6500);
     else if(effect.startsWith('contract-'))suppressDialogue(4800);
     else if(effect.startsWith('engine-')||effect.startsWith('ambush-'))suppressDialogue(6500);
     else if(effect==='radio-arrival')suppressDialogue(1800);

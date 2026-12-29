@@ -175,10 +175,25 @@ acting or perceptual loudness.
 
 ## Player stakes, residents and keepsakes
 
-- `opening.ts` seeds the optional opening relief contract and alternate medicine
-  market in real world stock before freight, with the first notebook note and
-  funded request already written. The initial trader retains random starting
-  settlement and ordinary trade freedom.
+- `opening.ts` seeds a local outbreak (zero medicine, low exchangeable stock),
+  a real nearby export surplus and a modest funded civilian request before
+  freight, with ordinary marginal prices unchanged. The rumor is an opening
+  quote, not a guarantee of arrival price. The one local request uses the
+  existing contract escrow but has no faction reputation effect, and its
+  expiration incurs no political penalty. Saving the hometown ID is part of
+  schema v14; the paper Home annotation survives all arrivals and captures.
+- `homeAudioBank.ts` contains two generated voices (eight whole lines) on a
+  compact home-contact reel. The opening pair precedes ordinary conversation;
+  new reports start after a four-second opening-only grace period so voices
+  can finish. The clinic receipt uses Mae's own complete line. No city-name
+  or commodity word splices and no runtime TTS. Private source reels are
+  not shipped. `pack-home-audio.py` validates silent joins and normalizes
+  the recordings. Acoustic/acting quality still needs listening review.
+- `residents.ts` registers Mae and Len in the initial town. Home identity is
+  fixed; Mae can leave under opposing occupation and return on recapture.
+  Len stays. Personal reflections require an intercepted home capture
+  report, and the epilogue reports real ownership, entry access, delivered
+  clinic goods and last-known absence, not invented deaths.
 - `civicAid.ts` tracks player-provided stock conservatively through every
   stock-changing daily stage, including contract escrow, civilian relief,
   military use and freight. These are provenance counters, not extra goods.

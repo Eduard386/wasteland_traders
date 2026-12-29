@@ -42,6 +42,7 @@ export type Stock = Record<GoodId, number>;
 // Игрок
 export interface Player {
   cityId: string;
+  homeCityId?: string; // fixed at the beginning, never changes with conquest
   inv: Inventory;
   reports?: RadioReport[]; // intercepted, dated observations
   journal?: JournalEntry[];
@@ -73,6 +74,8 @@ export interface PlayerLegacy {
   lastVisit?: { cityId: string; day: number };
   delivered: Record<FactionId, number>;
   failed: Record<string, number>;
+  homeReliefDelivered?: number;
+  homeCaptureReports?: string[];
 }
 export interface OpeningSituation { clinic: string; market: string; offerId: string; quantity: number; rewardGood: GoodId; rewardQuantity: number }
 export interface WarSupport { units: number; battles: number }

@@ -227,6 +227,7 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
             const point = town.center;
             const neighboring = !!getRoad(player.cityId, city.id, world.roads);
             const isCurrent = city.id === player.cityId;
+            const isHome = city.id === player.homeCityId;
             const isHere = isCurrent && !traveling;
             const isSelected = !isHere && city.id === selectedId;
             const faction = factionOf(world,city.id);
@@ -234,14 +235,16 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
             return (
               <button type="button" key={city.id}
                 className={`map-city ${isHere ? 'current' : isCurrent ? 'departure' : neighboring ? 'neighbor' : 'distant'} ${isSelected ? 'selected' : ''}`}
-                data-city-id={city.id} data-faction={faction} data-relation={standing}
+                data-city-id={city.id} data-home={isHome||undefined} data-faction={faction} data-relation={standing}
                 title={faction ? `${city.name} · ${FACTION_NAMES[faction]}${standing === 'hostile' ? ' (hostile)' : ''}` : city.name}
                 style={{ left: `${point.x*100}%`, top: `${point.y*100}%`, width: `${town.width*100}%`, height: `${town.height*100}%` }}
                 onClick={() => selectCity(city.id)} disabled={traveling}
-                aria-label={city.name + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '') + (faction ? `, ${FACTION_NAMES[faction]}, ${standing}` : '')}
+                aria-label={city.name + (isHome ? ', home' : '') + (isHere ? ', current city' : isCurrent ? ', departure city' : neighboring ? ', direct road' : '') + (faction ? `, ${FACTION_NAMES[faction]}, ${standing}` : '')}
                 aria-current={isHere ? 'location' : undefined}
                 aria-pressed={isSelected}>
                 <span className="map-city-label" data-two-lines={city.name.length>12||undefined} style={{left: `${50+(town.label.x-point.x)/town.width*100}%`, top: `${50+(town.label.y-point.y)/town.height*100}%`}}>{city.name}</span>
+                {isHome && <span className="map-home-label" aria-hidden="true" data-two-lines={city.name.length>12||undefined}
+                  style={{left: `${50+(town.label.x-point.x)/town.width*100}%`, top: `${50+(town.label.y-point.y)/town.height*100}%`}}>Home</span>}
                 {fadingTargets.filter(mark => mark.id === city.id && mark.elapsed > ROUTE_DRAW_MS).map(mark =>
                   <svg key={mark.serial} className="map-target erasing" viewBox="0 0 40 40" aria-hidden="true">
                     {['M6 6 Q20 20 34 34', 'M34 5 Q19 21 5 34'].map((path, i) => {

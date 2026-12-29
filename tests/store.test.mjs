@@ -166,7 +166,7 @@ test('radio is automatic at town entry and after waiting, localized, idempotent 
   assert.ok(!received.player.reports.some(r=>r.id===remote.id));
   const note=received.player.journal.find(e=>e.report?.id===report.id);
   assert.equal(note,undefined);
-  assert.ok(received.player.journal.filter(e=>e.kind==='radio' && e.day===1).every(e=>e.report.day===1));
+  assert.ok(received.player.journal.filter(e=>e.kind==='radio' && e.day===1).every(e=>e.report.day===1||e.localObservation===true));
   assert.equal(unreadReports(received.world,received.player).length,0);
   store.getState().setEscortOpen(true);
   store.getState().setEscortOpen(false);
@@ -462,7 +462,7 @@ test('real conquests are committed, globally reported once, and survive a reload
   const {factionOf,canEnter}=await import('../src/lib/war.ts');
   const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
   const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
-  startGame(3);
+  startGame(1);
   const store=useGameStore;
   const initial=store.getState();
   store.setState({player:{...initial.player,inv:{water:30,food:30}}});
