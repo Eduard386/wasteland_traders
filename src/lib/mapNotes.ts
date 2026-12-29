@@ -1,8 +1,11 @@
-import type { Road } from './types.ts';
+import { GOODS, type Road, type GoodId } from './types.ts';
 
 export const MAP_NOTE_KINDS = ['raiders', 'rangers', 'washout', 'caravan'] as const;
 export type MapNoteKind = typeof MAP_NOTE_KINDS[number];
-export interface MapNote { roadId: string; kind: MapNoteKind; markedAt: number }
+export interface MapNote { roadId: string; kind: MapNoteKind; markedAt: number; cargo?: GoodId }
+
+const validCargo = (kind: MapNoteKind, cargo: unknown): cargo is GoodId =>
+  kind === 'caravan' && typeof cargo === 'string' && Object.hasOwn(GOODS, cargo);
 
 export const roadKey = (road: Pick<Road, 'from' | 'to'>) => [road.from, road.to].sort().join(':');
 export const isMapNoteKind = (kind: unknown): kind is MapNoteKind =>
@@ -16,16 +19,16 @@ export function normalizeMapNotes(value: unknown, roads: Road[], tick: number): 
   for (const item of value) {
     if (!item || !isMapNoteKind(item.kind) || !valid.has(item.roadId) ||
         !Number.isSafeInteger(item.markedAt) || item.markedAt < 0 || item.markedAt > tick) continue;
-    notes.set(`${item.roadId}:${item.kind}`, { roadId: item.roadId, kind: item.kind, markedAt: item.markedAt });
+    notes.set(`${item.roadId}:${item.kind}`, { roadId: item.roadId, kind: item.kind, markedAt: item.markedAt, ...(validCargo(item.kind,item.cargo)?{cargo:item.cargo}:{}) });
   }
   return [...notes.values()];
 }
 
 export function placeMapNote(notes: MapNote[], roads: Road[], tick: number,
-  kind: MapNoteKind, target: string): MapNote[] {
+  kind: MapNoteKind, target: string, cargo?: GoodId): MapNote[] {
   if (!isMapNoteKind(kind) || !roads.some(road => roadKey(road) === target)) return notes;
   return [...notes.filter(note => note.kind !== kind || note.roadId !== target),
-    { roadId: target, kind, markedAt: tick }];
+    { roadId: target, kind, markedAt: tick, ...(validCargo(kind,cargo)?{cargo}:{}) }];
 }
 
 export function removeMapNote(notes: MapNote[], kind: MapNoteKind, roadId: string): MapNote[] {

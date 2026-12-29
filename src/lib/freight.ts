@@ -9,7 +9,7 @@ import { recordTraffic } from './roadActivity.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, stockOf, WAREHOUSE_CAPACITY, withStock, quoteItem } from './markets.ts';
 import { GOODS, type Caravan, type FreightDelivery, type FreightLoss, type FreightOrder, type FreightOutfit, type FreightExpense, type GoodId, type Road, type World } from './types.ts';
 
-export const MAX_CARGO = 4;
+export const MAX_CARGO = 6;
 const EXPORT_RESERVE_DAYS = 8;
 const TARGET_RESERVE_DAYS = 6;
 const REPLACEMENT_SCRAP = 2;

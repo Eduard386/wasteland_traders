@@ -36,7 +36,7 @@ These numbers are tuning parameters, not displayed in the game.
    changes physical events or quotes.
 2. Reception is automatic on town entry or a day of waiting. City news is
    within the current settlement and its direct neighbors; road news requires
-   an incident road. Capture bulletins are received globally, with the capture date spoken on every playback. The atlas uses current ownership, not ownership at the time of an archived broadcast. NPC sighting gives direction and type, not quantity.
+   an incident road. Capture bulletins are received globally, with the capture date spoken on every playback. The atlas uses current ownership, not ownership at the time of an archived broadcast. NPC sightings describe the final delivery leg with an 85% observation chance, giving direction and cargo type, not quantity or a guarantee of arrival.
 3. Notebook records routine news only on its observation day; a relevant
    previously unheard capture, road threat or neighboring ongoing crisis can be noted
    later on the original dated archive page, never on the current page.

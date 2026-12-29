@@ -350,7 +350,7 @@ test('actual conquest and recapture immediately recolour the corresponding town 
     const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const {advanceWorld}=await vite.ssrLoadModule('/src/lib/worldEvents.ts');
     const {factionOf,canEnter,FACTION_NAMES}=await vite.ssrLoadModule('/src/lib/war.ts');
-    let {world,player}=newGame(1);
+    let {world,player}=newGame(3);
     const snapshot=useGameStore.getInitialState();
     const cityButton=(id)=>renderToStaticMarkup(createElement(MapScreen)).match(new RegExp(`<button[^>]*data-city-id="${id}"[^>]*>`))?.[0];
     let count=0;

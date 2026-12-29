@@ -87,7 +87,7 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
   const isErasing = (note: MapNote) => erasing.some(fading=>fading.note===note);
   const roadLabels=useMemo(()=>new Map(drawings.map(d=>[d.id,d.label])),[drawings]);
   const menuRoad=menu&&drawings.find(d=>d.id===menu.roadId);
-  const toggleNote=(kind:MapNoteKind)=>{
+  const toggleNote=(kind:MapNoteKind,cargo?:GoodId)=>{
     if(!menuRoad||traveling)return;
     const roadId = menuRoad.id;
     const key = `${roadId}:${kind}`;
@@ -117,7 +117,7 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
           return next;
         });
       }, MAP_WRITE_MS));
-      placeNote(kind,roadId);
+      placeNote(kind,roadId,cargo);
       sound.playEffect('map-pencil');
     }
     closeMenu();
@@ -288,7 +288,7 @@ function MapScreen({ pendingTrade = false, journal }: { pendingTrade?: boolean; 
           </button>
         </div>}
       </section>
-      {!traveling&&menu&&menuRoad&&<RoadNoteMenu label={menuRoad.label} x={menu.x} y={menu.y}
+      {!traveling&&menu&&menuRoad&&<RoadNoteMenu key={menuRoad.id} label={menuRoad.label} caravanCargo={mapNotes.find(n=>n.roadId===menuRoad.id&&n.kind==='caravan')?.cargo} x={menu.x} y={menu.y}
         kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} erasingKinds={erasing.filter(pencil=>pencil.note.roadId===menuRoad.id).map(pencil=>pencil.note.kind)} writingKinds={mapNotes.filter(note=>note.roadId===menuRoad.id && writing.has(`${note.roadId}:${note.kind}`)).map(note=>note.kind)} onToggle={toggleNote} onClose={closeMenu}/>}
     </div>
   );

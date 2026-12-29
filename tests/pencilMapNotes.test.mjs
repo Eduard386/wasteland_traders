@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { townLayout } from '../src/lib/atlasLayout.ts';
-import { MAP_NOTE_KINDS, roadKey } from '../src/lib/mapNotes.ts';
+import { MAP_NOTE_KINDS, roadKey, placeMapNote, normalizeMapNotes } from '../src/lib/mapNotes.ts';
 import { portraitPoint, roadPoints, pointAlongRoad } from '../src/lib/mapGeometry.ts';
 import { layoutPencilNotes, rectanglesOverlap, distanceToRoad } from '../src/lib/pencilMapNotes.ts';
 const graph=createWorldGraph();
@@ -42,5 +42,19 @@ test('all personal annotations fit on fixed-size maps with deterministic placeme
     assert.equal(result.length,notes.length);
     assertNoOverlap(result,width,height);
     assert.deepEqual(layoutPencilNotes(drawings,notes,graph.cities,width,height),result);
+  }
+});
+
+
+test('a caravan cargo label is player-authored, validates on reload, and fits alongside danger notes',()=>{
+  for(const drawing of drawings){
+    const marks=placeMapNote(notesFor(drawing),graph.roads,1,'caravan',drawing.id,'scrap');
+    const cleaned=normalizeMapNotes(marks,graph.roads,1);
+    assert.deepEqual(cleaned,marks);
+    const result=layoutPencilNotes(drawings,cleaned,graph.cities,315,680);
+    assert.equal(result.find(n=>n.note.kind==='caravan').label,'Caravan · Spare Parts');
+    assertNoOverlap(result,315,680);
+    const invalid=normalizeMapNotes([{roadId:drawing.id,kind:'raiders',markedAt:1,cargo:'fuel'},{roadId:drawing.id,kind:'caravan',markedAt:1,cargo:'fake'}],graph.roads,1);
+    assert.ok(invalid.every(n=>!n.cargo));
   }
 });

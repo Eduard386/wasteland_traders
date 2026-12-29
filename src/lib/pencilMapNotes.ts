@@ -1,6 +1,6 @@
 import { MAP_NOTE_KINDS, type MapNote, type MapNoteKind } from './mapNotes.ts';
 import { pointAlongRoad, segmentDistance, type Point, type RoadDrawing } from './mapGeometry.ts';
-import type { City } from './types.ts';
+import { GOODS, type City } from './types.ts';
 import { townLayout } from './atlasLayout.ts';
 
 export const NOTE_LABELS: Record<MapNoteKind, string> = {
@@ -88,7 +88,7 @@ function layout(drawings: readonly RoadDrawing[], notes: readonly MapNote[], cit
   for(const note of notes){
     const drawing=drawings.find(d=>d.id===note.roadId);
     if(!drawing)continue;
-    const label=NOTE_LABELS[note.kind];
+    const label=note.kind==='caravan'&&note.cargo?`Caravan · ${GOODS[note.cargo]}`:NOTE_LABELS[note.kind];
     const pixelPath=drawing.points.map(p=>xy(p,width,height));
     const length=pixelPath.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-pixelPath[i].x,p.y-pixelPath[i].y),0);
     const siblings=MAP_NOTE_KINDS.filter(kind=>notes.some(n=>n.roadId===note.roadId&&n.kind===kind));

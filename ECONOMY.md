@@ -45,13 +45,17 @@ cost, robbery damage and traffic pressure, not for settling barter.
 ## Logistics and expenses
 
 Every city may have one active freight caravan. It carries real goods out of
-its source stock, pays provisions/escort/replacement resources and follows
+its source stock (up to 6 units), pays provisions/escort/replacement resources and follows
 actual routes entirely within its current faction. A newly hostile leg is
 turned back; a disconnected caravan can return or retarget. It can wait, be delayed, lose cargo or fail a contract.
 A destroyed outfit cannot relaunch until its city can afford replacement.
 Orders use outstanding demand, available reserves and shipments. NPCs do not
 receive free resources or remote market UI advantages, but their logistics
-policy is not identical to the independent human trader.
+policy is not identical to the independent human trader. Only departures on
+the final delivery leg are reported, with an 85% publication chance. The
+reported good may reach the destination after the printed travel time, but
+closures, raids, capture or full warehouses can change that. An arrival adds
+real goods before further daily consumption, rather than fixing a price.
 
 Player travel spends one water or food per day for the first 24 units of
 commercial cargo, plus one per additional 24. Waiting consumes one provision.
@@ -75,8 +79,18 @@ needed good when its local specialty surplus can cover the payment. Requests
 expire, may be ignored without penalty, and at most two can be accepted at once.
 Acceptance sets physical reward goods aside. The trader has six game days to
 arrive and deliver the goods into the actual warehouse (capacity applies).
-Delivery pays the reserved goods. The requester gains 10 reputation, or 12
-for a frontline Fuel/Ammo delivery (which costs 5 reputation with its rival).
+Delivery pays the reserved goods. Offers are generated with a 40% daily
+chance per eligible town without an outstanding offer. Payment is drawn from
+0.55, 0.70, 0.85, 1.00, 1.00 or 1.20 times the requested quantity (an extra
+0.10 for frontline Fuel/Ammo), rounded to the nearest unit, minimum two.
+Payment is limited to physically available specialty surplus above six units.
+Equal unit counts are not necessarily equal economic value; travel and the
+next market determine profit. Do not enforce a quota on players' actions.
+Every delivery earns +12 with its requester and −8 with its rival; frontline
+Fuel/Ammo earns +15 and costs −12 respectively. Four ordinary deliveries or
+three strategic deliveries to one faction from neutral make its rival hostile
+regardless of the number of towns it controls. Ordinary barter has no
+reputation impact.
 Failure to deliver on time costs 18 with the requester. If the destination falls
 before the deadline, the order is voided without penalty. Unused escrow returns
 to the warehouse up to its capacity; overflow is discarded. There are no cash

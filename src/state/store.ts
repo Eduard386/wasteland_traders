@@ -3,7 +3,7 @@ import { acceptContract, deliverContract } from '../lib/contracts.ts';
 import { isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { World, Player, Inventory } from '../lib/types.ts';
+import type { World, Player, Inventory, GoodId } from '../lib/types.ts';
 import { markNotebookArrival } from '../lib/notebookTimeline.ts';
 import { receiveNotebook } from '../lib/notebookReception.ts';
 import { syncDailyDeliveries } from '../lib/journal.ts';
@@ -32,7 +32,7 @@ interface GameState extends SavedGame {
   executeTrade: (give: Inventory, take: Inventory) => boolean;
   setEscortOpen: (open: boolean) => void;
   setSelectedCity: (cityId: string | null) => void;
-  placeNote: (kind: MapNoteKind, target: string) => void;
+  placeNote: (kind: MapNoteKind, target: string, cargo?: GoodId) => void;
   removeNote: (kind: MapNoteKind, roadId: string) => void;
   startTravel: (toCityId: string, guarded?: boolean) => boolean;
   pauseEncounter: () => void;
@@ -53,7 +53,7 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v10';
+export const SAVE_KEY = 'wasteland-traders-save-v11';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -106,10 +106,10 @@ export const useGameStore = create<GameState>()(
       setSelectedCity: (cityId) => {
         if (canPlan(get())) set({ selectedCityId: cityId, escortOpen: false });
       },
-      placeNote: (kind, target) => {
+      placeNote: (kind, target, cargo) => {
         const state = get();
         if (!canPlan(state)) return;
-        const notes = placeMapNote(state.mapNotes, state.world.roads, state.world.tick, kind, target);
+        const notes = placeMapNote(state.mapNotes, state.world.roads, state.world.tick, kind, target, cargo);
         if (notes !== state.mapNotes) set({ mapNotes: notes });
       },
       removeNote: (kind, roadId) => {

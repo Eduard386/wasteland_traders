@@ -9,14 +9,14 @@ import { resolve } from 'node:path';
 
 export const ARMS = Object.freeze({
   full: {},
-  'no-notebook': {marketNews:false,roadNews:false},
+  'no-notebook': {marketNews:false,caravanNews:false,roadNews:false},
   'no-guards': {guards:false},
   'no-reserve': {reserve:0},
   'no-detours': {detours:false},
   'no-diversity': {diversity:0},
-  'no-notebook-or-guards': {marketNews:false,roadNews:false,guards:false},
+  'no-notebook-or-guards': {marketNews:false,caravanNews:false,roadNews:false,guards:false},
   'market-only': {roadNews:false},
-  'roads-only': {marketNews:false},
+  'roads-only': {marketNews:false,caravanNews:false},
   'reserve-one': {reserve:1},
   'reserve-four': {reserve:4},
   'light-diversity': {diversity:.25},

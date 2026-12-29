@@ -128,19 +128,19 @@ test('posted contracts are funded by stock and accepted rewards are physical esc
   assert.equal(b.world.cityStates.metal_hill.stock.fuel,5);
   assert.equal(b.player.inv.fuel,p.inv.fuel-4);
   assert.equal(b.player.inv.scrap,p.inv.scrap+5);
-  assert.equal(b.player.reputation.north,10);
-  assert.equal(b.player.reputation.south,0);
+  assert.equal(b.player.reputation.north,12);
+  assert.equal(b.player.reputation.south,-8);
   assert.deepEqual(totals(b.world,b.player),before);
   assert.equal(deliverContract(b.world,b.player,w.war.offers[0].id),null);
 });
 test('success, failure, capture and frontline contracts change independent reputations with no cash or phantom rewards',()=>{
   const w=base(),c=offer(w,'metal_hill',{good:'ammo',strategic:true});
-  let p={...trader(),reputation:{north:20,south:40}};
+  let p={...trader(),reputation:{north:20,south:45}};
   const a=acceptContract(withOffers(w,[c]),p,c.id);
   const b=deliverContract(a.world,{...a.player,cityId:c.cityId},c.id);
   assert.equal(relation(b.player,'north'),'trusted');
   assert.equal(relation(b.player,'south'),'trusted');
-  assert.equal(b.player.reputation.south,35);
+  assert.equal(b.player.reputation.south,33);
   assert.match(b.player.journal.at(-1).detail,/trusts you as an ally/);
   const n=offer(w,'metal_hill'),s=offer(w,'iron_wells',{rewardGood:'water'});
   const two=acceptContract(withOffers(w,[n,s]),{...trader(),reputation:{north:-15,south:-15}},n.id);
@@ -215,4 +215,33 @@ test('reception advertises at most three offers and reserves space for a multi-l
   assert.equal(posted.length,3);
   assert.ok(posted.some(o=>!direct.includes(o.cityId)));
   assert.ok(posted.every(o=>deliveryReach(w,p).has(o.cityId)));
+});
+
+
+test('posted payments are varied and conservatively funded; four ordinary deliveries close rival gates before conquest',()=>{
+  const ratios=new Set();
+  for(let seed=0;seed<100;seed++){
+    let w=base(seed);
+    for(const city of w.cities) {
+      const economy=ECONOMIES[city.id];
+      w=stock(w,city.id,Object.fromEntries(GOOD_IDS.map(g=>[g,economy.produces.includes(g)?20:0])));
+    }
+    for(const o of refreshContracts(w).war.offers){
+      assert.ok(o.rewardQuantity>=2&&o.rewardQuantity<=o.quantity+2);
+      assert.ok(w.cityStates[o.cityId].stock[o.rewardGood]-o.rewardQuantity>=6);
+      ratios.add(Math.sign(o.rewardQuantity-o.quantity));
+    }
+  }
+  assert.deepEqual([...ratios].sort(),[-1,0,1]);
+  let w=stock(base(),'metal_hill',{fuel:0,scrap:24}),p=trader('rust_town',{fuel:24,food:8});
+  for(let i=0;i<4;i++){
+    const c=offer(w,'metal_hill',{id:'repeat:'+i,rewardQuantity:3});
+    const accepted=acceptContract(withOffers(w,[c]),{...p,cityId:'rust_town'},c.id);
+    const result=deliverContract(accepted.world,{...accepted.player,cityId:c.cityId},c.id);
+    w=result.world;p=result.player;
+  }
+  assert.equal(relation(p,'south'),'hostile');
+  assert.equal(ownsCount(w,'south'),6);
+  assert.equal(relation(p,'north'),'trusted');
+  assert.ok(!canEnter(w,p,'iron_wells'));
 });

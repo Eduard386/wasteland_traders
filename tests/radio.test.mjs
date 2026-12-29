@@ -157,7 +157,7 @@ test('a caravan sighting is partial, same-day, local and immutable regardless of
     const tomorrow=publishRadio({...w,tick:5});
     assert.deepEqual(tomorrow.radioReports,reports);
   }
-  assert.ok(seen>50 && unseen>50);
+  assert.ok(seen>140 && unseen>10 && unseen<60);
 });
 
 test('real ranger success reduces actual risk below baseline, report changes estimates only when heard, and withdrawal reverses it', () => {
@@ -182,4 +182,14 @@ test('real ranger success reduces actual risk below baseline, report changes est
   assert.equal(estimatedRoadRisk(received,road),patrolledRisk(road.risk));
   assert.equal(estimatedRoadRisk(receiveReports(cleared,received),road),road.risk);
   assert.equal(estimatedRoadRisk(receiveReports({...cleared,tick:patrol.endsAt+1},received),road),road.risk);
+});
+
+
+test('a transit leg is not reported as a delivery bound for its junction',()=>{
+  const {world,road}=fixture(4);
+  const destination=world.cities.find(c=>c.id!==road.from&&c.id!==road.to).id;
+  for(let seed=0;seed<100;seed++){
+    const w=publishRadio({...world,seed,events:[],radioReports:[],caravans:[{id:'transit',origin:road.from,destination,cityId:road.from,good:'fuel',quantity:6,leg:{to:road.to,length:road.length,remaining:road.length,departedAt:4}}]});
+    assert.ok(!w.radioReports.some(r=>r.kind==='caravan'));
+  }
 });

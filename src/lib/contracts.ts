@@ -32,16 +32,21 @@ export function refreshContracts(world:World):World {
     const rng=createRNG(world.seed,world.tick,`contract:${city.id}`);
     // Each town publishes at most one dated request, funded by a local
     // production surplus. No RNG can conjure a reward without real stock.
-    if(!rng.bool(.58))continue;
+    if(!rng.bool(.40))continue;
     const needs=GOOD_IDS.map(g=>({g,need:urgentNeed(world,city.id,g)})).filter(n=>n.need>=2)
       .sort((a,b)=>b.need-a.need||a.g.localeCompare(b.g));
     for(const {g,need} of needs){
       const quantity=Math.min(5,Math.max(3,need+1));
-      const possible=GOOD_IDS.filter(x=>x!==g&&dailyProduction(city.id,x)>dailyDemand(city.id,x)&&stock[x]-6>=quantity+1)
+      const strategic=isFront(world,city.id)&&(g==='fuel'||g==='ammo');
+      // A delivery is an economic/political choice, not a guaranteed mint.
+      // Offers span below-par, par and premium physical-unit payouts. The
+      // actual trading value depends on markets, cargo and travel provisions.
+      const multiplier=rng.choice([.55,.70,.85,1,1,1.20])+(strategic ? .10 : 0);
+      const payment=Math.max(2,Math.round(quantity*multiplier));
+      const possible=GOOD_IDS.filter(x=>x!==g&&dailyProduction(city.id,x)>dailyDemand(city.id,x)&&stock[x]-6>=payment)
         .sort((a,b)=>stock[b]-stock[a]||a.localeCompare(b));
       if(!possible.length)continue;
-      const rewardGood=possible[0], rewardQuantity=Math.min(10,2*quantity+1,stock[rewardGood]-6);
-      const strategic=isFront(world,city.id)&&(g==='fuel'||g==='ammo');
+      const rewardGood=possible[0], rewardQuantity=payment;
       offers.push({id:`order:${world.tick}:${city.id}:${g}`,cityId:city.id,faction,good:g,quantity,rewardGood,rewardQuantity,
         offeredAt:world.tick,expiresAt:world.tick+rng.int(2,5),strategic});
       break;
@@ -118,8 +123,10 @@ export function deliverContract(world:World,player:Player,id:string){
   if(!inv[contract.good])delete inv[contract.good];
   const next={...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.good]:state.stock[contract.good]+contract.quantity})}};
   let updated:Player=markDeliveryResolved(world,{...player,inv,contracts:player.contracts!.filter(c=>c.id!==id),completedContracts:(player.completedContracts??0)+1},id,'delivered');
-  updated=changeReputation(world,updated,contract.faction,contract.strategic?12:10);
-  if(contract.strategic)updated=changeReputation(world,updated,rival(contract.faction),-5);
+  updated=changeReputation(world,updated,contract.faction,contract.strategic?15:12);
+  // All contracted supplies strengthen a side, although military goods on
+  // the frontier are a stronger political signal. Ordinary barter stays neutral.
+  updated=changeReputation(world,updated,rival(contract.faction),contract.strategic?-12:-8);
   return {world:next,player:updated};
 }
 

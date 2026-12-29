@@ -28,13 +28,14 @@ export function publishRadio(world: World): World {
     reports.set(id,{id,day:capture.day,availableAt:capture.day,kind:'capture',cityId:capture.cityId,faction:capture.to});
   }
   // Departure observations are deliberately incomplete. On one fixed roll per
-  // leg, a local watcher announces the direction and type, never the quantity.
+  // final leg, a local watcher announces the delivery direction and type, never the quantity.
+  // Transit legs would suggest a supply increase in the wrong market.
   // Same-day reception keeps even one-day roads useful; no live tracking.
   for (const caravan of world.caravans ?? []) {
     const leg = caravan.leg;
-    if (!leg || leg.departedAt !== world.tick) continue;
+    if (!leg || leg.departedAt !== world.tick || leg.to !== caravan.destination) continue;
     const id = `sighting:${caravan.id}:${world.tick}:${caravan.cityId}:${leg.to}`;
-    if (reports.has(id) || !createRNG(world.seed, world.tick, `radio:${id}`).bool(.55)) continue;
+    if (reports.has(id) || !createRNG(world.seed, world.tick, `radio:${id}`).bool(.85)) continue;
     reports.set(id, { id, day: world.tick, availableAt: world.tick, kind: 'caravan',
       from: caravan.cityId, to: leg.to, good: caravan.good });
   }

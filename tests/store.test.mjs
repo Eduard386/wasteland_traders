@@ -462,7 +462,7 @@ test('real conquests are committed, globally reported once, and survive a reload
   const {factionOf,canEnter}=await import('../src/lib/war.ts');
   const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
   const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
-  startGame(1);
+  startGame(3);
   const store=useGameStore;
   const initial=store.getState();
   store.setState({player:{...initial.player,inv:{water:30,food:30}}});

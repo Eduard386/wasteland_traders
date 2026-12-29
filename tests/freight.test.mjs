@@ -29,7 +29,7 @@ test('dispatch removes actual stock, arrival takes the road length, freight cons
   assert.ok(first);
   assert.equal(first.quantity, MAX_CARGO);
   assert.equal(first.leg.remaining, 2);
-  assert.equal(stock(world, SOURCE), 16);
+  assert.equal(stock(world, SOURCE), 20-MAX_CARGO);
   assert.equal(stock(world, TARGET), 4);
   const expenses = [...world.freightExpenses];
   world = step(world);
@@ -38,9 +38,9 @@ test('dispatch removes actual stock, arrival takes the road length, freight cons
   assert.equal(stock(world, TARGET), 4);
   world = step(world);
   assert.equal(world.caravans.some(c => c.id === first.id), false);
-  assert.equal(stock(world, TARGET), 8);
+  assert.equal(stock(world, TARGET), 4+MAX_CARGO);
   assert.deepEqual(world.deliveries.find(d => d.caravanId === first.id),
-    { caravanId: first.id, cityId: TARGET, good: 'fuel', quantity: 4 });
+    { caravanId: first.id, cityId: TARGET, good: 'fuel', quantity: MAX_CARGO });
   expenses.push(...world.freightExpenses);
   for (const good of GOOD_IDS) assert.equal(total(world, good)+expenses.filter(e=>e.good===good).reduce((n,e)=>n+e.quantity,0), total(start, good));
   assert.equal(stock(start, SOURCE), 20);
@@ -61,7 +61,7 @@ test('an active closure freezes cargo on a road, then repairs permit a single de
   assert.equal(world.caravans.find(c => c.id === first.id).leg.remaining, 1);
   world = step(world);
   assert.equal(world.deliveries.filter(d => d.caravanId === first.id).length, 1);
-  assert.equal(stock(world, TARGET), 8);
+  assert.equal(stock(world, TARGET), 4+MAX_CARGO);
   world = step(world);
   assert.equal(world.deliveries.some(d => d.caravanId === first.id), false);
 });
@@ -82,7 +82,7 @@ test('new freight uses an open multi-leg detour; arrival at a junction does not 
   world = step(world, closed);
   assert.equal(stock(world, TARGET), 4);
   world = step(world, closed);
-  assert.equal(stock(world, TARGET), 8);
+  assert.equal(stock(world, TARGET), 4+MAX_CARGO);
 });
 
 test('full destination retains undelivered cargo; outstanding orders reserve demand', () => {
@@ -171,7 +171,7 @@ test('ambush destroys actual freight once per leg, with seeded evidence and no l
     const losses = next.freightLosses.filter(l => l.caravanId === first.id);
     if (losses.length) {
       matches++;
-      assert.ok(losses[0].quantity >= 2 && losses[0].quantity <= 4);
+      assert.ok(losses[0].quantity >= Math.ceil(first.quantity/2) && losses[0].quantity <= first.quantity);
       assert.equal(losses[0].destination, TARGET);
     }
     assert.equal(total(next, 'fuel') + next.freightLosses.reduce((sum,l) => sum + l.quantity, 0), total(dispatch, 'fuel'));
@@ -189,13 +189,13 @@ test('a city cannot dispatch a second shipment until its own caravan has deliver
   assert.equal(first.destination, TARGET);
   world = step(world);
   assert.deepEqual(world.caravans.filter(c => c.origin === SOURCE).map(c => c.id), [first.id]);
-  assert.equal(stock(world, SOURCE), 16);
+  assert.equal(stock(world, SOURCE), 20-MAX_CARGO);
   world = step(world);
   assert.ok(world.deliveries.some(d => d.caravanId === first.id));
   const replacement = world.caravans.filter(c => c.origin === SOURCE);
   assert.equal(replacement.length, 1);
   assert.notEqual(replacement[0].id, first.id);
-  assert.equal(stock(world, SOURCE), 12);
+  assert.equal(stock(world, SOURCE), 20-2*MAX_CARGO);
   assert.equal(total(world, 'fuel'), total(initial, 'fuel'));
 });
 
@@ -262,10 +262,10 @@ test('the owner remains busy while a partially unloaded caravan waits for wareho
   w={...w,cityStates:{...w.cityStates,[TARGET]:withStock(dest,{...dest.stock,fuel:23}),[VIA]:withStock(via,{...via.stock,fuel:0})}};
   w=step(w);
   assert.equal(w.caravans.filter(c=>c.origin===SOURCE).length,1);
-  assert.equal(w.caravans.find(c=>c.id===first.id).quantity,3);
+  assert.equal(w.caravans.find(c=>c.id===first.id).quantity,first.quantity-1);
   assert.equal(w.caravans.find(c=>c.id===first.id).cityId,TARGET);
   const full=w.cityStates[TARGET];
-  w={...w,cityStates:{...w.cityStates,[TARGET]:withStock(full,{...full.stock,fuel:20})}};
+  w={...w,cityStates:{...w.cityStates,[TARGET]:withStock(full,{...full.stock,fuel:WAREHOUSE_CAPACITY-(first.quantity-1)})}};
   w=step(w);
   assert.ok(w.deliveries.some(d=>d.caravanId===first.id));
   const owned=w.caravans.filter(c=>c.origin===SOURCE);
@@ -330,4 +330,17 @@ test('stale contracts can send a caravan to a city that has already been supplie
   for(let day=0;day<3;day++)w=step(w);
   assert.equal(w.freightOutfits[SOURCE].failedContracts,1);
   assert.equal(w.caravans.find(c=>c.id===first.id).destination,SOURCE);
+});
+
+test('a six-unit arrival can cross a shortage tier only after its road travel time',()=>{
+  const start=make([road(SOURCE,TARGET,2)], 5);
+  assert.equal(stockPrice(TARGET,'fuel',stock(start,TARGET)),4);
+  const dispatched=step(start);
+  const first=dispatched.caravans.find(c=>c.origin===SOURCE);
+  assert.equal(first.quantity,MAX_CARGO);
+  const mid=step(dispatched);
+  assert.equal(stock(mid,TARGET),5);
+  const arrived=step(mid);
+  assert.equal(stock(arrived,TARGET),11);
+  assert.equal(stockPrice(TARGET,'fuel',stock(arrived,TARGET)),2);
 });

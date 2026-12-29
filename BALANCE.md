@@ -220,3 +220,84 @@ positive goal. A 15–20 elapsed-day expedition is a plausible candidate for
 15–30 real minutes, but no wall-clock playtime was measured. Test with humans
 before fixing a deadline or goal. Keep the endless mode/rules unchanged
 until the goal design is agreed.
+
+## Campaign strategy balance — 2026-12-29
+
+Same 40 seeds (6000–6039), 10 policies, before and after: 800 runs.
+120 elapsed days is an observation horizon, **not a game deadline**.
+A win is a finished war with a neutral or trusted victor. Unresolved games
+are neither wins nor losses. The prior rules are commit `28789c5`.
+
+```sh
+node scripts/simulate-campaign.mjs 40 120 6000
+```
+
+| Policy | Old wins / 40 | New wins / 40 | New unresolved | New losses |
+|---|---:|---:|---:|---:|
+| Cautious, notebook and escorts | 21 | 19 | 5 | 16 |
+| Aggressive | 11 | 8 | 0 | 32 |
+| Cautious, no notebook | 15 | 11 | 1 | 28 |
+| Contracts only (procurement/provisions allowed) | 0 | 0 | 0 | 40 |
+| Opportunistic hybrid | 23 | 19 | 4 | 17 |
+| Cautious, ignore caravan sightings | 26 | 21 | 3 | 16 |
+| Cautious, no escorts | 8 | 4 | 0 | 36 |
+| Cautious, no extra reserve target | 36 | 25 | 3 | 12 |
+| Cautious, no danger-aware detour scoring | 24 | 15 | 2 | 23 |
+| Cautious, no added diversification penalty | 23 | 19 | 7 | 14 |
+
+The contract-only policy never won even before the change; it is a heuristic
+and does not reproduce a human's reported exploit. Its 159 old completed
+deliveries yielded +594 units before expenses; its 91 new completed deliveries
+yielded −14 units. The hybrid takes only local offers on the independently
+chosen barter route when carrying enough goods; it completed 289 old (+1018
+units) vs 120 new (+44 units) deliveries. New hybrid ordinary profit-seeking
+barter stops without a contract in transit: 1691 / 1902 departures (88.9%).
+These are not measured wall-clock percentages or prices; actual return depends
+on the goods, local scarcity, provisions and other expenses. No action quota
+is imposed.
+
+The contract-only policy first reached hostility (when observed) at median
+day 17 with 7 rival towns before, vs day 7 with 6 after. For the hybrid the
+median first-hostility day in affected faction cases is 47 with 6 towns;
+players who regularly support one side are hostile earlier, independently of
+conquest. A rule test verifies four ordinary deliveries create hostility with
+all six rival settlements still controlled.
+
+Paired cautious vs aggressive: 12 only cautious wins, 1 only aggressive;
+vs no notebook: 14 vs 6; vs no escorts: 16 vs 1; vs no detours: 10 vs 6.
+Caravan-information alone did not show an improvement: 8 vs 10 discordant
+wins (47.5% vs 52.5%). Do not interpret the small cohort as a precise causal
+estimate; no extra reserve target outperformed the fixed two-unit reserve,
+and the additional diversification penalty had no observed win benefit.
+Further human tests and independent seeds are needed; do not reward a policy
+with an artificial bonus or force a trade ratio to match the target.
+
+The policies use actual rule functions and dated observations, not live remote
+market or hazard state. They receive the complete daily notebook immediately
+and do not model reading time, individual human skill, or every possible
+contract-purchase strategy. The contract agent pursues one order at once,
+although the game allows two. Earlier simulations on the eight-town world
+remain historical only.
+
+### Freight information diagnostic
+
+```sh
+node scripts/simulate-freight-intel.mjs 40 80 8000
+```
+
+40 no-player worlds through day 80 or conquest, same seeds before/after.
+The direct tier-change estimate holds daily flows fixed and subtracts the
+actual delivered units from the final stock; it is not a simulated alternative
+history or a guarantee of profit.
+
+| Metric | Old | New |
+|---|---:|---:|
+| Final legs observed | 7,716 / 14,142 (54.6%) | 11,107 / 13,127 (84.6%) |
+| Observed legs unloading on expected day (excluding end-censored legs) | 6,567 / 7,590 (86.5%) | 9,489 / 10,925 (86.9%) |
+| Mean units unloaded per delivery | 2.65 | 2.92 |
+| Market-day/good batches with a lower tier due to unloading | 2,965 / 12,925 (22.9%) | 3,413 / 11,947 (28.6%) |
+| Batches relieved from shortage | 2,741 (21.2%) | 3,156 (26.4%) |
+
+The old sightings on intermediate legs are excluded from the first metric.
+Final leg reports now point at the intended unloading market, not a transit
+junction. The player still gets no exact quantity or guaranteed arrival.

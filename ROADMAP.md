@@ -70,13 +70,25 @@ presentation without adding screens or changing the economy.
 2. **P0 — Browser regression coverage.** Automate card exchange, contract
    acceptance and delivery, hostile gates, road-note menu add/erase, travel,
    reload at encounter, campaign result/new game, and narrow tabletop layouts.
-3. **P1 — Revalidate cautious versus aggressive trading.** Repeat the paired
-   intelligence and survival experiments on the twelve-town campaign, rather
-   than reusing results from the earlier endless eight-town world.
+3. **P1 — Revalidate cautious versus aggressive trading (first campaign
+   benchmark complete).** Same-seed before/after policies now include
+   contract-only and opportunistic deliveries; see BALANCE.md. Validate with
+   larger independent cohorts and human sessions, especially reserve sizing
+   and cargo-specific intelligence.
 4. **P1 — Deepen existing causal relationships.** Validate freight outfit
    failure and replacement, persistent local shortages, cascade recovery and
-   the player's influence as a resource supplier. Avoid adding event types
-   merely to make the notebook busier.
+   the player's influence as a resource supplier. Freight capacity is now six
+   and sightings describe the final delivery leg; cargo can be annotated
+   manually. Verify whether useful freight intelligence improves decisions,
+   not just the number of reports. Avoid adding event types merely to make the
+   notebook busier.
+   - **Proposed, not implemented:** funded road services and interference.
+     Local offers to fund a ranger patrol (same-faction roads only), pay
+     for a risky raider disruption, or temporarily block/repair a road.
+     Use actual goods, delayed and uncertain outcomes, limited concurrent
+     commitments, faction consequences and existing physical hazard/freight
+     systems. No free loot or guaranteed profitable manipulation; evaluate
+     after independent balance tests. Keep map marks purely informational.
 5. **P2 — Information quality and atmosphere.** Improve useful but incomplete
    report wording and prioritize actionable changes over repetition. Delayed
    typed notes and playable road radio are implemented; validate real-time

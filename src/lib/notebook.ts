@@ -18,7 +18,7 @@ export function deliveryText(world: World, offer: ContractOffer): string {
     `Delivery (${cityName(world,offer.cityId)} · ${FACTION_NAMES[offer.faction]})`,
     `${GOODS[offer.good]} ×${offer.quantity} needed. Payment: ${GOODS[offer.rewardGood]} ×${offer.rewardQuantity}.`,
     'Six days to deliver.',
-    ...(offer.strategic?['Frontline supply; rival will object.']:[]),
+    ...(offer.strategic?['Frontline supply; rival will strongly object.']:[]),
     'Accept delivery',
   ].join('\n');
 }
