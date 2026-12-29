@@ -1,6 +1,6 @@
 import { createRNG } from './random.ts';
 import { GOOD_IDS, dailyDemand, withStock } from './markets.ts';
-import type { FactionId, Inventory, Player, World, WarState } from './types.ts';
+import type { FactionId, Inventory, Player, Road, World, WarState } from './types.ts';
 
 export const FACTIONS: readonly FactionId[] = ['north', 'south'];
 export const FACTION_NAMES: Record<FactionId, string> = { north: 'Northern Union', south: 'Southern Alliance' };
@@ -19,6 +19,9 @@ export const canEnter = (world: Pick<World,'war'>, player: Player, cityId: strin
   const faction = factionOf(world, cityId);
   return !faction || relation(player,faction) !== 'hostile';
 };
+// Road annotations and paid jobs require contacts on both accessible ends.
+export const canUseRoad = (world: Pick<World,'war'>, player: Player, road: Pick<Road,'from'|'to'>) =>
+  canEnter(world,player,road.from) && canEnter(world,player,road.to);
 export const sameFaction = (world: Pick<World,'war'>, a: string, b: string) => !world.war || factionOf(world,a) === factionOf(world,b);
 export const ownsCount = (world: Pick<World,'war'>, faction: FactionId) => Object.values(world.war?.owners ?? {}).filter(f => f === faction).length;
 export const isExiled = (world: World, player: Player) => !!world.war &&

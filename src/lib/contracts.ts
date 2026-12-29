@@ -6,7 +6,7 @@ import { factionPolicy } from './factionEconomy.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
 import { addJournal, markDeliveryAccepted, markDeliveryResolved } from './journal.ts';
-import { canEnter, FACTION_NAMES, factionOf, isFront, rival } from './war.ts';
+import { canEnter, FACTION_NAMES, factionOf, isFront, relation, rival } from './war.ts';
 import { GOODS, type ActiveContract, type ContractOffer, type GoodId, type Player, type World } from './types.ts';
 
 export const MAX_ACTIVE_CONTRACTS=2;
@@ -133,7 +133,7 @@ export function deliverContract(world:World,player:Player,id:string){
   // the frontier are a stronger political signal. Ordinary barter stays neutral.
   updated=changeReputation(world,updated,rival(contract.faction),contract.strategic?-12:-8);
   updated=recordDeliveryMemory(updated,contract.faction,contract.quantity);
-  return {world:recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{}),player:receiveRecognition(next,updated)};
+  return cancelHostileContracts(recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{}),receiveRecognition(next,updated));
 }
 
 function release(world:World,contract:ActiveContract){
@@ -151,11 +151,26 @@ function fail(world:World,player:Player,contract:ActiveContract,captured:boolean
     `Failed to deliver ${GOODS[contract.good]} to ${name(world,contract.cityId)}. ${FACTION_NAMES[contract.faction]} has lost confidence in you.`);
   return {world:release(world,contract),player:captured||isHomeRequest(world,contract)?updated:recordFailureMemory(changeReputation(world,updated,contract.faction,-failurePenalty),contract.cityId)};
 }
-export function settleContracts(world:World,player:Player):{world:World;player:Player}{
+// Closing gates voids the already accepted orders immediately, releases their
+// physical payment once, and never secretly penalizes an impossible delivery.
+export function cancelHostileContracts(world:World,player:Player):{world:World;player:Player}{
   let result={world,player};
   for(const c of player.contracts??[]){
-    const captured=world.war?.captures.some(event=>event.cityId===c.cityId&&event.day>c.acceptedAt&&event.day<=c.dueAt)??false;
-    if(captured||world.tick>c.dueAt)result=fail(result.world,result.player,c,captured);
+    if(relation(result.player,c.faction)!=='hostile'&&canEnter(result.world,result.player,c.cityId))continue;
+    const next=markDeliveryResolved(result.world,{...result.player,contracts:result.player.contracts!.filter(order=>order.id!==c.id)},c.id,'voided');
+    result={world:release(result.world,c),player:note(result.world,next,'An accepted delivery was cancelled when hostile gates closed. Its payment was returned to the warehouse. No additional penalty.')};
   }
   return result;
+}
+export function settleContracts(world:World,player:Player):{world:World;player:Player}{
+  let result=cancelHostileContracts(world,player);
+  for(const c of result.player.contracts??[]){
+    const captured=world.war?.captures.some(event=>event.cityId===c.cityId&&event.day>c.acceptedAt&&event.day<=c.dueAt)??false;
+    if(!result.player.contracts?.some(order=>order.id===c.id))continue;
+    if(captured||world.tick>c.dueAt){
+      const failed=fail(result.world,result.player,c,captured);
+      result=cancelHostileContracts(failed.world,failed.player);
+    }
+  }
+  return cancelHostileContracts(result.world,result.player);
 }

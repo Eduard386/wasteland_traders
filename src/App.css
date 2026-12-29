@@ -58,6 +58,7 @@ body {
   --card-border: #b8a58c;
 }
 .barter-pane {
+  z-index: 2;
   align-self: stretch; margin: 3dvh 1.7vw 3dvh .6vw;
   /* The barter area has no separate surface: the table is the backdrop. */
   background: transparent; border: 0; box-shadow: none;

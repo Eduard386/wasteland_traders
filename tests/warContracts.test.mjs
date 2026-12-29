@@ -246,3 +246,26 @@ test('posted payments are varied and conservatively funded; four ordinary delive
   assert.equal(relation(p,'north'),'trusted');
   assert.ok(!canEnter(w,p,'iron_wells'));
 });
+
+test('an accepted delivery to a newly hostile faction is cancelled immediately with escrow returned, and hidden from all notebook pages',async()=>{
+  const {notebookPages}=await import('../src/lib/notebook.ts');
+  const w=base();
+  const north=offer(w,'metal_hill'),south=offer(w,'iron_wells',{rewardGood:'water'});
+  const a=acceptContract(withOffers(w,[north,south]),{...trader(),reputation:{north:0,south:-24}},south.id);
+  const b=acceptContract(a.world,a.player,north.id);
+  assert.equal(b.player.contracts.length,2);
+  assert.equal(b.world.cityStates.iron_wells.stock.water,w.cityStates.iron_wells.stock.water-south.rewardQuantity);
+  const done=deliverContract(b.world,{...b.player,cityId:north.cityId},north.id);
+  assert.ok(done);
+  assert.equal(relation(done.player,'south'),'hostile');
+  assert.equal(done.player.reputation.south,-32);
+  assert.equal(done.player.contracts.length,0);
+  assert.equal(done.world.cityStates.iron_wells.stock.water,w.cityStates.iron_wells.stock.water);
+  assert.equal(done.player.failedContracts??0,0);
+  assert.ok(done.player.journal.some(e=>e.delivery?.offer.id===south.id&&e.delivery.resolution.kind==='voided'));
+  assert.ok(notebookPages(done.world,done.player).every(page=>page.entries.every(e=>e.delivery?.offer.id!==south.id)));
+  assert.ok(notebookPages(done.world,done.player).some(page=>page.entries.some(e=>e.delivery?.offer.id===north.id)));
+  const again=settleContracts({...done.world,tick:done.world.tick+7},done.player);
+  assert.deepEqual(again.player.reputation,done.player.reputation);
+  assert.equal(again.world.cityStates.iron_wells.stock.water,w.cityStates.iron_wells.stock.water);
+});

@@ -1,11 +1,12 @@
-.desk-keepsakes {
-  position: absolute; z-index: 12; bottom: 1.3dvh; left: 3%;
-  display: flex; align-items: flex-end; flex-wrap: wrap; gap: clamp(5px, .8vw, 14px);
-  max-width: 44%; pointer-events: none;
+/* Physical objects at different locations, on a common atlas scale.
+   The certificate rests under the notebook, leaving its edges exposed. */
+.desk-keepsakes--atlas { display: contents; }
+.keepsake-group {
+  position: absolute; z-index: 11; width: var(--award-width, 9%); pointer-events: auto;
+  transform: rotate(var(--slot-rotation, 0deg));
 }
-.keepsake-group { position: relative; pointer-events: auto; }
 .keepsake-pile {
-  position: relative; width: clamp(31px, 3.3vw, 57px); aspect-ratio: 1;
+  display: block; position: relative; width: 100%; aspect-ratio: var(--award-ratio, 0.54);
   border: 0; padding: 0; background: transparent; cursor: pointer;
 }
 .keepsake-pile img {
@@ -15,18 +16,35 @@
   pointer-events: none;
 }
 .keepsake-pile:focus-visible { outline: 1px dashed #e2d2ac; outline-offset: 4px; }
-.keepsake-details {
-  display: none; position: absolute; bottom: calc(100% + 6px); left: 0;
-  width: 235px; max-width: 72vw; max-height: 45dvh; overflow: auto;
-  background: #e9dfc4; color: #42372a; padding: 10px 12px;
-  box-shadow: 2px 4px 10px #1d170db0; font: 13px/1.35 system-ui, sans-serif;
-  transform: rotate(-1deg);
+.desk-keepsakes--atlas [data-keepsake-slot="north"] { top: -.3%; left: 1.5%; --award-width: 8.3%; --slot-rotation: -7deg; }
+.desk-keepsakes--atlas [data-keepsake-slot="south"] { top: 88%; left: -2.5%; --award-width: 7.7%; --slot-rotation: 12deg; }
+.desk-keepsakes--atlas [data-keepsake-slot="relief"] { top: -.4%; left: 23%; --award-width: 7.1%; --slot-rotation: 13deg; }
+.desk-keepsakes--atlas [data-keepsake-slot="workshop"] { top: 81%; left: 12%; --award-width: 29%; --award-ratio: 1.40; --slot-rotation: -9deg; z-index: 5; }
+.desk-keepsakes--atlas [data-keepsake-slot="fire"] { top: 91%; left: 37%; --award-width: 12.2%; --award-ratio: 1.32; --slot-rotation: -8deg; }
+.desk-keepsakes--atlas [data-keepsake-slot="clinic"] { display: none; }
+/* Letter peeks across the seam, but the trading surface stays above it. */
+.desk-keepsakes--table { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.desk-keepsakes--table [data-keepsake-slot="clinic"] {
+  left: calc(64% - clamp(42px, 3.2vw, 65px)); top: 29%;
+  --award-width: clamp(112px, 8.8vw, 168px); --award-ratio: 1.015; --slot-rotation: 11deg;
 }
-.keepsake-details[data-open="true"], .keepsake-group:hover .keepsake-details, .keepsake-group:focus-within .keepsake-details { display: block; }
-.keepsake-details div + div { border-top: 1px solid #b2a58b; margin-top: 7px; padding-top: 7px; }
+.keepsake-details {
+  position: fixed; z-index: 9990; width: min(280px, calc(100vw - 24px)); max-height: 55dvh; overflow: auto;
+  border: 1px solid #a8997c; background: #e9dfc4; color: #42372a; padding: 14px 16px;
+  box-shadow: 2px 4px 14px #1d170db0; font: 14px/1.4 system-ui, sans-serif;
+}
+.keepsake-close { float: right; background: transparent; border: 0; font: 24px/1 system-ui; color: #4d4030; cursor: pointer; padding: 0 0 7px 10px; }
+.keepsake-details div + div { border-top: 1px solid #b2a58b; margin-top: 9px; padding-top: 9px; }
 .keepsake-details small { color: #63523c; }
+
+@media (max-width: 980px) {
+  .desk-keepsakes--table { display: none; }
+  .desk-keepsakes--atlas [data-keepsake-slot="clinic"] { display: block; top: 1%; left: 38%; --award-width: 12%; --award-ratio: 1.015; --slot-rotation: 8deg; }
+}
 @media (max-width: 620px) {
-  .desk-keepsakes { position: relative; bottom: auto; left: auto; max-width: none; margin: 9px 16px; gap: 12px; }
-  .keepsake-pile { width: 40px; }
-  .keepsake-group:nth-child(n+4) .keepsake-details { left: auto; right: 0; }
+  .desk-keepsakes--atlas { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; width: 100%; gap: 14px 19px; padding: 8px 15px 13px; }
+  .desk-keepsakes--atlas .keepsake-group { position: relative; top: auto; left: auto; width: 48px; }
+  .desk-keepsakes--atlas [data-keepsake-slot="workshop"] { width: 108px; }
+  .desk-keepsakes--atlas [data-keepsake-slot="fire"] { width: 80px; }
+  .desk-keepsakes--atlas [data-keepsake-slot="clinic"] { width: 93px; }
 }

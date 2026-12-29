@@ -33,8 +33,8 @@ function App() {
             <section className="game-scene map-pane" aria-label="World map">
               <MapScreen pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} />} />
             </section>
-            <KeepsakeDisplay world={visible.world} player={visible.player} />
           </div>
+          <KeepsakeDisplay world={visible.world} player={visible.player} area="table" />
           <section className="game-scene barter-pane" aria-label="City barter" inert={escortOpen || phase !== 'planning'}>
             <BarterPanel onDraftChange={setPendingTrade} />
           </section>

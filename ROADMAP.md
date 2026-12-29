@@ -165,6 +165,11 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
    treatment, completed repair or extinguished fire, or sustained relief. Stock
    reversals, duplicated receipts and unsupported claims cannot earn it.
    Issuer, settlement, faction at recognition, and date follow the object.
+   The six distinct reward artworks are larger photographic physical objects:
+   two ribbon service medals, a relief medal, a stamped clinic letter, a
+   workshop certificate tucked below the notebook, and an embroidered fire
+   crew patch, placed at separate fixed locations rather than a HUD row.
+   Assess physical sizing and collision-free placement during desktop play.
 3. **P1 — Familiar residents (implemented; listening review pending).** Two fictional recurring residents per town,
    stable identities and voices, greeting, return, gratitude and concern
    based on remembered visits and real events. Occupation can displace one;
@@ -173,6 +178,11 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
    desk alongside civic gratitude. Only the issuing faction can reclaim its own award in one of its towns,
    after loss of trust and substantial material support for its rival.
    Enemy checkpoints never confiscate decorations. Civic gifts are not military credentials.
+   Enemy towns and roads are read-only on the atlas; no new route marks, road
+   services, or delivery requests for hostile territory. Accepted orders that
+   lose access are voided and their escrow released without an extra penalty.
+   Local market rumors stay within current faction territory. An already
+   occupied trader can still leave to an accessible town.
    Maintain existing faction access rules and honest warnings. Do not
    add an artificial morality score or turn keepsakes into barter currency.
 5. **P1 — Personal end of campaign (implemented).** Tell the factual story of the trader:

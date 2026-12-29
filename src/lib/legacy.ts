@@ -8,7 +8,7 @@ export const legacyOf=(player:Player)=>player.legacy??emptyLegacy();
 const cityName=(world:World,id:string)=>world.cities.find(c=>c.id===id)?.name??id;
 const personalNote=(world:World,player:Player,detail:string)=>addJournal(player,{day:world.tick,kind:'memory',title:'',detail});
 const institution:Record<CivicAid['kind'],string>={clinic:'Clinic',workshop:'Workshops',relief:'Relief Committee',fire:'Fire Crew'};
-export const awardNames:Record<Keepsake['kind'],string>={faction:'Service Medal',clinic:'Clinic Gratitude',workshop:'Workshop Token',relief:'Relief Medal',fire:'Fire Crew Badge'};
+export const awardNames:Record<Keepsake['kind'],string>={faction:'Service Medal',clinic:'Clinic Thank-you Letter',workshop:'Workshop Certificate',relief:'Relief Medal',fire:'Fire Crew Patch'};
 export function awardIssuer(world:World,award:Keepsake) {
   return award.kind==='faction'?FACTION_NAMES[award.faction]:`${cityName(world,award.cityId)} ${institution[award.kind]} · ${FACTION_NAMES[award.faction]}`;
 }
@@ -50,7 +50,7 @@ export function receiveRecognition(world:World,player:Player):Player {
   const city=cityName(world,player.cityId);
   // Physical civic gifts are issued once per institution, never for flipping
   // stock or merely delivering a contract. All actual successful aid is
-  // retained for the epilogue even when that institution already gave a token.
+  // retained for the epilogue even when that institution already gave a keepsake.
   for(const aid of world.civicAid??[]){
     if(aid.cityId!==player.cityId||aid.status!=='earned'||!aid.issuer)continue;
     const id=`civic:${aid.cityId}:${aid.kind}`;

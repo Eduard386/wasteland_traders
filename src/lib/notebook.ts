@@ -3,7 +3,7 @@ import { isHomeRequest } from './opening.ts';
 import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type Player, type RadioReport, type World } from './types.ts';
 import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
-import { FACTION_NAMES } from './war.ts';
+import { canEnter, FACTION_NAMES, relation } from './war.ts';
 import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 function isRoadThreat(report: RadioReport): boolean {
@@ -105,11 +105,12 @@ export type NotebookPage =
 // Always begin on today's page, even on a day with no news.
 // Skip days with no notes, including empty transit days. A previously heard
 // late broadcast may create an archive page without an invented city visit.
-export function notebookPages(world: Pick<World, 'tick'>, player: Player): NotebookPage[] {
+export function notebookPages(world: Pick<World, 'tick'|'war'>, player: Player): NotebookPage[] {
   // During the trip animation, the visible world is still at departure.
   // Filter by actual reception time before relocating late broadcasts.
   const received={...player,journal:(player.journal??[]).filter(entry=>entry.day<=world.tick)};
-  const days = journalDays(syncDailyDeliveries(world,received).journal??[]);
+  const records=syncDailyDeliveries(world,received).journal??[];
+  const days=journalDays(records.filter(entry=>!entry.delivery||(relation(player,entry.delivery.offer.faction)!=='hostile'&&canEnter(world,player,entry.delivery.offer.cityId))));
   if (days[0]?.day !== world.tick) {
     days.unshift({ day: world.tick, cityId: player.cityId, entries: [] });
   } else {

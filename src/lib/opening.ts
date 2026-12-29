@@ -1,5 +1,6 @@
 // The opening is a real, optional hometown request versus a nearby
 // commercial opportunity. Nothing forces the trader to take either one.
+import { sameFaction } from './war.ts';
 import { createRNG } from './random.ts';
 import { CLINIC_DEMAND, dailyDemand, dailyProduction, GOOD_IDS, quoteItem, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import type { ContractOffer, EpidemicEvent, GoodId, Road, World } from './types.ts';
@@ -9,7 +10,7 @@ export const isHomeRequest=(world:Pick<World,'opening'>,offer:Pick<ContractOffer
 export function openingSituation(world:World,start:string,closed:(road:Road)=>boolean):World {
   if(!world.war)return world;
   const rng=createRNG(world.seed,0,'opening-choice');
-  const routes=world.roads.filter(r=>(r.from===start||r.to===start)&&!closed(r)).map(r=>({id:r.from===start?r.to:r.from,days:r.length,tie:rng.next()}))
+  const routes=world.roads.filter(r=>(r.from===start||r.to===start)&&sameFaction(world,r.from,r.to)&&!closed(r)).map(r=>({id:r.from===start?r.to:r.from,days:r.length,tie:rng.next()}))
     .sort((a,b)=>a.days-b.days||a.tie-b.tie);
   if(!routes.length)return world;
   // Prefer a short, open road and a settlement that imports medicine.

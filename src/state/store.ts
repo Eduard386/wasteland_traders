@@ -1,6 +1,6 @@
 import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
 import { acceptContract, deliverContract } from '../lib/contracts.ts';
-import { isExiled } from '../lib/war.ts';
+import { canEnter, canUseRoad, isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { World, Player, Inventory, GoodId, RoadServiceKind } from '../lib/types.ts';
@@ -11,7 +11,7 @@ import { newGame, isBankrupt, rest, canTrade, barter, journey } from '../lib/pla
 import { commissionRoadService } from '../lib/roadServices.ts';
 import { getRoad } from '../lib/graph.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
-import { normalizeMapNotes, placeMapNote, removeMapNote, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
+import { normalizeMapNotes, placeMapNote, removeMapNote, roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
 export type GamePhase = 'briefing' | 'planning' | 'travelling' | 'encounter' | 'bankrupt' | 'finished' | 'exiled';
 interface SavedGame {
@@ -51,11 +51,13 @@ export function gamePhase({world, player, trip, introPending}: Pick<SavedGame,'w
   return world.cities.length && isBankrupt(world, player) ? 'bankrupt' : introPending ? 'briefing' : 'planning';
 }
 const canPlan = (state: GameState) => gamePhase(state) === 'planning';
+const legalRoadNote = (state:GameState, id:string) => state.world.roads.some(road=>roadKey(road)===id&&canUseRoad(state.world,state.player,road));
+const legalSelection = (state:GameState, world:World, player:Player) => state.selectedCityId && !canEnter(world,player,state.selectedCityId) ? {selectedCityId:null,escortOpen:false} : {};
 const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
-export const SAVE_KEY = 'wasteland-traders-save-v16';
+export const SAVE_KEY = 'wasteland-traders-save-v17';
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -76,7 +78,7 @@ export const useGameStore = create<GameState>()(
         if (!canBarter(state)) return false;
         const next = rest(state.world, state.player);
         if (!next) return false;
-        set({ ...next, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
+        set({ ...next, ...legalSelection(state,next.world,next.player), notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
       fundRoadService: (kind, from, to) => {
@@ -92,7 +94,7 @@ export const useGameStore = create<GameState>()(
       deliverOrder: (id) => {
         const state=get(); if(!canBarter(state))return false;
         const next=deliverContract(state.world,state.player,id);
-        if(!next)return false; set(next); return true;
+        if(!next)return false; set({...next,...legalSelection(state,next.world,next.player)}); return true;
       },
       proposeTrade: (give, take) => {
         const state = get();
@@ -111,17 +113,18 @@ export const useGameStore = create<GameState>()(
         if (canPlan(state)) set({ escortOpen: open });
       },
       setSelectedCity: (cityId) => {
-        if (canPlan(get())) set({ selectedCityId: cityId, escortOpen: false });
+        const state=get();
+        if (canPlan(state)&&(!cityId||canEnter(state.world,state.player,cityId))) set({ selectedCityId: cityId, escortOpen: false });
       },
       placeNote: (kind, target, cargo) => {
         const state = get();
-        if (!canPlan(state)) return;
+        if (!canPlan(state)||!legalRoadNote(state,target)) return;
         const notes = placeMapNote(state.mapNotes, state.world.roads, state.world.tick, kind, target, cargo);
         if (notes !== state.mapNotes) set({ mapNotes: notes });
       },
       removeNote: (kind, roadId) => {
         const state = get();
-        if (!canPlan(state)) return;
+        if (!canPlan(state)||!legalRoadNote(state,roadId)) return;
         const notes = removeMapNote(state.mapNotes, kind, roadId);
         if (notes !== state.mapNotes) set({ mapNotes: notes });
       },

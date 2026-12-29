@@ -24,6 +24,7 @@ test('the first choice is legible and material in every hometown; medicine impro
     assert.ok(player.inv[otherCargo[0]]>=4&&player.inv[otherCargo[0]]<=6);
     assert.equal(o.clinic,home);
     assert.notEqual(o.market,home);
+    assert.equal(world.war.owners[o.market],world.war.owners[home]);
     const route=getRoad(home,o.market,world.roads);
     assert.ok(route&&!isRoadClosed(world,route));
     const market=openingMarketEstimate(world),local=world.cityStates[home];

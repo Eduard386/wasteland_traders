@@ -215,3 +215,21 @@ test('market prose rotates by observation day, handles grouped goods and stays i
   assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'scarce'},['water','food']),'The Water and Food shortages have eased in Mill Creek.');
   assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'abundant'},['water','food']),'The Water and Food surpluses have diminished in Mill Creek.');
 });
+
+test('merchants share market observations only within their current faction, even with a neutral player', async()=>{
+  const {initialWar}=await import('../src/lib/war.ts');
+  const {receiveJournalRadio}=await import('../src/lib/journal.ts');
+  const world=fixture(1);
+  const rival='iron_wells';
+  const rumor=cityId=>({id:'market-'+cityId,kind:'market',cityId,good:'medicine',condition:'scarce',day:1,availableAt:1});
+  const w={...world,war:initialWar(world),radioReports:[rumor(target),rumor(rival),
+    {id:'danger',kind:'raiders',from:source,to:rival,change:'started',day:1,availableAt:1}]};
+  const player={...listener,reputation:{north:0,south:0},journal:[]};
+  const heard=receiveJournalRadio(w,player);
+  assert.deepEqual(heard.reports.filter(r=>r.kind==='market').map(r=>r.cityId),[target]);
+  assert.ok(heard.reports.some(r=>r.id==='danger'),'frontier road hazards remain legitimate radio intelligence');
+  assert.ok(heard.journal.some(e=>e.report?.id==='market-'+target));
+  assert.ok(!heard.journal.some(e=>e.report?.id==='market-'+rival));
+  const occupied={...w,war:{...w.war,owners:{...w.war.owners,[rival]:'north'}}};
+  assert.ok(unreadReports(occupied,heard).some(r=>r.id==='market-'+rival));
+});

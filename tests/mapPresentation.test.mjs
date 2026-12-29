@@ -297,11 +297,14 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30}};
     const hostile=renderToStaticMarkup(createElement(App));
     assert.match(hostile,/data-faction="south" data-relation="hostile"/);
-    assert.match(hostile,/Hostile faction — entry denied/);
+    assert.doesNotMatch(hostile,/Hostile faction — entry denied|class="map-target drawing"|class="map-route-ink drawing"/);
+    const hostileButton=hostile.match(/<button[^>]*data-city-id="iron_wells"[^>]*>/)?.[0];
+    assert.ok(hostileButton?.includes('disabled=""'));
+    assert.doesNotMatch(hostile,/data-road-id="iron_wells:metal_hill"/);
+    assert.match(hostile,/data-road-id="metal_hill:rust_town"/);
     assert.match(hostile,/class="btn travel-btn" disabled/);
-    assert.equal((hostile.match(/class="contract-accept"/g)??[]).length,2);
-    assert.match(hostile,/Food ×3 needed. Payment: Water ×5/);
-    assert.match(hostile,/class="contract-accept"><span>Accept delivery<\/span><input[^>]*disabled=""/);
+    assert.equal((hostile.match(/class="contract-accept"/g)??[]).length,1);
+    assert.doesNotMatch(hostile,/Food ×3 needed. Payment: Water ×5|data-delivery-id="test-order"/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:0}};
     const acceptedState=acceptContract(world,snapshot.player,offer.id);
     assert.ok(acceptedState);
@@ -391,4 +394,33 @@ test('actual conquest and recapture immediately recolour the corresponding town 
     for(const [faction,color] of [['north','#163d85'],['south','#245b21']])
       assert.ok(css.includes(`.map-city[data-faction="${faction}"] .map-city-label { color: ${color}; }`));
   } finally {await vite.close();}
+});
+
+test('physical keepsakes have distinct desktop positions, detailed artwork and no revoked award',async()=>{
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
+  try{
+    const {default:KeepsakeDisplay}=await vite.ssrLoadModule('/src/components/KeepsakeDisplay.tsx');
+    const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
+    const {world,player}=newGame(123);
+    const kinds=[['faction','north','north'],['faction','south','south'],['clinic','north','clinic'],['workshop','north','workshop'],['relief','south','relief'],['fire','south','fire']];
+    const awards=kinds.map(([kind,faction,id])=>({id,kind,faction,cityId:player.cityId,issuedAt:1,reason:'Verified contribution'}));
+    const withAwards={...player,legacy:{...player.legacy,keepsakes:awards}};
+    const atlas=renderToStaticMarkup(createElement(KeepsakeDisplay,{world,player:withAwards,area:'atlas'}));
+    const table=renderToStaticMarkup(createElement(KeepsakeDisplay,{world,player:withAwards,area:'table'}));
+    const css=await readFile(new URL('../src/components/KeepsakeDisplay.css',import.meta.url),'utf8');
+    for(const [,,id] of kinds){
+      assert.ok(atlas.includes('data-keepsake-slot="'+id+'"'));
+      assert.ok(css.includes('[data-keepsake-slot="'+id+'"]'));
+      const asset=await readFile(new URL('../public/assets/keepsakes/'+id+'.webp',import.meta.url));
+      assert.ok(asset.byteLength>40_000);
+      assert.equal(asset.subarray(8,12).toString(),'WEBP');
+    }
+    assert.match(atlas,/Workshop Certificate/);
+    assert.match(atlas,/Fire Crew Patch/);
+    assert.match(table,/Clinic Thank-you Letter/);
+    assert.doesNotMatch(table,/data-keepsake-slot="north"/);
+    assert.match(css,/data-keepsake-slot="workshop"[^}]*z-index: 5/);
+    const revoked=renderToStaticMarkup(createElement(KeepsakeDisplay,{world,area:'atlas',player:{...withAwards,legacy:{...withAwards.legacy,keepsakes:awards.map(a=>a.id==='north'?{...a,lostAt:2}:a)}}}));
+    assert.doesNotMatch(revoked,/data-keepsake-slot="north"/);
+  }finally{await vite.close();}
 });

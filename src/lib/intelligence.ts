@@ -1,5 +1,6 @@
 // Received observations only. No live distant world events are queried.
 import type { CaravanSighting, Player, RadioReport, Road, World } from './types.ts';
+import { sameFaction } from './war.ts';
 import { getRoad } from './graph.ts';
 import { latestMarketRumors, freshMarketRumor } from './marketRumors.ts';
 import { patrolledRisk, raisedRaidRisk } from './roadThreat.ts';
@@ -10,6 +11,7 @@ export function touchesCity(road: Pick<Road, 'from' | 'to'>, cityId: string): bo
 
 export function inRadioRange(world: World, cityId: string, report: RadioReport): boolean {
   if (report.kind === 'capture') return true;
+  if (report.kind === 'market' && !sameFaction(world,cityId,report.cityId)) return false;
   if ('from' in report) return touchesCity(report, cityId) && !!getRoad(report.from, report.to, world.roads);
   return report.cityId === cityId || !!getRoad(cityId, report.cityId, world.roads);
 }

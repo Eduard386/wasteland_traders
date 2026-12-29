@@ -6,7 +6,7 @@ import { addJournal } from './journal.ts';
 import { changeReputation } from './reputation.ts';
 import { createRNG } from './random.ts';
 import { activePatrol, activeRaid, MAX_PATROLS } from './roadThreat.ts';
-import { canEnter, factionOf, FACTION_NAMES, sameFaction } from './war.ts';
+import { canEnter, canUseRoad, factionOf, FACTION_NAMES, sameFaction } from './war.ts';
 import { GOODS, type Inventory, type FactionId, type GoodId, type Player, type Road, type RoadServiceKind, type RoadServiceOrder, type World, type WorldEvent } from './types.ts';
 
 export const ROAD_SERVICES: Readonly<Record<RoadServiceKind,{label:string;cost:Inventory;description:string}>> = {
@@ -30,6 +30,7 @@ export function roadServiceQuote(world:World,player:Player,road:Pick<Road,'from'
   const cost=service?.cost??{};
   const reject=(reason:string)=>({cost,reason});
   if(!service||world.war?.winner||!getRoad(road.from,road.to,world.roads)||!canEnter(world,player,player.cityId))return reject('Unavailable here.');
+  if(!canUseRoad(world,player,road))return reject('Hostile territory.');
   const local=touches(road,player.cityId);
   const near=world.cities.find(c=>c.id===player.cityId)?.neighbors.some(id=>touches(road,id));
   if(!local&&!(hostileWork(kind)&&near))return reject('Too far from your contacts.');

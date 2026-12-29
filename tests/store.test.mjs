@@ -552,3 +552,26 @@ test('road-service confirmation is persisted, cannot repeat after reload, and se
   await store.persist.rehydrate();
   assert.equal(store.getState().player.roadOrderReceipts.length,1);
 });
+
+test('hostile cities and all their incident roads reject selection, marking, erasure and paid services at the store boundary',()=>{
+  const store=useGameStore;
+  startGame(123);
+  const initial=store.getState();
+  const local='rust_town',friend='metal_hill',foe='iron_wells';
+  store.setState({player:{...initial.player,cityId:local,reputation:{north:0,south:0},inv:{ammo:8,fuel:8,food:8,water:8,scrap:8}},mapNotes:[]});
+  const lockedRoad=[local,foe].sort().join(':');
+  const freeRoad=[local,friend].sort().join(':');
+  store.getState().placeNote('raiders',lockedRoad);
+  store.setState({player:{...store.getState().player,reputation:{north:0,south:-30}}});
+  store.getState().setSelectedCity(foe);
+  assert.equal(store.getState().selectedCityId,null);
+  store.getState().placeNote('rangers',lockedRoad);
+  store.getState().removeNote('raiders',lockedRoad);
+  assert.equal(store.getState().mapNotes.length,1);
+  assert.equal(store.getState().fundRoadService('blockade',local,foe),false);
+  assert.equal(store.getState().startTravel(foe),false);
+  store.getState().placeNote('rangers',freeRoad);
+  store.getState().setSelectedCity(friend);
+  assert.equal(store.getState().mapNotes.length,2);
+  assert.equal(store.getState().selectedCityId,friend);
+});

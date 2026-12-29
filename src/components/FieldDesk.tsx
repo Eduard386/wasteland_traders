@@ -13,8 +13,9 @@ export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) 
   const sound = useContext(AmbienceContext);
 
   const turnPage = (delta: number) => {
-    const next = pageIndex + delta;
-    if (next < 0 || next >= notebookPages(world, player).length) return;
+    const count=notebookPages(world, player).length;
+    const next = Math.min(pageIndex,count-1) + delta;
+    if (next < 0 || next >= count) return;
     sound.playEffect('page-turn');
     setPageIndex(next);
   };

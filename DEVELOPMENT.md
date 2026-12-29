@@ -21,10 +21,14 @@ The game has no server and makes no network requests for simulation data.
   or arrival; charges inventory up front, validates local contact range and
   known reports, and changes the same hazards, closures and future freight.
   `reputation.ts` centralizes crossed-threshold notifications for contracts and sabotage.
+  Closing hostile gates voids accepted inaccessible contracts and releases escrow
+  once; notebook presentation filters hostile requests without rewriting archive.
 - `src/lib/roadThreat.ts`: real shared road hazard; `values.ts` uses the
   same stock-based price rule for cargo valuation and escort fees.
 - `src/lib/broadcasts.ts`, `marketRumors.ts`: publish world-side observations.
   `intelligence.ts`: receive/filter reports and interpret player knowledge.
+  Market rumors are shared only between settlements of the same current faction;
+  frontier danger/capture radio remains available.
   `localNews.ts`: first-hand city observations; `newsText.ts`: news prose.
   `journal.ts`: immutable dated recordings; `notebook.ts`: flat presentation;
   `notebookTimeline.ts`: deterministic real-time reveal schedule.
@@ -59,7 +63,10 @@ The game has no server and makes no network requests for simulation data.
   are player-authored, with collision-aware label placement on a fixed-size atlas. Dense handwriting scales down rather than creating a scrolling sheet. Barter cards fit both pane dimensions; only the notebook scrolls internally. Click a road
   to add or erase one of the four note types. Road services are a separate
   submenu with explicit goods costs and confirmation; annotations never pay
-  or affect simulation. New marks reveal their label
+  or affect simulation. Hostile settlements are disabled; roads incident on
+  hostile cities have no hit targets and cannot be marked, erased or funded.
+  Existing annotations are preserved; leaving an occupied hostile town for
+  an accessible neighboring city remains possible. New marks reveal their label
   letter by letter, then draw the arrow in sync with pencil Foley. Erasure removes the saved mark
   immediately and fades its visual imprint with two seconds of eraser Foley. `FieldDesk` and `TravelNotebook` present notes. The journal is a real-looking
   top-bound spiral notebook asset (`desk/field-notebook.webp`, transparent 760×1110),
@@ -68,6 +75,11 @@ The game has no server and makes no network requests for simulation data.
   and dynamic lines, handwriting and controls are inside the same rotated
   outer object (-3° desktop, -1° phone). Reserved space accounts for the
   rotation; the journal still scrolls independently.
+  `KeepsakeDisplay` scatters larger photographic service and relief medals,
+  a sealed thank-you letter, a certificate tucked under the notebook, and a
+  fabric fire crew patch at fixed independent positions. Detail clicks open
+  the actual issuer and reason; same-type gifts share a small layered pile.
+  Narrow layouts leave the working surface unobstructed.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useWritingSound` follows the actual typed letters and punctuation pauses.
   Road encounters use separately AI-generated dry English dialogue and gunshot Foley, mixed into two prerecorded scenes. The encounter channel is independent of ordinary UI effects. Contract acceptance and delivery play separate AI-recorded English dialogue after the successful store action; departure and committed arrival (including returning to the origin) play recorded engine ignition/shutdown on a separate channel.
@@ -86,7 +98,7 @@ The game has no server and makes no network requests for simulation data.
 
 ## Saves
 
-Only the current schema is supported. The v16 namespace resets older entries
+Only the current schema is supported. The v17 namespace resets older entries
 so carried delivery records and inline completion statuses start consistently. The internal commodity key remains
 `scrap` to preserve the established economic rules and deterministic balances. The save namespace can be changed when
 rules/schema change; no migration is required. Within one version reload
@@ -215,5 +227,5 @@ acting or perceptual loudness.
   town; one leaves if occupied and can return on recapture. The 96 complete
   recorded utterances are loaded in twelve local banks, not assembled from
   word fragments. Contextual voice events use actual visit and assistance data.
-- `KeepsakeDisplay` shows photographic tokens on the desk with issuer and
+- `KeepsakeDisplay` shows photographic keepsakes at separate positions on the desk with issuer and
   reason on inspection. Both terminal dialogs show factual personal outcomes.

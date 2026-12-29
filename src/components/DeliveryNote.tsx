@@ -40,7 +40,7 @@ export default function DeliveryNote({item,world,player,locked,acceptanceLocked=
   const deliver=()=>{if(deliverOrder(offer.id))onDelivered(item.key);};
   const headingStart='Delivery (';
   const namePart=heading.slice(headingStart.length);
-  const status=resolution?.kind==='voided'?'Voided after capture.':resolution?.kind==='failed'?'Delivery failed.':null;
+  const status=resolution?.kind==='voided'?'Delivery cancelled.':resolution?.kind==='failed'?'Delivery failed.':null;
   // A request has one checkbox, reused for delivery at the destination.
   const action=resolution?.kind==='delivered'
     ? <Acceptance text="Deliver" accepted disabled/>

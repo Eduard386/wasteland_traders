@@ -127,6 +127,12 @@ barter and new orders. A trader already inside hostile territory may leave
 for an accessible neighbor; if stranded without a safe adjacent town, the
 campaign ends in exile. Both factions can trust or hate the same trader.
 A hostile reputation cannot currently be repaired through closed gates.
+An accepted delivery to a newly hostile settlement or issuer is cancelled
+without an additional reputation penalty; reserved payment returns to the
+warehouse once. Its immutable record remains in the archive but hostile
+delivery requests are hidden on every notebook page. Market rumors cross
+only roads between cities under the same current faction. Capture and road
+hazard broadcasts are separate from merchant market rumors.
 
 From elapsed day four, factions alternate attack initiatives every two days.
 An open frontier road, sufficient physical goods in the source and nearby
@@ -181,6 +187,12 @@ and player traffic through the same hazard and closure functions.
 | Disrupt freight | Ammo ×2, Food ×1 | Three days, same-faction road; 75% chance if no closure, patrol or rival gang and capacity available |
 | Block road | Spare Parts ×2, Fuel ×1 | Two days; 80% chance if no existing closure or patrol |
 | Clear road | Spare Parts ×2, Fuel ×1 | Local known obstruction; reopen on next day if still closed |
+
+Both endpoints of commissioned roads must be accessible to the trader.
+The atlas also forbids selecting hostile settlements or editing notes on
+roads that touch them. Previously drawn pencil annotations stay on paper.
+Leaving a currently hostile occupied city for an accessible neighbor remains
+legal.
 
 One outstanding job globally (except paying to remove one's own active
 blockade). Patrol and repair require an adjacent edge; sabotage can reach
