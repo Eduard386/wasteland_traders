@@ -115,19 +115,24 @@ the dedicated trade channel. The superseded photographic WebP poses,
 Canvas motion sampler and sprite animations have been removed.
 
 `src/assets/barter/handshake.webm` is a silent, 90-frame, 30 fps VP9 alpha
-video (1020×1800, exactly three seconds). The source is the supplied
+video (1360×2400, exactly three seconds). The source is the supplied
 360×640, 24 fps trader footage. Its natural withdrawal runs backwards for
 the approach, followed by the real clasp and forward release/withdrawal.
 The blue screen has been keyed out, the colour spill reduced, the footage
-rotated uniformly for overhead entry. A local FSRCNN 3× super-resolution
-pass (OpenCV DNN, blended 75/25 with Lanczos) improves contour and fabric
-clarity, with mild luma sharpening, blue-spill reduction and a smoothed alpha
-matte. The original audio is discarded. The first and last frames are fully
-transparent. Super-resolution estimates detail; the source remains 360×640.
+rotated uniformly for overhead entry. The original footage is restored
+locally using Real-ESRGAN general 4× V3 (20% normal-strength and 80%
+weak-denoise weights), preserving fine skin and garment texture more clearly
+than the superseded FSRCNN pass. The motion edit is identical; repeated source
+frames share the same restoration. Confidence-weighted optical-flow alignment
+stabilizes only the high-frequency luma residual in reliably tracked interior
+pixels, without blending silhouettes or changing the motion. Mild luma
+sharpening, blue-spill reduction and a smoothed alpha matte finish the video.
+The original audio is discarded. The first and last frames are fully
+transparent. The restored detail is estimated; the source remains 360×640.
 
 The asset and its JSON calibration are discovered at build time. The JSON
 records measured width, height, grip width and clasp centre in video pixels,
-plus the safe vertical band (rows 365–1580). This band excludes exposed
+plus the measured safe vertical band. This band excludes exposed
 source-frame and rotated crop edges across the entire clip, not only the clasp.
 The grip spans three unrotated goods-card face widths, adjusted uniformly up
 to 3.7 to keep the screen inside that band. Clamp the vertical position only

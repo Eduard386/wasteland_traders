@@ -35,8 +35,9 @@ presentation without adding screens or changing the economy.
    approach, clasp and release. Skip the visual where the safe band cannot fill
    the viewport within that scale or reduced motion is requested. Existing
    trade click and English “Deal!” are retained. The 360×640 source has been
-   locally enhanced with 3× FSRCNN super-resolution and smoothed alpha edges;
-   new detail is estimated rather than recovered from a higher-resolution source. Frame review verified two arms and a consistent clasp;
+   locally restored with 4× Real-ESRGAN (weak-denoise dominant), stabilized
+   detail across adjacent frames, and smoothed alpha edges. New detail is
+   estimated rather than recovered from a higher-resolution source. Frame review verified two arms and a consistent clasp;
    occluded fingers cannot be individually counted in every pose. Browser
    decoding/transparency and visual scale still merit live review.
 
