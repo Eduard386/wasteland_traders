@@ -91,6 +91,11 @@ export interface DroughtEvent extends EventTiming {
   kind: "drought";
   cityId: string;
 }
+export interface RegionEvent extends EventTiming {
+  kind: "region";
+  region: import("./regions.ts").RegionId;
+  effect: import("./regions.ts").RegionEffect;
+}
 export interface WashoutEvent extends EventTiming {
   kind: "washout";
   blockade?: true; // commissioned temporary obstruction, not flood damage
@@ -98,7 +103,8 @@ export interface WashoutEvent extends EventTiming {
   to: string;
 }
 export interface RaidEvent extends EventTiming {
-  kind: "raiders";
+  kind: "bandits";
+  gangId?: import("./gangs.ts").GangId;
   from: string;
   to: string;
 }
@@ -150,7 +156,7 @@ export interface HarvestEvent extends EventTiming {
   cityId: string;
   lastYield?: { day: number; food: number; water: number; constraint?: HarvestConstraint };
 }
-export type WorldEvent = DroughtEvent | WashoutEvent | RaidEvent | PatrolEvent | BreakdownEvent | EpidemicEvent | FireEvent | HarvestEvent;
+export type WorldEvent = RegionEvent | DroughtEvent | WashoutEvent | RaidEvent | PatrolEvent | BreakdownEvent | EpidemicEvent | FireEvent | HarvestEvent;
 
 // Cargo exists independently of city inventories until it is delivered.
 export interface Caravan {
@@ -187,6 +193,7 @@ export interface FreightDelivery {
 }
 
 export interface FreightLoss {
+  gangId?: import("./gangs.ts").GangId;
   caravanId: string;
   from: string;
   to: string;
@@ -231,7 +238,7 @@ export interface WarState {
 }
 
 // Мир демо
-export type RoadServiceKind = 'patrol' | 'raid' | 'blockade' | 'repair';
+export type RoadServiceKind = 'patrol' | 'raid';
 export interface RoadServiceOrder {
   id: string;
   kind: RoadServiceKind;
@@ -289,16 +296,17 @@ export interface MarketRumor extends RadioObservation {
   previous?: MarketCondition;
 }
 export type RadioReport =
+  | (RadioObservation & {kind:'region'; change:'started'|'ended'; region:import('./regions.ts').RegionId; effect:import('./regions.ts').RegionEffect})
   | (RadioObservation & { kind: 'breakdown'; change: 'started' | 'ended'; cityId: string; good: GoodId; partsRequired: number })
   | (RadioObservation & { kind: 'epidemic'; change: 'started' | 'ended'; cityId: string; sourceCityId?: string })
   | (RadioObservation & { kind: 'fire'; change: 'started' | 'ended'; cityId: string; goods: GoodId[] })
   | (RadioObservation & { kind: 'drought'; change: 'started' | 'ended'; cityId: string })
   | (RadioObservation & { kind: 'harvest'; change: 'started' | 'ended'; cityId: string })
-  | (RadioObservation & { kind: 'washout' | 'raiders' | 'patrol'; change: 'started' | 'ended'; from: string; to: string; routine?: true; blockade?: true })
+  | (RadioObservation & { kind: 'washout' | 'bandits' | 'patrol'; change: 'started' | 'ended'; from: string; to: string; routine?: true; blockade?: true; gangId?: import('./gangs.ts').GangId })
   | (RadioObservation & { kind: 'capture'; cityId: string; faction: FactionId })
   | CaravanSighting
   | MarketRumor
-  | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId });
+  | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId; gangId?: import('./gangs.ts').GangId });
 export interface CaravanSighting extends RadioObservation {
   kind: 'caravan';
   from: string;

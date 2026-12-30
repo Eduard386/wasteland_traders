@@ -10,7 +10,7 @@ const available = (prefix: string) => Object.keys(bank).filter(key => key.starts
 const common = [
   { weight: 28, clips: [...available('truck-'), ...available('jeep-')], volume: .55, moving: true },
   { weight: 27, clips: [...available('cow-'), ...available('sheep-'), ...available('goat-')], volume: .43 },
-  { weight: 19, clips: available('mosquito-'), volume: .34, moving: true },
+  { weight: 19, clips: available('mosquito-'), volume: .55, moving: true },
   { weight: 22, clips: available('cough-'), volume: .43 },
   { weight: 4, clips: available('cry-'), volume: .36 },
 ];
@@ -23,6 +23,7 @@ const combat = [
   { weight: 4, clips: available('shout-'), volume: .38 },
 ];
 const desertCommon = [
+  { weight: 34, clips: available('mosquito-'), volume: .55, moving: true },
   { weight: 30, clips: available('droid-'), volume: .58, moving: true },
   { weight: 24, clips: available('transport-heavy'), volume: .61, moving: true },
   { weight: 24, clips: available('transport-fast'), volume: .62, moving: true },

@@ -90,7 +90,7 @@ test('a trip is saved before animation and callbacks cannot advance time again',
   const received = arrived.journal.slice(resolved.player.journal.length);
   assert.ok(received.length > 0);
   assert.ok(received.every(e => (e.delivery||e.report&&e.report.day <= 2||e.kind==='memory'&&[expandedSettlement('bottle_cap_canyon')?.observation,tideDispatchNotice(resolved.world,'bottle_cap_canyon')?.detail,localFactionCulture(resolved.world,'bottle_cap_canyon')?.observation].includes(e.detail)) && e.day === 2 && e.cityId === 'bottle_cap_canyon'));
-  assert.ok(received.filter(e=>e.report&&e.report.day<e.day).every(e=>['drought','epidemic','fire','breakdown','harvest','patrol','raiders','washout','capture'].includes(e.report.kind)));
+  assert.ok(received.filter(e=>e.report&&e.report.day<e.day).every(e=>['drought','epidemic','fire','breakdown','harvest','patrol','bandits','region','washout','capture'].includes(e.report.kind)));
   assert.equal(new Set(arrived.reports.map(r => r.id)).size, arrived.reports.length);
   assert.equal(gamePhase(store.getState()), 'planning');
   assert.equal(unreadReports(resolved.world, arrived).length,0);
@@ -225,7 +225,7 @@ test('manual map notes persist, add independently, erase, age and reset without 
   assert.equal(store.getState().world, before.world);
   assert.equal(store.getState().player, before.player);
   store.getState().placeNote('caravan', a);
-  store.getState().placeNote('raiders', b);
+  store.getState().placeNote('bandits', b);
   store.getState().placeNote('rangers', b);
   assert.ok(store.getState().mapNotes.some(n => n.kind === 'rangers' && n.roadId === b));
   assert.ok(store.getState().mapNotes.some(n => n.kind === 'rangers' && n.roadId === a));
@@ -239,8 +239,8 @@ test('manual map notes persist, add independently, erase, age and reset without 
   assert.equal(store.getState().mapNotes.find(n => n.kind === 'rangers' && n.roadId === b).markedAt, 0);
   store.getState().placeNote('rangers', a);
   assert.equal(store.getState().mapNotes.find(n => n.kind === 'rangers' && n.roadId === a).markedAt, 1);
-  store.getState().removeNote('raiders', b);
-  assert.ok(!store.getState().mapNotes.some(n => n.kind === 'raiders'));
+  store.getState().removeNote('bandits', b);
+  assert.ok(!store.getState().mapNotes.some(n => n.kind === 'bandits'));
   const marked = store.getState().mapNotes;
   const state = store.getState();
   const road = state.world.roads.find(r => r.from === state.player.cityId || r.to === state.player.cityId);
@@ -257,6 +257,23 @@ test('manual map notes persist, add independently, erase, age and reset without 
   assert.equal(store.getState().player.cityId, dest);
   startGame(445);
   assert.deepEqual(store.getState().mapNotes, []);
+});
+
+test('regional pencil circles persist independently, erase, and reset',async()=>{
+  const store=useGameStore;startGame(512);
+  const before=store.getState();
+  before.toggleRegionNote('flint','dust-storm');
+  store.getState().toggleRegionNote('salt','dust-storm');
+  assert.equal(store.getState().world,before.world);
+  assert.equal(store.getState().player,before.player);
+  const marks=store.getState().regionNotes;
+  assert.equal(marks.length,2);
+  await store.persist.rehydrate();
+  assert.deepEqual(store.getState().regionNotes,marks);
+  store.getState().toggleRegionNote('flint','dust-storm');
+  assert.deepEqual(store.getState().regionNotes,[{region:'salt',effect:'dust-storm'}]);
+  startGame(513);
+  assert.deepEqual(store.getState().regionNotes,[]);
 });
 
 test('return and guarded encounter phases persist without rerolling or double payment', async () => {
@@ -288,7 +305,7 @@ test('return and guarded encounter phases persist without rerolling or double pa
       assert.match(saved.player.journal.at(-1).detail,/guards repelled.*No goods stolen/);
     } else {
       assert.ok(Object.keys(saved.trip.encounter.stolenItems).length);
-      assert.match(saved.player.journal.at(-1).detail,/Ambushed; lost.*Returned to Vardesh/);
+      assert.match(saved.player.journal.at(-1).detail,/Ambushed by The .*; lost.*Returned to Vardesh/);
     }
     store.getState().pauseEncounter();
     await store.persist.rehydrate();
@@ -358,7 +375,7 @@ test('old schema is not loaded; current save stores world, player, trip, persona
   memory.set('wasteland-traders-save',JSON.stringify({state:{world:{tick:999}}}));
   startGame(19);
   const saved=JSON.parse(memory.get(SAVE_KEY)).state;
-  assert.deepEqual(Object.keys(saved).sort(),['bazaarOffers','bazaarQuiet','bazaarRequested','bazaarSequence','daylight','introPending','mapNotes','notebookArrivals','notesPausedAt','player','trip','world']);
+  assert.deepEqual(Object.keys(saved).sort(),['bazaarOffers','bazaarQuiet','bazaarRequested','bazaarSequence','daylight','introPending','mapNotes','notebookArrivals','notesPausedAt','player','regionNotes','trip','world']);
   await store.persist.rehydrate();
   assert.equal(store.getState().world.tick,0);
   assert.equal(store.getState().world.seed,19);
@@ -567,12 +584,12 @@ test('hostile cities and all their incident roads reject selection, marking, era
   store.setState({player:{...initial.player,cityId:local,reputation:{north:0,south:0},inv:{ammo:8,fuel:8,food:8,water:8,scrap:8}},mapNotes:[]});
   const lockedRoad=[local,foe].sort().join(':');
   const freeRoad=[local,friend].sort().join(':');
-  store.getState().placeNote('raiders',lockedRoad);
+  store.getState().placeNote('bandits',lockedRoad);
   store.setState({player:{...store.getState().player,reputation:{north:0,south:-30}}});
   store.getState().setSelectedCity(foe);
   assert.equal(store.getState().selectedCityId,null);
   store.getState().placeNote('rangers',lockedRoad);
-  store.getState().removeNote('raiders',lockedRoad);
+  store.getState().removeNote('bandits',lockedRoad);
   assert.equal(store.getState().mapNotes.length,1);
   assert.equal(store.getState().fundRoadService('blockade',local,foe),false);
   assert.equal(store.getState().startTravel(foe),false);

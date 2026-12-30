@@ -1,3 +1,4 @@
+import { travelDays } from '../src/lib/regions.ts';
 import {tideProductionLoss} from '../src/lib/pilotWorld.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -81,36 +82,14 @@ test('expiry restores normal production, not lost reserves', () => {
   assert.equal(activeDrought(next), undefined);
 });
 
-test('washout is deterministic and closes a single edge until it reopens', () => {
-  for (let seed = 0; seed < 300; seed++) {
-    let world = initializeEvents(makeWorld(seed), 'rust_town');
-    const washout = activeWashout(world);
-    assert.ok(washout);
-    assert.ok(washout.endsAt >= 2 && washout.endsAt <= 4);
-    assert.deepEqual(washout, activeWashout(initializeEvents(makeWorld(seed), 'rust_town')));
-    const road = world.roads.find(r => r.from === washout.from && r.to === washout.to);
-    assert.ok(road);
-    while (world.tick < washout.endsAt) {
-      assert.equal(world.roads.filter(r => isRoadClosed(world, r)).length, 1);
-      assert.equal(isRoadClosed(world, { from: road.to, to: road.from }), true);
-      const player = { cityId: road.from, inv: { water: 20, ammo: 20 } };
-      for (const guarded of [false,true]) {
-        const result = resolveTrip(world, player, road.to, guarded);
-        assert.equal(result.blockedOn,world.tick);
-        assert.equal(result.player.cityId,road.from);
-        assert.equal(result.world.tick,world.tick+road.length);
-      }
-      assert.ok(quoteGuards(world, player, road.to));
-      assert.equal(resolveTrip(world, { ...player, cityId: road.to }, road.from).player.cityId,road.to);
-      const alternate = world.roads.find(r => !isRoadClosed(world, r) && (r.from === road.from || r.to === road.from));
-      assert.ok(alternate);
-      const nextCity = alternate.from === road.from ? alternate.to : alternate.from;
-      assert.ok(resolveTrip(world, player, nextCity));
-      world = advanceWorld(world);
-    }
-    assert.equal(isRoadClosed(world, road), false);
-    assert.deepEqual(endedWashout(world), washout);
-    assert.ok(resolveTrip(world, { cityId: road.from, inv: { water: 20, ammo: 20 } }, road.to));
+test('regional dust storms are deterministic, span several edges, and do not close roads',()=>{
+  for(let seed=0;seed<50;seed++){
+    const world=initializeEvents(makeWorld(seed),'rust_town');
+    const storm=world.events.find(e=>e.kind==='region');
+    assert.ok(storm);
+    assert.ok(storm.endsAt>=2&&storm.endsAt<=4);
+    assert.deepEqual(world,initializeEvents(makeWorld(seed),'rust_town'));
+    assert.ok(world.roads.filter(r=>travelDays(world,r)===r.length*2).length>=2);
+    assert.ok(world.roads.every(r=>!isRoadClosed(world,r)));
   }
 });
-

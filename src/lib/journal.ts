@@ -89,12 +89,18 @@ export function receiveJournalRadio(world: World, player: Player): Player {
   for (const road of world.roads) {
     if (road.from !== player.cityId && road.to !== player.cityId) continue;
     for (const latest of [latestThreatReport(localPlayer, road), lastWashoutReport(localPlayer, road)]) {
-      if (!latest || (latest.kind !== 'raiders' && latest.kind !== 'patrol' && latest.kind !== 'washout') ||
+      if (!latest || (latest.kind !== 'bandits' && latest.kind !== 'patrol' && latest.kind !== 'washout') ||
           latest.day >= world.tick || recorded.has(latest.id)) continue;
       const previous = latest.kind === 'washout' ? lastWashoutReport(journalPlayer, road) : latestThreatReport(journalPlayer, road);
       if (latest.change === 'started' ||
           (previous?.kind === latest.kind && previous.change === 'started')) bulletin.push(latest);
     }
+  }
+  for(const report of local){
+    if(report.kind!=='region'||report.day>=world.tick||recorded.has(report.id))continue;
+    const current=local.filter(r=>r.kind==='region'&&r.region===report.region&&r.effect===report.effect).sort((a,b)=>b.day-a.day)[0];
+    if(current?.id!==report.id)continue;
+    if(report.change==='started'||recorded.has(report.id.replace(/:ended$/,':started')))bulletin.push(report);
   }
   // Catch up on a nearby ongoing crisis only once, from the available
   // broadcasts, and label its original date. Never announce a superseded start.

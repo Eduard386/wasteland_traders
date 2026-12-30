@@ -7,7 +7,7 @@ import { activeEpidemic } from './epidemic.ts';
 import { activeFire } from './fire.ts';
 
 export type AmbienceTrack = 'wind' | 'industry' | 'oasis' | 'port' | 'monolith' | typeof EXPANDED_SETTLEMENTS[keyof typeof EXPANDED_SETTLEMENTS]['track'];
-export type EnvironmentTrack = AmbienceTrack | 'fire';
+export type EnvironmentTrack = AmbienceTrack | 'fire' | 'bazaar-bed';
 export type AmbientLayer = { track: EnvironmentTrack; gain: number };
 type Settlement = { landmark: string; track: AmbienceTrack };
 

@@ -18,7 +18,8 @@ export function publishRadio(world: World): World {
       const timing = { id, day, availableAt: day };
       const report: RadioReport = 'cityId' in event
         ? cityCrisisReport(event, change)
-        : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}), ...(event.kind==='washout'&&event.blockade?{blockade:true as const}:{}) };
+        : event.kind==='region' ? {...timing,kind:'region',change,region:event.region,effect:event.effect}
+        : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind==='bandits'?{gangId:event.gangId}:{}), ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}), ...(event.kind==='washout'&&event.blockade?{blockade:true as const}:{}) };
       reports.set(id, report);
     }
   }
@@ -43,7 +44,7 @@ export function publishRadio(world: World): World {
     const id = `loss:${loss.caravanId}:${loss.tick}:${loss.from}:${loss.to}`;
     if (reports.has(id)) continue;
     reports.set(id, { id, day: loss.tick, availableAt: loss.tick, kind: 'freight_loss',
-      from: loss.from, to: loss.to, good: loss.good });
+      from: loss.from, to: loss.to, good: loss.good, gangId:loss.gangId });
   }
   return { ...world, radioReports: [...reports.values()].sort((a,b) => a.day - b.day || a.id.localeCompare(b.id)) };
 }

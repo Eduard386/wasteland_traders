@@ -223,7 +223,7 @@ test('merchants share market observations only within their current faction, eve
   const rival='iron_wells';
   const rumor=cityId=>({id:'market-'+cityId,kind:'market',cityId,good:'medicine',condition:'scarce',day:1,availableAt:1});
   const w={...world,war:initialWar(world),radioReports:[rumor(target),rumor(rival),
-    {id:'danger',kind:'raiders',from:source,to:rival,change:'started',day:1,availableAt:1}]};
+    {id:'danger',kind:'bandits',from:source,to:rival,change:'started',day:1,availableAt:1}]};
   const player={...listener,reputation:{north:0,south:0},journal:[]};
   const heard=receiveJournalRadio(w,player);
   assert.deepEqual(heard.reports.filter(r=>r.kind==='market').map(r=>r.cityId),[target]);

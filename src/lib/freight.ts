@@ -1,3 +1,5 @@
+import { travelDays } from './regions.ts';
+import { gangForRoad } from './gangs.ts';
 import { tideLoadingSuspended } from './pilotWorld.ts';
 import { factionPolicy, factionFreightPriority } from './factionEconomy.ts';
 import { sameFaction } from './war.ts';
@@ -49,9 +51,9 @@ function routeFinder(world: World, closed: RoadClosed) {
         // independent of the player's public radio publication/archive.
         const local=r.from===from||r.to===from;
         const yesterday=local?(world.events??[]).find(e=>
-          (e.kind==='raiders'||e.kind==='patrol')&&e.startsAt<world.tick&&e.endsAt>=world.tick&&
+          (e.kind==='bandits'||e.kind==='patrol')&&e.startsAt<world.tick&&e.endsAt>=world.tick&&
           ((e.from===r.from&&e.to===r.to)||(e.from===r.to&&e.to===r.from))):undefined;
-        return [r,yesterday?.kind==='raiders'?raisedRaidRisk(r.risk):yesterday?.kind==='patrol'?patrolledRisk(r.risk):r.risk];
+        return [r,yesterday?.kind==='bandits'?raisedRaidRisk(r.risk):yesterday?.kind==='patrol'?patrolledRisk(r.risk):r.risk];
       }));
       while(pending.size){
         const next=[...pending].reduce((best,id)=>(distances.get(id)??Infinity)<(distances.get(best)??Infinity)?id:best);
@@ -61,12 +63,13 @@ function routeFinder(world: World, closed: RoadClosed) {
           const neighbor=road.from===next?road.to:road.to===next?road.from:undefined;
           if(!neighbor||!pending.has(neighbor))continue;
           const risk=estimates.get(road)!;
-          const candidate=cost+road.length+riskWeight*risk;
+          const days=travelDays(world,road);
+          const candidate=cost+days+riskWeight*risk;
           if(candidate>=(distances.get(neighbor)??Infinity))continue;
           const prior=routes.get(next);
-          const first=next===from?{to:neighbor,length:road.length}:prior!.first;
+          const first=next===from?{to:neighbor,length:days}:prior!.first;
           distances.set(neighbor,candidate);
-          routes.set(neighbor,{days:(prior?.days??0)+road.length,cost:candidate,
+          routes.set(neighbor,{days:(prior?.days??0)+days,cost:candidate,
             risk:1-(1-(prior?.risk??0))*(1-risk),first});
         }
       }
@@ -138,7 +141,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
           if(rng.bool(risk)){
             const quantity=rng.int(Math.ceil(caravan.quantity/2),caravan.quantity+1);
             freightLosses.push({caravanId:caravan.id,from:caravan.cityId,to:caravan.leg.to,destination:caravan.destination,
-              good:caravan.good,quantity,tick:world.tick});
+              good:caravan.good,quantity,tick:world.tick,gangId:gangForRoad(road)});
             caravan.quantity-=quantity;owner.lost+=quantity;
             if(!caravan.quantity){
               owner.failedContracts++;owner.replacementNeeded=true;

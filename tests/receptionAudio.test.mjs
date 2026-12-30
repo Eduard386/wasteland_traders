@@ -80,7 +80,7 @@ test('ordinary reports have independently varied listeners and sentiment; radio 
   }
   assert.equal(pairings.size,12);
   assert.equal(lines.size,24);
-  assert.equal(newsSpeech({kind:'raiders',id:'radio',day:3}),undefined);
+  assert.equal(newsSpeech({kind:'bandits',id:'radio',day:3}),undefined);
 });
 
 test('settlement soundscape includes civilian life everywhere and combat only at a dynamically changing frontier',()=>{
@@ -129,11 +129,11 @@ test('droids and both vehicle speeds occur throughout the desert; animals and ho
       previous=scene.clip;heard.add(scene.clip);
       assert.ok(soundSceneDuration(scene)>0);
     }
-    for(const k of ['droid-a','droid-b','transport-heavy','transport-fast'])assert.ok(heard.has(k),k);
+    for(const k of ['droid-a','droid-b','transport-heavy','transport-fast','mosquito-1','mosquito-2'])assert.ok(heard.has(k),k);
     for(const k of ['pack-beast-a','pack-beast-b'])assert.equal(heard.has(k),owner==='south',k);
     for(const k of ['frontier-horn-a','frontier-horn-b'])assert.equal(heard.has(k),frontier&&owner==='south',k);
     for(const k of ['frontier-siren-a','frontier-siren-b'])assert.equal(heard.has(k),frontier&&owner==='north',k);
-    assert.ok([...heard].every(k=>!/^(truck|jeep|cow|sheep|goat|mosquito)-/.test(k)));
+    assert.ok([...heard].every(k=>!/^(truck|jeep|cow|sheep|goat)-/.test(k)));
   }
 });
 

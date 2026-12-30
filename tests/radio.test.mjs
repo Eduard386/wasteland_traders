@@ -12,7 +12,7 @@ import { initializeEvents, advanceWorld } from '../src/lib/worldEvents.ts';
 function fixture(tick = 3) {
   const { cities, roads } = createWorldGraph();
   const road = roads[0];
-  const raid = { id: 'raid:test', kind: 'raiders', startsAt: 3, endsAt: 6, from: road.from, to: road.to };
+  const raid = { id: 'raid:test', kind: 'bandits', startsAt: 3, endsAt: 6, from: road.from, to: road.to };
   const world = ensureEconomy({ seed: 42, tick, cities, roads, cityStates: {}, events: [raid] });
   const player = { cityId: road.from, inv: { water: 10, ammo: 20 } };
   return { world, road, raid, player };
@@ -33,7 +33,7 @@ test('new game has genuine day zero broadcasts; no future expiry or duplicate br
   assert.deepEqual(publishRadio(initial), initial);
 });
 
-test('unheard raiders affect the world immediately; knowledge follows same-day reception', () => {
+test('unheard bandits affect the world immediately; knowledge follows same-day reception', () => {
   let { world, road, raid, player } = fixture();
   world = publishRadio(world);
   assert.ok(roadRisk(world, road) > road.risk);
@@ -87,7 +87,7 @@ test('caravan loss messages have no quantities and survive the loss record expir
   const report = unreadReports(world, player).find(r => r.kind === 'freight_loss');
   assert.ok(report);
   assert.equal(Object.hasOwn(report,'quantity'), false);
-  assert.match(reportDescription(world, report).detail, /carrying Fuel was attacked/);
+  assert.match(reportDescription(world, report).detail, /robbed a convoy carrying Fuel/);
   assert.ok(!Object.hasOwn(report,'destination'));
 });
 

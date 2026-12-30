@@ -6,6 +6,7 @@ import { rationCount, quoteGuards, travelSupplyCost } from '../src/lib/travel.ts
 import { estimatedRoadRisk, lastWashoutReport, notebookKnowledge, latestThreatReport } from '../src/lib/intelligence.ts';
 import { createRNG } from '../src/lib/random.ts';
 import { canEnter, isExiled, relation, ownsCount } from '../src/lib/war.ts';
+import { travelDays } from '../src/lib/regions.ts';
 import { acceptContract, deliverContract, deliveryReach, availableContracts } from '../src/lib/contracts.ts';
 import { receiveNotebook } from '../src/lib/notebookReception.ts';
 const FOOD = ['food','water'];
@@ -176,7 +177,7 @@ export function plan(state,road,strategy,memory,policy,contract) {
   const quote=(policy?.guards??informed)?quoteGuards(world,player,to):null;
   const before=valueAt(player.inv,to,forecast);
   const charge=quote?valueAt(quote.items,to,forecast):Infinity;
-  const severity=threat?.kind==='raiders'&&threat.change==='started'&&age<=6?.875:.65;
+  const severity=threat?.kind==='bandits'&&threat.change==='started'&&age<=6?.875:.65;
   const cautious=strategy==='cautious';
   // Catastrophic inventory loss and a forced return matter more to a
   // survival-first trader than marginal expected trading profit.
@@ -294,7 +295,7 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     const distances=active?distanceTo(world,player,active.cityId):null;
     const rng=createRNG(seed,world.tick,'policy:'+strategy);
     memory[player.cityId]={stock:{...stockOf(world.cityStates[player.cityId])},day:world.tick};
-    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&r.length<=horizon-world.tick&&canEnter(world,player,side(r,player.cityId)));
+    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&travelDays(world,r)<=horizon-world.tick&&canEnter(world,player,side(r,player.cityId))).map(r=>({...r,length:travelDays(world,r)}));
     let choice,guarded=false;
     if(strategy==='random'){
       const candidates=[...roads].sort((a,b)=>a.length-b.length);
@@ -328,7 +329,7 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
           const road=eligible.find(r=>side(r,player.cityId)===candidate.to);
           const threat=latestThreatReport(notes,road);
           return !reportedClosed(notes,road,world.tick)&&
-            !(threat?.kind==='raiders'&&threat.change==='started'&&world.tick-threat.day<=6);
+            !(threat?.kind==='bandits'&&threat.change==='started'&&world.tick-threat.day<=6);
         });
         if(safer.length)alternatives=safer;
       }
@@ -346,11 +347,11 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     memory[player.cityId]={stock:{...stockOf(world.cityStates[player.cityId])},day:world.tick};
     const route=roads.find(r=>side(r,player.cityId)===choice.to);
     const report=latestThreatReport(notebookKnowledge(player),route);
-    if(report?.kind==='raiders'&&report.change==='started'&&world.tick-report.day<=6)knownDangerTrips++;
+    if(report?.kind==='bandits'&&report.change==='started'&&world.tick-report.day<=6)knownDangerTrips++;
     if(reportedClosed(notebookKnowledge(player),route,world.tick))knownClosedTrips++;
     const physical=(kind)=>world.events?.some(e=>e.kind===kind&&e.startsAt<=world.tick&&world.tick<e.endsAt&&
       ((e.from===route.from&&e.to===route.to)||(e.from===route.to&&e.to===route.from)));
-    if(physical('raiders'))actualRaidTrips++;
+    if(physical('bandits'))actualRaidTrips++;
     if(physical('patrol'))patrolledTrips++;
     reserveSum+=rationCount(player.inv)-travelSupplyCost(player.inv,route.length);
     const variety=COMMERCIAL.filter(g=>qty(player.inv,g)>0).length;
@@ -364,7 +365,7 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     // Identical journal and radio reception to the actual game.
     state={world:result.world,player:receiveNotebook(result.world,result.player)};
     visited.add(state.player.cityId);checkpoint();
-    for(const event of state.world.events??[])if(event.kind==='raiders'&&!seen.has(event.id)){seen.add(event.id);metrics.raids++;}
+    for(const event of state.world.events??[])if(event.kind==='bandits'&&!seen.has(event.id)){seen.add(event.id);metrics.raids++;}
     for(const city of Object.values(state.world.cityStates))for(const good of GOOD_IDS){metrics.slots++;if(stockOf(city)[good]===0)metrics.emptySlots++;}
   }
   if(state.world.war?.winner)end='war-finished';

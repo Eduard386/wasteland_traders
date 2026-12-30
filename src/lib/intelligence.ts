@@ -1,3 +1,4 @@
+import { regionRoads } from './regions.ts';
 // Received observations only. No live distant world events are queried.
 import type { CaravanSighting, Player, RadioReport, Road, World } from './types.ts';
 import { sameFaction } from './war.ts';
@@ -11,6 +12,7 @@ export function touchesCity(road: Pick<Road, 'from' | 'to'>, cityId: string): bo
 
 export function inRadioRange(world: World, cityId: string, report: RadioReport): boolean {
   if (report.kind === 'capture') return true;
+  if (report.kind==='region')return regionRoads(world,report.region).some(r=>touchesCity(r,cityId));
   if (report.kind === 'market' && !sameFaction(world,cityId,report.cityId)) return false;
   if ('from' in report) return touchesCity(report, cityId) && !!getRoad(report.from, report.to, world.roads);
   return report.cityId === cityId || !!getRoad(cityId, report.cityId, world.roads);
@@ -52,7 +54,7 @@ const sameRoad = (a: Pick<Road,'from'|'to'>, b: Pick<Road,'from'|'to'>) =>
 
 // Deliberately depends on intercepted reports, never world.events.
 export function lastRaidReport(player: Player, road: Pick<Road,'from'|'to'>) {
-  return (player.reports ?? []).filter(r => r.kind === 'raiders' && sameRoad(r,road))
+  return (player.reports ?? []).filter(r => r.kind === 'bandits' && sameRoad(r,road))
     .sort((a,b) => b.day - a.day)[0];
 }
 
@@ -89,14 +91,14 @@ export function rememberPassage(player: Player, road: Road, day: number, closed:
 }
 
 export function latestThreatReport(player: Player, road: Pick<Road, 'from' | 'to'>) {
-  return (player.reports ?? []).filter(r => (r.kind === 'raiders' || r.kind === 'patrol') && sameRoad(r,road))
+  return (player.reports ?? []).filter(r => (r.kind === 'bandits' || r.kind === 'patrol') && sameRoad(r,road))
     .sort((a,b) => b.day - a.day || Number('change' in b && b.change === 'started') - Number('change' in a && a.change === 'started'))[0];
 }
 
 export function estimatedRoadRisk(player: Player, road: Road): number {
   const report = latestThreatReport(player, road);
   if (report?.kind === 'patrol' && report.change === 'started') return patrolledRisk(road.risk);
-  return report?.kind === 'raiders' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
+  return report?.kind === 'bandits' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
 }
 
 

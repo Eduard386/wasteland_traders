@@ -17,7 +17,7 @@ test('the map highlights the current city without exposing specialties, journal 
       { id: 'market', kind: 'market', cityId: to, good: 'medicine', condition: 'scarce' },
       { id: 'freight', kind: 'caravan', from, to, good: 'fuel' },
       { id: 'drought', kind: 'drought', cityId: to, change: 'started' },
-      { id: 'threat', kind: 'raiders', from, to, change: 'started' },
+      { id: 'threat', kind: 'bandits', from, to, change: 'started' },
     ].map(report => ({ ...report, day: 4, availableAt: 4 }));
     const world = { ...graph, tick: 4, seed: 1, cityStates: {} };
     // SSR reads Zustand's initial snapshot; configure that snapshot locally for
@@ -243,16 +243,16 @@ test('new map notes write one letter at a time, then draw the arrow; restored no
   try {
     const {default:PencilNotes}=await vite.ssrLoadModule('/src/components/PencilNotes.tsx');
     const {MAP_WRITE_MS,MAP_LABEL_MS,MAP_SHAFT_MS,mapLetterDelay,NOTE_LABELS}=await vite.ssrLoadModule('/src/lib/pencilMapNotes.ts');
-    assert.equal(NOTE_LABELS.raiders,'Danger!');
+    assert.equal(NOTE_LABELS.bandits,'Danger!');
     const css = await (await import('node:fs/promises')).readFile(new URL('../src/components/MapScreen.css', import.meta.url), 'utf8');
-    assert.match(css, /\.pencil-note\[data-note-kind="raiders"\] \.pencil-label \{ fill: #a22b24; font-weight: 600; font-synthesis: weight; \}/);
-    assert.match(css,/\.pencil-note\[data-note-kind="raiders"\] :is\(\.pencil-line, \.pencil-head\) \{ stroke: #a22b24;/);
+    assert.match(css, /\.pencil-note\[data-note-kind="bandits"\] \.pencil-label \{ fill: #a22b24; font-weight: 600; font-synthesis: weight; \}/);
+    assert.match(css,/\.pencil-note\[data-note-kind="bandits"\] :is\(\.pencil-line, \.pencil-head\) \{ stroke: #a22b24;/);
     assert.equal(MAP_WRITE_MS,1550);
     assert.ok(MAP_LABEL_MS+MAP_SHAFT_MS<MAP_WRITE_MS);
-    const note={roadId:'a:b',kind:'raiders',markedAt:0};
-    const pencil={note,label:NOTE_LABELS.raiders,bounds:{x:10,y:20,w:70,h:25},fontSize:21,textWidth:60,shaft:'M 5 10 Q 7 8 15 20',head:'M 10 10 L 15 20 L 20 10'};
+    const note={roadId:'a:b',kind:'bandits',markedAt:0};
+    const pencil={note,label:NOTE_LABELS.bandits,bounds:{x:10,y:20,w:70,h:25},fontSize:21,textWidth:60,shaft:'M 5 10 Q 7 8 15 20',head:'M 10 10 L 15 20 L 20 10'};
     const props={notes:[pencil],erasing:[],width:400,height:500,day:0,roadLabels:new Map([['a:b','A — B']])};
-    const animated=renderToStaticMarkup(createElement(PencilNotes,{...props,writing:new Set(['a:b:raiders'])}));
+    const animated=renderToStaticMarkup(createElement(PencilNotes,{...props,writing:new Set(['a:b:bandits'])}));
     assert.match(animated,/class="pencil-note is-writing"/);
     const letters=[...animated.matchAll(/class="pencil-letter"[^>]*>(.*?)<\/tspan>/g)].map(match=>match[1]).join('');
     assert.equal(letters,'Danger!');
@@ -263,7 +263,7 @@ test('new map notes write one letter at a time, then draw the arrow; restored no
     const complete=renderToStaticMarkup(createElement(PencilNotes,props));
     assert.match(complete,/>Danger!<\/text>/);
     assert.doesNotMatch(complete,/is-writing|pencil-letter/);
-    const erased=renderToStaticMarkup(createElement(PencilNotes,{...props,notes:[],erasing:[pencil],writing:new Set(['a:b:raiders'])}));
+    const erased=renderToStaticMarkup(createElement(PencilNotes,{...props,notes:[],erasing:[pencil],writing:new Set(['a:b:bandits'])}));
     assert.match(erased,/is-erasing/);
     assert.doesNotMatch(erased,/is-writing|pencil-letter/);
   }finally{await vite.close();}

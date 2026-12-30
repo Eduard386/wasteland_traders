@@ -36,7 +36,7 @@ test('traffic is persisted in the world, deterministic, and patrolled roads are 
     for(let i=0;i<10;i++)w=recordTraffic(w,hot,30);
     const next=advanceWorld(w);
     assert.deepEqual(next,advanceWorld(JSON.parse(JSON.stringify(w))));
-    for(const event of next.events.filter(e=>e.kind==='raiders')){
+    for(const event of next.events.filter(e=>e.kind==='bandits')){
       starts++;assert.notEqual(activityKey(event),activityKey(hot));
     }
   }
@@ -58,18 +58,18 @@ test('a second gang can occupy a different road, but never a patrolled road or d
   let second=0;
   for(let seed=0;seed<120;seed++){
     let w={...graph,seed,tick:5,cityStates:{},events:[
-      {kind:'raiders',id:'first',from:first.from,to:first.to,startsAt:4,endsAt:10},
+      {kind:'bandits',id:'first',from:first.from,to:first.to,startsAt:4,endsAt:10},
       {kind:'patrol',id:'patrol',from:watched.from,to:watched.to,startsAt:4,endsAt:10}
     ]};
     for(let i=0;i<10;i++)w=recordTraffic(w,hot,40);
-    const next=advanceWorld(w),active=next.events.filter(e=>e.kind==='raiders'&&e.endsAt>next.tick);
+    const next=advanceWorld(w),active=next.events.filter(e=>e.kind==='bandits'&&e.endsAt>next.tick);
     assert.ok(active.length<=2);
     assert.equal(new Set(active.map(activityKey)).size,active.length);
     assert.ok(active.every(e=>activityKey(e)!==activityKey(watched)));
     if(active.length===2){
       second++;
       const more=advanceWorld(next);
-      assert.ok(more.events.filter(e=>e.kind==='raiders'&&e.endsAt>more.tick).length<=2);
+      assert.ok(more.events.filter(e=>e.kind==='bandits'&&e.endsAt>more.tick).length<=2);
     }
   }
   assert.ok(second>10);
@@ -96,7 +96,7 @@ test('fixed-cycle benchmark reaches its loop from every random starting city',as
   }
 });
 
-test('routine patrols exist without raider victories, remain bounded, and leave unprotected routes', async()=>{
+test('routine patrols exist without gang defeats, remain bounded, and leave unprotected routes', async()=>{
   const {newGame}=await import('../src/lib/playerRules.ts');
   const {roadRisk,activePatrol}=await import('../src/lib/roadThreat.ts');
   const { receiveJournalRadio } = await import('../src/lib/journal.ts');
@@ -110,7 +110,7 @@ test('routine patrols exist without raider victories, remain bounded, and leave 
     assert.ok(player.journal.some(e=>e.report?.kind==='patrol'&&e.report.routine&&e.report.change==='started'));
     for(let day=0;day<22;day++){
       const active=world.events.filter(e=>e.startsAt<=world.tick&&e.endsAt>world.tick);
-      const patrols=active.filter(e=>e.kind==='patrol'),raids=active.filter(e=>e.kind==='raiders');
+      const patrols=active.filter(e=>e.kind==='patrol'),raids=active.filter(e=>e.kind==='bandits');
       assert.ok(patrols.length<=3);
       assert.ok(raids.length<=2);
       assert.equal(new Set([...patrols,...raids].map(activityKey)).size,patrols.length+raids.length);
@@ -154,7 +154,7 @@ test('routine and post-raid patrols cannot operate across faction borders, but g
   for(let seed=0;seed<40;seed++){
     const base={...graph,seed,tick:5,cityStates:{}};
     const war={...initialWar(base),nextBattleAt:100};
-    const world={...base,war,events:[{kind:'raiders',id:'border-raid',from:frontier.from,to:frontier.to,startsAt:1,endsAt:6}]};
+    const world={...base,war,events:[{kind:'bandits',id:'border-raid',from:frontier.from,to:frontier.to,startsAt:1,endsAt:6}]};
     assert.equal(sameFaction(world,frontier.from,frontier.to),false);
     const next=advanceWorld(world);
     assert.ok(next.events.filter(e=>e.kind==='patrol').every(e=>sameFaction(next,e.from,e.to)));

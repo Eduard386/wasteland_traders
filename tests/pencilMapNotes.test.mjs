@@ -26,12 +26,12 @@ function assertNoOverlap(result,width,height){
     assert.ok(Math.hypot(note.target.x-midpoint.x,note.target.y-midpoint.y)<=13);
   }
 }
-test('four distinct handwritten entries on every individual road fan toward its midpoint without overlapping labels',()=>{
+test('three distinct handwritten entries on every individual road fan toward its midpoint without overlapping labels',()=>{
   for(const drawing of drawings){
     const notes=notesFor(drawing);
     const result=layoutPencilNotes(drawings,notes,graph.cities,315,680);
-    assert.equal(result.length,4);
-    assert.equal(new Set(result.map(n=>`${n.target.x}:${n.target.y}`)).size,4);
+    assert.equal(result.length,3);
+    assert.equal(new Set(result.map(n=>`${n.target.x}:${n.target.y}`)).size,3);
     assertNoOverlap(result,315,680);
   }
 });
@@ -54,7 +54,7 @@ test('a caravan cargo label is player-authored, validates on reload, and fits al
     const result=layoutPencilNotes(drawings,cleaned,graph.cities,315,680);
     assert.equal(result.find(n=>n.note.kind==='caravan').label,'Caravan · Spare Parts');
     assertNoOverlap(result,315,680);
-    const invalid=normalizeMapNotes([{roadId:drawing.id,kind:'raiders',markedAt:1,cargo:'fuel'},{roadId:drawing.id,kind:'caravan',markedAt:1,cargo:'fake'}],graph.roads,1);
+    const invalid=normalizeMapNotes([{roadId:drawing.id,kind:'bandits',markedAt:1,cargo:'fuel'},{roadId:drawing.id,kind:'caravan',markedAt:1,cargo:'fake'}],graph.roads,1);
     assert.ok(invalid.every(n=>!n.cargo));
   }
 });

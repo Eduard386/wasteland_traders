@@ -1204,7 +1204,7 @@
     {
       "voice": "radio",
       "key": "gang-end",
-      "line": "The raider gang has dispersed."
+      "line": "The bandit gang has dispersed."
     },
     {
       "voice": "radio",
@@ -1214,7 +1214,7 @@
     {
       "voice": "radio",
       "key": "patrol-victory",
-      "line": "The patrol has defeated the raider gang and secured the road."
+      "line": "The patrol has defeated the bandit gang and secured the road."
     },
     {
       "voice": "radio",

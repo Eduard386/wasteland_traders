@@ -1,6 +1,6 @@
 import { GOODS, type Road, type GoodId } from './types.ts';
 
-export const MAP_NOTE_KINDS = ['raiders', 'rangers', 'washout', 'caravan'] as const;
+export const MAP_NOTE_KINDS = ['bandits', 'rangers', 'caravan'] as const;
 export type MapNoteKind = typeof MAP_NOTE_KINDS[number];
 export interface MapNote { roadId: string; kind: MapNoteKind; markedAt: number; cargo?: GoodId }
 

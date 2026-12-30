@@ -15,7 +15,7 @@ const other={...offer,id:'delivery-2',cityId:'iron_wells',faction:'south',good:'
 function scenario(seed=123){
   const {world,player}=newGame(seed);
   const ready={...world,events:[],war:{...world.war,offers:[offer,other]},radioReports:[
-    {id:'danger',kind:'raiders',from:cityId,to:destination,change:'started',day:0,availableAt:0},
+    {id:'danger',kind:'bandits',from:cityId,to:destination,change:'started',day:0,availableAt:0},
     {id:'patrol',kind:'patrol',from:cityId,to:'iron_wells',change:'started',day:0,availableAt:0},
     {id:'supply',kind:'market',cityId:destination,good:'water',condition:'scarce',day:0,availableAt:0},
   ],cityStates:{...world.cityStates,

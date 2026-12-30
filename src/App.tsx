@@ -28,7 +28,7 @@ function App() {
   const encounter = phase === 'encounter' ? trip?.encounter : undefined;
   return (
     <div className="app">
-      <AmbientAudio>
+      <AmbientAudio manualMarketOpen={manualOpen}>
         <main className="game-desk" key={world.seed} inert={ended || phase === 'encounter' || phase === 'briefing'}>
           <TableSurface cityId={visible.player.cityId} />
           <div className="planning-desk">
@@ -43,7 +43,7 @@ function App() {
           <DeskLighting daylight={state.daylight} />
         </main>
         {phase === 'briefing' && <BriefingDialog world={world} player={state.player} onBegin={state.beginCampaign} />}
-        {encounter && <RoadEncounterDialog guarded={encounter.guarded} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}
+        {encounter && <RoadEncounterDialog guarded={encounter.guarded} gangId={encounter.gangId} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}
         {(phase === 'finished' || phase === 'exiled') && <CampaignDialog world={world} player={state.player} exiled={phase === 'exiled'} onNewGame={() => { setPendingTrade(false); setManualOpen(false); initializeGame(); }} />}
         {bankrupt && <BankruptcyDialog world={world} player={state.player} onNewGame={() => { setPendingTrade(false); setManualOpen(false); initializeGame(); }} />}
       </AmbientAudio>

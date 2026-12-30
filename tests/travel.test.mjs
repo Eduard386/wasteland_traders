@@ -113,10 +113,10 @@ test('ambush and guard payment never consume reserved rations twice', () => {
   assert.ok(returns > attacks*.44 && returns < attacks*.56, `${returns}/${attacks} turnbacks`);
 });
 
-test('raider presence raises the same road hazard in either direction and ends on schedule', () => {
+test('gang presence raises the same road hazard in either direction and ends on schedule', () => {
   const world = makeWorld();
   const road = world.roads[0];
-  const event = { id: 'raid_test', kind: 'raiders', from: road.from, to: road.to, startsAt: 2, endsAt: 5 };
+  const event = { id: 'raid_test', kind: 'bandits', from: road.from, to: road.to, startsAt: 2, endsAt: 5 };
   const active = { ...world, tick: 3, events: [event] };
   assert.ok(roadRisk(active, road) > road.risk);
   assert.equal(roadRisk(active, road), roadRisk(active, {...road, from: road.to, to: road.from}));
@@ -187,7 +187,7 @@ test('active gangs cause more severe cargo loss than ordinary opportunistic robb
     const world = makeWorld(seed);
     const road = world.roads.find(r => r.length === 1);
     const dangerous = {...world, roads: world.roads.map(r => ({...r, risk: 1}))};
-    const raid = {kind:'raiders', id:'test-raid', from:road.from, to:road.to, startsAt:0, endsAt:4};
+    const raid = {kind:'bandits', id:'test-raid', from:road.from, to:road.to, startsAt:0, endsAt:4};
     const player = {cityId:road.from, inv:{food:1, ammo:24}};
     const ordinary = resolveTrip(dangerous, player, road.to);
     const occupied = resolveTrip({...dangerous, events:[raid]}, player, road.to);

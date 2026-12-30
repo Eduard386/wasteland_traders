@@ -28,7 +28,7 @@ for (let seed = 0; seed < seeds; seed++) {
       const previousFire = world.events?.find(e => e.kind === 'fire');
       world = advanceWorld(world);
       for(const e of world.events??[])if(e.startsAt===world.tick){
-        if(e.kind==='raiders')metrics.raidStarts++;
+        if(e.kind==='bandits')metrics.raidStarts++;
         if(e.kind==='washout')metrics.washoutStarts++;
         if(e.kind==='drought')metrics.droughtStarts++;
         if(e.kind==='harvest')metrics.harvestStarts++;

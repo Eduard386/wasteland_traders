@@ -1,3 +1,4 @@
+import { REGIONS, REGION_IDS, travelDays, type RegionId } from '../lib/regions';
 import { canEnter, canUseRoad, factionOf, FACTION_NAMES, relation } from '../lib/war';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useGameStore } from '../state/store';
@@ -61,8 +62,12 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
   const canvasRef = useRef<HTMLDivElement>(null);
   const roadsRef = useRef<SVGSVGElement>(null);
   const [canvasSize,setCanvasSize] = useState({width:450,height:700});
+  const [regionMenu,setRegionMenu]=useState<RegionId|null>(null);
+  const [regionAnimation,setRegionAnimation]=useState<{region:RegionId;erasing:boolean}|null>(null);
+  const regionTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  useEffect(()=>()=>clearTimeout(regionTimer.current),[]);
   const [menu,setMenu] = useState<{roadId:string;x:number;y:number}|null>(null);
-  const closeMenu=useCallback(()=>setMenu(null),[]);
+  const closeMenu=useCallback(()=>{setMenu(null);setRegionMenu(null);},[]);
   useEffect(()=>{
     const canvas=canvasRef.current;
     if(!canvas)return;
@@ -136,6 +141,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
     closeMenu();
   };
   const openMenu=(roadId:string,x:number,y:number)=>{
+    setRegionMenu(null);
     if(!traveling&&drawings.some(d=>d.id===roadId&&canUseRoad(world,player,d.road)))setMenu(previous=>previous?.roadId===roadId?null:{roadId,x,y});
   };
   const soundRef=useRef(sound);
@@ -167,16 +173,17 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const selectedDrawing = route ? drawings.find(d => d.road === route) : undefined;
   const animateSelection = !traveling || targetSerial > 0;
-  const canTravel = !!route && rationCount(player.inv) >= travelSupplyCost(player.inv, route.length);
+  const days=route?travelDays(world,route):0;
+  const canTravel = !!route && rationCount(player.inv) >= travelSupplyCost(player.inv, days);
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
   // Do not duplicate the selected town or its journey length in the footer.
   // Only actionable blockers retain a visible warning.
   const routeWarning = traveling ? null :
-    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, route.length)})` :
+    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, days)})` :
     route && selected && medalRevocation(world,player,selected.id) ? 'They may take back their service medal for aiding their enemy.' : null;
   const travelLabel = traveling ? trip?.encounter?.phase === 'paused' ? 'Stopped…' :
     trip?.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning…' : 'Travelling…' :
-    `Travel${route ? ` (${route.length} ${route.length === 1 ? 'day' : 'days'})` : ''}`;
+    `Travel${route ? ` (${days} ${days === 1 ? 'day' : 'days'})` : ''}`;
   const selectCity = (id: string) => {
     if (traveling||!canEnter(world,player,id)) return;
     if (escortOpen) setEscortOpen(false);
@@ -240,6 +247,33 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
               </g>;
             })}
           </svg>
+          <svg className="regional-pencil" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            {REGION_IDS.filter(id=>state.regionNotes?.some(n=>n.region===id)||regionAnimation?.region===id&&regionAnimation.erasing).map(id=>{
+              const area=REGIONS[id],points=Array.from({length:65},(_,i)=>{
+                const angle=i/64*Math.PI*2, r=area.radius*(1+.024*Math.sin(angle*7)+.018*Math.cos(angle*11));
+                return `${(area.x+r*Math.cos(angle))*1000} ${(area.y+r*Math.sin(angle))*1000}`;
+              });
+              const animated=regionAnimation?.region===id;
+              return <g key={id} className={animated?(regionAnimation.erasing?'region-erasing':'region-writing'):undefined}>
+                <path d={`M${points.join(' L')} Z`} pathLength="1" vectorEffect="non-scaling-stroke"/>
+                <text x={area.x*1000} y={(area.y+area.radius*.68)*1000} textAnchor="middle">Dust storm</text>
+              </g>;
+            })}
+          </svg>
+          {REGION_IDS.map(id=>{
+            const area=REGIONS[id],marked=!!state.regionNotes?.some(n=>n.region===id);
+            return <div key={id} className="region-anchor" style={{left:`${area.x*100}%`,top:`${area.y*100}%`}}>
+              <button type="button" className="region-name" disabled={traveling} aria-label={`Notes for ${area.name}`} aria-expanded={regionMenu===id}
+                onKeyDown={e=>{if(e.key==='Escape')closeMenu();}} onClick={()=>{setMenu(null);setRegionMenu(old=>old===id?null:id);}}>{area.name}</button>
+              {regionMenu===id&&<div className="region-note-menu" role="dialog" aria-label={`Mark ${area.name}`}>
+                <button type="button" aria-pressed={marked} disabled={!!regionAnimation} onClick={()=>{
+                  state.toggleRegionNote(id,'dust-storm');setRegionAnimation({region:id,erasing:marked});closeMenu();
+                  sound.playEffect(marked?'map-eraser':'map-pencil');
+                  regionTimer.current=setTimeout(()=>setRegionAnimation(null),marked?2000:1550);
+                }}>{marked?'Erase dust storm':'Dust storm'}</button>
+              </div>}
+            </div>;
+          })}
           {fadingTargets.map(mark => {
             const drawing = drawings.find(d => d.id === roadKey({from:mark.from,to:mark.id}));
             return drawing && canEnter(world,player,mark.id) ? <RouteInk key={`fade-${mark.serial}`} drawing={drawing} from={mark.from}

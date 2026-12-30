@@ -36,13 +36,13 @@ test('returning to a historical page uses the original clock and no duplicate qu
   assert.deepEqual(revealedNotes(notebookTimeline([text],-Infinity),0),[text]);
 });
 
-test('raiders, ranger arrivals and withdrawals, closures/reopenings and freight losses are radio; city reports and sightings are text', async () => {
+test('bandits, ranger arrivals and withdrawals, closures/reopenings and freight losses are radio; city reports and sightings are text', async () => {
   const { notebookItems } = await import('../src/lib/notebook.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const graph=createWorldGraph();
   const {from,to}=graph.roads[0];
   const world={...graph,tick:3};
-  const roads=['raiders','patrol','washout'].flatMap(kind=>['started','ended'].map(change=>({kind,change,id:kind+change,from,to})));
+  const roads=[...['bandits','patrol'].flatMap(kind=>['started','ended'].map(change=>({kind,change,id:kind+change,from,to}))),...['started','ended'].map(change=>({kind:'region',region:'serev',effect:'dust-storm',change,id:'region'+change}))];
   const reports=[
     {kind:'market',id:'market',cityId:to,good:'food',condition:'scarce'},
     {kind:'caravan',id:'sighting',from,to,good:'medicine'},
@@ -68,8 +68,7 @@ test('bundled voice bank covers every road, direction, incident variant, good an
     for(const {from,to} of [road,{from:road.to,to:road.from}]){
       const variants=[
         ...['started','ended'].flatMap(change=>[
-          {kind:'raiders',change},{kind:'patrol',change},{kind:'patrol',change,routine:true},
-          {kind:'washout',change},{kind:'washout',change,source:'inspection'},
+          {kind:'bandits',change},{kind:'patrol',change},{kind:'patrol',change,routine:true},
         ]),
         ...['water','food','fuel','ammo','scrap','medicine'].map(good=>({kind:'freight_loss',good})),
       ];
@@ -92,7 +91,7 @@ test('bundled voice bank covers every road, direction, incident variant, good an
   assert.ok(radioDayWords('9007199254740991').every(part=>RADIO_VOICE_BANK[part]?.[1]>0));
   const mp3=await stat(new URL('../public/assets/notebook/radio-voice-neural-v2.mp3',import.meta.url));
   assert.ok(mp3.size>100_000);
-  for (const asset of ['radio-war-v2.mp3','radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
+  for (const asset of ['radio-war-v3.mp3','radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
     assert.ok((await stat(new URL('../public/assets/notebook/'+asset,import.meta.url))).size>1000,asset);
   }
 });

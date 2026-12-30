@@ -35,7 +35,7 @@ function ownFront(world:World,faction:FactionId) {
   return world.cities.filter(c=>world.war?.owners[c.id]===faction&&factionFront(world,c.id)).map(c=>c.id);
 }
 function emergency(world:World,id:string) {
-  return localCrisis(world,id)||(world.events??[]).some(e=>e.kind==='raiders'&&e.startsAt<=world.tick&&e.endsAt>world.tick&&(e.from===id||e.to===id));
+  return localCrisis(world,id)||(world.events??[]).some(e=>e.kind==='bandits'&&e.startsAt<=world.tick&&e.endsAt>world.tick&&(e.from===id||e.to===id));
 }
 // Real, measured overhead. House Vareth maintains a standing frontier organization;
 // The Union funds a local emergency response only in a crisis. At most one

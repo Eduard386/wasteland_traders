@@ -244,7 +244,24 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   },[slice,stopDialogue]);
   useEffect(()=>{
     if(!enabled||!active)return;
-    let timer:ReturnType<typeof setTimeout>,frontTimer:ReturnType<typeof setTimeout>,markTimer:ReturnType<typeof setTimeout>,first=true,conversationNext=!!faction,previous:string|undefined,openingRetries=0;
+    let insectTimer:ReturnType<typeof setTimeout>,flybyTimer:ReturnType<typeof setTimeout>,timer:ReturnType<typeof setTimeout>,frontTimer:ReturnType<typeof setTimeout>,markTimer:ReturnType<typeof setTimeout>,first=true,conversationNext=!!faction,previous:string|undefined,openingRetries=0,heavyNext=Math.random()<.5;
+    const scheduleInsect=(delay=5500+Math.random()*6500)=>{
+      insectTimer=setTimeout(()=>{
+        if(document.hidden)return;
+        if(speaking.current||performance.now()<quietUntil.current){scheduleInsect(2200+Math.random()*2000);return;}
+        if(!play({clip:Math.random()<.5?'mosquito-1':'mosquito-2',volume:.58,pan:Math.random()<.5?-.82:.82,moving:true})){scheduleInsect(1500);return;}
+        scheduleInsect(16000+Math.random()*17000);
+      },delay);
+    };
+    const scheduleFlyby=(delay=12000+Math.random()*8000)=>{
+      flybyTimer=setTimeout(()=>{
+        if(document.hidden)return;
+        if(speaking.current||performance.now()<quietUntil.current){scheduleFlyby(3000+Math.random()*1800);return;}
+        if(!play({clip:heavyNext?'transport-heavy':'transport-fast',volume:heavyNext?.40:.46,pan:Math.random()<.5?-.85:.85,moving:true})){scheduleFlyby(1500);return;}
+        heavyNext=!heavyNext;
+        scheduleFlyby(24000+Math.random()*18000);
+      },delay);
+    };
     const firstFrontier=()=>{
       if(!front||!faction)return;
       // Preserve the audible first burst on arrival independently of speech.
@@ -285,10 +302,10 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         schedule(settlementDelay(front,false,Math.random())+soundSceneDuration(scene)*1000);
       },after??(faction?(latest.current?.events.some(e=>e.id.startsWith('home-opening:')&&!heard.current.has(e.id))?250:1300+Math.random()*1700):settlementDelay(front,first,Math.random())));
     };
-    const visibility=()=>{clearTimeout(timer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();if(!document.hidden){schedule();firstFrontier();}};
-    if(!document.hidden){schedule();firstFrontier();}
+    const visibility=()=>{clearTimeout(timer);clearTimeout(insectTimer);clearTimeout(flybyTimer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();}};
+    if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();}
     document.addEventListener('visibilitychange',visibility);
-    return ()=>{clearTimeout(timer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();document.removeEventListener('visibilitychange',visibility);};
+    return ()=>{clearTimeout(timer);clearTimeout(insectTimer);clearTimeout(flybyTimer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();document.removeEventListener('visibilitychange',visibility);};
   },[enabled,active,cityId,front,faction,day,standing,play,playDialogue,stop,duck]);
   return {setForegroundVoice,setNotebookWriting,suppressDialogue};
 }

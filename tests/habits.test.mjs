@@ -27,7 +27,7 @@ test('a disabled notebook cannot change a decision even through guard estimates'
   const {world,player}=newGame(2000);
   const road=world.roads.find(r=>r.from===player.cityId||r.to===player.cityId);
   const target=road.from===player.cityId?road.to:road.from;
-  const report={id:'synthetic',kind:'raiders',from:road.from,to:road.to,day:world.tick,availableAt:world.tick,change:'started'};
+  const report={id:'synthetic',kind:'bandits',from:road.from,to:road.to,day:world.tick,availableAt:world.tick,change:'started'};
   const market={id:'market-test',kind:'market',cityId:target,good:'ammo',day:world.tick,availableAt:world.tick,condition:'scarce'};
   const notes=[report,market].map(r=>({day:world.tick,cityId:player.cityId,kind:'radio',title:'',detail:'test',report:r}));
   const without={world,player:{...player,journal:[],reports:[]}};

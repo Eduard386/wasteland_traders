@@ -1,3 +1,4 @@
+import { gangName } from './gangs.ts';
 import { settleRoadServices } from './roadServices.ts';
 import { recordPlayerSupply } from './civicAid.ts';
 import { pilotCityIds } from './pilotWorld.ts';
@@ -128,8 +129,8 @@ export function journey(world: World, player: Player, target: string, guarded = 
     failed ? `The road to ${cityName(world, target)} was ${result.blockedBy==='blockade'?'blocked':'washed out'}. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
     result.denied ? `Entry denied in ${cityName(world,target)}. Returned to ${cityName(world,player.cityId)}.` : '',
     result.ambushed ? guarded
-      ? `Ambushed; guards repelled the raiders. No goods stolen. ${result.denied?'Returned to':'Arrived in'} ${cityName(world, result.player.cityId)}.`
-      : `Ambushed; lost ${manifest(result.stolenItems)}. ${result.returnedAfterAmbush ? 'Returned to' : 'Arrived in'} ${cityName(world, result.player.cityId)}.`
+      ? `Ambushed; guards repelled ${gangName(road,result.gangId)}. No goods stolen. ${result.denied?'Returned to':'Arrived in'} ${cityName(world, result.player.cityId)}.`
+      : `Ambushed by ${gangName(road,result.gangId)}; lost ${manifest(result.stolenItems)}. ${result.returnedAfterAmbush ? 'Returned to' : 'Arrived in'} ${cityName(world, result.player.cityId)}.`
       : '',
   ].filter(Boolean).join(' ');
   return { ...result, player: addJournal(informed, { day: result.world.tick, kind: 'travel', title: '', detail, ...(failed && latest ? { report: latest } : {}) }) };

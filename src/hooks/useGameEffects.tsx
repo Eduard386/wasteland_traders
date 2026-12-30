@@ -129,8 +129,8 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
     {merchantDeals.map((ref,i)=><audio key={i} ref={ref} src={getAssetPath(`bazaar/deal-${i}.mp3`)} preload="auto" />)}
     <audio ref={tradeSuccess} src={getAssetPath('barter/trade-deal.mp3?v=2')} preload="auto" />
-    <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3?v=2')} preload="auto" />
-    <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3?v=2')} preload="auto" />
+    <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3?v=3')} preload="auto" />
+    <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3?v=3')} preload="auto" />
     <audio ref={mapPencil} src={getAssetPath('notebook/map-pencil.mp3')} preload="auto" />
     <audio ref={mapEraser} src={getAssetPath('notebook/map-eraser.mp3')} preload="auto" />
     <audio ref={contractAccepted} src={getAssetPath('contracts/accepted.mp3')} preload="auto" />

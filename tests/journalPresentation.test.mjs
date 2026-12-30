@@ -20,7 +20,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
       {day:2,cityId,kind:'travel',title:'Nerath → Velnor',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'}
     ]};
     player=recordReport(world,player,{id:'market',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'medicine',condition:'abundant'});
-    player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});
+    player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'region',region:'serev',effect:'dust-storm',change:'started'});
     player=recordReport(world,player,{id:'patrol',day:2,availableAt:2,kind:'patrol',from:'metal_hill',to:cityId,change:'started',routine:true});
     player={...player,journal:player.journal.map(entry=>entry.report?.id==='patrol' ? {...entry,detail:entry.detail+' The risk of attack is lower while they remain.'} :
       entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medicine supplies in Drelan.'} : entry)};
@@ -29,7 +29,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
       {day:1,cityId:'dusty_oasis',kind:'radio',title:'',detail:'Local surplus',report:{id:'saved-historical',kind:'market',cityId:'dusty_oasis',good:'water',condition:'abundant',day:1,availableAt:1}},
     ]};
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.doesNotMatch(html,/A patrol is securing the road between Drelan and Velnor|Flood damage has blocked the road between Drelan and Velnor/);
+    assert.doesNotMatch(html,/A patrol is securing the road between Drelan and Velnor|Dust storm/);
     assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Spare Parts are limited in Velnor/);
     assert.match(html, /Day 3\. <strong>Velnor<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);

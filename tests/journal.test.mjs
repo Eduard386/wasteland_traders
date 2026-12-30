@@ -153,7 +153,7 @@ test('flat notebook preserves the recorded mixed sequence and ignores stale repo
     ['report:m2','text'],['report:m5','text'],['report:c1','text'],['report:c2','text'],['report:c3','text'],['report:c4','text'],
     ['report:l1','radio'],['report:l2','radio'],
   ]);
-  assert.match(groups[6].text,/convoy carrying Fuel was attacked/);
+  assert.match(groups[6].text,/robbed a convoy carrying Fuel/);
   assert.equal(groups[0].text,'Velnor has ample Spare Parts.');
   assert.equal(groups[2].text,'A caravan carrying Ammo was spotted travelling from Ashkar to Velnor.');
   assert.equal(groups[4].text,'A caravan carrying Water was spotted travelling from Velnor to Ashkar.');
@@ -169,7 +169,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const road = graph.roads[0];
   const { from, to } = road;
   const start = { id: 'patrol:started', kind: 'patrol', change: 'started', from, to, day: 5, availableAt: 5 };
-  const raidEnd = { ...start, id: 'raid:ended', kind: 'raiders', change: 'ended' };
+  const raidEnd = { ...start, id: 'raid:ended', kind: 'bandits', change: 'ended' };
   const oldMarket = { id: 'market', kind: 'market', cityId: to, good: 'water', condition: 'scarce', day: 5, availableAt: 5 };
   const end = { ...start, id: 'patrol:ended', change: 'ended', day: 8, availableAt: 8 };
   const world = { ...graph, tick: 6, radioReports: [raidEnd, start, oldMarket] };
@@ -177,7 +177,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const heard = receiveJournalRadio(world, player);
   assert.deepEqual(heard.journal.map(e => [e.day, e.report.id, e.report.day]), [[6, start.id, 5]]);
   assert.match(notebookItems(world, heard.journal, from)[0].text,
-    /^Report from Day 6: A patrol defeated the raider gang and is securing the road between Vardesh and Sarnuk\.$/);
+    /^Report from Day 6: A patrol drove off the gang and is securing the road between Vardesh and Sarnuk\.$/);
   assert.equal(estimatedRoadRisk(heard, road), road.risk * .15);
   assert.equal(receiveJournalRadio(world, heard), heard);
   assert.equal(receiveJournalRadio({ ...world, tick: 7 }, heard), heard);
@@ -200,7 +200,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const sameDay = receiveJournalRadio({ ...world, tick: 5 }, player);
   const report = sameDay.journal.find(e => e.report.id === start.id);
   assert.equal(report.day, 5);
-  assert.match(notebookItems(world, [report], from)[0].text, /^A patrol defeated/);
+  assert.match(notebookItems(world, [report], from)[0].text, /^A patrol drove off/);
 });
 
 test('a closure experienced on the journey and a later reopening are both available in the notebook',async()=>{
@@ -283,7 +283,7 @@ test('late received road and city broadcasts open on their historical dates, nev
   const world = {...graph,tick:8};
   const late = {id:'late',kind:'patrol',change:'started',from,to,day:5,availableAt:5};
   const near = {id:'near',kind:'drought',change:'started',cityId:to,day:6,availableAt:6};
-  const today = {id:'today',kind:'raiders',change:'started',from,to,day:8,availableAt:8};
+  const today = {id:'today',kind:'bandits',change:'started',from,to,day:8,availableAt:8};
   const local = {id:'local',kind:'drought',change:'started',cityId:from,day:3,availableAt:3};
   const entries = [
     {...entry(2,'first visit'),cityId:to},

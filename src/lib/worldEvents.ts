@@ -1,3 +1,5 @@
+import { createDustStorm } from './regions.ts';
+import { gangForRoad } from './gangs.ts';
 import { tideProductionLoss } from './pilotWorld.ts';
 import { advanceRoadServices } from './roadServices.ts';
 import { accountCivicStock } from './civicAid.ts';
@@ -61,28 +63,15 @@ export function isRoadClosed(world: World, road: Pick<Road, 'from' | 'to'>): boo
   return !!activeWashout(world, road);
 }
 
-function createWashout(world: World): WashoutEvent | undefined {
-  const candidates=world.roads.filter(road=>!isRoadClosed(world,road));
-  if (!candidates.length) return undefined;
-  const rng = createRNG(world.seed, world.tick, 'event:washout');
-  const road = rng.choice(candidates);
-  return {
-    id: `washout:${world.tick}:${[road.from, road.to].sort().join(':')}`,
-    kind: 'washout',
-    from: road.from, to: road.to,
-    startsAt: world.tick, endsAt: world.tick + rng.int(2, 5),
-  };
-}
-
 function createRaid(world: World): RaidEvent | undefined {
   const open = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
   if (!open.length) return undefined;
-  const rng = createRNG(world.seed, world.tick, 'event:raiders');
+  const rng = createRNG(world.seed, world.tick, 'event:bandits');
   const road = weightedChoice(rng, open, r => raidRouteWeight(world,r));
   if (!road) return undefined;
   return {
-    id: `raiders:${world.tick}:${[road.from, road.to].sort().join(':')}`,
-    kind: 'raiders', from: road.from, to: road.to,
+    id: `bandits:${world.tick}:${[road.from, road.to].sort().join(':')}`,
+    kind: 'bandits', gangId: gangForRoad(road), from: road.from, to: road.to,
     startsAt: world.tick, endsAt: world.tick + rng.int(4, 8)
   };
 }
@@ -106,11 +95,11 @@ function createRoutinePatrol(world: World, startingCityId?: string): PatrolEvent
 // A fresh game has local road intelligence as well as reports about other towns.
 export function initializeEvents(world: World, startingCityId?: string, opening = false): World {
   const drought = createDrought(world, startingCityId);
-  const washout = createWashout(world);
+  const storm = createDustStorm(world);
   const initial = ensureEconomy(world);
   if (drought) initial.cityStates[drought.cityId] = droughtDamage(initial.cityStates[drought.cityId], world.tick);
   const started: World = {
-    ...initial, events: [...(drought ? [drought] : []), ...(washout ? [washout] : [])],
+    ...initial, events: [...(drought ? [drought] : []), ...(storm ? [storm] : [])],
     caravans: [], deliveries: [], freightLosses: [], radioReports: [],
   };
   const patrol = createRoutinePatrol(started, startingCityId);
@@ -135,10 +124,8 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
       nextWorld=accountCivicStock(nextWorld,damaged);
     }
   }
-  if (!events.some(event => event.kind === 'washout' && !event.blockade) &&
-      createRNG(world.seed, tick, 'event:spawn:washout').bool(0.12)) {
-    const washout = createWashout(nextWorld);
-    if (washout) events.push(washout);
+  if (events.filter(event=>event.kind==='region'&&event.endsAt>tick).length<2 && createRNG(world.seed,tick,'event:spawn:dust-storm').bool(.12)) {
+    const storm=createDustStorm(nextWorld);if(storm)events.push(storm);
   }
   nextWorld=advanceRoadServices(nextWorld);
   nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
@@ -161,7 +148,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
   }
   // A patrol victory is a real, temporary favorable cause after a raid.
   // The reduction applies to NPCs and players before any broadcast is heard.
-  for (const raid of roadEvents.filter((e): e is RaidEvent => e.kind === 'raiders' && e.endsAt === tick)) {
+  for (const raid of roadEvents.filter((e): e is RaidEvent => e.kind === 'bandits' && e.endsAt === tick)) {
     const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);
     if (sameFaction(nextWorld, raid.from, raid.to) && patrolCount(nextWorld) < MAX_PATROLS && !isRoadClosed(nextWorld, raid) && !activePatrol(nextWorld, raid) && !activeRaid(nextWorld, raid) && rng.bool(.9)) {
       roadEvents.push({ kind: 'patrol', id: `patrol:${raid.id}`,
@@ -173,8 +160,8 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
     const patrol = createRoutinePatrol(nextWorld);
     if (patrol) roadEvents.push(patrol);
   }
-  if (roadEvents.filter(event => event.kind === 'raiders' && event.endsAt > tick).length < 2 &&
-      createRNG(world.seed, tick, 'event:spawn:raiders').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road) && !activeRaid(nextWorld, road))))) {
+  if (roadEvents.filter(event => event.kind === 'bandits' && event.endsAt > tick).length < 2 &&
+      createRNG(world.seed, tick, 'event:spawn:bandits').bool(raidSpawnChance(nextWorld, nextWorld.roads.filter(road => !isRoadClosed(nextWorld, road) && !activePatrol(nextWorld, road) && !activeRaid(nextWorld, road))))) {
     const raid = createRaid(nextWorld);
     if (raid) roadEvents.push(raid);
   }

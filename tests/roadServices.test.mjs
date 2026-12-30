@@ -59,37 +59,17 @@ test('road services respect faction borders, contact radius and available goods'
   assert.equal(roadServiceQuote(world,player,remote,'raid').reason,undefined);
   assert.match(roadServiceQuote(world,player,remote,'patrol').reason,/Too far/);
   assert.match(roadServiceQuote(world,{...player,inv:{}},road,'raid').reason,/Not enough/);
-  assert.match(roadServiceQuote(world,player,road,'repair').reason,/No reported/);
+  assert.match(roadServiceQuote(world,player,road,'repair').reason,/Unavailable here/);
 });
 
-test('a real paid blockade holds a delivery, repair frees it, and repairing is immutable and once-only',()=>{
-  let found;
-  for(let seed=1;seed<100&&!found;seed++){
-    const {world,player,road}=fixture(seed);
-    const start=convoy(world,road);
-    const paid=commissionRoadService(start,player,road,'blockade');
-    const next=advance(paid.world);
-    if(isRoadClosed(next,road))found={start,paid,next,road};
+test('road closure and clearance cannot be hired or alter world state',()=>{
+  const {world,player,road}=fixture();
+  const snapshot=structuredClone({world,player});
+  for(const kind of ['blockade','repair']){
+    assert.match(roadServiceQuote(world,player,road,kind).reason,/Unavailable here/);
+    assert.equal(commissionRoadService(world,player,road,kind),null);
   }
-  assert.ok(found);
-  const {start,paid,next,road}=found;
-  const control=freight({...start,tick:1});
-  const held=freight(next);
-  assert.equal(held.caravans.find(c=>c.id==='medicine-test').leg.remaining,road.length);
-  assert.equal(held.cityStates[b].stock.medicine,0);
-  assert.ok(control.cityStates[b].stock.medicine>0);
-  assert.ok(quoteItem(held.cityStates[b],'medicine',1,'sell')>quoteItem(control.cityStates[b],'medicine',1,'sell'));
-  const repaired=commissionRoadService(held,settleRoadServices(next,paid.player),road,'repair');
-  assert.ok(repaired);
-  assert.equal(currentRoadOrder(repaired.world).kind,'repair');
-  assert.equal(commissionRoadService(repaired.world,repaired.player,road,'repair'),null);
-  const snapshot=structuredClone(repaired.world);
-  const opened=advance(repaired.world);
-  assert.deepEqual(repaired.world,snapshot);
-  assert.equal(isRoadClosed(opened,road),false);
-  const arrival=freight(opened);
-  assert.ok(arrival.cityStates[b].stock.medicine>0);
-  assert.equal(arrival.deliveries.filter(d=>d.caravanId==='medicine-test').length,1);
+  assert.deepEqual({world,player},snapshot);
 });
 
 test('matched actual freight outcomes show paid disruption increases loss, patrol reduces it',()=>{
@@ -117,20 +97,11 @@ test('matched actual freight outcomes show paid disruption increases loss, patro
   console.log({seeds:160,baselineLoss,raidLoss,patrolLoss,raidSuccess,exposed});
 });
 
-test('the real rest tick settles orders before freight; own closure also obstructs real travel',()=>{
-  let found;
-  for(let seed=1;seed<100&&!found;seed++){
-    const {world,player,road}=fixture(seed);
-    const paid=commissionRoadService(convoy(world,road),player,road,'blockade');
-    const next=rest(paid.world,paid.player);
-    if(isRoadClosed(next.world,road))found={next,road};
-  }
-  assert.ok(found);
-  const {next,road}=found;
+test('the real rest tick settles a paid patrol before freight',()=>{
+  const {world,player,road}=fixture();
+  const paid=commissionRoadService(convoy(world,road),player,road,'patrol');
+  const next=rest(paid.world,paid.player);
   assert.equal(next.player.roadOrderReceipts.length,1);
-  assert.ok(next.world.caravans.some(c=>c.id==='medicine-test'));
-  const trip=journey(next.world,next.player,b);
-  assert.equal(trip.blockedBy,'blockade');
-  assert.equal(trip.player.cityId,a);
-  assert.match(trip.player.journal.at(-1).detail,/was blocked/);
+  assert.equal(currentRoadOrder(next.world).status,'active');
+  assert.equal(isRoadClosed(next.world,road),false);
 });

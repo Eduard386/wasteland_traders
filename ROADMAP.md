@@ -212,13 +212,13 @@ primary interactive objects.
    not just the number of reports. Avoid adding event types merely to make the
    notebook busier.
    - **Implemented, first balance pass:** funded road services and interference.
-     Local offers to fund a ranger patrol (same-faction roads only), pay
-     for a risky raider disruption, or temporarily block/repair a road.
+     Local offers to fund a patrol (same-faction roads only), pay
+     a named bandit gang for risky disruption. Regional dust storms replace road closure and repair jobs.
      Use actual goods, delayed and uncertain outcomes, limited concurrent
      commitments, faction consequences and existing physical hazard/freight
      systems. No free loot or guaranteed profitable manipulation. Keep map marks
      purely informational. Click a road → Road services → select → confirm.
-     Patrols and repairs are local; disruption and blockades may reach one
+     Patrols are local; disruption may reach one
      additional settlement. Revisit prices, effectiveness and political risk
      in human sessions; test the value of a current caravan sighting.
 5. **P2 — Information quality and atmosphere.** Improve useful but incomplete

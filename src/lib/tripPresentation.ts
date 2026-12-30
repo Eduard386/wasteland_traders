@@ -2,6 +2,7 @@ import type { Inventory, Player, World } from './types.ts';
 
 export interface RoadEncounter {
   guarded: boolean;
+  gangId?: import("./gangs.ts").GangId;
   returned: boolean;
   stolenItems: Inventory;
   phase: 'approaching' | 'paused' | 'resolved';

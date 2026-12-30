@@ -5,13 +5,13 @@ export const MAX_PATROLS = 3;
 
 export function activeRaid(world: World, road?: Pick<Road, 'from' | 'to'>): RaidEvent | undefined {
   return world.events?.find((event): event is RaidEvent =>
-    event.kind === 'raiders' && event.startsAt <= world.tick && world.tick < event.endsAt &&
+    event.kind === 'bandits' && event.startsAt <= world.tick && world.tick < event.endsAt &&
     (!road || (road.from === event.from && road.to === event.to) ||
       (road.from === event.to && road.to === event.from)));
 }
 
 export function endedRaid(world: World): RaidEvent | undefined {
-  return world.events?.find((event): event is RaidEvent => event.kind === 'raiders' && event.endsAt === world.tick);
+  return world.events?.find((event): event is RaidEvent => event.kind === 'bandits' && event.endsAt === world.tick);
 }
 
 export function activePatrol(world: World, road: Pick<Road, 'from' | 'to'>): PatrolEvent | undefined {

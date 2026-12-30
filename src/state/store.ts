@@ -1,3 +1,4 @@
+import { REGION_IDS, normalizeRegionNotes, type RegionId, type RegionNote, type RegionEffect } from '../lib/regions.ts';
 import { restoreHomeLetter } from '../lib/legacy.ts';
 import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
 import { acceptContract, canDeliver, deliverContract } from '../lib/contracts.ts';
@@ -22,6 +23,7 @@ interface SavedGame {
   world: World;
   player: Player;
   mapNotes: MapNote[];
+  regionNotes: RegionNote[];
   trip: TripPresentation | null;
   notebookArrivals: Record<number, number>;
   introPending: boolean;
@@ -54,6 +56,7 @@ interface GameState extends SavedGame {
   setSelectedCity: (cityId: string | null) => void;
   placeNote: (kind: MapNoteKind, target: string, cargo?: GoodId) => void;
   removeNote: (kind: MapNoteKind, roadId: string) => void;
+  toggleRegionNote:(id:RegionId,effect:RegionEffect)=>void;
   startTravel: (toCityId: string, guarded?: boolean) => boolean;
   pauseEncounter: () => void;
   dismissEncounter: () => void;
@@ -85,16 +88,16 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
 const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
-export const SAVE_KEY = `wasteland-traders-save-v22${pilotMode?'-pilot':''}`;
+export const SAVE_KEY = `wasteland-traders-save-v23${pilotMode?'-pilot':''}`;
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       world: { seed: 0, tick: 0, cities: [], roads: [], cityStates: {} },
       player: { cityId: '', inv: {} },
-      selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+      selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       initializeGame: (seed) => set({
         ...newGame(seed ?? Math.floor(Math.random() * 1000000),true,pilotMode),
-        selectedCityId: null, escortOpen: false, mapNotes: [], trip: null, notebookArrivals: {}, introPending: true, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+        selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: {}, introPending: true, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       }),
       beginCampaign: () => {
         const state = get();
@@ -220,6 +223,11 @@ export const useGameStore = create<GameState>()(
         const notes = removeMapNote(state.mapNotes, kind, roadId);
         if (notes !== state.mapNotes) set({ mapNotes: notes });
       },
+      toggleRegionNote:(region,effect)=>{
+        const state=get();if(!canPlan(state)||!REGION_IDS.includes(region))return;
+        const notes=state.regionNotes;
+        set({regionNotes:notes.some(n=>n.region===region&&n.effect===effect)?notes.filter(n=>n.region!==region||n.effect!==effect):[...notes,{region,effect}]});
+      },
       startTravel: (toCityId, guarded = false) => {
         const state = get();
         if (!canPlan(state) || guarded !== state.escortOpen) return false;
@@ -228,12 +236,12 @@ export const useGameStore = create<GameState>()(
         const result = journey(world, player, toCityId, guarded);
         if (!result || !road) return false;
         const trip: TripPresentation = {
-          from: player.cityId, to: toCityId, duration: road.length, departedAt: world.tick,
+          from: player.cityId, to: toCityId, duration: result.duration, departedAt: world.tick,
           ...(result.blockedOn !== undefined ? { blockedOn: result.blockedOn } : {}),
           ...(result.denied ? { denied: true } : {}),
           ...(result.ambushed ? { encounter: {
             guarded, returned: result.returnedAfterAmbush || !!result.denied,
-            phase: 'approaching', stolenItems: result.stolenItems,
+            phase: 'approaching', stolenItems: result.stolenItems, gangId:result.gangId,
           } } : {}),
           departureWorld: world, departureInventory: player.inv, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
@@ -259,7 +267,7 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: SAVE_KEY,
-      partialize: ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight, bazaarOffers,bazaarSequence,bazaarRequested,bazaarQuiet,notesPausedAt }): SavedGame => ({ world, player, mapNotes, trip, notebookArrivals, introPending, daylight,bazaarOffers,bazaarSequence,bazaarRequested,bazaarQuiet,notesPausedAt }),
+      partialize: ({ world, player, mapNotes, regionNotes, trip, notebookArrivals, introPending, daylight, bazaarOffers,bazaarSequence,bazaarRequested,bazaarQuiet,notesPausedAt }): SavedGame => ({ world, player, mapNotes, regionNotes, trip, notebookArrivals, introPending, daylight,bazaarOffers,bazaarSequence,bazaarRequested,bazaarQuiet,notesPausedAt }),
       merge: (persisted, current) => {
         const saved = persisted as SavedGame | undefined;
         if (!saved?.world?.cities.length || !saved.player || !saved.world.cityStates[saved.player.cityId]) return current;
@@ -275,6 +283,7 @@ export const useGameStore = create<GameState>()(
           notebookArrivals: paused?{...arrivals,[day]:arrivals[day]+Math.max(0,Date.now()-saved.notesPausedAt!)}:arrivals, introPending: saved.introPending === true,
           daylight: isDaylight(saved.daylight) ? saved.daylight : "morning",
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),
+          regionNotes:normalizeRegionNotes(saved.regionNotes),
           selectedCityId: null, escortOpen: false,
         };
       },

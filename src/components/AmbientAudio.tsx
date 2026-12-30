@@ -7,7 +7,7 @@ import { factionSoundContext } from '../lib/factionSound';
 import { isFront } from '../lib/war';
 import { useSettlementAudio } from '../hooks/useSettlementAudio';
 
-export default function AmbientAudio({ children }: { children: ReactNode }) {
+export default function AmbientAudio({ children, manualMarketOpen=false }: { children: ReactNode; manualMarketOpen?:boolean }) {
   const state = useGameStore();
   const { world, player } = state;
   const inSettlement = gamePhase(state) === 'planning' && !state.escortOpen;
@@ -17,14 +17,17 @@ export default function AmbientAudio({ children }: { children: ReactNode }) {
   });
   const { prepareEffects, stopEffects, playEffect:playImmediateEffect, audioElements } = useGameEffects(enabled);
   const { layers } = ambienceScene(world, player.cityId, inSettlement);
-  const {setForegroundVoice,setNotebookWriting,suppressDialogue} = useSettlementAudio(enabled,inSettlement,player.cityId,isFront(world,player.cityId),factionSoundContext(world,player),world.seed,state.notebookTradeOpen,layers);
+  const atMarket=state.notebookTradeOpen||manualMarketOpen;
+  if(inSettlement && atMarket) layers.push({track:"bazaar-bed",gain:.20});
+  const {setForegroundVoice,setNotebookWriting,suppressDialogue} = useSettlementAudio(enabled,inSettlement,player.cityId,isFront(world,player.cityId),factionSoundContext(world,player),world.seed,atMarket,layers);
   const playEffect=useCallback((effect:GameEffect)=>{
     // These confirmations contain speech or important acoustic feedback;
     // ordinary card clicks should never cut off a conversation.
     if(effect==='trade-success'||effect.startsWith('merchant-deal-'))suppressDialogue(4000);
     else if(effect==='home-relief-delivered')suppressDialogue(6500);
     else if(effect.startsWith('contract-'))suppressDialogue(4800);
-    else if(effect.startsWith('engine-')||effect.startsWith('ambush-'))suppressDialogue(6500);
+    else if(effect.startsWith('ambush-'))suppressDialogue(11500);
+    else if(effect.startsWith('engine-'))suppressDialogue(6500);
     else if(effect==='radio-arrival')suppressDialogue(1800);
     playImmediateEffect(effect);
   },[playImmediateEffect,suppressDialogue]);

@@ -54,7 +54,7 @@ receive free resources or remote market UI advantages, but their logistics
 policy is not identical to the independent human trader. Only departures on
 the final delivery leg are reported, with an 85% publication chance. The
 reported good may reach the destination after the printed travel time, but
-closures, raids, capture or full warehouses can change that. An arrival adds
+storms, raids, capture or full warehouses can change that. An arrival adds
 real goods before further daily consumption, rather than fixing a price.
 
 Player travel spends one water or food per day for the first 24 units of
@@ -62,9 +62,7 @@ commercial cargo, plus one per additional 24. Waiting consumes one provision.
 Escort fee in internal units is the ceiling of
 `0.12 * route days + 0.75 * base hazard + 0.015 * cargo mark value`.
 The tender minimizes overpayment, then use of remaining provisions, then card
-count. It cannot spend provisions reserved for the trip. The physical hazard
-or learned intelligence never changes the quote. A washout spends supplies
-and any agreed escort fee even when the trader returns.
+count. It cannot spend provisions reserved for the trip. Current regional weather changes departure travel time, provisions and consequently the escort quote; pencil notes and hidden gang activity do not. Arrival duration is committed when a leg starts.
 
 ## Distinct faction economies
 
@@ -85,7 +83,7 @@ to avoid undermining civilian survival. Every
 third elapsed day, after local production, each side can spend at most one
 real unit from an eligible frontline warehouse, only above a three-day
 subsistence reserve and any reserved repair parts. The Union spends only
-during an active local crisis or nearby raider threat. No free stock, hidden
+during an active local crisis or nearby gang threat. No free stock, hidden
 battle boost or automatic player preference is added. These overheads are
 logged in the current day's faction expenses. An occupied settlement keeps
 its goods and production, and immediately adopts its new owner's dispatch
@@ -179,14 +177,12 @@ A road annotation is never an order. In the road menu, the player may instead
 confirm a paid service. Costs leave the inventory immediately, cannot be
 refunded, and are not minted as city warehouse goods. The next daily step
 resolves work before military logistics and freight; active roads affect NPC
-and player traffic through the same hazard and closure functions.
+and player traffic through the same hazard functions.
 
 | Service | Cost | Window and conditions |
 | --- | --- | --- |
-| Fund ranger patrol | Ammo ×2, Fuel ×1 | Four days, same-faction local road; can displace an existing raid with 72% chance, subject to capacity |
-| Disrupt freight | Ammo ×2, Food ×1 | Three days, same-faction road; 75% chance if no closure, patrol or rival gang and capacity available |
-| Block road | Spare Parts ×2, Fuel ×1 | Two days; 80% chance if no existing closure or patrol |
-| Clear road | Spare Parts ×2, Fuel ×1 | Local known obstruction; reopen on next day if still closed |
+| Fund patrol | Ammo ×2, Fuel ×1 | Four days, same-faction local road; can displace an existing raid with 72% chance, subject to capacity |
+| Disrupt freight | Ammo ×2, Food ×1 | Three days, same-faction road; 75% chance if no patrol or rival gang and capacity available |
 
 Both endpoints of commissioned roads must be accessible to the trader.
 The atlas also forbids selecting hostile settlements or editing notes on
@@ -194,16 +190,11 @@ roads that touch them. Previously drawn pencil annotations stay on paper.
 Leaving a currently hostile occupied city for an accessible neighbor remains
 legal.
 
-One outstanding job globally (except paying to remove one's own active
-blockade). Patrol and repair require an adjacent edge; sabotage can reach
+One outstanding job globally. Patrols require an adjacent edge; sabotage can reach
 a road touching a neighboring settlement. The menu never reveals hidden
-live hazards or cargo. A failed job still costs goods. A successful raid
-or blockade has an independent 55% chance of exposure, reducing relations
+live hazards or cargo. A failed job still costs goods. A successful raid has an independent 55% chance of exposure, reducing relations
 with the factions controlling its endpoints at resolution by 14 each.
 No positive reputation for sabotage; no stolen cargo paid to the trader.
 Road work cannot guarantee interruption of a particular caravan. A raid
 may miss, an outfit might use a detour, and an existing convoy may already
-have passed its ambush check. A blockade stalls existing road legs, may
-reroute dispatches, and closes that physical edge to armies and players.
-Patrols never cross a hostile faction boundary. Natural road closures
-and deliberate obstructions both clear through the same shared mechanism.
+have passed its ambush check. Patrols never cross a hostile faction boundary. Regional storms replace paid road closures and clearing services.

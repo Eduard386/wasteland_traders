@@ -98,128 +98,96 @@
       "line": "The Union has taken Dorvek."
     },
     {
-      "key": "Route: Vardesh — Sarnuk.",
+      "key": "Route: Vardesh \u2014 Sarnuk.",
       "line": "Road between Vardesh and Sarnuk."
     },
     {
-      "key": "Route: Sarnuk — Kethram.",
+      "key": "Route: Sarnuk \u2014 Kethram.",
       "line": "Road between Sarnuk and Kethram."
     },
     {
-      "key": "Route: Kethram — Tarnesh.",
+      "key": "Route: Kethram \u2014 Tarnesh.",
       "line": "Road between Kethram and Tarnesh."
     },
     {
-      "key": "Route: Tarnesh — Ashkar.",
+      "key": "Route: Tarnesh \u2014 Ashkar.",
       "line": "Road between Tarnesh and Ashkar."
     },
     {
-      "key": "Route: Ashkar — Velnor.",
+      "key": "Route: Ashkar \u2014 Velnor.",
       "line": "Road between Ashkar and Velnor."
     },
     {
-      "key": "Route: Velnor — Nerath.",
+      "key": "Route: Velnor \u2014 Nerath.",
       "line": "Road between Velnor and Nerath."
     },
     {
-      "key": "Route: Nerath — Vardesh.",
+      "key": "Route: Nerath \u2014 Vardesh.",
       "line": "Road between Nerath and Vardesh."
     },
     {
-      "key": "Route: Vardesh — Drelan.",
+      "key": "Route: Vardesh \u2014 Drelan.",
       "line": "Road between Vardesh and Drelan."
     },
     {
-      "key": "Route: Drelan — Velnor.",
+      "key": "Route: Drelan \u2014 Velnor.",
       "line": "Road between Drelan and Velnor."
     },
     {
-      "key": "Route: Drelan — Sarnuk.",
+      "key": "Route: Drelan \u2014 Sarnuk.",
       "line": "Road between Drelan and Sarnuk."
     },
     {
-      "key": "Route: Drelan — Ashkar.",
+      "key": "Route: Drelan \u2014 Ashkar.",
       "line": "Road between Drelan and Ashkar."
     },
     {
-      "key": "Route: Vardesh — Velnor.",
+      "key": "Route: Vardesh \u2014 Velnor.",
       "line": "Road between Vardesh and Velnor."
     },
     {
-      "key": "Route: Sarnuk — Tarnesh.",
+      "key": "Route: Sarnuk \u2014 Tarnesh.",
       "line": "Road between Sarnuk and Tarnesh."
     },
     {
-      "key": "Route: Nerath — Rulven.",
+      "key": "Route: Nerath \u2014 Rulven.",
       "line": "Road between Nerath and Rulven."
     },
     {
-      "key": "Route: Rulven — Darsun.",
+      "key": "Route: Rulven \u2014 Darsun.",
       "line": "Road between Rulven and Darsun."
     },
     {
-      "key": "Route: Darsun — Velnor.",
+      "key": "Route: Darsun \u2014 Velnor.",
       "line": "Road between Darsun and Velnor."
     },
     {
-      "key": "Route: Vardesh — Darsun.",
+      "key": "Route: Vardesh \u2014 Darsun.",
       "line": "Road between Vardesh and Darsun."
     },
     {
-      "key": "Route: Kethram — Eshvann.",
+      "key": "Route: Kethram \u2014 Eshvann.",
       "line": "Road between Kethram and Eshvann."
     },
     {
-      "key": "Route: Eshvann — Dorvek.",
+      "key": "Route: Eshvann \u2014 Dorvek.",
       "line": "Road between Eshvann and Dorvek."
     },
     {
-      "key": "Route: Dorvek — Tarnesh.",
+      "key": "Route: Dorvek \u2014 Tarnesh.",
       "line": "Road between Dorvek and Tarnesh."
     },
     {
-      "key": "Route: Ashkar — Dorvek.",
+      "key": "Route: Ashkar \u2014 Dorvek.",
       "line": "Road between Ashkar and Dorvek."
-    },
-    {
-      "key": "gang-start",
-      "line": "An armed gang has been sighted."
-    },
-    {
-      "key": "gang-end",
-      "line": "The raider gang has dispersed."
     },
     {
       "key": "patrol-routine",
       "line": "A patrol is now on duty."
     },
     {
-      "key": "patrol-victory",
-      "line": "The patrol has defeated the raider gang and secured the road."
-    },
-    {
       "key": "patrol-end",
       "line": "The patrol has withdrawn. Protection is no longer available."
-    },
-    {
-      "key": "blockade",
-      "line": "A barricade has closed the road."
-    },
-    {
-      "key": "washout",
-      "line": "Flood damage has blocked the road."
-    },
-    {
-      "key": "inspect-blocked",
-      "line": "Inspection confirms flood damage is blocking the road."
-    },
-    {
-      "key": "open",
-      "line": "The road has reopened."
-    },
-    {
-      "key": "inspect-open",
-      "line": "Inspection confirms the road is open."
     },
     {
       "key": "loss-water",

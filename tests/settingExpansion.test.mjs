@@ -31,7 +31,7 @@ test('all remaining settlements have coherent local ambience and observations, w
     assert.equal(local.journal.filter(e=>e.detail===profile.observation).length,1);
     assert.deepEqual(receiveNotebook(world,local).journal,local.journal);
     assert.ok(!local.journal.some(e=>e.detail===expandedSettlement(cityId==='ash_depot'?'dusty_oasis':'ash_depot')?.observation));
-    for(let i=0;i<20;i++)assert.doesNotMatch(settlementScene(false,false,()=>i/20,undefined,cityId).clip,/^(truck|jeep|cow|sheep|goat|mosquito)-/);
+    for(let i=0;i<20;i++)assert.doesNotMatch(settlementScene(false,false,()=>i/20,undefined,cityId).clip,/^(truck|jeep|cow|sheep|goat)-/);
   }
 });
 test('political customs follow the actual new owner; receive once, never expose remote faction state',()=>{

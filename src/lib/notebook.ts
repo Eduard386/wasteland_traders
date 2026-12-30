@@ -8,7 +8,7 @@ import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 import { radioVoiceParts } from './radioVoice.ts';
 function isRoadThreat(report: RadioReport): boolean {
-  return report.kind === 'raiders' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
+  return report.kind==='region' || report.kind === 'bandits' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
 }
 export type NotebookItem = {
   key: string;

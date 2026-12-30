@@ -1,3 +1,5 @@
+import { REGIONS } from './regions.ts';
+import { gangName } from './gangs.ts';
 // Presentation is a pure function of historical observations and city names.
 import { captureSentence } from './war.ts';
 import { GOODS, type GoodId, type MarketRumor, type RadioReport, type World } from './types.ts';
@@ -63,13 +65,18 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'fire') return r.change === 'started'
     ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `A warehouse fire in ${name(r.cityId)} is destroying ${r.goods.map(g => GOODS[g]).join(' and ')}. Water is urgently needed; exports of affected goods have stopped.` }
     : { title: `Fire extinguished · ${name(r.cityId)}`, detail: `The warehouse fire in ${name(r.cityId)} is out. Lost supplies still need to be replaced.` };
+  if (r.kind==='region') {
+    const area=REGIONS[r.region].name;
+    return r.change==='started'?{title:`Dust storm · ${area}`,detail:`Dust storm over ${area}. Expect twice the usual travel time.`}:
+      {title:`Dust settles · ${area}`,detail:`The dust has settled over ${area}. Travel times are normal again.`};
+  }
   if (r.kind === 'capture') return { title: `Town captured · ${name(r.cityId)}`, detail: captureSentence(r.faction, name(r.cityId)) };
   const road = `${name(r.from)} — ${name(r.to)}`;
   const between = `between ${name(r.from)} and ${name(r.to)}`;
   if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,
     detail: `A caravan carrying ${GOODS[r.good]} was spotted travelling from ${name(r.from)} to ${name(r.to)}.` };
   if (r.kind === 'patrol') return r.change === 'started'
-    ? { title: `Patrol secured the road · ${road}`, detail: `${r.routine ? 'A patrol is securing' : 'A patrol defeated the raider gang and is securing'} the road ${between}.` }
+    ? { title: `Patrol secured the road · ${road}`, detail: `${r.routine ? 'A patrol is securing' : 'A patrol drove off the gang and is securing'} the road ${between}.` }
     : { title: `Patrol has withdrawn · ${road}`, detail: `The patrol has withdrawn from the road ${between}. Their protection is no longer available.` };
   if (r.kind === 'washout' && r.blockade) return r.change === 'started'
     ? { title: `Road blocked · ${road}`, detail: `A roadblock has closed the road ${between}.` }
@@ -80,9 +87,9 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'washout') return r.change === 'started'
     ? { title: `Road washed out · ${road}`, detail: `Flood damage has blocked the road ${between}.` }
     : { title: `Road reopened · ${road}`, detail: `The road ${between} has reopened.` };
-  if (r.kind === 'raiders') return r.change === 'started'
-    ? { title: `Raiders sighted · ${road}`, detail: `Travellers spotted an armed gang on the road ${between}.` }
-    : { title: `Raiders moved on · ${road}`, detail: `Road watch reports that the raider gang on the road ${between} has dispersed.` };
-  if (r.kind === 'freight_loss') return { title: `Caravan hit · ${road}`, detail: `A convoy carrying ${GOODS[r.good]} was attacked on the road ${between}.` };
+  if (r.kind === 'bandits') return r.change === 'started'
+    ? { title: `${gangName(r,r.gangId)} · ${road}`, detail: `${gangName(r,r.gangId)} are holding up caravans on the road ${between}. Keep clear.` }
+    : { title: `${gangName(r,r.gangId)} moved on · ${road}`, detail: `${gangName(r,r.gangId)} have left the road ${between}.` };
+  if (r.kind === 'freight_loss') return { title: `Caravan hit · ${road}`, detail: `${gangName(r,r.gangId)} robbed a convoy carrying ${GOODS[r.good]} on the road ${between}.` };
   throw new Error('Unknown radio report');
 }

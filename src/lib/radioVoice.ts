@@ -1,5 +1,7 @@
 // Road reports reuse recorded phrases. Capture reports play an entire
 // faction-and-town sentence in one recording; the date is a separate header.
+import { GANGS, type GangId } from './gangs.ts';
+import { REGIONS, REGION_IDS } from './regions.ts';
 import { FACTION_NAMES, FACTIONS } from './war.ts';
 import { RADIO_VOICE_BANK } from './radioVoiceBank.ts';
 import { RADIO_WAR_BANK } from './radioWarBank.ts';
@@ -56,28 +58,32 @@ export function radioVoiceParts(text: string): string[] {
     if (![...names.values()].includes(city) || !RADIO_WAR_BANK[body]) return [];
     return [...(date?['Report from Day',...radioDayWords(date)]:[]),body];
   }
+  const header=date?['Report from Day',...radioDayWords(date)]:[];
+  for(const id of REGION_IDS){
+    const name=REGIONS[id].name;
+    const kind=body===`Dust storm over ${name}. Expect twice the usual travel time.`?'start':
+      body===`The dust has settled over ${name}. Travel times are normal again.`?'end':undefined;
+    if(kind){const key=`dust-${id}-${kind}`;return RADIO_WAR_BANK[key]?[...header,key]:[];}
+  }
   const split=body.indexOf(' between ');
   if(split<0)return [];
   const prefix=body.slice(0,split),tail=body.slice(split+1);
   const road=roadPhrases.find(({phrase})=>tail===phrase||tail.startsWith(`${phrase}.`)||tail.startsWith(`${phrase} `));
   if(!road)return [];
-  const suffix=tail.slice(road.phrase.length).replace(/^\.\s*/,'').trim();
-  let status:string|undefined;
-  if(prefix==='Travellers spotted an armed gang on the road')status='gang-start';
-  else if(prefix==='Road watch reports that the raider gang on the road'&&suffix==='has dispersed.')status='gang-end';
-  else if(prefix==='A patrol is securing the road')status='patrol-routine';
-  else if(prefix==='A patrol defeated the raider gang and is securing the road')status='patrol-victory';
-  else if(prefix==='The patrol has withdrawn from the road')status='patrol-end';
-  else if(prefix==='A roadblock has closed the road')status='blockade';
-  else if(prefix==='Flood damage has blocked the road')status='washout';
-  else if(prefix==='Found flood damage blocking the road')status='inspect-blocked';
-  else if(prefix==='The road'&&suffix==='has reopened.')status='open';
-  else if(prefix==='Found the road'&&suffix==='open again.')status='inspect-open';
-  else {
-    const cargo=prefix.match(/^A convoy carrying (Water|Food|Fuel|Ammo|Spare Parts|Medicine) was attacked on the road$/)?.[1];
-    if(cargo)status=`loss-${cargo==='Ammo'?'ammunition':cargo.toLowerCase()}`;
+  let status:string|undefined,extra:string|undefined;
+  for(const id of Object.keys(GANGS) as GangId[]){
+    const name=GANGS[id].name;
+    if(prefix===`${name} are holding up caravans on the road`)status=`gang-${id}-start`;
+    else if(prefix===`${name} have left the road`)status=`gang-${id}-end`;
+    else if(prefix.startsWith(`${name} robbed a convoy carrying `)){
+      const cargo=prefix.slice(`${name} robbed a convoy carrying `.length).replace(/ on the road$/,'');
+      status=`gang-${id}-robbed`;extra=`loss-${cargo==='Ammo'?'ammunition':cargo.toLowerCase()}`;
+    }
   }
+  if(prefix==='A patrol is securing the road')status='patrol-routine';
+  else if(prefix==='A patrol drove off the gang and is securing the road')status='patrol-victory';
+  else if(prefix==='The patrol has withdrawn from the road')status='patrol-end';
   if(!status)return [];
-  const parts=[...(date?['Report from Day',...radioDayWords(date)]:[]),road.key,status];
+  const parts=[...header,road.key,status,...(extra?[extra]:[])];
   return parts.every(part=>RADIO_WAR_BANK[part]||RADIO_VOICE_BANK[part])?parts:[];
 }

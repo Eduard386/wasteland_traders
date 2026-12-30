@@ -1,0 +1,108 @@
+{
+  "radio": [
+    {
+      "key": "gang-flint-start",
+      "line": "The Flint Teeth are holding up caravans. Keep clear."
+    },
+    {
+      "key": "gang-flint-end",
+      "line": "The Flint Teeth have left the road."
+    },
+    {
+      "key": "gang-flint-robbed",
+      "line": "The Flint Teeth robbed a convoy."
+    },
+    {
+      "key": "gang-salt-start",
+      "line": "The Salt Crows are holding up caravans. Keep clear."
+    },
+    {
+      "key": "gang-salt-end",
+      "line": "The Salt Crows have left the road."
+    },
+    {
+      "key": "gang-salt-robbed",
+      "line": "The Salt Crows robbed a convoy."
+    },
+    {
+      "key": "gang-glass-start",
+      "line": "The Glass Knives are holding up caravans. Keep clear."
+    },
+    {
+      "key": "gang-glass-end",
+      "line": "The Glass Knives have left the road."
+    },
+    {
+      "key": "gang-glass-robbed",
+      "line": "The Glass Knives robbed a convoy."
+    },
+    {
+      "key": "gang-cairns-start",
+      "line": "The Black Cairns are holding up caravans. Keep clear."
+    },
+    {
+      "key": "gang-cairns-end",
+      "line": "The Black Cairns have left the road."
+    },
+    {
+      "key": "gang-cairns-robbed",
+      "line": "The Black Cairns robbed a convoy."
+    },
+    {
+      "key": "gang-fangs-start",
+      "line": "The Dry Fangs are holding up caravans. Keep clear."
+    },
+    {
+      "key": "gang-fangs-end",
+      "line": "The Dry Fangs have left the road."
+    },
+    {
+      "key": "gang-fangs-robbed",
+      "line": "The Dry Fangs robbed a convoy."
+    },
+    {
+      "key": "patrol-victory",
+      "line": "Patrol has driven the gang off. The road is under guard."
+    },
+    {
+      "key": "dust-flint-start",
+      "line": "Dust storm over Flint Escarpment. Expect twice the usual travel time."
+    },
+    {
+      "key": "dust-flint-end",
+      "line": "The dust has settled over Flint Escarpment. Travel times are normal again."
+    },
+    {
+      "key": "dust-salt-start",
+      "line": "Dust storm over Saltwind Flats. Expect twice the usual travel time."
+    },
+    {
+      "key": "dust-salt-end",
+      "line": "The dust has settled over Saltwind Flats. Travel times are normal again."
+    },
+    {
+      "key": "dust-serev-start",
+      "line": "Dust storm over Serev Narrows. Expect twice the usual travel time."
+    },
+    {
+      "key": "dust-serev-end",
+      "line": "The dust has settled over Serev Narrows. Travel times are normal again."
+    },
+    {
+      "key": "dust-cinder-start",
+      "line": "Dust storm over Cinder Reach. Expect twice the usual travel time."
+    },
+    {
+      "key": "dust-cinder-end",
+      "line": "The dust has settled over Cinder Reach. Travel times are normal again."
+    },
+    {
+      "key": "dust-pale-start",
+      "line": "Dust storm over The Pale Steppe. Expect twice the usual travel time."
+    },
+    {
+      "key": "dust-pale-end",
+      "line": "The dust has settled over The Pale Steppe. Travel times are normal again."
+    }
+  ]
+}
