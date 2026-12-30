@@ -36,7 +36,7 @@ test('returning to a historical page uses the original clock and no duplicate qu
   assert.deepEqual(revealedNotes(notebookTimeline([text],-Infinity),0),[text]);
 });
 
-test('bandits, ranger arrivals and withdrawals, closures/reopenings and freight losses are radio; city reports and sightings are text', async () => {
+test('bandits, patrols and freight losses remain radio; regional warnings are prioritized written reports', async () => {
   const { notebookItems } = await import('../src/lib/notebook.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const graph=createWorldGraph();
@@ -51,8 +51,10 @@ test('bandits, ranger arrivals and withdrawals, closures/reopenings and freight 
   ].map(report=>({...report,day:3,availableAt:3}));
   const entries=reports.map(report=>({day:3,kind:'radio',cityId:from,report,detail:''}));
   const items=notebookItems(world,entries,from);
-  assert.deepEqual(items.map(item=>item.kind),['text','text',...Array(7).fill('radio'),'text']);
-  assert.deepEqual(items.slice(2,9).map(item=>item.key),[...roads.map(report=>'report:'+report.id),'report:loss']);
+  assert.deepEqual(items.map(item=>item.kind),['text','text','text','text',...Array(5).fill('radio'),'text']);
+  assert.deepEqual(items.slice(0,2).map(item=>item.key),['report:regionstarted','report:regionended']);
+  assert.ok(items.slice(0,2).every(item=>item.regional.recording));
+  assert.deepEqual(items.slice(4,9).map(item=>item.key),[...roads.slice(0,4).map(report=>'report:'+report.id),'report:loss']);
 });
 
 test('bundled voice bank covers every road, direction, incident variant, good and late report date', async()=>{

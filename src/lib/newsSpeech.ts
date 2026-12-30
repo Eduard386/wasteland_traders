@@ -3,7 +3,7 @@ import { NEWS_SPEECH_BANK, NEWS_VOICES, type NewsVoice } from './newsSpeechBank.
 
 import { NEWS_REPLY_BANK } from './newsReplyBank.ts';
 
-export type NewsSpeech = { voice: NewsVoice; parts: string[]; reply: {voice: NewsVoice; part: string} };
+export type NewsSpeech = { voice: NewsVoice; parts: string[]; reply?: {voice: NewsVoice; part: string} };
 // Each indexed clip is a complete sentence, never an isolated word or a
 // clause that needs to be stitched into another person's inflection.
 export const SPEECH_GAP = .18;
@@ -54,6 +54,8 @@ export function newsSpeech(report: RadioReport, castIndex = report.day): NewsSpe
   const eligible=NEWS_VOICES.filter(voice=>parts.every(part=>NEWS_SPEECH_BANK[voice][part]));
   for(let i=0;i<eligible.length;i++){
     const voice=eligible[((castIndex+i)%eligible.length+eligible.length)%eligible.length];
+    // Caravan sightings finish after the cargo sentence: no conversational filler.
+    if(report.kind==='caravan')return {voice,parts};
     const reply=response(report,voice,castIndex);
     if(reply)return {voice,parts,reply};
   }
@@ -61,6 +63,6 @@ export function newsSpeech(report: RadioReport, castIndex = report.day): NewsSpe
 }
 
 export function newsSpeechDuration(speech: NewsSpeech) {
-  return speech.parts.reduce((total,part)=>total+NEWS_SPEECH_BANK[speech.voice][part][1],0)+
-    SPEECH_GAP*Math.max(0,speech.parts.length-1)+REPLY_GAP+NEWS_REPLY_BANK[speech.reply.voice][speech.reply.part][1];
+  const lead=speech.parts.reduce((total,part)=>total+NEWS_SPEECH_BANK[speech.voice][part][1],0)+SPEECH_GAP*Math.max(0,speech.parts.length-1);
+  return speech.reply?lead+REPLY_GAP+NEWS_REPLY_BANK[speech.reply.voice][speech.reply.part][1]:lead;
 }

@@ -73,10 +73,10 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
   const radio = useRadioPlayback(page.day, radioBlocked);
   const sound = useContext(AmbienceContext);
   const receiving = !hidden && index===0 && !radioBlocked && !receptionPaused;
-  useIncomingAudio(timeline, now, sound.enabled, receiving && !radio.active, receiving,
+  useIncomingAudio(timeline, now, sound.enabled, receiving, receiving,
     () => sound.playEffect('radio-arrival'));
   const foreground = !!radio.active || (receiving && timeline.some(note =>
-    note.speechAt!==undefined && now>=note.speechAt && now<note.startsAt-2000));
+    note.speechAt!==undefined && now>=note.speechAt && now<(note.speechEndsAt??note.startsAt-2000)));
   const setForegroundVoice=sound.setForegroundVoice;
   useEffect(()=>{
     if(hidden)return;
@@ -148,7 +148,11 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
                 : item.kind === 'delivery'
                   ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} acceptanceLocked={acceptanceLocked} onDelivered={onDelivered}
                     paymentText={paymentVisible && payment?.key === item.key ? paymentText : PAYMENT_RECEIVED} />
-                  : <li className="journal-note" key={item.key}>{item.text}</li>)}
+                  : <li className={`journal-note${item.regional?' regional-alert':''}`} key={item.key}>{item.text}
+                    {item.regional?.recording&&item.text===item.regional.fullText&&<button type="button" className="regional-replay" disabled={!radio.canPlay}
+                      aria-label={radio.active===item.key?'Stop regional report':'Replay regional report'}
+                      onClick={()=>radio.toggle(item.key,item.regional!.fullText)}>{radio.active===item.key?'■':'▶'}</button>}
+                  </li>)}
             </ul>
           </article>
         </div>

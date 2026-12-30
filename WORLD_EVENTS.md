@@ -41,18 +41,17 @@ These numbers are tuning parameters, not displayed in the game.
    changes physical events or quotes.
 2. Reception is automatic on town entry or a day of waiting. City news is
    within the current settlement and its direct neighbors; road news requires
-   an incident road; regional reports reach settlements adjoining affected roads. Capture bulletins are received globally, with the capture date spoken on every playback. The atlas uses current ownership, not ownership at the time of an archived broadcast. NPC sightings describe the final delivery leg with an 85% observation chance, giving direction and cargo type, not quantity or a guarantee of arrival.
+   an incident road; regional onset and clearance reports reach the entire basin, except that active local Sunstatic delays other remote bulletins. Capture bulletins are received globally, with the capture date spoken on every playback. The atlas uses current ownership, not ownership at the time of an archived broadcast. NPC sightings describe the final delivery leg with an 85% observation chance, giving direction and cargo type, not quantity or a guarantee of arrival.
 3. Notebook records routine news only on its observation day; a relevant
    previously unheard capture, road threat or neighboring ongoing crisis can be noted
    later on the original dated archive page, never on the current page.
-   Superseded starts are not caught up. First-hand city crisis observations
+   Regional notices are an exception: a newly heard active or clearance bulletin stays on the current day with its original observation date, so it can be acted upon. Superseded starts are not caught up. First-hand city crisis observations
    contain actual treatment/repair/containment details at reception.
 4. Each observation day has a flat list of entries in seeded random reception order:
-   captures, road warnings, raids on freight, patrols and regional storm onset/clearance reports
-   arrive as playable radio recordings with a short arrival squelch. There
+   captures, road warnings, raids on freight and patrols arrive as playable radio recordings with a short arrival squelch. Regional onset and clearance warnings take priority ahead of routine news, are written in full and automatically play their recorded dispatch after the arrival cue, with an optional replay; when an effect has no recording, the cue and written warning are still received. There
    are no headings by city or road. Ordinary reports are written letter by
    letter, with graphite sound that pauses at punctuation. Ordinary reports are
-   voiced by one of two traders before the handwritten entry starts two seconds later.
+   voiced by a rotating cast before the handwritten entry starts two seconds later. A caravan bulletin finishes with the cargo sentence, without a listener response.
    Reception starts ten real seconds after arrival/rest; the queue does not
    interrupt unfinished writing or narration. The audio tracks are on-demand
    AI-recorded English speech from an offline voice bank with receiver noise and squelch. No text or

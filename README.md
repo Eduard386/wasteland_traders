@@ -48,3 +48,9 @@ Radio uses standalone, playable English voice recordings with static, including 
 - [Remaining roadmap](ROADMAP.md)
 
 GitHub Actions checks types, lint, rules and build before deploying main to Pages.
+
+### Fixed-camera Vardesh visual trial
+
+[Open the separate demo](https://eduard386.github.io/wasteland_traders/?scene=demo) on a wide desktop screen. This starts a repeatable Vardesh sample campaign with a separate save namespace and example cargo. The main save remains untouched. Add `?scene=1` to the ordinary game URL to use the same visual treatment only when visiting Vardesh. Other settlements and narrow screens retain the established tabletop.
+
+The static courtyard plate includes the rug at the exact locked camera perspective. Cargo consists of reusable alpha sprites independently placed on that plate; inventory changes are animated without generating a new image or changing economic state. Normal quantities use one sprite per unit. Large piles show up to eight units and the exact count. The open book reuses the actual map and Notes/Trade tabs; the reflected hand sprite represents the left hand. The merchant's spoken proposal and confirmation identify the off-camera buyer. No buyer or handshake video overlays the scene. A future silent locked-camera loop may replace the original plate, preserving all coordinates.

@@ -17,13 +17,14 @@ import { layoutPencilNotes, MAP_WRITE_MS } from '../lib/pencilMapNotes';
 import { AmbienceContext } from '../context/ambience';
 import { prepareBazaarVoice } from '../lib/bazaarVoice';
 import RoadNoteMenu from './RoadNoteMenu';
+import RegionNoteMenu from './RegionNoteMenu';
 import KeepsakeDisplay from './KeepsakeDisplay';
 import PencilNotes from './PencilNotes';
 import JourneyMarker from './JourneyMarker';
 import RouteInk from './RouteInk';
 import { ROUTE_DRAW_MS, TARGET_STROKE_MS, TARGET_STROKE_GAP_MS, TARGET_DRAW_MS, strokeProgress } from '../lib/routeInk';
 
-function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, showWait=false }: { pendingTrade?: boolean; journal?: ReactNode; manualOpen?:boolean; onToggleManual?:()=>void; showWait?:boolean }) {
+function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, showWait=false, bookHand }: { pendingTrade?: boolean; journal?: ReactNode; manualOpen?:boolean; onToggleManual?:()=>void; showWait?:boolean; bookHand?:ReactNode }) {
   const state = useGameStore();
   const { escortOpen, setEscortOpen, startTravel, pauseEncounter, completeTravel, selectedCityId, setSelectedCity, mapNotes, placeNote, removeNote, trip } = state;
   const { world, player } = deskView(state.world, state.player, trip);
@@ -62,7 +63,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
   const canvasRef = useRef<HTMLDivElement>(null);
   const roadsRef = useRef<SVGSVGElement>(null);
   const [canvasSize,setCanvasSize] = useState({width:450,height:700});
-  const [regionMenu,setRegionMenu]=useState<RegionId|null>(null);
+  const [regionMenu,setRegionMenu]=useState<{id:RegionId;anchor:HTMLButtonElement}|null>(null);
   const [regionAnimation,setRegionAnimation]=useState<{region:RegionId;effect:RegionEffect;erasing:boolean}|null>(null);
   const regionTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   useEffect(()=>()=>clearTimeout(regionTimer.current),[]);
@@ -261,25 +262,15 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
               const whole=animated&&effects.length===1;
               return <g key={id} className={whole?(regionAnimation.erasing?'region-erasing':'region-writing'):undefined}>
                 <path d={`M${points.join(' L')} Z`} pathLength="1" vectorEffect="non-scaling-stroke"/>
-                {effects.map((effect,i)=><text key={effect} className={!whole&&animated&&regionAnimation.effect===effect?(regionAnimation.erasing?'region-erasing':'region-writing-label'):undefined} x={area.x*1000} y={(area.y+area.radius*.54)*1000+i*32} textAnchor="middle">{REGION_EFFECT_LABELS[effect]}</text>)}
+                {effects.map((effect,i)=><text key={effect} className={!whole&&animated&&regionAnimation.effect===effect?(regionAnimation.erasing?'region-erasing':'region-writing-label'):undefined} x={area.x*1000} y={(area.y+area.radius*.40)*1000+i*42} textAnchor="middle">{REGION_EFFECT_LABELS[effect]}</text>)}
               </g>;
             })}
           </svg>
           {REGION_IDS.map(id=>{
             const area=REGIONS[id];
-            return <div key={id} className="region-anchor" data-bottom={area.y>.65} data-right={area.x>.68} style={{left:`${area.x*100}%`,top:`${area.y*100}%`}}>
-              <button type="button" className="region-name" disabled={traveling} aria-label={`Notes for ${area.name}`} aria-expanded={regionMenu===id}
-                onKeyDown={e=>{if(e.key==='Escape')closeMenu();}} onClick={()=>{setMenu(null);setRegionMenu(old=>old===id?null:id);}}>{area.name}</button>
-              {regionMenu===id&&<div className="region-note-menu" role="dialog" aria-label={`Mark ${area.name}`}>
-                {REGION_EFFECT_IDS.map(effect=>{
-                  const marked=!!state.regionNotes?.some(n=>n.region===id&&n.effect===effect);
-                  return <button key={effect} type="button" aria-pressed={marked} disabled={!!regionAnimation} onClick={()=>{
-                    state.toggleRegionNote(id,effect);setRegionAnimation({region:id,effect,erasing:marked});closeMenu();
-                    sound.playEffect(marked?'map-eraser':'map-pencil');
-                    regionTimer.current=setTimeout(()=>setRegionAnimation(null),marked?2000:1550);
-                  }}>{marked?`Erase ${REGION_EFFECT_LABELS[effect].toLowerCase()}`:REGION_EFFECT_LABELS[effect]}</button>;
-                })}
-              </div>}
+            return <div key={id} className="region-anchor" style={{left:`${area.x*100}%`,top:`${area.y*100}%`}}>
+              <button type="button" className="region-name" disabled={traveling} aria-label={`Notes for ${area.name}`} aria-expanded={regionMenu?.id===id}
+                onKeyDown={e=>{if(e.key==='Escape')closeMenu();}} onClick={e=>{setMenu(null);const anchor=e.currentTarget;setRegionMenu(old=>old?.id===id?null:{id,anchor});}}>{area.name}</button>
             </div>;
           })}
           {fadingTargets.map(mark => {
@@ -336,6 +327,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
         </div>
         </div>
         {journal}
+        {bookHand}
         <KeepsakeDisplay world={world} player={player} area="atlas" />
         </div>
       </div>
@@ -364,6 +356,14 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
           </button>
         </div>}
       </section>
+      {!traveling&&regionMenu&&<RegionNoteMenu key={regionMenu.id} region={regionMenu.id} anchor={regionMenu.anchor}
+        marked={state.regionNotes?.filter(n=>n.region===regionMenu.id).map(n=>n.effect)??[]} disabled={!!regionAnimation} onClose={closeMenu}
+        onToggle={effect=>{
+          const id=regionMenu.id, marked=!!state.regionNotes?.some(n=>n.region===id&&n.effect===effect);
+          state.toggleRegionNote(id,effect);setRegionAnimation({region:id,effect,erasing:marked});closeMenu();
+          sound.playEffect(marked?'map-eraser':'map-pencil');
+          regionTimer.current=setTimeout(()=>setRegionAnimation(null),marked?2000:1550);
+        }}/>}
       {!traveling&&menu&&menuRoad&&<RoadNoteMenu key={menuRoad.id} label={menuRoad.label} caravanCargo={mapNotes.find(n=>n.roadId===menuRoad.id&&n.kind==='caravan')?.cargo} x={menu.x} y={menu.y}
         kinds={mapNotes.filter(note=>note.roadId===menuRoad.id).map(note=>note.kind)} erasingKinds={erasing.filter(pencil=>pencil.note.roadId===menuRoad.id).map(pencil=>pencil.note.kind)} writingKinds={mapNotes.filter(note=>note.roadId===menuRoad.id && writing.has(`${note.roadId}:${note.kind}`)).map(note=>note.kind)} onToggle={toggleNote} onClose={closeMenu}
         serviceQuotes={getServiceQuotes(menuRoad.road)}

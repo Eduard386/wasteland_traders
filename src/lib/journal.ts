@@ -81,9 +81,9 @@ export function recordReport(world: World, player: Player, report: RadioReport):
 // Never invent a current status or reprint an old, superseded start.
 export function receiveJournalRadio(world: World, player: Player): Player {
   const local = localReports(world, player.cityId);
-  const bulletin = local.filter(report => report.day === world.tick);
   const journalReports = (player.journal ?? []).flatMap(entry => entry.report ? [entry.report] : []);
   const recorded = new Set(journalReports.map(report => report.id));
+  const bulletin = local.filter(report => report.day === world.tick && (report.kind!=='region'||!recorded.has(report.id)));
   for(const report of local)if(report.kind==='capture'&&report.day<world.tick&&!recorded.has(report.id))bulletin.push(report);
   const localPlayer = { ...player, reports: local };
   const journalPlayer = { ...player, reports: journalReports };

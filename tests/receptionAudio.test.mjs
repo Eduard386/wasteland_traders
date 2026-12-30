@@ -20,8 +20,8 @@ test('four lead speakers rotate in receipt order, and each caravan has complete 
   for(const [i,n] of notes.entries()){
     assert.deepEqual(n.speech.parts,[`origin-${road.from}`,`destination-${road.to}`,`cargo-${reports[i].good}`]);
     assert.ok(n.speech.parts.every(k=>NEWS_SPEECH_BANK[n.speech.voice][k]?.[1]>0));
-    assert.notEqual(n.speech.reply.voice,n.speech.voice);
-    assert.ok(NEWS_REPLY_BANK[n.speech.reply.voice][n.speech.reply.part]?.[1]>0);
+    assert.equal(n.speech.reply,undefined);
+    assert.equal(newsSpeechDuration(n.speech),n.speech.parts.reduce((total,key)=>total+NEWS_SPEECH_BANK[n.speech.voice][key][1],0)+SPEECH_GAP*2);
   }
 });
 
@@ -33,8 +33,11 @@ test('all actual directed roads, cargo types and city conditions have intelligib
       const s=newsSpeech({day:1,id:'report-'+index++,...report},n);
       assert.ok(s, JSON.stringify(report));
       assert.ok(s.parts.every(k=>NEWS_SPEECH_BANK[s.voice][k]?.[1]>0));
-      assert.notEqual(s.reply.voice,s.voice);
-      assert.ok(NEWS_REPLY_BANK[s.reply.voice][s.reply.part]?.[1]>0);
+      if(report.kind==='caravan')assert.equal(s.reply,undefined);
+      else {
+        assert.notEqual(s.reply.voice,s.voice);
+        assert.ok(NEWS_REPLY_BANK[s.reply.voice][s.reply.part]?.[1]>0);
+      }
     }
   }
   for(const {from,to} of graph.roads)for(const good of Object.keys(GOODS)){

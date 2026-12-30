@@ -142,3 +142,54 @@ test('every regional event has dated start/end news, and multiple personal marks
   assert.deepEqual(normalizeRegionNotes([...marks,marks[0],{region:'flint',effect:'incorrect'}]),marks);
   assert.deepEqual(w.events,[]);
 });
+
+test('regional warnings reach towns across the basin and remain readable on the day heard',async()=>{
+  const {receiveJournalRadio}=await import('../src/lib/journal.ts');
+  const {notebookItems,notebookPages}=await import('../src/lib/notebook.ts');
+  const {notebookTimeline,revealedNotes}=await import('../src/lib/notebookTimeline.ts');
+  const {dueReception}=await import('../src/lib/receptionAudio.ts');
+  const world=make(),e=createDustStorm(world),far=world.cities.find(c=>!regionRoads(world,e.region).some(r=>r.from===c.id||r.to===c.id));
+  assert.ok(far);
+  const active=publishRadio({...world,tick:world.tick+1,events:[e]});
+  const report=active.radioReports.find(r=>r.id===e.id+':started');
+  assert.ok(inRadioRange(active,far.id,report));
+  const player=receiveJournalRadio(active,{cityId:far.id,inv:{water:3},journal:[]});
+  const page=notebookPages(active,player)[0],items=notebookItems(active,page.entries,far.id);
+  const warning=items.find(i=>i.key==='report:'+report.id);
+  assert.ok(warning.regional.recording);
+  assert.equal(warning.kind,'text');
+  assert.match(warning.text,/^Report from Day /);
+  assert.ok(warning.text.includes(REGIONS[e.region].name));
+  const queue=notebookTimeline(items,1000),first=queue.find(i=>i.key===warning.key);
+  assert.equal(first.speechAt,first.startsAt);
+  // Written alerts arrive immediately alongside their spoken dispatch.
+  assert.equal(dueReception(queue,first.speechAt,new Set()).some(i=>i.key===warning.key),true);
+  assert.equal(revealedNotes(queue,first.endsAt).find(i=>i.key===warning.key).text,warning.text);
+  assert.equal(receiveJournalRadio(active,player).journal.filter(i=>i.report?.id===report.id).length,1);
+  const ended=publishRadio({...active,tick:e.endsAt});
+  const after=receiveJournalRadio(ended,player);
+  const end=notebookItems(ended,notebookPages(ended,after)[0].entries,far.id).find(i=>i.key==='report:'+e.id+':ended');
+  assert.ok(end.regional.recording);
+  assert.match(end.text,/settled/);
+});
+test('unrecorded regional effects still get timely visible text and a receipt cue',async()=>{
+  const {notebookItems}=await import('../src/lib/notebook.ts');
+  const {notebookTimeline}=await import('../src/lib/notebookTimeline.ts');
+  const {dueReception}=await import('../src/lib/receptionAudio.ts');
+  const w=make(),report={id:'swarm',kind:'region',effect:'needlefly',region:'flint',change:'started',day:w.tick,availableAt:w.tick};
+  const [item]=notebookItems(w,[{kind:'radio',day:w.tick,report,detail:''}]);
+  assert.equal(item.kind,'text');assert.equal(item.regional.recording,undefined);assert.match(item.text,/Needleflies/);
+  const queue=notebookTimeline([item],0);
+  assert.equal(dueReception(queue,10000,new Set()).length,1);
+});
+test('all five regional options stay inside the viewport at every corner',async()=>{
+  const {regionMenuPosition}=await import('../src/lib/regionMenu.ts');
+  for(const viewport of [{width:1440,height:900},{width:360,height:640},{width:320,height:260}]){
+    const box={width:178,height:Math.min(194,viewport.height-16)};
+    for(const [left,top] of [[0,0],[viewport.width-70,0],[0,viewport.height-30],[viewport.width-70,viewport.height-30],[viewport.width/2,viewport.height/2]]){
+      const p=regionMenuPosition({left,top,bottom:top+24,width:70},box,viewport);
+      assert.ok(p.left>=8&&p.left+box.width<=viewport.width-8);
+      assert.ok(p.top>=8&&p.top+box.height<=viewport.height-8);
+    }
+  }
+});

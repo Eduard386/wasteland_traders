@@ -7,6 +7,8 @@ import { canEnter, FACTION_NAMES, relation, factionOf } from './war.ts';
 import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 import { radioVoiceParts } from './radioVoice.ts';
+import { regionalDispatchKey } from './regions.ts';
+import { RADIO_WAR_BANK } from './radioWarBank.ts';
 function isRoadThreat(report: RadioReport): boolean {
   return report.kind==='region' || report.kind === 'bandits' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
 }
@@ -14,7 +16,7 @@ export type NotebookItem = {
   key: string;
   text: string;
   prewritten?: true;
-} & ({kind: 'text'|'radio';speech?:NewsSpeech} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true;carried?:true});
+} & ({kind: 'text'|'radio';speech?:NewsSpeech;regional?:{fullText:string;recording?:string}} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true;carried?:true});
 
 export function deliveryText(world: World, offer: ContractOffer): string {
   return [
@@ -62,6 +64,11 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
     if (seen.has(report.id)) return;
     seen.add(report.id);
     const text=entry.localObservation ? entry.detail : journalReportText(world, report, entry.day);
+    if(report.kind==='region'){
+      const key=regionalDispatchKey(report.region,report.effect,report.change);
+      items.push({key:`report:${report.id}`,kind:'text',text,regional:{fullText:text,...(RADIO_WAR_BANK[key]?{recording:key}:{})}});
+      return;
+    }
     const radioHasRecording=radioVoiceParts(text).length>0;
     items.push({
       key: `report:${report.id}`,
@@ -73,7 +80,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
   // Stable partition: carried contracts precede fresh reception without
   // changing the established relative order of either group.
   const carried=(item:NotebookItem)=>item.kind==='delivery'&&item.carried===true;
-  return [...items.filter(carried),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind==='text'),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind!=='text'),...items.filter(item=>!carried(item)&&!item.prewritten)];
+  return [...items.filter(carried),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind==='text'),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind!=='text'),...items.filter(item=>!carried(item)&&!item.prewritten&&item.kind==='text'&&item.regional),...items.filter(item=>!carried(item)&&!item.prewritten&&!(item.kind==='text'&&item.regional))];
 }
 
 // An intercepted historical broadcast belongs to the day it describes, not
@@ -81,7 +88,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
 export function notebookPageDay(entry: JournalEntry): number {
   const report = entry.report;
   if (entry.kind === 'radio' && report && !entry.localObservation &&
-      report.day < entry.day && (isRoadThreat(report) || isCityCrisisReport(report) || report.kind==='freight_loss')) {
+      report.kind!=='region' && report.day < entry.day && (isRoadThreat(report) || isCityCrisisReport(report) || report.kind==='freight_loss')) {
     return report.day;
   }
   return entry.day;

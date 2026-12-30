@@ -206,3 +206,8 @@
 .cargo-inquiry:focus-visible { outline:1px dashed #84633c; outline-offset:1px; }
 .bazaar-merchant { font-size:.82em; color:#765737; }
 .bazaar-quiet { color:#755e46; font-style:italic; padding-bottom:var(--line); }
+
+/* Written regional alerts are kept next to their optional recording. */
+.journal-note.regional-alert { font-weight: 650; color: #45382a; }
+.regional-replay { display:inline-block; background:transparent; border:0; color:inherit; font:inherit; cursor:pointer; padding:0 .25em; }
+.regional-replay:disabled { opacity:.45; cursor:default; }

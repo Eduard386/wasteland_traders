@@ -88,7 +88,14 @@ const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
 const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
-export const SAVE_KEY = `wasteland-traders-save-v23${pilotMode?'-pilot':''}`;
+const sceneDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('scene')==='demo';
+// Isolated, repeatable visual trial. Never load or overwrite a real campaign.
+export const SAVE_KEY = `wasteland-traders-save-v23${sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
+function initialCampaign(seed?:number){
+  if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),true,pilotMode);
+  const game=newGame(2);
+  return {...game,player:{...game.player,inv:{water:4,food:3,medicine:5,fuel:3,ammo:2,scrap:2}}};
+}
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
@@ -96,8 +103,8 @@ export const useGameStore = create<GameState>()(
       player: { cityId: '', inv: {} },
       selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       initializeGame: (seed) => set({
-        ...newGame(seed ?? Math.floor(Math.random() * 1000000),true,pilotMode),
-        selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: {}, introPending: true, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+        ...initialCampaign(seed),
+        selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: sceneDemo?{0:Date.now()}:{}, introPending: !sceneDemo, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       }),
       beginCampaign: () => {
         const state = get();
