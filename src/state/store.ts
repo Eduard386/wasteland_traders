@@ -6,7 +6,8 @@ import { canEnter, canUseRoad, isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { World, Player, Inventory, GoodId, RoadServiceKind } from '../lib/types.ts';
-import { markNotebookArrival } from '../lib/notebookTimeline.ts';
+import { markNotebookArrival, notebookTimeline } from '../lib/notebookTimeline.ts';
+import { notebookItems, notebookPages } from '../lib/notebook.ts';
 import { receiveNotebook } from '../lib/notebookReception.ts';
 import { syncDailyDeliveries } from '../lib/journal.ts';
 import { newGame, isBankrupt, rest, canTrade, barter, settleFirmBarter, journey } from '../lib/playerRules.ts';
@@ -85,6 +86,20 @@ const legalRoadNote = (state:GameState, id:string) => state.world.roads.some(roa
 const legalSelection = (state:GameState, world:World, player:Player) => state.selectedCityId && !canEnter(world,player,state.selectedCityId) ? {selectedCityId:null,escortOpen:false} : {};
 const canBarter = (state: GameState) => canPlan(state) && !state.escortOpen;
 
+// Opening Notes is a page change, not a new reception. Reveal every
+// recorded item immediately and place its cue outside the live audio window.
+// A new city/day still starts its normal fresh reception clock.
+function completedNotesArrival(world:World,player:Player,arrivals:Record<number,number>,now:number){
+  const day=world.tick,arrival=arrivals[day];
+  if(arrival===undefined)return arrivals;
+  const page=notebookPages(world,player)[0];
+  const items=notebookItems(world,page.entries,page.cityId);
+  const introDelay=page.day===0&&items.some(item=>item.kind==='delivery'&&item.prewritten&&item.delivery.offer.id===world.opening?.offerId)?4000:0;
+  const end=Math.max(0,...notebookTimeline(items,0).map(note=>note.endsAt));
+  const completed=Math.min(arrival,now-end-introDelay-2000);
+  return completed===arrival?arrivals:{...arrivals,[day]:completed};
+}
+
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
 const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
@@ -114,13 +129,10 @@ export const useGameStore = create<GameState>()(
       setNotebookTrade: (open) => {
         const state=get();
         if(open===state.notebookTradeOpen || (open&&!canBarter(state)))return;
-        const now=Date.now(), day=state.world.tick;
-        const arrival=state.notebookArrivals[day];
+        const now=Date.now();
         set({
           notebookTradeOpen:open, notesPausedAt:open?now:null,
-          notebookArrivals:!open&&state.notesPausedAt!==null&&arrival!==undefined
-            ? {...state.notebookArrivals,[day]:arrival+Math.max(0,now-state.notesPausedAt)}
-            : state.notebookArrivals,
+          notebookArrivals:!open?completedNotesArrival(state.world,state.player,state.notebookArrivals,now):state.notebookArrivals,
         });
       },
       requestBazaarGood: (good) => {
@@ -281,13 +293,14 @@ export const useGameStore = create<GameState>()(
         const arrivals=saved.notebookArrivals??{};
         const day=saved.world.tick;
         const paused=typeof saved.notesPausedAt==='number'&&arrivals[day]!==undefined;
+        const player=restoreHomeLetter(saved.world,saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player));
         return { ...current,
           notebookTradeOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
           bazaarOffers:saved.trip?[]:refreshOffers(saved.world,saved.player,saved.bazaarOffers??[]),
           bazaarSequence:saved.bazaarSequence??0,
           bazaarRequested:saved.trip?null:saved.bazaarRequested??null,bazaarQuiet:!saved.trip&&!!saved.bazaarQuiet,
-          world: saved.world, player: restoreHomeLetter(saved.world,saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player)), trip: saved.trip ?? null,
-          notebookArrivals: paused?{...arrivals,[day]:arrivals[day]+Math.max(0,Date.now()-saved.notesPausedAt!)}:arrivals, introPending: saved.introPending === true,
+          world: saved.world, player, trip: saved.trip ?? null,
+          notebookArrivals: paused?completedNotesArrival(saved.world,player,arrivals,Date.now()):arrivals, introPending: saved.introPending === true,
           daylight: isDaylight(saved.daylight) ? saved.daylight : "morning",
           mapNotes: normalizeMapNotes(saved.mapNotes, saved.world.roads, saved.world.tick),
           regionNotes:normalizeRegionNotes(saved.regionNotes),

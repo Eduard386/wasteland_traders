@@ -102,28 +102,6 @@
 .journal-navigation .journal-back:focus:not(:focus-visible),
 .journal-navigation .journal-next:focus:not(:focus-visible) { outline: none; }
 
-/* Six permanent, compact inventory icons replace the old sound label.
-   Keep the up/down arrows in their own narrow tracks. */
-.notebook-cargo {
-  list-style:none; grid-column:2; grid-row:1; min-width:0;
-  display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
-  align-items:center; gap:clamp(2px,.5cqw,5px);
-  margin:0; padding:0 2px;
-  color:#3b3228;
-}
-.cargo-slot {
-  min-width:0; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:0;
-  font:700 clamp(13px,2.5cqw,18px)/1 'Caveat','Bradley Hand','Segoe Print',cursive;
-  font-variant-numeric:tabular-nums;
-}
-.cargo-slot img {
-  width:min(100%,37px); aspect-ratio:1; object-fit:cover;
-  border-radius:3px; box-shadow:0 1px 1px #33201475;
-  filter:saturate(.83); user-select:none;
-}
-.cargo-slot.empty img { opacity:.32; filter:grayscale(1); }
-.cargo-slot.empty span { opacity:.6; }
 .journal-back, .journal-next { grid-row: 1; }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
   .journal-layout { --margin: 13px; --line: 25px; }
@@ -163,10 +141,6 @@
 }
 .contract-accept input:focus-visible { outline:2px dashed #84633c; outline-offset:3px; }
 
-.journal-day { transform-origin: top center; animation: spiral-page-in 260ms ease-out both; }
-@keyframes spiral-page-in { from { opacity: .35; transform: perspective(800px) rotateX(-12deg); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .journal-day { animation: none; } }
-
 /* The second notebook page is part of the same worn paper object. */
 .field-desk .journal-layout[hidden] { display:none; }
 .notebook-tabs {
@@ -184,7 +158,8 @@
   height:2px; background:#6d513a; border-radius:40%; transform:rotate(-2deg);
 }
 .notebook-tabs button:disabled { opacity:.45; cursor:default; }
-.notebook-tabs button:focus-visible { outline:1px dashed #84633c; outline-offset:2px; }
+.notebook-tabs button:focus { outline:none; box-shadow:none; }
+.notebook-tabs button:focus-visible { color:#35251a;text-decoration:underline dotted;text-underline-offset:4px; }
 .bazaar-notes { padding-top:var(--line); }
 .bazaar-entry { margin-bottom:var(--line); }
 .bazaar-actions { display:flex; gap:clamp(12px,1.8vw,30px); flex-wrap:wrap; }
@@ -193,18 +168,5 @@
 }
 .bazaar-dealt .bazaar-terms { color:#485b3a; }
 
-/* A pencil mark beneath the selected cargo icon, not a stock/price badge. */
-.cargo-inquiry {
-  color:inherit; font:inherit; background:transparent; border:0; padding:2px 1px;
-  display:flex; width:100%; flex-direction:column; align-items:center; cursor:pointer;
-  border-bottom:2px solid transparent; border-radius:2px;
-}
-.cargo-inquiry:disabled { cursor:default; }
-.cargo-inquiry:not(:disabled):hover { background:#765f3816; }
-.cargo-inquiry[aria-pressed="true"] { border-bottom-color:#65452b; }
-.cargo-inquiry[aria-pressed="true"] img { opacity:1; filter:none; }
-.cargo-inquiry:focus-visible { outline:1px dashed #84633c; outline-offset:1px; }
 .bazaar-merchant { font-size:.82em; color:#765737; }
 .bazaar-quiet { color:#755e46; font-style:italic; padding-bottom:var(--line); }
-
-/* Written regional alerts are kept next to their optional recording. */

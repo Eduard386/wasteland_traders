@@ -6,7 +6,7 @@ import { getAssetPath } from '../utils/assets';
 import './KeepsakeDisplay.css';
 
 const imageFor=(award:Keepsake)=>award.kind==='faction'?award.faction:award.kind;
-type Area = 'atlas'|'table';
+type Area = 'atlas'|'table'|'city';
 
 export default function KeepsakeDisplay({world,player,area}:{world:World;player:Player;area:Area}){
   const [selected,setSelected]=useState<{image:string;left:number;top:number}|null>(null);
@@ -32,7 +32,7 @@ export default function KeepsakeDisplay({world,player,area}:{world:World;player:
     return ()=>{window.removeEventListener('keydown',close);window.removeEventListener('pointerdown',outside);window.removeEventListener('resize',resize);};
   },[selected]);
   if(!groups.size)return null;
-  return <aside ref={rootRef} className={`desk-keepsakes desk-keepsakes--${area}`} aria-label="Keepsakes on the table">
+  return <aside ref={rootRef} className={`desk-keepsakes desk-keepsakes--${area}`} aria-label="Your keepsakes">
     {[...groups].map(([image,awards])=><div className="keepsake-group" data-keepsake-slot={image} key={image}>
       <button type="button" className="keepsake-pile" aria-label={awards.map(a=>`${awardNames[a.kind]} — ${awardIssuer(world,a)}`).join('; ')}
         aria-expanded={selected?.image===image} onClick={event=>{

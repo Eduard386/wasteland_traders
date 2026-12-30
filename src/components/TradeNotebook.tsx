@@ -22,7 +22,7 @@ export function BazaarEntry({offer,text,locked,onDeal,onDecline}:{offer:BazaarOf
   </li>;
 }
 
-export default function TradeNotebook({open,pendingTrade,footerControl,requestSpeaking=false}:{open:boolean;pendingTrade:boolean;footerControl:ReactNode;requestSpeaking?:boolean}) {
+export default function TradeNotebook({open,pendingTrade,footerControl,requestSpeaking=false}:{open:boolean;pendingTrade:boolean;footerControl?:ReactNode;requestSpeaking?:boolean}) {
   const state=useGameStore();
   const sound=useContext(AmbienceContext);
   const {bazaarOffers:offers,world,player,tradeConfirmedUntil,nextBazaarOffer,revealBazaarOffer,dealBazaarOffer,declineBazaarOffer}=state;
@@ -107,6 +107,6 @@ export default function TradeNotebook({open,pendingTrade,footerControl,requestSp
         {open&&!current&&(exhausted||state.bazaarQuiet)&&<p className="journal-note bazaar-quiet">{exhausted?"No new offers today.":"No other offers at the moment."}</p>}
       </div>
     </section>
-    <nav className="journal-navigation" aria-label="Notebook controls">{footerControl}</nav>
+    {footerControl&&<nav className="journal-navigation" aria-label="Notebook controls">{footerControl}</nav>}
   </div>;
 }

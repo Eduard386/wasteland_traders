@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stat, readFile } from 'node:fs/promises';
-import { rugUnits, rugOverflow, MAX_VISIBLE_UNITS } from '../src/lib/cityScene.ts';
+import { rugUnits, rugGhosts, rugTargets, cityScenePath, CITY_SCENE_IDS, rugOverflow, MAX_VISIBLE_UNITS } from '../src/lib/cityScene.ts';
 import { newGame } from '../src/lib/playerRules.ts';
 
 test('rug placement has one physical sprite per unit at normal carrying levels, with stable positions and no zero-stock sprites',()=>{
@@ -22,7 +22,7 @@ test('large stocks show compact physical stacks with the exact inventory total',
 });
 test('the preview seed begins in Vardesh and every generated asset is bundled',async()=>{
   assert.equal(newGame(2).player.cityId,'rust_town');
-  for(const name of ['courtyard','book-hand','water','food','fuel','medicine','ammo','scrap']){
+  for(const name of ['courtyard','bound-notebook','water','food','fuel','medicine','ammo','scrap']){
     assert.ok((await stat(new URL(`../public/assets/city-scenes/vardesh/${name}.webp`,import.meta.url))).size>1000,name);
   }
 });
@@ -35,6 +35,29 @@ test('rug changes are opacity-only, and the bound page and hand share the notebo
   assert.doesNotMatch(css+scene,/rug-particles|rug-spark|--particle-color/);
   assert.match(css,/transform:rotate\(-3\.5deg\)/);
   assert.match(css,/atlas-book\.webp/);
-  assert.match(css,/width:var\(--hand-width\)/);
-  assert.match(css,/scaleX\(-1\)/);
+  assert.match(css,/\.city-book-grip[\s\S]*clip-path:polygon/);
+  assert.match(scene,/bound-notebook/);
+  assert.match(css,/mix-blend-mode:multiply/);
+  assert.match(css,/shared-rug.*clip-path/);
+});
+
+test('every campaign city has an individual camera plate and uses the same rug',async()=>{
+  const {world}=newGame(2);
+  assert.equal(CITY_SCENE_IDS.length,12);
+  const paths=CITY_SCENE_IDS.map(cityScenePath);
+  assert.equal(new Set(paths).size,12);
+  for(const path of paths)assert.ok((await stat(new URL('../public/assets/'+path,import.meta.url))).size>10000,path);
+  const ids=Array.isArray(world.cities)?world.cities.map(city=>city.id):Object.keys(world.cities);
+  assert.deepEqual([...ids].sort(),[...CITY_SCENE_IDS].sort());
+});
+
+test('missing cargo is exactly one gray selectable ghost; every good has an independent target',()=>{
+  const inv={water:2,ammo:0,food:5};
+  const ghosts=rugGhosts(inv),targets=rugTargets(inv);
+  assert.deepEqual(ghosts.map(g=>g.good),['fuel','medicine','ammo','scrap']);
+  assert.ok(ghosts.every(g=>g.ghost&&g.key.startsWith('ghost:')));
+  assert.equal(rugUnits(inv).length,7);
+  assert.equal(targets.length,6);
+  assert.ok(targets.every(t=>t.left>=0&&t.top>=0&&t.left+t.width<=100&&t.top+t.height<=100));
+  for(const target of targets)assert.equal(target.count,inv[target.good]??0);
 });

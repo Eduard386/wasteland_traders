@@ -59,7 +59,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(controls,/Radio intercept/);
     assert.match(controls,/<aside class="field-desk" aria-label="Travel journal">/);
     assert.doesNotMatch(controls,/aria-label="Game sound"/);
-    assert.match(controls,/aria-label="Your goods"/);
+    assert.doesNotMatch(controls,/aria-label="Your goods"/);
     assert.doesNotMatch(controls,/<dialog|>Journal<\/button>|Close journal/);
     player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'fuel',condition:'scarce'});
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));

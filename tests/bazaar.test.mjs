@@ -6,6 +6,8 @@ import { createServer } from 'vite';
 import { readFile } from 'node:fs/promises';
 import { BAZAAR_SPEECH_BANK } from '../src/lib/bazaarSpeechBank.ts';
 import { COMPOUND_SPEECH_BANK } from '../src/lib/bazaarCompoundSpeechBank.ts';
+import { notebookItems, notebookPages } from '../src/lib/notebook.ts';
+import { notebookTimeline, revealedNotes, isNotebookWriting } from '../src/lib/notebookTimeline.ts';
 import { newGame, canTrade, barter } from '../src/lib/playerRules.ts';
 import { quoteBasket, GOOD_IDS, withStock } from '../src/lib/markets.ts';
 import { proposeBazaarOffer, bazaarCandidates, offerBasket, offerKey, offerText, offerSpeech, offerRecording, merchantName, refreshOffers, liveOffer, MAX_LIVE_OFFERS, MAX_DAILY_OFFERS, MERCHANTS } from '../src/lib/bazaar.ts';
@@ -143,7 +145,7 @@ test('manual barter invalidates affected bids; a city/day change clears the mark
   assert.equal(state().bazaarRequested,null);
 });
 
-test('news clock freezes while Trade is open; persisted page returns to Notes on reload',async()=>{
+test('opening Notes after Trade immediately displays all recorded news, including after reload',async()=>{
   setup();
   const arrival=state().notebookArrivals[0];
   const paused=state().notesPausedAt;
@@ -151,7 +153,18 @@ test('news clock freezes while Trade is open; persisted page returns to Notes on
   announce();
   useGameStore.setState({notesPausedAt:paused-20_000});
   state().setNotebookTrade(false);
-  assert.ok(state().notebookArrivals[0]>=arrival+20_000);
+  assert.ok(state().notebookArrivals[0]<=arrival);
+  const checkComplete=()=>{
+    const {world,player,notebookArrivals}=state();
+    const page=notebookPages(world,player)[0], items=notebookItems(world,page.entries,page.cityId);
+    const delay=page.day===0&&items.some(item=>item.kind==='delivery'&&item.prewritten&&item.delivery.offer.id===world.opening?.offerId)?4000:0;
+    const timeline=notebookTimeline(items,notebookArrivals[page.day]+delay), now=Date.now();
+    assert.equal(revealedNotes(timeline,now).length,items.length);
+    assert.deepEqual(revealedNotes(timeline,now).map(note=>note.text),items.map(note=>note.text));
+    assert.ok(timeline.every(note=>note.endsAt<=now-1900));
+    assert.equal(isNotebookWriting(timeline,now),false);
+  };
+  checkComplete();
   assert.equal(state().notesPausedAt,null);
   assert.equal(state().world.tick,0);
   state().setNotebookTrade(true);
@@ -162,7 +175,8 @@ test('news clock freezes while Trade is open; persisted page returns to Notes on
   await useGameStore.persist.rehydrate();
   assert.equal(state().notebookTradeOpen,false);
   assert.equal(state().notesPausedAt,null);
-  assert.ok(state().notebookArrivals[0]>=before+10_000);
+  assert.ok(state().notebookArrivals[0]<=before);
+  checkComplete();
   assert.deepEqual(state().bazaarOffers,saved.bazaarOffers);
 });
 
@@ -208,7 +222,7 @@ test('Notes selected by default, Trade on the same paper with exact bid terms an
     assert.equal((dealt.match(/disabled=""/g)??[]).length,2);
     const css=await readFile(new URL('../src/components/FieldDesk.css',import.meta.url),'utf8');
     assert.match(css,/\.bazaar-entry\.bazaar-dealt \.bazaar-terms[^}]*text-decoration:line-through/);
-    assert.equal((html.match(/class="cargo-slot(?: empty)?"/g)??[]).length,6);
+    assert.doesNotMatch(html,/notebook-cargo|cargo-slot|aria-label="Your goods"/);
   }finally{await vite.close();}
 });
 

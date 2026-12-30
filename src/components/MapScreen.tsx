@@ -229,6 +229,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
       </div>
       <div className="atlas-frame">
         <div className="atlas-objects">
+        {bookHand}
         <div className="atlas-sheet" style={atlasFieldStyle() as CSSProperties}>
         <div ref={canvasRef} className="world-map"
           onClick={e=>{if(e.target===e.currentTarget||e.target===roadsRef.current)closeMenu();}}>
@@ -327,8 +328,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
         </div>
         </div>
         {journal}
-        {bookHand}
-        <KeepsakeDisplay world={world} player={player} area="atlas" />
+        {!bookHand&&<KeepsakeDisplay world={world} player={player} area="atlas" />}
         </div>
       </div>
       <section className="map-footer">

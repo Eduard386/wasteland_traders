@@ -61,7 +61,7 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
   // the last note finished writing. Only today has a live reception clock.
   const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? (arrivals?.[page.day] ?? -Infinity) + (page.day===0&&items.some(item=>item.kind==='delivery'&&item.prewritten&&item.delivery.offer.id===world.opening?.offerId)?4000:0) : -Infinity), [items, arrivals, page.day, index, receptionPaused, world.opening]);
   const [clock, setNow] = useState(Date.now);
-  const now = pausedAt ?? clock;
+  const now = pausedAt ?? Math.max(clock, Date.now());
   // A successful delivery is an immediate annotation, not an incoming news
   // item. Only the page on which the player checked Deliver animates it.
   const [payment, setPayment] = useState<{ key: string; day: number; startsAt: number } | null>(null);
@@ -153,11 +153,11 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
           </article>
         </div>
       </section>
-      <nav className="journal-navigation" aria-label="Journal pages">
+      {(pages.length>1||footerControl)&&<nav className="journal-navigation" aria-label="Journal pages">
         {index < pages.length - 1 && <button type="button" className="journal-back" aria-label="Back" onClick={onBack}><span aria-hidden="true">↑</span></button>}
         {footerControl}
         {index > 0 && <button type="button" className="journal-next" aria-label="Next" onClick={onNext}><span aria-hidden="true">↓</span></button>}
-      </nav>
+      </nav>}
     </div>
   );
 }

@@ -152,10 +152,11 @@ test('bankruptcy uses the same dialog above the complete game desk and only allo
     const snapshot=useGameStore.getInitialState();
     Object.assign(snapshot,{world,player:{...player,inv:{}}});
     const html=renderToStaticMarkup(createElement(App));
-    assert.match(html,/class="game-desk" inert=""/);
+    assert.match(html,/class="game-desk city-scene"[^>]*inert=""/);
     assert.match(html,/aria-label="World map"/);
     assert.match(html,/aria-label="Travel journal"/);
-    assert.match(html,/aria-label="City barter"/);
+    assert.match(html,/class="city-camera"/);
+    assert.match(html,/aria-label="Your goods"/);
     assert.match(html,/<dialog class="game-dialog bankruptcy-dialog"/);
     assert.match(html,/You are bankrupt!/);
     assert.match(html,/>New Game<\/button>/);
@@ -186,7 +187,11 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.doesNotMatch(html,/class="city-content"/);
     assert.doesNotMatch(html,/aria-label="Manual barter"/);
     assert.match(html,/aria-label="Your goods"/);
-    assert.match(html,/class="handshake-scale-reference"/);
+    assert.doesNotMatch(html,/class="handshake-scale-reference"|notebook-cargo/);
+    assert.match(html,/class="city-camera"/);
+    assert.match(html,/bound-notebook\.webp/);
+    assert.equal((html.match(/class="rug-inquiry"/g)??[]).length,6);
+    assert.match(html,/ghost:water/);
     assert.doesNotMatch(html,/city-background|Typically produces/);
     assert.doesNotMatch(html,/Market Goods|Your Goods/);
     // The visible label is a handshake; the accessible name and native
@@ -342,7 +347,7 @@ test('a fresh campaign opens a central briefing with truthful rules and freezes 
     const snapshot=useGameStore.getInitialState();
     Object.assign(snapshot,{...newGame(123),introPending:true,notebookArrivals:{}});
     const briefing=renderToStaticMarkup(createElement(App));
-    assert.match(briefing,/class="game-desk" inert=""/);
+    assert.match(briefing,/class="game-desk city-scene"[^>]*inert=""/);
     assert.match(briefing,/<dialog class="game-dialog briefing-dialog"/);
     assert.match(briefing,/House Vareth/);
     assert.match(briefing,/The Union/);
@@ -353,7 +358,7 @@ test('a fresh campaign opens a central briefing with truthful rules and freezes 
     assert.doesNotMatch(briefing,/class="radio-track"/);
     snapshot.introPending=false;
     const started=renderToStaticMarkup(createElement(App));
-    assert.doesNotMatch(started,/briefing-dialog|class="game-desk" inert=""/);
+    assert.doesNotMatch(started,/briefing-dialog|class="game-desk city-scene"[^>]*inert=""/);
   }finally{await vite.close();}
 });
 
