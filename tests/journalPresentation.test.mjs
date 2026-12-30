@@ -17,40 +17,40 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     let player={cityId,inv:{},journal:[
       {day:0,cityId:'rust_town',kind:'start',title:'',detail:''},
       {day:1,cityId:'dusty_oasis',kind:'wait',title:'',detail:'Rested for a day.'},
-      {day:2,cityId,kind:'travel',title:'Cottonwood → Fairview',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'}
+      {day:2,cityId,kind:'travel',title:'Nerath → Velnor',detail:'Departed Day 1; 1 day(s), alone. Arrived safely.'}
     ]};
     player=recordReport(world,player,{id:'market',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'medicine',condition:'abundant'});
     player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'washout',from:'metal_hill',to:cityId,change:'started'});
     player=recordReport(world,player,{id:'patrol',day:2,availableAt:2,kind:'patrol',from:'metal_hill',to:cityId,change:'started',routine:true});
     player={...player,journal:player.journal.map(entry=>entry.report?.id==='patrol' ? {...entry,detail:entry.detail+' The risk of attack is lower while they remain.'} :
-      entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medicine supplies in Mill Creek.'} : entry)};
+      entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medicine supplies in Drelan.'} : entry)};
     player={...player,journal:[...player.journal,
       {day:2,cityId,kind:'radio',title:'',detail:'Local shortage',report:{id:'saved-local',kind:'market',cityId,good:'scrap',condition:'scarce',day:2,availableAt:2}},
       {day:1,cityId:'dusty_oasis',kind:'radio',title:'',detail:'Local surplus',report:{id:'saved-historical',kind:'market',cityId:'dusty_oasis',good:'water',condition:'abundant',day:1,availableAt:1}},
     ]};
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.doesNotMatch(html,/Rangers are patrolling the road between Mill Creek and Fairview|Flood damage has blocked the road between Mill Creek and Fairview/);
-    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Spare Parts are limited in Fairview/);
-    assert.match(html, /Day 3\. <strong>Fairview<\/strong>\./);
+    assert.doesNotMatch(html,/A patrol is securing the road between Drelan and Velnor|Flood damage has blocked the road between Drelan and Velnor/);
+    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Spare Parts are limited in Velnor/);
+    assert.match(html, /Day 3\. <strong>Velnor<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
     assert.match(html, /<p class="journal-landmark">Terraced farms and a small clinic; both depend on fuel<\/p>/);
-    assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol|Benton|Cottonwood|Travel log/);
+    assert.doesNotMatch(html,/Radio archive|Departed Day|Arrived safely|Barter ·|Radio intercepted|<ol|Vardesh|Nerath|Travel log/);
     assert.match(html, /aria-label="Back"><span aria-hidden="true">↑<\/span>/);
     assert.doesNotMatch(html, /aria-label="Next"/);
     assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
-    assert.match(middle,/Day 2\. <strong>Cottonwood<\/strong>\./);
+    assert.match(middle,/Day 2\. <strong>Nerath<\/strong>\./);
     assert.match(middle, /<p class="journal-landmark">Moisture farms and cultivated fungus terraces; irrigation pumps need spare parts<\/p>/);
     assert.match(middle,/aria-label="Back"/);
     assert.match(middle,/aria-label="Next"><span aria-hidden="true">↓<\/span>/);
-    assert.doesNotMatch(middle,/Fairview|Benton|Cottonwood has ample Water/);
+    assert.doesNotMatch(middle,/Velnor|Vardesh|Nerath has ample Water/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
-    assert.match(oldest,/Day 1\. <strong>Benton<\/strong>\./);
+    assert.match(oldest,/Day 1\. <strong>Vardesh<\/strong>\./);
     assert.match(oldest, /<p class="journal-landmark">Sandstone spaceport and worn droid workshops; fuel keeps the loading machinery running<\/p>/);
     assert.match(oldest,/aria-label="Next"/);
-    assert.doesNotMatch(oldest,/aria-label="Back"|Cottonwood|Fairview/);
+    assert.doesNotMatch(oldest,/aria-label="Back"|Nerath|Velnor/);
     const first=renderToStaticMarkup(createElement(TravelNotebook,{world:{...world,tick:0},player:{cityId:'rust_town',inv:{},journal:[]}}));
-    assert.match(first,/Day 1\. <strong>Benton<\/strong>\./);
+    assert.match(first,/Day 1\. <strong>Vardesh<\/strong>\./);
     assert.doesNotMatch(first,/aria-label="Back"|aria-label="Next"|Day 0/);
     const { default: FieldDesk } = await vite.ssrLoadModule('/src/components/FieldDesk.tsx');
     const controls=renderToStaticMarkup(createElement(FieldDesk));
@@ -61,8 +61,8 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(controls,/<dialog|>Journal<\/button>|Close journal/);
     player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'fuel',condition:'scarce'});
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.match(withShortage,/Supplies of Fuel are limited in Mill Creek/);
-    const news1=html.indexOf('Supplies of Medicine are abundant in Mill Creek.');
+    assert.match(withShortage,/Supplies of Fuel are limited in Drelan/);
+    const news1=html.indexOf('Supplies of Medicine are abundant in Drelan.');
     const news2=html.indexOf('class="radio-track"');
     assert.ok(news1>=0 && news1<news2);
     assert.ok(!html.includes(barter));
@@ -75,10 +75,10 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.equal((dated.match(/class="radio-track"/g)??[]).length,2);
     const archived=renderToStaticMarkup(createElement(TravelNotebook,{world,player:datedPlayer,pageIndex:2,
       arrivals:{0:Date.now()}}));
-    assert.match(archived,/Day 1\. <strong>Benton<\/strong>\./);
+    assert.match(archived,/Day 1\. <strong>Vardesh<\/strong>\./);
     assert.equal((archived.match(/class="radio-track"/g)??[]).length,1);
-    assert.doesNotMatch(archived,/Report from Day 1|Rangers have stopped|radio-transcript|radio-message/);
-    assert.doesNotMatch(dated,/Report from Day 1|Rangers have stopped|radio-transcript|radio-message/);
+    assert.doesNotMatch(archived,/Report from Day 1|The patrol has withdrawn|radio-transcript|radio-message/);
+    assert.doesNotMatch(dated,/Report from Day 1|The patrol has withdrawn|radio-transcript|radio-message/);
     const waiting=renderToStaticMarkup(createElement(TravelNotebook,{world,player,arrivals:{2:Date.now()}}));
     assert.match(waiting,/Day 3/);
     assert.doesNotMatch(waiting,/radio-track|Supplies of Medicine|Rangers are patrolling/);
@@ -89,10 +89,10 @@ test('the notebook renders a single day and town heading, a flat list of audio a
       assert.doesNotMatch(pageHtml, /<span aria-hidden="true">—<\/span>/);
     }
     assert.doesNotMatch(html, /class="field-close"/);
-    const oldHarvest={day:2,cityId,kind:'radio',title:'',detail:'Farmers in Fairview expect a good harvest if water, labour and storage hold out; it is not guaranteed.',
+    const oldHarvest={day:2,cityId,kind:'radio',title:'',detail:'Farmers in Velnor expect a good harvest if water, labour and storage hold out; it is not guaranteed.',
       report:{id:'harvest',kind:'harvest',cityId,day:2,availableAt:2,change:'started'}};
     const harvestPage=renderToStaticMarkup(createElement(TravelNotebook,{world,player:{...player,journal:[...player.journal,oldHarvest]}}));
-    assert.match(harvestPage,/Farmers in Fairview expect a good harvest if water, labour and storage hold out\./);
+    assert.match(harvestPage,/Farmers in Velnor expect a good harvest if water, labour and storage hold out\./);
     assert.doesNotMatch(harvestPage,/not guaranteed/);
     const {SETTLEMENTS}=await vite.ssrLoadModule('/src/lib/ambience.ts');
     for(const city of world.cities){
@@ -100,11 +100,11 @@ test('the notebook renders a single day and town heading, a flat list of audio a
       assert.ok(current.includes(`<strong>${city.name}</strong>.</h3><p class="journal-landmark">${SETTLEMENTS[city.id].landmark}</p>`),city.name);
       assert.equal((current.match(/class="journal-landmark"/g)??[]).length,1);
     }
-    const failedDetail='The road to Mill Creek was washed out. Returned to Fairview after 1 day; travel supplies and escort payment were spent.';
+    const failedDetail='The road to Drelan was washed out. Returned to Velnor after 1 day; travel supplies and escort payment were spent.';
     const failed=renderToStaticMarkup(createElement(TravelNotebook,{world,player:{...player,journal:[...player.journal,
       {day:2,cityId,kind:'travel',title:'',detail:failedDetail}
     ]}}));
-    assert.match(failed,/The road to Mill Creek was washed out.*escort payment were spent/);
+    assert.match(failed,/The road to Drelan was washed out.*escort payment were spent/);
 
   } finally {
     await vite.close();
@@ -131,7 +131,7 @@ test('delivery text writes inline and its checkbox appears only after the entire
     assert.match(partial,/Delivery \(/);
     assert.doesNotMatch(partial,/class="contract-accept"|Payment:/);
     const complete=render(scheduled.endsAt+100);
-    assert.match(complete,/Delivery \(<strong>Mill Creek · House Vareth<\/strong>\)/);
+    assert.match(complete,/Delivery \(<strong>Drelan · House Vareth<\/strong>\)/);
     assert.match(complete,/<span>Accept delivery<\/span><input type="checkbox"\/>/);
     assert.match(complete,/Six days to deliver\./);
     assert.doesNotMatch(complete,/offer expires|Due Day|Accepted delivery|>Deliver<|Abandon/);
@@ -147,7 +147,7 @@ test('delivery text writes inline and its checkbox appears only after the entire
     const nextWorld={...market,tick:1};
     const carried=recordDelivery(nextWorld,{...player,journal:[]},offer,0);
     const arrived=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:carried,arrivals:{1:Date.now()}}));
-    assert.match(arrived,/Delivery \(<strong>Mill Creek · House Vareth<\/strong>\)/);
+    assert.match(arrived,/Delivery \(<strong>Drelan · House Vareth<\/strong>\)/);
     assert.match(arrived,/<span>Accept delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
     const resolved={...carried,journal:carried.journal.map(entry=>({...entry,delivery:{...entry.delivery,resolution:{kind:'delivered',day:1}}}))};
     const completed=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:resolved,arrivals:{1:Date.now()}}));

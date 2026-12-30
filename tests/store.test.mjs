@@ -288,7 +288,7 @@ test('return and guarded encounter phases persist without rerolling or double pa
       assert.match(saved.player.journal.at(-1).detail,/guards repelled.*No goods stolen/);
     } else {
       assert.ok(Object.keys(saved.trip.encounter.stolenItems).length);
-      assert.match(saved.player.journal.at(-1).detail,/Ambushed; lost.*Returned to Benton/);
+      assert.match(saved.player.journal.at(-1).detail,/Ambushed; lost.*Returned to Vardesh/);
     }
     store.getState().pauseEncounter();
     await store.persist.rehydrate();
@@ -410,7 +410,7 @@ test('the new-campaign briefing blocks play, survives reload, and starts the rec
   assert.deepEqual(store.getState().notebookArrivals,{});
 });
 
-test('accepted Mill Creek order stays checked across real store travel, reload and payment', async () => {
+test('accepted Drelan order stays checked across real store travel, reload and payment', async () => {
   const store=useGameStore;
   const {receiveNotebook}=await import('../src/lib/notebookReception.ts');
   const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
@@ -534,7 +534,7 @@ test('capture during a multi-day journey updates the actual owner and current ma
   const pages=notebookPages(arrived.world,arrived.player);
   assert.ok(pages[0].entries.every(e=>e.report?.kind!=='capture'||e.report.day===arrived.world.tick));
   const historic=pages.find(p=>p.day===4);
-  assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.text==='Report from Day 5: House Vareth has taken Wells.'));
+  assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.text==='Report from Day 5: House Vareth has taken Sarnuk.'));
 });
 
 test('road-service confirmation is persisted, cannot repeat after reload, and settles on one tick', async () => {

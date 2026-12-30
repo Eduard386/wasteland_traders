@@ -54,7 +54,7 @@ test('fictional regional survey prints coherent natural and historic infrastruct
   assert.ok(watercourses.some(r=>r.name==='Serev Wash'&&r.coords.length>20));
   for(const frame of Object.values(ATLAS_FIELDS)){
     const svg=cartographicLayers(geometry,frame,1600);
-    for(const text of ['SEREV BASIN','Serev Wash','Alkali Pan','8 km','FREIGHT ROUTE SURVEY','stroke-dasharray'])
+    for(const text of ['SEREV BASIN','Serev Wash','Ashkar Pan','8 km','FREIGHT ROUTE SURVEY','stroke-dasharray'])
       assert.ok(svg.includes(text),text);
     // Rendered historic features cannot expand the actual route graph.
     assert.equal(geometry.roads.length,21);

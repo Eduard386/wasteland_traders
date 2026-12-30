@@ -1,0 +1,2 @@
+// Generated with scripts/pack-world-voices.py; complete takes, seconds.
+export const HOSPITALITY_BANK: Readonly<Record<string, readonly [number, number]>> = {"hospitality-male2-0":[0.0,5.46],"hospitality-male2-1":[5.56,7.13],"hospitality-male2-2":[12.79,7.14],"hospitality-male2-3":[20.03,7.14],"hospitality-female2-0":[27.27,7.11],"hospitality-female2-1":[34.48,7.16],"hospitality-female2-2":[41.74,7.06],"hospitality-female2-3":[48.9,7.04]};

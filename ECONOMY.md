@@ -8,18 +8,18 @@ self-sufficient goods recover depleted reserves gradually.
 
 | Settlement | Special production | Main import need |
 |---|---|---|
-| Benton | Spare Parts | Fuel |
-| Mill Creek | Spare Parts, Ammo | Food |
-| Wells | Water | Ammo |
-| Hawthorne | Fuel | Medicine |
-| Cottonwood | Water, Food | Spare Parts |
-| Fairview | Food, Medicine | Fuel |
-| Alkali | Fuel, Ammo | Water |
-| Cedar Junction | Ammo, Medicine | Food |
-| Dunham | Fuel | Medicine |
-| Marlow | Ammo | Water |
-| Brookfield | Food, Water | Fuel |
-| Garrison | Spare Parts, Medicine | Food |
+| Vardesh | Spare Parts | Fuel |
+| Drelan | Spare Parts, Ammo | Food |
+| Sarnuk | Water | Ammo |
+| Kethram | Fuel | Medicine |
+| Nerath | Water, Food | Spare Parts |
+| Velnor | Food, Medicine | Fuel |
+| Ashkar | Fuel, Ammo | Water |
+| Tarnesh | Ammo, Medicine | Food |
+| Rulven | Fuel | Medicine |
+| Darsun | Ammo | Water |
+| Eshvann | Food, Water | Fuel |
+| Dorvek | Spare Parts, Medicine | Food |
 
 The player learns the settlement identity from the notebook, not a live
 specialty overlay.
@@ -94,9 +94,9 @@ capture/escrow rules.
 
 ## Contracts, reputation and war
 
-House Vareth has the first offensive initiative on day four and initially controls Benton, Mill Creek, Cottonwood, Fairview,
-Dunham and Marlow; The Union controls Wells, Hawthorne, Alkali,
-Cedar Junction, Brookfield and Garrison. Both produce all six goods. No neutral
+House Vareth has the first offensive initiative on day four and initially controls Vardesh, Drelan, Nerath, Velnor,
+Rulven and Darsun; The Union controls Sarnuk, Kethram, Ashkar,
+Tarnesh, Eshvann and Dorvek. Both produce all six goods. No neutral
 territory exists; the trader starts independently in a random town with both
 reputations at zero.
 

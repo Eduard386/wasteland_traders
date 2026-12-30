@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { notebookTimeline, revealedNotes, markNotebookArrival, NEWS_INTERVAL_MS, LETTER_MS } from '../src/lib/notebookTimeline.ts';
 
 const text = { key:'writing', kind:'text', text:'A, B. C!' };
-const radio = { key:'broadcast', kind:'radio', text:'Rangers on the road.' };
+const radio = { key:'broadcast', kind:'radio', text:'Patrol on the road.' };
 
 test('each new page starts blank for ten seconds and then reveals one letter at a time', () => {
   const now = 100_000;

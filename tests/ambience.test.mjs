@@ -70,8 +70,8 @@ test('all twelve trading surfaces and generated frontier and radio effects are b
   }
   for(const id of ['gunfire','bullet','explosion'])assert.ok((await stat(new URL('../public/assets/ambience/frontier-'+id+'.mp3',import.meta.url))).size>1000);
   assert.ok((await stat(new URL('../public/assets/ambience/settlement-soundscape.mp3',import.meta.url))).size>1000);
-  const {NEWS_VOICES}=await import('../src/lib/newsSpeechBank.ts');
-  for(const file of ['radio-arrival','news-replies-v3',...NEWS_VOICES.map(voice=>'news-v3-'+voice)])assert.ok((await stat(new URL('../public/assets/notebook/'+file+'.mp3',import.meta.url))).size>1000);
+  const {NEWS_VOICES,NEWS_SPEECH_BANK}=await import('../src/lib/newsSpeechBank.ts');
+  for(const file of ['radio-arrival','news-replies-v4',...NEWS_VOICES.filter(voice=>Object.keys(NEWS_SPEECH_BANK[voice]).length).map(voice=>'news-v4-'+voice)])assert.ok((await stat(new URL('../public/assets/notebook/'+file+'.mp3',import.meta.url))).size>1000);
 });
 
 test('the active Tide quiets only its local machinery; travel and unaffected towns do not expose the phenomenon',async()=>{
@@ -97,6 +97,7 @@ test('all twelve local sound mixes are unique, bounded and use bundled sources',
       assert.ok(layer.gain>0&&layer.gain<=.45);
       assert.ok(existsSync(new URL('../public/assets/ambience/'+layer.track+'.mp3',import.meta.url)));
     }
+    assert.ok(scene.layers.some(layer=>layer.track==='wind'&&layer.gain>=.08));
     mixes.add(JSON.stringify(scene.layers));
   }
   assert.equal(mixes.size,12);

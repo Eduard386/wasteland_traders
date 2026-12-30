@@ -1,3 +1,4 @@
+import { HOSPITALITY_BANK } from './hospitalityBank.ts';
 import { FACTION_RENEWAL_BANK } from './factionRenewalBank.ts';
 import { CULTURE_DIALOGUE_BANK } from './cultureDialogueBank.ts';
 import { pilotSettlement, tideState } from './pilotWorld.ts';
@@ -50,6 +51,15 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   const strained=localCrisis(world,cityId)||!!world.factionExpenses?.some(e=>e.cityId===cityId&&e.day===day&&e.reason==='emergency');
   if(strained)events.push(pair(`crisis:${cityId}:${day}`,[`${p}-crisis`],true));
   const town=player.legacy?.towns[cityId];
+  // Sacred hospitality is a duty of The Union, not effusive friendliness
+  // or a promise of free goods. Repeat on arrival, not every day spent waiting.
+  if(faction==='south'&&standing!=='hostile'){
+    const clips=Object.keys(HOSPITALITY_BANK).sort();
+    const visit=town?.visits??day;
+    let index=visit;
+    for(const char of cityId)index+=char.charCodeAt(0);
+    if(clips.length)events.push(pair(`hospitality:${cityId}:${visit}`,[clips[index%clips.length]],true,.79));
+  }
   if(town){
     const present=presentResidents(world,cityId);
     const residents=present.filter(p=>!p.id.startsWith('home-'));
@@ -79,7 +89,7 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
     if(gratitude&&grateful)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${grateful.id}-thanks`],true,.69));
     for(const person of residents){
       const type=town.visits===1?'intro':'return';
-      if(type==='return'||['nora','lena','rafael','rose','mara'].includes(person.id))continue;
+      if(type==='return'||['ellis','mara','silas','hank','cal','nora','jo','miriam','ed','ben','will','frank','lena','rafael','rose'].includes(person.id))continue;
       local.push(pair(`resident-visit:${cityId}:${town.visits}:${person.id}`,[`resident-${person.id}-${type}`],true,.69));
     }
     // Material concerns follow a real local crisis. Checkpoint comments
@@ -113,6 +123,8 @@ export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
   ],
 };
 export function standingDialogue(ctx:FactionSoundContext):Dialogue {
+  const hospitality=ctx.events.find(event=>event.id.startsWith('hospitality:'));
+  if(hospitality&&ctx.faction==='south'&&ctx.standing!=='hostile')return hospitality;
   const p=prefix(ctx.faction);
   const name=ctx.faction==='north'?'vareth':'union';
   const key=ctx.standing==='hostile'?`${p}-hostile`:
@@ -126,6 +138,7 @@ export function chooseFactionDialogue(ctx:FactionSoundContext,heard:ReadonlySet<
   if(ctx.standing==='hostile'&&!heard.has(greeting.id))return greeting;
   const occupation=ctx.events.find(e=>e.id.startsWith('occupation:')&&!heard.has(e.id));if(occupation)return occupation;
   const home=ctx.events.find(e=>e.id.startsWith('home-')&&!heard.has(e.id));if(home)return home;
+  const hospitality=ctx.events.find(e=>e.id.startsWith('hospitality:')&&!heard.has(e.id));if(hospitality)return hospitality;
   const resident=ctx.events.find(e=>e.id.startsWith('resident-thanks:')&&!heard.has(e.id));if(resident)return resident;
   if(ctx.standing!=='neutral'&&!heard.has(greeting.id))return greeting;
   const event=ctx.events.find(e=>!heard.has(e.id));if(event)return event;

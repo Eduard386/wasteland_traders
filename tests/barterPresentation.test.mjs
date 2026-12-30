@@ -90,7 +90,7 @@ test('exactly six distinct unlabeled card images exist and individual tilts rema
     assert.ok(bytes.length > 1000);
     assert.equal(bytes.subarray(8,12).toString(),'WEBP');
     images.push(bytes.toString('base64'));
-    for (const pile of ['market:Benton','market:Fairview','inventory']) {
+    for (const pile of ['market:Vardesh','market:Velnor','inventory']) {
       const appearances = Array.from({length: 9}, (_, unit) => cardAppearance(goodId, pile, unit));
       assert.ok(new Set(appearances.map(card=>card.angle)).size > 1);
       appearances.forEach((card, unit) => {
@@ -109,7 +109,7 @@ test('the last selected card keeps its artwork and tilt when it moves to the off
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
   try {
     const { default: GoodItem } = await vite.ssrLoadModule('/src/components/GoodItem.tsx');
-    const render = props => renderToStaticMarkup(createElement(GoodItem,{goodId:'scrap',pile:'market:Benton',onClick:()=>{},...props}));
+    const render = props => renderToStaticMarkup(createElement(GoodItem,{goodId:'scrap',pile:'market:Vardesh',onClick:()=>{},...props}));
     const appearance = html => html.match(/class="good-card-face" style="--card-angle:([^"]+)"><img class="good-card-art" src="([^"]+)"/)?.slice(1);
     const before = render({count:7});
     const one = render({count:1,cardOffset:6,reverse:true});

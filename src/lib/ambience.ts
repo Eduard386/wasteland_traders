@@ -22,18 +22,18 @@ export const SETTLEMENTS: Record<string, Settlement> = {
 // Mix familiar physical sources, not a different supernatural sound per town.
 // Ratios are independent of faction and sum to one before the local fire layer.
 const MIXES: Record<string, readonly [AmbienceTrack, number][]> = {
-  rust_town: [['port',.78],['wind',.22]],
-  iron_wells: [['monolith',.77],['wind',.23]],
-  dusty_oasis: [['fungus-farm',.86],['wind',.14]],
-  ash_depot: [['solar-distillery',.78],['wind',.22]],
-  metal_hill: [['industry',.78],['port',.12],['wind',.10]],
-  bottle_cap_canyon: [['oasis',.81],['wind',.19]],
-  salt_flats: [['wind',.76],['solar-distillery',.24]],
-  cinder_crossing: [['oasis',.50],['port',.38],['wind',.12]],
+  rust_town: [['port',.64],['wind',.36]],
+  iron_wells: [['monolith',.67],['wind',.33]],
+  dusty_oasis: [['fungus-farm',.64],['wind',.36]],
+  ash_depot: [['solar-distillery',.55],['wind',.45]],
+  metal_hill: [['industry',.60],['port',.12],['wind',.28]],
+  bottle_cap_canyon: [['oasis',.76],['wind',.24]],
+  salt_flats: [['wind',.80],['solar-distillery',.20]],
+  cinder_crossing: [['oasis',.45],['port',.27],['wind',.28]],
   dunham: [['wind',.51],['solar-distillery',.34],['port',.15]],
-  marlow: [['industry',.71],['wind',.29]],
-  brookfield: [['oasis',.64],['fungus-farm',.22],['wind',.14]],
-  garrison: [['industry',.54],['port',.30],['wind',.16]],
+  marlow: [['industry',.58],['wind',.42]],
+  brookfield: [['oasis',.56],['fungus-farm',.19],['wind',.25]],
+  garrison: [['industry',.47],['port',.25],['wind',.28]],
 };
 
 export function ambienceScene(world: World, cityId: string, inSettlement: boolean) {

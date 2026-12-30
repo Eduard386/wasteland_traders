@@ -3,18 +3,18 @@ import type { City, Road } from './types.ts';
 // Portrait atlas: irregular settlements on two sides of a north/south
 // frontier. The existing coordinate convention is rotated by portraitPoint.
 const settlements: Omit<City, 'neighbors'>[] = [
-  { id: 'rust_town', name: 'Benton', x: .255, y: .85 },
-  { id: 'metal_hill', name: 'Mill Creek', x: .405, y: .64 },
-  { id: 'iron_wells', name: 'Wells', x: .540, y: .80 },
-  { id: 'ash_depot', name: 'Hawthorne', x: .730, y: .67 },
-  { id: 'dusty_oasis', name: 'Cottonwood', x: .078, y: .69 },
-  { id: 'bottle_cap_canyon', name: 'Fairview', x: .352, y: .28 },
-  { id: 'salt_flats', name: 'Alkali', x: .560, y: .18 },
-  { id: 'cinder_crossing', name: 'Cedar Junction', x: .700, y: .37 },
-  { id: 'dunham', name: 'Dunham', x: .110, y: .20 },
-  { id: 'marlow', name: 'Marlow', x: .200, y: .33 },
-  { id: 'brookfield', name: 'Brookfield', x: .870, y: .82 },
-  { id: 'garrison', name: 'Garrison', x: .900, y: .23 },
+  { id: 'rust_town', name: 'Vardesh', x: .255, y: .85 },
+  { id: 'metal_hill', name: 'Drelan', x: .405, y: .64 },
+  { id: 'iron_wells', name: 'Sarnuk', x: .540, y: .80 },
+  { id: 'ash_depot', name: 'Kethram', x: .730, y: .67 },
+  { id: 'dusty_oasis', name: 'Nerath', x: .078, y: .69 },
+  { id: 'bottle_cap_canyon', name: 'Velnor', x: .352, y: .28 },
+  { id: 'salt_flats', name: 'Ashkar', x: .560, y: .18 },
+  { id: 'cinder_crossing', name: 'Tarnesh', x: .700, y: .37 },
+  { id: 'dunham', name: 'Rulven', x: .110, y: .20 },
+  { id: 'marlow', name: 'Darsun', x: .200, y: .33 },
+  { id: 'brookfield', name: 'Eshvann', x: .870, y: .82 },
+  { id: 'garrison', name: 'Dorvek', x: .900, y: .23 },
 ];
 
 const routes: Road[] = [

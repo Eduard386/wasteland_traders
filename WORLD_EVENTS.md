@@ -14,11 +14,11 @@ random streams between unrelated processes.
 | Drought | Destroys half of food/water reserves at onset; depresses production until expiry. Lost goods are not restored. |
 | Washout | Closes a road in both directions; freight is delayed and a player journey returns after spending time and supplies. |
 | Raiders | At most two active gangs; busy valuable corridors attract danger through decaying actual traffic. Active gangs raise baseline hazard. |
-| Rangers | Up to three patrols; routine patrols and patrols after gang departure only on roads connecting settlements of the same faction. A capture that divides the two ends immediately withdraws the patrol, with a dated radio report. Patrolled road hazard is 15% of baseline and new gangs cannot occupy that road. |
+| Patrols | Up to three patrols; routine patrols and patrols after gang departure only on roads connecting settlements of the same faction. A capture that divides the two ends immediately withdraws the patrol, with a dated radio report. Patrolled road hazard is 15% of baseline and new gangs cannot occupy that road. |
 | Breakdown | Stops affected specialty output and new exports; consumes actual spare parts, then labour time. |
 | Epidemic | Medicine treatment reduces severity; untreated outbreaks worsen, suppress production and may spread on actual caravan arrival. |
 | Warehouse fire | Destroys real stock and suspends affected exports; containment requires actual water, otherwise continuing losses. |
-| Hollow Tide | A predictable ten-day phase cycle; two active days reduce Benton parts and Wells water output, and stop new NPC bulk loads of those goods. Previously loaded convoys and player trade remain possible. No stock or expenses are deducted for a blocked load. |
+| Hollow Tide | A predictable ten-day phase cycle; two active days reduce Vardesh parts and Sarnuk water output, and stop new NPC bulk loads of those goods. Previously loaded convoys and player trade remain possible. No stock or expenses are deducted for a blocked load. |
 | Harvest | Short extra growing window: real water and workers/storage are required; other crises can limit realized extra food. |
 
 A new game includes drought, washout and an eligible local patrol. On ordinary

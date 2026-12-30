@@ -1,10 +1,11 @@
 import { expandedSettlement } from './settlementSetting.ts';
 import { pilotSettlement } from './pilotWorld.ts';
 import type { FactionId } from './types.ts';
+import { WORLD_CUE_BANK } from './worldCueBank.ts';
 import { SETTLEMENT_AUDIO_BANK } from './settlementAudioBank.ts';
 
 export type SoundScene = { clip: string; boots?: string; volume: number; pan: number; moving?: boolean };
-const bank = SETTLEMENT_AUDIO_BANK;
+const bank = {...SETTLEMENT_AUDIO_BANK,...WORLD_CUE_BANK};
 const available = (prefix: string) => Object.keys(bank).filter(key => key.startsWith(prefix));
 const common = [
   { weight: 28, clips: [...available('truck-'), ...available('jeep-')], volume: .55, moving: true },
@@ -21,6 +22,17 @@ const combat = [
   { weight: 5, clips: ['frontier-explosion'], volume: .55 },
   { weight: 4, clips: available('shout-'), volume: .38 },
 ];
+const desertCommon = [
+  { weight: 30, clips: available('droid-'), volume: .58, moving: true },
+  { weight: 24, clips: available('transport-heavy'), volume: .61, moving: true },
+  { weight: 24, clips: available('transport-fast'), volume: .62, moving: true },
+  { weight: 15, clips: available('cough-'), volume: .39 },
+  { weight: 3, clips: available('cry-'), volume: .33 },
+];
+const packBeast = {weight: 16, clips: available('pack-beast-'),volume: .52};
+const warning = (owner: FactionId | undefined): Category[] => owner
+  ? [{weight: 20, clips: available(owner==='north'?'frontier-siren-':'frontier-horn-'), volume: .64}]
+  : [];
 type Category = { weight: number; clips: string[]; volume: number; moving?: boolean; command?: boolean };
 
 function pick<T>(list: readonly T[], random: () => number): T {
@@ -37,11 +49,12 @@ function chooseCategory(items: readonly Category[], random: () => number, previo
 // Every settlement has civilian life. Frontier events are an additional
 // weighted category and cannot occur in a non-frontier town. The separate
 // presentation RNG is never shared with the simulation.
-export function settlementScene(front: boolean, first: boolean, random: () => number, previous?: string, cityId?:string): SoundScene {
+export function settlementScene(front: boolean, first: boolean, random: () => number, previous?: string, cityId?:string, owner?:FactionId): SoundScene {
   if(front && first && bank['frontier-gunfire']) return {clip:'frontier-gunfire',volume:.55,pan:random()*.8-.4};
   // Alternate naturally between everyday life and the hostile frontier.
-  const localCommon=cityId&&(pilotSettlement(cityId)||expandedSettlement(cityId))?common.slice(3):common;
-  const categories=front && random()<.62 ? combat : localCommon;
+  const localCommon=cityId&&(pilotSettlement(cityId)||expandedSettlement(cityId))
+    ? [...desertCommon,...(owner==='south'?[packBeast]:[])] : common;
+  const categories=front && random()<.62 ? [...combat,...warning(owner)] : localCommon;
   const category=chooseCategory(categories,random,previous);
   const candidates=category.clips.filter(clip=>bank[clip]&&clip!==previous);
   const clip=pick(candidates.length?candidates:category.clips.filter(key=>bank[key]),random);

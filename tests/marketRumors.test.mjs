@@ -180,24 +180,24 @@ test('market prose rotates by observation day, handles grouped goods and stays i
   const initial={kind:'market',cityId:target,good:'fuel',id:'test',day:0,availableAt:0};
   const variants=[
     ['scarce',undefined,[
-      'Fuel is scarce in Mill Creek.',
-      'Mill Creek is short of Fuel.',
-      'Supplies of Fuel are limited in Mill Creek.',
+      'Fuel is scarce in Drelan.',
+      'Drelan is short of Fuel.',
+      'Supplies of Fuel are limited in Drelan.',
     ]],
     ['abundant',undefined,[
-      'Fuel is plentiful in Mill Creek.',
-      'Mill Creek has ample Fuel.',
-      'Supplies of Fuel are abundant in Mill Creek.',
+      'Fuel is plentiful in Drelan.',
+      'Drelan has ample Fuel.',
+      'Supplies of Fuel are abundant in Drelan.',
     ]],
     ['adequate','scarce',[
-      'The Fuel shortage has eased in Mill Creek.',
-      'Mill Creek is no longer short of Fuel.',
-      'Supplies of Fuel have recovered in Mill Creek.',
+      'The Fuel shortage has eased in Drelan.',
+      'Drelan is no longer short of Fuel.',
+      'Supplies of Fuel have recovered in Drelan.',
     ]],
     ['adequate','abundant',[
-      'The Fuel surplus has diminished in Mill Creek.',
-      'Mill Creek no longer has a surplus of Fuel.',
-      'Fuel supplies are back to normal in Mill Creek.',
+      'The Fuel surplus has diminished in Drelan.',
+      'Drelan no longer has a surplus of Fuel.',
+      'Fuel supplies are back to normal in Drelan.',
     ]],
   ];
   for(const [condition,previous,phrases] of variants) {
@@ -208,12 +208,12 @@ test('market prose rotates by observation day, handles grouped goods and stays i
       assert.equal(reportDescription(world,{...report,day:day+3}).detail,expected);
     }
   }
-  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'scarce'}),'Spare Parts are scarce in Mill Creek.');
-  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'abundant'}),'Spare Parts are plentiful in Mill Creek.');
-  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'adequate',previous:'scarce'}),'The Spare Parts shortage has eased in Mill Creek.');
-  assert.equal(marketReportDetail(world,{...initial,condition:'scarce'},['water','food','water']),'Water and Food are scarce in Mill Creek.');
-  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'scarce'},['water','food']),'The Water and Food shortages have eased in Mill Creek.');
-  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'abundant'},['water','food']),'The Water and Food surpluses have diminished in Mill Creek.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'scarce'}),'Spare Parts are scarce in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'abundant'}),'Spare Parts are plentiful in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'adequate',previous:'scarce'}),'The Spare Parts shortage has eased in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'scarce'},['water','food','water']),'Water and Food are scarce in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'scarce'},['water','food']),'The Water and Food shortages have eased in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'abundant'},['water','food']),'The Water and Food surpluses have diminished in Drelan.');
 });
 
 test('merchants share market observations only within their current faction, even with a neutral player', async()=>{

@@ -11,7 +11,7 @@ real goods, earn or lose trust independently with each side, and survive until
 one faction controls the entire atlas. Finish as its trusted ally or survive as
 an independent trader; bankruptcy, exile or an enemy victory ends the run in defeat.
 The opening briefing explains these goals and the basic controls before play.
-Hostile settlements refuse entry; rangers patrol only within a faction.
+Hostile settlements refuse entry; patrols operate only within a faction.
 There are no visible prices, risk percentages, live NPC positions or remote
 inventory counts.
 

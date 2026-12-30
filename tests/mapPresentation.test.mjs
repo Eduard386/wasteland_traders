@@ -65,7 +65,7 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.match(html,/class="map-city neighbor selected"/);
     assert.doesNotMatch(html,/Typically produces|map-good/);
     assert.doesNotMatch(html, /Food or Water per day|map-route-info|Select a settlement to inspect its route|faction-legend|You are here/);
-    assert.doesNotMatch(html, /<strong>Mill Creek<\/strong>/);
+    assert.doesNotMatch(html, /<strong>Drelan<\/strong>/);
     assert.doesNotMatch(html, /estimated ambush risk|Estimated risk/i);
     assert.match(html, /Travel \(1 day\)/);
     assert.doesNotMatch(html, /class="btn travel-btn" disabled/);
@@ -92,7 +92,7 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.match(marked, /data-note-kind="rangers"/);
     assert.equal((marked.match(/class="pencil-note"/g) ?? []).length, 1);
     assert.match(marked,/class="pencil-head"/);
-    assert.match(marked,/class="pencil-label"[^>]*>Rangers<\/text>/);
+    assert.match(marked,/class="pencil-label"[^>]*>Patrol<\/text>/);
     assert.doesNotMatch(marked,/note-figure|map_figures/);
     assert.doesNotMatch(marked, /note-instructions|>Remove<|>Cancel</);
     assert.match(marked, /marked Day 2/);
@@ -103,9 +103,9 @@ test('the map highlights the current city without exposing specialties, journal 
     const transit=renderToStaticMarkup(createElement(MapScreen));
     assert.match(transit,/class="journey-marker"/);
     assert.match(transit,/class="map-route-ink"/); // restored trip is already traced
-    assert.match(transit,/aria-label="Benton, home, departure city"/);
+    assert.match(transit,/aria-label="Vardesh, home, departure city"/);
     assert.doesNotMatch(transit,/I(?:&#x27;|')m here|aria-current="location"/);
-    assert.doesNotMatch(transit,/Benton → Mill Creek|Food or Water per day/);
+    assert.doesNotMatch(transit,/Vardesh → Drelan|Food or Water per day/);
     assert.match(transit,/Travelling…/);
     assert.match(transit,/class="btn travel-btn" disabled/);
     assert.doesNotMatch(transit,/travel-screen/);
@@ -113,7 +113,7 @@ test('the map highlights the current city without exposing specialties, journal 
     snapshot.player={...snapshot.player,cityId:to};
     snapshot.selectedCityId=null;
     const arrived=renderToStaticMarkup(createElement(MapScreen));
-    assert.match(arrived,/aria-label="Mill Creek, current city" aria-current="location"/);
+    assert.match(arrived,/aria-label="Drelan, current city" aria-current="location"/);
     assert.equal((arrived.match(/I(?:&#x27;|')m here/g)??[]).length,1);
     assert.doesNotMatch(arrived,/Select a settlement to inspect its route|map-route-info|map-warning/);
 
@@ -178,7 +178,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     const snapshot=useGameStore.getInitialState();
     Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',escortOpen:false});
     const html=renderToStaticMarkup(createElement(App));
-    assert.match(html,/journal-day-heading">Day 1\. <strong>Benton<\/strong>\./);
+    assert.match(html,/journal-day-heading">Day 1\. <strong>Vardesh<\/strong>\./);
     assert.equal((html.match(/Sandstone spaceport and worn droid workshops/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
     assert.match(html,/Wait \(1 water or 1 food\)/);
@@ -291,7 +291,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(neutral,/data-faction="north" data-relation="trusted"/);
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
     assert.doesNotMatch(neutral,/aria-label="Faction territories and relations"|faction-legend|map-route-info|Select a settlement to inspect its route/);
-    assert.match(neutral,/Delivery \(<strong>Wells · The Union<\/strong>\)/);
+    assert.match(neutral,/Delivery \(<strong>Sarnuk · The Union<\/strong>\)/);
     assert.equal((neutral.match(/class="contract-accept"/g)??[]).length,2);
     assert.equal((neutral.match(/<input type="checkbox"\/>/g)??[]).length,2);
     assert.doesNotMatch(neutral,/Other requests|more-contracts|Accepted deliveries|Delivery requests/);
@@ -321,7 +321,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     // Conquest changes only the town's live ink, not the baked road plate.
     snapshot.world={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};
     const captured=renderToStaticMarkup(createElement(App));
-    assert.match(captured,/data-faction="north" data-relation="trusted"[^>]*aria-label="Wells, direct road, House Vareth, trusted"/);
+    assert.match(captured,/data-faction="north" data-relation="trusted"[^>]*aria-label="Sarnuk, direct road, House Vareth, trusted"/);
     assert.doesNotMatch(captured,/map-marker|map-road-outline|road-highlight frontier/);
     snapshot.world={...world,war:{...world.war,winner:'north',owners:Object.fromEntries(world.cities.map(c=>[c.id,'north']))}};
     const won=renderToStaticMarkup(createElement(App));

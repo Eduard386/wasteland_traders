@@ -180,7 +180,7 @@ test('capture news is global and dated; new faction names never play obsolete re
   const p=receiveJournalRadio(next,trader('dusty_oasis'));
   const entry=p.journal.find(e=>e.report?.kind==='capture');
   assert.ok(entry);
-  assert.equal(entry.detail,'Report from Day 5: House Vareth has taken Garrison.');
+  assert.equal(entry.detail,'Report from Day 5: House Vareth has taken Dorvek.');
   assert.equal(notebookItems(next,[entry])[0].kind,'radio');
   const bank={...RADIO_VOICE_BANK,...RADIO_WAR_BANK};
   for(const city of w.cities)for(const f of FACTIONS){

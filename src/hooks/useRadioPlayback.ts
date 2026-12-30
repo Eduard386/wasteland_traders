@@ -130,8 +130,10 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
           const source = context.createBufferSource();
           source.buffer = war?warAudio:audio;
           source.connect(channel);
+          const rate=war?1:.9; // measured date header, followed by independent sentences
+          source.playbackRate.value=rate;
           source.start(when, offset, duration);
-          when += duration + .025;
+          when += duration/rate + (war ? .23 : .06);
         }
         const closing = radioStatic(context, staticAudio, starts, when);
         closing.onended = () => finish();

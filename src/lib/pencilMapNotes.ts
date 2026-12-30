@@ -4,7 +4,7 @@ import { GOODS, type City } from './types.ts';
 import { townLayout } from './atlasLayout.ts';
 
 export const NOTE_LABELS: Record<MapNoteKind, string> = {
-  raiders: 'Danger!', rangers: 'Rangers', washout: 'Blocked road', caravan: 'Caravan',
+  raiders: 'Danger!', rangers: 'Patrol', washout: 'Blocked road', caravan: 'Caravan',
 };
 // Match the decoded 1.55-second map-pencil recording: write the label,
 // then finish the shaft and arrowhead without a change in layout.

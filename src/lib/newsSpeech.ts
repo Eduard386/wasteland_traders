@@ -6,8 +6,8 @@ import { NEWS_REPLY_BANK } from './newsReplyBank.ts';
 export type NewsSpeech = { voice: NewsVoice; parts: string[]; reply: {voice: NewsVoice; part: string} };
 // Each indexed clip is a complete sentence, never an isolated word or a
 // clause that needs to be stitched into another person's inflection.
-export const SPEECH_GAP = .27;
-export const REPLY_GAP = .45;
+export const SPEECH_GAP = .38;
+export const REPLY_GAP = .63;
 
 type ReplyMood = 'neutral' | 'bad' | 'good';
 function replyMood(report: RadioReport): ReplyMood {
@@ -40,9 +40,9 @@ export function newsSpeech(report: RadioReport, castIndex = report.day): NewsSpe
     const condition = report.condition === 'scarce' ? 'scarce' : report.condition === 'abundant' ? 'abundant' : report.previous === 'scarce' ? 'recovered' : 'normal';
     parts = [`city-${report.cityId}`, `${condition}-${report.good}`];
   } else if (report.kind === 'caravan') {
-    // One uninterrupted, actor-performed route sentence. Cargo is a separate
-    // thought, not a word inserted into the route.
-    parts = [`route-${report.from}-${report.to}`, `cargo-${report.good}`];
+    // Three complete statements from the same actor: origin, destination,
+    // cargo. Never insert an isolated place-name or change speaker mid-sentence.
+    parts = [`origin-${report.from}`, `destination-${report.to}`, `cargo-${report.good}`];
   } else if (report.kind === 'drought' || report.kind === 'harvest' || report.kind === 'epidemic' || report.kind === 'fire' || report.kind === 'breakdown') {
     parts = [`city-${report.cityId}`];
     parts.push(`${report.kind}-${report.change}${report.kind === 'breakdown' ? `-${report.good}` : ''}`);
@@ -51,12 +51,11 @@ export function newsSpeech(report: RadioReport, castIndex = report.day): NewsSpe
   } else return undefined;
   // Rotate the cast in receipt order, rather than hashing the low bit of
   // similar report IDs. All the sentences in a report use ONE voice.
-  for (let i=0; i<NEWS_VOICES.length; i++) {
-    const voice = NEWS_VOICES[((castIndex+i)%NEWS_VOICES.length+NEWS_VOICES.length)%NEWS_VOICES.length];
-    if(parts.every(part=>NEWS_SPEECH_BANK[voice][part])) {
-      const reply=response(report,voice,castIndex);
-      if(reply)return {voice,parts,reply};
-    }
+  const eligible=NEWS_VOICES.filter(voice=>parts.every(part=>NEWS_SPEECH_BANK[voice][part]));
+  for(let i=0;i<eligible.length;i++){
+    const voice=eligible[((castIndex+i)%eligible.length+eligible.length)%eligible.length];
+    const reply=response(report,voice,castIndex);
+    if(reply)return {voice,parts,reply};
   }
   return undefined;
 }

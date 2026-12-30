@@ -55,7 +55,7 @@ Cautious favors safety, a larger ration reserve and more frequent escorts;
 aggressive favors opportunistic profit and selectively hires only for high
 expected gain from protection. Both execute the same legal actions.
 Uninformed uses local trading and remembered markets but no notebook or
-escorts; fixed-cycle repeats Benton → Mill Creek → Fairview → Cottonwood
+escorts; fixed-cycle repeats Vardesh → Drelan → Velnor → Nerath
 after reaching the loop; random makes bounded legal moves.
 
 ## Independent holdout (seeds 1000–1099, 500 parties)
@@ -393,8 +393,8 @@ human first-minute engagement measurements.
 ## Paid roads: initial controlled freight experiment
 
 Run `node --test tests/roadServices.test.mjs`. Each of 160 matched seeds
-(1–160) starts with a six-pack escorted medicine convoy departing Benton for
-Mill Creek, a medicine-empty receiving warehouse, and no other hazards or
+(1–160) starts with a six-pack escorted medicine convoy departing Vardesh for
+Drelan, a medicine-empty receiving warehouse, and no other hazards or
 dispatch orders. The actual freight step resolves after the service step;
 the ordinary road risk and the convoy ID are identical across the three arms.
 

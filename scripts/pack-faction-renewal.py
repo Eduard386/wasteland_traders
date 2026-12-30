@@ -1,10 +1,9 @@
 """Build the current faction recordings from verified local take WAVs.
 
 Usage: python scripts/pack-faction-renewal.py /private/manifest.json
-Manifest: {radio: [{path,slot,lines}], civic: [{path,slot,keys,lines}]}.
+Manifest: {civic: [{path,slot,keys,lines}]}.
 Each timed slot is one uninterrupted sentence; reject ambiguous or silent
-boundaries rather than assembling words. Preserve the original road bank
-offsets. Originals and continuation files stay outside Git.
+boundaries rather than assembling words. The current radio bank is built by pack-world-voices.py. Originals and continuation files stay outside Git.
 """
 import json
 import subprocess
@@ -16,8 +15,6 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 RATE = 24000
 HOP = RATE // 100
-BANK_PATH = ROOT / 'src/lib/radioWarBank.ts'
-RADIO_PATH = ROOT / 'public/assets/notebook/radio-war-v2.mp3'
 CIVIC_PATH = ROOT / 'public/assets/ambience/faction-renewal.mp3'
 CIVIC_BANK = ROOT / 'src/lib/factionRenewalBank.ts'
 
@@ -90,16 +87,6 @@ def append_slots(takes, bank, clips, cursor, filename=None):
 
 
 manifest = json.loads(Path(sys.argv[1]).read_text())
-old_bank = json.loads(BANK_PATH.read_text().split(' = ', 1)[1].strip().rstrip(';'))
-radio = {phrase: clip for phrase, clip in old_bank.items() if phrase.startswith('between ')}
-road_end = round((max(offset + duration for offset, duration in radio.values()) + .10) * RATE)
-radio_clips = [decode(RADIO_PATH)[:road_end]]
-append_slots(manifest['radio'], radio, radio_clips, road_end)
-encode(RADIO_PATH, radio_clips)
-BANK_PATH.write_text('// AI-recorded complete road and capture reports; offsets in seconds.\n'
-                     'export const RADIO_WAR_BANK: Readonly<Record<string, readonly [number, number]>> = '
-                     + json.dumps(radio, indent=2) + ';\n')
-
 civic = {}
 civic_clips = []
 append_slots(manifest['civic'], civic, civic_clips, 0, 'faction-renewal')

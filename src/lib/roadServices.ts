@@ -10,7 +10,7 @@ import { canEnter, canUseRoad, factionOf, FACTION_NAMES, sameFaction } from './w
 import { GOODS, type Inventory, type FactionId, type GoodId, type Player, type Road, type RoadServiceKind, type RoadServiceOrder, type World, type WorldEvent } from './types.ts';
 
 export const ROAD_SERVICES: Readonly<Record<RoadServiceKind,{label:string;cost:Inventory;description:string}>> = {
-  patrol:{label:'Fund ranger patrol',cost:{ammo:2,fuel:1},description:'A patrol may secure this road for four days from tomorrow. Rangers cannot patrol hostile borders.'},
+  patrol:{label:'Fund patrol',cost:{ammo:2,fuel:1},description:'A patrol may secure this road for four days from tomorrow. Patrols do not cross hostile borders.'},
   raid:{label:'Disrupt freight',cost:{ammo:2,food:1},description:'Pay a gang to disrupt this supply road for three days from tomorrow. They may fail, attack you too, or reveal your involvement.'},
   blockade:{label:'Block road',cost:{scrap:2,fuel:1},description:'Attempt a two-day closure from tomorrow. All travel and supply traffic may stop. If exposed, the local factions may turn against you.'},
   repair:{label:'Clear road',cost:{scrap:2,fuel:1},description:'Fund a crew to reopen a reported blocked road tomorrow. The payment is spent even if the road opens before work begins.'},
@@ -34,7 +34,7 @@ export function roadServiceQuote(world:World,player:Player,road:Pick<Road,'from'
   const local=touches(road,player.cityId);
   const near=world.cities.find(c=>c.id===player.cityId)?.neighbors.some(id=>touches(road,id));
   if(!local&&!(hostileWork(kind)&&near))return reject('Too far from your contacts.');
-  if((kind==='patrol'||kind==='raid')&&!sameFaction(world,road.from,road.to))return reject(kind==='patrol'?'Rangers do not patrol a hostile border.':'Faction freight does not cross this border.');
+  if((kind==='patrol'||kind==='raid')&&!sameFaction(world,road.from,road.to))return reject(kind==='patrol'?'Patrols do not cross a hostile border.':'Faction freight does not cross this border.');
   const busy=currentRoadOrder(world);
   if(busy&&!(kind==='repair'&&busy.kind==='blockade'&&busy.status==='active'&&sameRoad(busy,road)))return reject('Another paid road job is still underway.');
   const reported=lastWashoutReport(player,road);
@@ -117,7 +117,7 @@ export function settleRoadServices(world:World,player:Player):Player {
     received.add(order.id);
     const road=roadServiceLabel(world,order);
     const detail=order.status==='failed'?`Road job failed on ${road}. Payment spent.`:
-      order.kind==='repair'?`The crew reopened ${road}.`:order.kind==='patrol'?`Rangers took the paid patrol on ${road}.`:
+      order.kind==='repair'?`The crew reopened ${road}.`:order.kind==='patrol'?`The paid patrol is on duty on ${road}.`:
       order.kind==='raid'?`The gang began operating on ${road}. No confirmed convoy loss.`:`The paid roadblock was set up on ${road}.`;
     next=addJournal(next,{day:world.tick,kind:'memory',title:'',detail});
     for(const faction of order.exposedTo??[]){

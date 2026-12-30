@@ -62,10 +62,10 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
     if (seen.has(report.id)) return;
     seen.add(report.id);
     const text=entry.localObservation ? entry.detail : journalReportText(world, report, entry.day);
-    const captureHasRecording=report.kind!=='capture'||radioVoiceParts(text).length>0;
+    const radioHasRecording=radioVoiceParts(text).length>0;
     items.push({
       key: `report:${report.id}`,
-      kind: (isRoadThreat(report) || report.kind === 'freight_loss') && captureHasRecording ? 'radio' : 'text',
+      kind: (isRoadThreat(report) || report.kind === 'freight_loss') && radioHasRecording ? 'radio' : 'text',
       text,
       ...(!isRoadThreat(report) && report.kind!=='freight_loss' && !(entry.localObservation && report.kind==='breakdown' && entry.detail.includes('Replacement parts are installed')) ? {speech:newsSpeech(report, entry.day + spokenIndex++)} : {}),
     });

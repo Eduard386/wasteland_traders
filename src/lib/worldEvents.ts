@@ -87,7 +87,7 @@ function createRaid(world: World): RaidEvent | undefined {
   };
 }
 
-// Rangers have their own patrol schedule, not just a response to gangs.
+// Patrols have their own schedule, not just a response to gangs.
 // A limited force prioritizes busy corridors without securing every road.
 const patrolCount = (world: World) =>
   (world.events ?? []).filter(e => e.kind === 'patrol' && e.startsAt <= world.tick && e.endsAt > world.tick).length;
@@ -159,7 +159,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
       roadEvents[index] = { ...event, endsAt: tick };
     }
   }
-  // A ranger victory is a real, temporary favorable cause after a raid.
+  // A patrol victory is a real, temporary favorable cause after a raid.
   // The reduction applies to NPCs and players before any broadcast is heard.
   for (const raid of roadEvents.filter((e): e is RaidEvent => e.kind === 'raiders' && e.endsAt === tick)) {
     const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);

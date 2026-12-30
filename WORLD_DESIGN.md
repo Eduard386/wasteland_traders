@@ -28,8 +28,21 @@ Technology is normal, not a spectacle. Show customs through small decisions,
 gestures, speech, worn materials and consequences, not through an obligatory
 ancient monument or improbable industrial location in every settlement.
 
+**Voice and field sound:** the common people speak deliberately, dryly, with
+a restrained didactic edge; urgency, grief, and cries for help may interrupt
+that reserve. Radio dispatch is strict and clipped but not fast. The Union's
+guest rite acknowledges a traveller's dignity: shelter, a seat, a drink or
+food are offered matter-of-factly, never as flattery. This is a civic
+obligation rather than a free-goods mechanic. The House's official greeting
+remains orderly and transactional. Wind is continuous in all settlements, with
+different local strength; droids, slow heavy craft and fast small craft pass
+occasionally. The Union additionally keeps deep-voiced native pack beasts.
+Frontier alarms distinguish the current authority: electrical sirens for
+House Vareth, traditional blown horns for The Union. No alarms away from the
+front. Do not use Earth livestock or vehicle sounds in ordinary desert towns.
+
 **Mystery in the margins:** one unexplained object or event is enough.
-People disagree about the old stone at Wells, but the water station is a
+People disagree about the old stone at Sarnuk, but the water station is a
 working place with pumps and cisterns. Keep the already simulated Hollow
 Tide; do not invent a separate major anomaly in each town. The world is
 severe and coherent first, strange second. These are original people and
@@ -41,11 +54,11 @@ can actually influence. Neither faction is the designated hero or villain.
 
 ## P0 — Two-settlement vertical slice (implemented; playtest pending)
 
-* **Benton** (existing ID `rust_town`): sandstone spaceport, copper/iron loading
+* **Vardesh** (existing ID `rust_town`): sandstone spaceport, copper/iron loading
   rails, awnings, droid repair shops and spare-parts bazaar. Imported fuel
   keeps the machinery running. Focus on industrial life, sound of machinery
   and the coexistence of sophisticated technology and ordinary faith/custom.
-* **Wells** (existing ID `iron_wells`): a working water station, copper collectors,
+* **Sarnuk** (existing ID `iron_wells`): a working water station, copper collectors,
   communal cisterns, shade and an old stone beside the oldest collector. The
   inhabitants need ammunition to defend the installations. Some keepers attribute the water to the stone; others disagree. Focus on water, tradition,
   whispers, and the physical economy of an inexplicable resource.
@@ -53,14 +66,14 @@ can actually influence. Neither faction is the designated hero or villain.
   prices, ownership, trade, deliveries, and travel model. Both have new
   tabletop materials, generated ambient beds, local handwritten observations
   and contextual spoken lines. Original documentary-style environment
-  references for Benton and Wells are in [art/settlements](art/settlements/README.md),
+  references for Vardesh and Sarnuk are in [art/settlements](art/settlements/README.md),
   along with the next two towns. They establish visual continuity for future
   filmed scenes; do not add a city background or permanent photo to the desk.
   The eight prior Tide lines remain; the uncompleted alternate phase takes
   are not shipped. New independent cultural conversations expand the cast.
 * **Hollow Tide:** seed-offset ten-day cycle, one warning day, two active
-  days, one recovery day, six quiet days. It reduces Benton spare-parts and
-  Wells water production by up to two units per active day, bounded at zero.
+  days, one recovery day, six quiet days. It reduces Vardesh spare-parts and
+  Sarnuk water production by up to two units per active day, bounded at zero.
   Other disasters still apply; normal inventories, prices, NPC freight and
   contracts respond to the physical stock. No artificial price multipliers,
   secret player bonuses or exact remote predictions. A player present locally
@@ -133,8 +146,8 @@ exact recording, never an incorrect faction name or duplicated transcript.
 
 | Settlement | Character | Existing real economic specialty | Local conflict |
 |---|---|---|---|
-| Cottonwood | Moisture farms, cultivated fungus terraces, a guest water custom | Food/water exports, imported parts | Broken irrigation threatens both harvests and drinking water; demand for repair goods competes with exports. |
-| Hawthorne | Solar fuel stills, workers' yards and shared tank disputes | Fuel exports, imported medicine | A fuel shortage cuts transport; a sick workforce cuts production. |
+| Nerath | Moisture farms, cultivated fungus terraces, a guest water custom | Food/water exports, imported parts | Broken irrigation threatens both harvests and drinking water; demand for repair goods competes with exports. |
+| Kethram | Solar fuel stills, workers' yards and shared tank disputes | Fuel exports, imported medicine | A fuel shortage cuts transport; a sick workforce cuts production. |
 
 New local observation, resident roles, environmental reference, and distinctive
 ambient bed for each. Existing production, droughts, industry breakdowns,
@@ -145,18 +158,18 @@ livestock and truck sounds are excluded in the four rethemed settlements.
 
 | Settlement | Setting and custom | Keep its current industry |
 |---|---|---|
-| Mill Creek | Foundry, droid repair benches, apprentices hand tools handle first | Spare parts/ammo; food imports |
-| Fairview | Terraced farms, clinic; kin repay a stranger's emergency care | Food/medicine; fuel imports |
-| Alkali | Fuel works, cartridge shops, return cords on cargo straps | Fuel/ammo; water imports |
-| Cedar Junction | Freight yard, armory, field clinic; two witnesses for freight agreements | Ammo/medicine; food imports |
-| Dunham | Fuel depot and landing yard; family cargo marks and local wind guides | Fuel; medicine imports |
-| Marlow | Cartridge works, public cistern, an empty seat for the missing | Ammo; water imports |
-| Brookfield | Irrigated terraces, communal pumps and the guest's first cup | Food/water; fuel imports |
-| Garrison | Droid repair yards, prosthetic clinic, cargo held for missing drivers' kin | Spare parts/medicine; food imports |
+| Drelan | Foundry, droid repair benches, apprentices hand tools handle first | Spare parts/ammo; food imports |
+| Velnor | Terraced farms, clinic; kin repay a stranger's emergency care | Food/medicine; fuel imports |
+| Ashkar | Fuel works, cartridge shops, return cords on cargo straps | Fuel/ammo; water imports |
+| Tarnesh | Freight yard, armory, field clinic; two witnesses for freight agreements | Ammo/medicine; food imports |
+| Rulven | Fuel depot and landing yard; family cargo marks and local wind guides | Fuel; medicine imports |
+| Darsun | Cartridge works, public cistern, an empty seat for the missing | Ammo; water imports |
+| Eshvann | Irrigated terraces, communal pumps and the guest's first cup | Food/water; fuel imports |
+| Dorvek | Droid repair yards, prosthetic clinic, cargo held for missing drivers' kin | Spare parts/medicine; food imports |
 
 All twelve have revised local notes, resident roles, and physical workplaces.
 Eight additional tabletop photographs replace the remaining visually generic
-surfaces; the Benton/Wells surfaces and Mill Creek/Marlow steel plates remain.
+surfaces; the Vardesh/Sarnuk surfaces and Drelan/Darsun steel plates remain.
 Loaded surfaces crossfade without exposing the fallback table. Twelve distinct
 in-game environmental mixes now use the existing recorded/generated beds,
 crossfade by location and duck behind speech or pencil writing. No conventional
@@ -175,17 +188,17 @@ observations per market. See [results](art/hollow-tide-audit.json).
 
 | Target | Mean stock without Tide | Mean stock with Tide | Scarce days without / with |
 |---|---:|---:|---:|
-| Benton spare parts | 19.57 | 17.34 | 0.08% / 0.18% |
-| Wells water | 14.81 | 12.50 | 0.28% / 1.52% |
+| Vardesh spare parts | 19.57 | 17.34 | 0.08% / 0.18% |
+| Sarnuk water | 14.81 | 12.50 | 0.28% / 1.52% |
 
-The event has a genuine effect (particularly Wells), but underlying surpluses
+The event has a genuine effect (particularly Sarnuk), but underlying surpluses
 often absorb it. Do not inflate prices artificially. Next design iteration implemented below: temporary heavy cargo loading
 suspension, on the affected good only.
 
 ### Hollow Tide: heavy loading suspension (implemented, matched experiment)
 
-During the two active days, no new NPC parts shipment can load at Benton,
-and no new NPC water shipment can load at Wells. Other goods, hand-loaded
+During the two active days, no new NPC parts shipment can load at Vardesh,
+and no new NPC water shipment can load at Sarnuk. Other goods, hand-loaded
 player barter, contracts, road access and previously loaded caravans are
 unaffected. Failed launches consume no cargo or provisions. On recovery a
 city may dispatch normally if its stocks and orders allow. Directly connected
@@ -201,8 +214,8 @@ cargo arrivals. Initial day-zero dispatch is identical in every mode. See
 
 | Affected flow | No Tide | Production only | Production + loading suspension |
 |---|---:|---:|---:|
-| Benton parts delivered by its convoy | 3,298 | 3,254 | 2,964 |
-| Wells water delivered by its convoy | 4,193 | 3,725 | 3,381 |
+| Vardesh parts delivered by its convoy | 3,298 | 3,254 | 2,964 |
+| Sarnuk water delivered by its convoy | 4,193 | 3,725 | 3,381 |
 | Parts shortage at importing towns | 29.93% | 29.91% | 33.51% |
 | Water shortage at importing towns | 86.84% | 88.65% | 88.18% |
 | New affected shipments during active days | 669 | 643 | 0 |

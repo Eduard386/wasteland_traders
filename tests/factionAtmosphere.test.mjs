@@ -146,3 +146,21 @@ test('new complete civic statements ship as a single decoded reel with distinct,
   assert.ok(CIVIL_DIALOGUES.north.some(d=>d.clips.includes('vareth-contract-a')&&d.clips.includes('vareth-contract-b')));
   assert.ok(CIVIL_DIALOGUES.south.some(d=>d.clips.includes('union-oath-a')&&d.clips.includes('union-oath-b')));
 });
+
+test('hospitality is a remembered visit event of The Union, never a free inventory transfer or a hostile greeting',async()=>{
+  const {HOSPITALITY_BANK}=await import('../src/lib/hospitalityBank.ts');
+  assert.equal(Object.keys(HOSPITALITY_BANK).length,8);
+  assert.ok(statSync(new URL('../public/assets/ambience/union-hospitality.mp3',import.meta.url)).size>10000);
+  const {world,player}=fresh(),cityId=find(world,'south');
+  const local={...player,cityId,reputation:{north:0,south:0},legacy:{...player.legacy,towns:{...player.legacy.towns,[cityId]:{visits:2,firstDay:1,lastDay:3,knownResidents:[],absentResidents:[]}}}};
+  const visit=factionSoundContext({...world,tick:3},local),welcome=visit.events.find(e=>e.id.startsWith('hospitality:'));
+  assert.ok(welcome&&welcome.clips.every(key=>HOSPITALITY_BANK[key]));
+  assert.equal(chooseFactionDialogue(visit,new Set(),[],()=>0).id,welcome.id);
+  assert.ok(!chooseFactionDialogue(visit,new Set([welcome.id]),[],()=>0).id.startsWith('hospitality:'));
+  assert.equal(factionSoundContext({...world,tick:4},local).events.find(e=>e.id.startsWith('hospitality:')).id,welcome.id);
+  const next={...local,legacy:{...local.legacy,towns:{...local.legacy.towns,[cityId]:{...local.legacy.towns[cityId],visits:3}}}};
+  assert.notEqual(factionSoundContext({...world,tick:5},next).events.find(e=>e.id.startsWith('hospitality:')).id,welcome.id);
+  assert.ok(!factionSoundContext(world,{...local,reputation:{south:-45}}).events.some(e=>e.id.startsWith('hospitality:')));
+  const captured={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};
+  assert.ok(!factionSoundContext(captured,local).events.some(e=>e.id.startsWith('hospitality:')));
+});

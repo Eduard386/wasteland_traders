@@ -82,7 +82,7 @@ test('a Tide dispatch warning is local, dated, politically bounded and not silen
   const tick=Array.from({length:10},(_,i)=>i).find(tick=>tideState({...world,tick}).phase==='warning');
   const current={...world,tick};
   const notice=tideDispatchNotice(current,neighbor);
-  assert.ok(notice?.detail.includes('Benton')&&notice.detail.includes('tomorrow'));
+  assert.ok(notice?.detail.includes('Vardesh')&&notice.detail.includes('tomorrow'));
   const local={...player,cityId:neighbor,journal:[{day:tick-1,cityId:neighbor,kind:'memory',title:'',detail:expandedSettlement(neighbor).observation}]};
   const firstVisit=receiveNotebook(current,{...local,journal:[]});
   assert.ok(firstVisit.journal.some(e=>e.detail===notice.detail));
@@ -91,7 +91,7 @@ test('a Tide dispatch warning is local, dated, politically bounded and not silen
   assert.equal(once.journal.filter(e=>e.detail===notice.detail).length,1);
   assert.deepEqual(receiveNotebook(current,once),once);
   const captured={...current,war:{...world.war,owners:{...world.war.owners,[source]:'south'}}};
-  assert.ok(!tideDispatchNotice(captured,neighbor)?.detail.includes('Benton'));
+  assert.ok(!tideDispatchNotice(captured,neighbor)?.detail.includes('Vardesh'));
   assert.equal(tideDispatchNotice(current,'garrison'),undefined);
   assert.equal(tideDispatchNotice({...current,tick:tick+3},neighbor),undefined);
 });

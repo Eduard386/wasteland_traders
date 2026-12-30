@@ -102,7 +102,7 @@ proposals are not approved replacements of the current presentation.
 
 2. **P0 — Original setting: the Serev Basin (pilot implemented).** The
    approved direction and phased plan live in [WORLD_DESIGN.md](WORLD_DESIGN.md).
-   Benton is a sandstone spaceport and Wells a working water settlement,
+   Vardesh is a sandstone spaceport and Sarnuk a working water settlement,
    with local ambience, surface materials, dialogue and observations. The
    Hollow Tide changes actual production for two days each cycle. Test
    `?pilot=1` to start in one of the two using a separate save. Keep all twelve
@@ -337,3 +337,10 @@ in DEVELOPMENT.md. Keep documentation aligned with behavior as it changes.
 Validate the opening with actual players (first minute, retention, repeat
 play), inspect the physical desk on small and wide layouts, listen to all
 resident performances and measure contract versus ordinary barter again.
+
+### World audio distinction (implemented; subjective playtest pending)
+- Original settlement names synchronized across print, journal, radio and trading.
+- Measured radio and everyday voices, three complete sentences for caravan reports, independent replies.
+- Wind in all towns, droids, two scales of aircraft, indigenous pack beasts only under The Union.
+- Faction-specific frontline alerts and dignified once-per-visit Union hospitality.
+- Reassess relative ambience levels and spoken timing in a real listening playtest.

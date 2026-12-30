@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { settlementScene, housePatrolScene, settlementDelay, soundSceneDuration, type SoundScene } from '../lib/settlementSound';
+import { WORLD_CUE_BANK } from '../lib/worldCueBank';
+import { HOSPITALITY_BANK } from '../lib/hospitalityBank';
 import { SETTLEMENT_AUDIO_BANK } from '../lib/settlementAudioBank';
 import { FACTION_AUDIO_BANK } from '../lib/factionAudioBank';
 import { FACTION_RENEWAL_BANK } from '../lib/factionRenewalBank';
@@ -24,7 +26,7 @@ function loadBank(file:string) {
   }
   return request;
 }
-const files=['home-contacts','settlement-soundscape','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set([...Object.values(CULTURE_DIALOGUE_BANK),...Object.values(FACTION_RENEWAL_BANK)].map(range=>range[0]))];
+const files=['home-contacts','settlement-soundscape','desert-world-cues','union-hospitality','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set([...Object.values(CULTURE_DIALOGUE_BANK),...Object.values(FACTION_RENEWAL_BANK)].map(range=>range[0]))];
 // One audio bus for local conversations/effects and a quieter independent
 // faction bed. Never overlap two intelligible conversations; foreground
 // notebook/radio/effect voices immediately take priority.
@@ -194,11 +196,11 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   const faction=factionContext?.faction, day=factionContext?.day, standing=factionContext?.standing, strained=factionContext?.strained;
   useEffect(()=>{syncBed();if(bed.current&&context.current)bed.current.gain.gain.setTargetAtTime(strained ? .10 : .17,context.current.currentTime,.5);},[active,faction,strained,syncBed]);
 
-  const slice=useCallback((file:string,offset:number,duration:number,volume:number,pan:number,moving:boolean,delay:number,isDialogue:boolean)=>{
+  const slice=useCallback((file:string,offset:number,duration:number,volume:number,pan:number,moving:boolean,delay:number,isDialogue:boolean,rate=1)=>{
     const ctx=context.current,buffer=banks.current.get(file),output=isDialogue?speechBus.current:bus.current;
     if(!ctx||ctx.state!=='running'||!buffer||!output||document.hidden||offset+duration>buffer.duration+.05)return false;
     const source=ctx.createBufferSource(),gain=ctx.createGain();
-    source.buffer=buffer;gain.gain.value=volume;
+    source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=volume;
     source.connect(gain);
     const at=ctx.currentTime+delay+.025;
     let stereo:StereoPannerNode|null=null;
@@ -215,13 +217,14 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   },[]);
   const play=useCallback((scene:SoundScene)=>{
     const playClip=(key:string,volume:number,pan:number,moving:boolean,delay:number)=>{
-      const range=SETTLEMENT_AUDIO_BANK[key];return !!range&&slice('settlement-soundscape',range[0],range[1],volume,pan,moving,delay,false);
+      const cue=WORLD_CUE_BANK[key],range=cue??SETTLEMENT_AUDIO_BANK[key];return !!range&&slice(cue?'desert-world-cues':'settlement-soundscape',range[0],range[1],volume,pan,moving,delay,false);
     };
     if(scene.boots)playClip(scene.boots,.36,scene.pan,true,0);
     return playClip(scene.clip,scene.volume,scene.pan,!!scene.moving,scene.boots ? .65 : 0);
   },[slice]);
   const playDialogue=useCallback((scene:Dialogue)=>{
     const ranges=scene.clips.map(id=>{
+      const hospitality=HOSPITALITY_BANK[id];if(hospitality)return ['union-hospitality',hospitality[0],hospitality[1]] as const;
       const resident=FACTION_RENEWAL_BANK[id]??CULTURE_DIALOGUE_BANK[id]??PILOT_DIALOGUE_BANK[id]??HOME_AUDIO_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
       const faction=FACTION_AUDIO_BANK[id];return faction?[`faction-${faction[0]}`,faction[1],faction[2]] as const:undefined;
     });
@@ -230,8 +233,10 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     const center=(Math.random()-.5)*.6;
     for(let i=0;i<ranges.length;i++){
       const [file,offset,duration]=ranges[i]!;
-      if(!slice(file,offset,duration,scene.volume,center+(i%2 ? .12 : -.12),false,delay,true)){stopDialogue();return 0;}
-      delay+=duration+.24+Math.random()*.25;
+      const urgent=scene.id.startsWith('crisis:')||scene.clips.some(clip=>clip.includes('-loss'));
+      const rate=urgent||file==='union-hospitality'?1:.90;
+      if(!slice(file,offset,duration,scene.volume,center+(i%2 ? .12 : -.12),false,delay,true,rate)){stopDialogue();return 0;}
+      delay+=duration/rate+.36+Math.random()*.25;
     }
     return delay;
   },[slice,stopDialogue]);
@@ -253,7 +258,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           const scene=chooseFactionDialogue(local,heard.current,recent.current,Math.random);
           if(scene){
             const duration=playDialogue(scene);
-            if(!duration&&scene.id.startsWith('home-opening:')&&openingRetries++<12){schedule(350);return;}
+            if(!duration&&(scene.id.startsWith('home-opening:')||scene.id.startsWith('hospitality:'))&&openingRetries++<12){schedule(350);return;}
             if(duration){
               const epoch=dialogueEpoch.current;
               // Interrupted conversations are not marked as heard; retry later.
@@ -272,7 +277,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         // for the wind, machinery and merchant voices; frontier cues stay frequent.
         const patrol=housePatrolScene(local?.faction,!!local?.occupation,front,Math.random);
         if(!patrol&&!front&&Math.random()<.70){first=false;conversationNext=!!local;schedule(settlementDelay(false,false,Math.random())+6000);return;}
-        const scene=patrol??settlementScene(front,first,Math.random,previous,cityId);
+        const scene=patrol??settlementScene(front,first,Math.random,previous,cityId,local?.faction);
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;
         schedule(settlementDelay(front,false,Math.random())+soundSceneDuration(scene)*1000);

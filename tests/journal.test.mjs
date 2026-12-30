@@ -45,12 +45,12 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
   const world={...createWorldGraph(),tick:2};
   const base={id:'test',day:0,availableAt:1};
   for (const [report,expected] of [
-    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Medicine is plentiful in Fairview.'],
-    [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Wells. Harvests have failed.'],
-    [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Cottonwood to Fairview.'],
-    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Mill Creek and Fairview.'],
-    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'ended'},'The road between Mill Creek and Fairview has reopened.'],
-    [{kind:'washout',source:'inspection',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Found flood damage blocking the road between Mill Creek and Fairview.'],
+    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Medicine is plentiful in Velnor.'],
+    [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Sarnuk. Harvests have failed.'],
+    [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Nerath to Velnor.'],
+    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Drelan and Velnor.'],
+    [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'ended'},'The road between Drelan and Velnor has reopened.'],
+    [{kind:'washout',source:'inspection',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Found flood damage blocking the road between Drelan and Velnor.'],
   ]) {
     assert.equal(reportDescription(world,{...base,...report}).detail,expected);
   }
@@ -154,9 +154,9 @@ test('flat notebook preserves the recorded mixed sequence and ignores stale repo
     ['report:l1','radio'],['report:l2','radio'],
   ]);
   assert.match(groups[6].text,/convoy carrying Fuel was attacked/);
-  assert.equal(groups[0].text,'Fairview has ample Spare Parts.');
-  assert.equal(groups[2].text,'A caravan carrying Ammo was spotted travelling from Alkali to Fairview.');
-  assert.equal(groups[4].text,'A caravan carrying Water was spotted travelling from Fairview to Alkali.');
+  assert.equal(groups[0].text,'Velnor has ample Spare Parts.');
+  assert.equal(groups[2].text,'A caravan carrying Ammo was spotted travelling from Ashkar to Velnor.');
+  assert.equal(groups[4].text,'A caravan carrying Water was spotted travelling from Velnor to Ashkar.');
   assert.deepEqual(entries,before);
 });
 
@@ -177,7 +177,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const heard = receiveJournalRadio(world, player);
   assert.deepEqual(heard.journal.map(e => [e.day, e.report.id, e.report.day]), [[6, start.id, 5]]);
   assert.match(notebookItems(world, heard.journal, from)[0].text,
-    /^Report from Day 6: Rangers defeated the raider gang and are patrolling the road between Benton and Wells\.$/);
+    /^Report from Day 6: A patrol defeated the raider gang and is securing the road between Vardesh and Sarnuk\.$/);
   assert.equal(estimatedRoadRisk(heard, road), road.risk * .15);
   assert.equal(receiveJournalRadio(world, heard), heard);
   assert.equal(receiveJournalRadio({ ...world, tick: 7 }, heard), heard);
@@ -190,7 +190,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const last = updated.journal.at(-1);
   assert.equal(last.report.id, end.id);
   assert.equal(last.day, 9);
-  assert.match(notebookItems(nextWorld, [last], to)[0].text, /^Report from Day 9: Rangers have stopped patrolling/);
+  assert.match(notebookItems(nextWorld, [last], to)[0].text, /^Report from Day 9: The patrol has withdrawn from/);
   assert.equal(estimatedRoadRisk(updated, road), road.risk);
   assert.equal(receiveJournalRadio(nextWorld, updated), updated);
   assert.deepEqual(receiveJournalRadio(nextWorld, player).journal, []);
@@ -200,7 +200,7 @@ test('late ranger patrol and withdrawal reports remain visible in the notebook w
   const sameDay = receiveJournalRadio({ ...world, tick: 5 }, player);
   const report = sameDay.journal.find(e => e.report.id === start.id);
   assert.equal(report.day, 5);
-  assert.match(notebookItems(world, [report], from)[0].text, /^Rangers defeated/);
+  assert.match(notebookItems(world, [report], from)[0].text, /^A patrol defeated/);
 });
 
 test('a closure experienced on the journey and a later reopening are both available in the notebook',async()=>{
@@ -229,7 +229,7 @@ test('a newly heard routine patrol is dated correctly, not described as a victor
   const heard=receiveJournalRadio(world,{cityId:from,inv:{},journal:[],reports:[]});
   assert.equal(heard.journal[0].report.id,report.id);
   const line=notebookItems(world,heard.journal,from)[0].text;
-  assert.match(line,/^Report from Day 5: Rangers are patrolling the road/);
+  assert.match(line,/^Report from Day 5: A patrol is securing the road/);
   assert.doesNotMatch(line,/risk of attack is lower/);
   assert.doesNotMatch(line,/defeated/);
   assert.equal(receiveJournalRadio(world,heard),heard);
@@ -257,8 +257,8 @@ test('the notebook omits local stock observations but retains received intellige
   const originalEntries=reports.map(report=>({day:3,cityId,kind:'radio',title:'',detail:'',report}));
   const groups=notebookItems(world,originalEntries,cityId);
   assert.deepEqual(groups.map(item=>item.text),[
-    'Fuel is scarce in Benton.',
-    'The wells are running dry in Cottonwood. Harvests have failed.',
+    'Fuel is scarce in Vardesh.',
+    'The wells are running dry in Nerath. Harvests have failed.',
   ]);
   // On a historical page the reception city, not the current location, decides
   // which market observation was redundant.

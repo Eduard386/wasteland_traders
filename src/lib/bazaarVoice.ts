@@ -55,10 +55,10 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
     }
     try {
       cue=new Audio(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/offer-${offer.speaker}-${offerCueGood(offer)}.mp3`);
-      cue.volume=.95;
+      cue.volume=.95;cue.playbackRate=.90;
       cue.onended=finish;
       cue.onerror=finish;
-      timeout=setTimeout(()=>{cue?.pause();finish();},5000);
+      timeout=setTimeout(()=>{cue?.pause();finish();},6500);
       void cue.play().catch(finish);
     } catch { timeout=setTimeout(finish,350); }
   };
@@ -71,12 +71,12 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
     void load(actor,ctx,Object.keys(offer.give).length>1||Object.keys(offer.take).length>1).then(buffer=>{
       if(cancelled||completed||expired)return;
       clearTimeout(timeout);
-      source=ctx.createBufferSource();source.buffer=buffer;
+      source=ctx.createBufferSource();source.buffer=buffer;source.playbackRate.value=.90;
       const gain=ctx.createGain();gain.gain.value=.95;
       source.connect(gain);gain.connect(ctx.destination);
       source.onended=finish;
       source.start(0,offset,duration);
-      timeout=setTimeout(finish,(duration+1)*1000);
+      timeout=setTimeout(finish,(duration/.90+1)*1000);
     }).catch(()=>{if(!expired)fallback();});
   }else fallback();
   return ()=>{
@@ -99,7 +99,7 @@ export function announcePlayerRequest(good: import('./types.ts').GoodId, enabled
   if(!enabled||typeof Audio==='undefined'){timeout=setTimeout(finish,0);}
   else {
     audio=new Audio(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/request-${good}.mp3`);
-    audio.volume=.95;audio.onended=finish;audio.onerror=finish;
+    audio.volume=.95;audio.playbackRate=.90;audio.onended=finish;audio.onerror=finish;
     timeout=setTimeout(()=>{audio?.pause();finish();},4500);
     void audio.play().catch(finish);
   }

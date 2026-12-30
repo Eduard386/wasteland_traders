@@ -12,13 +12,13 @@ import { SETTLEMENT_AUDIO_BANK } from '../src/lib/settlementAudioBank.ts';
 import { NEWS_REPLY_BANK } from '../src/lib/newsReplyBank.ts';
 import { initialWar, isFront } from '../src/lib/war.ts';
 
-test('the four speakers rotate in receipt order, and each caravan has a complete directional route sentence and a cargo sentence in a single voice',()=>{
+test('two lead speakers rotate in receipt order, and each caravan has complete origin, destination and cargo sentences in a single voice',()=>{
   const graph=createWorldGraph(), world={...graph,tick:2}, road=graph.roads[0];
   const reports=Object.keys(GOODS).map((good,i)=>({id:'news-'+i,day:2,kind:'caravan',...road,good}));
   const notes=notebookItems(world,reports.map(report=>({day:2,kind:'radio',report,detail:''})));
-  assert.equal(new Set(notes.slice(0,4).map(n=>n.speech.voice)).size,4);
+  assert.equal(new Set(notes.slice(0,4).map(n=>n.speech.voice)).size,2);
   for(const [i,n] of notes.entries()){
-    assert.deepEqual(n.speech.parts,[`route-${road.from}-${road.to}`,`cargo-${reports[i].good}`]);
+    assert.deepEqual(n.speech.parts,[`origin-${road.from}`,`destination-${road.to}`,`cargo-${reports[i].good}`]);
     assert.ok(n.speech.parts.every(k=>NEWS_SPEECH_BANK[n.speech.voice][k]?.[1]>0));
     assert.notEqual(n.speech.reply.voice,n.speech.voice);
     assert.ok(NEWS_REPLY_BANK[n.speech.reply.voice][n.speech.reply.part]?.[1]>0);
@@ -78,8 +78,8 @@ test('ordinary reports have independently varied listeners and sentiment; radio 
       assert.equal(newsSpeechDuration(speech),duration);
     }
   }
-  assert.equal(pairings.size,12);
-  assert.equal(lines.size,40);
+  assert.equal(pairings.size,6);
+  assert.equal(lines.size,24);
   assert.equal(newsSpeech({kind:'raiders',id:'radio',day:3}),undefined);
 });
 
@@ -115,4 +115,24 @@ test('settlement soundscape includes civilian life everywhere and combat only at
   assert.ok(graph.cities.some(c=>!isFront(world,c.id)));
   const peace={...world,war:{...world.war,owners:Object.fromEntries(graph.cities.map(c=>[c.id,'north']))}};
   assert.ok(graph.cities.every(c=>!isFront(peace,c.id)));
+});
+
+test('droids and both vehicle speeds occur throughout the desert; animals and horns belong only to The Union; sirens belong only to House Vareth frontiers',async()=>{
+  const {WORLD_CUE_BANK}=await import('../src/lib/worldCueBank.ts');
+  assert.equal(Object.keys(WORLD_CUE_BANK).length,10);
+  let seed=73;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+  for(const owner of ['north','south'])for(const frontier of [false,true]){
+    const heard=new Set();let previous;
+    for(let i=0;i<5000;i++){
+      const scene=settlementScene(frontier,false,rand,previous,'rust_town',owner);
+      previous=scene.clip;heard.add(scene.clip);
+      assert.ok(soundSceneDuration(scene)>0);
+    }
+    for(const k of ['droid-a','droid-b','transport-heavy','transport-fast'])assert.ok(heard.has(k),k);
+    for(const k of ['pack-beast-a','pack-beast-b'])assert.equal(heard.has(k),owner==='south',k);
+    for(const k of ['frontier-horn-a','frontier-horn-b'])assert.equal(heard.has(k),frontier&&owner==='south',k);
+    for(const k of ['frontier-siren-a','frontier-siren-b'])assert.equal(heard.has(k),frontier&&owner==='north',k);
+    assert.ok([...heard].every(k=>!/^(truck|jeep|cow|sheep|goat|mosquito)-/.test(k)));
+  }
 });

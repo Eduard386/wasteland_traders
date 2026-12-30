@@ -28,13 +28,13 @@ function elevation(x,y){
   return z;
 }
 // Serev Wash drains the northern reservoir through the central valley;
-// Mill Creek and the Brook channel join downstream. Their seasonal floodplains and
+// Drelan Wash and the Brook channel join downstream. Their seasonal floodplains and
 // cultivated tracts are drawn from these same lines.
 export const watercourses=[
   {name:'Serev Wash',width:4.4,coords:[[.41,-.065],[.369,-.023],[.375,.028],[.367,.061],[.372,.10],[.419,.134],[.46,.168],[.479,.207],[.507,.243],[.533,.292],[.555,.333],[.535,.374],[.52,.409],[.486,.445],[.458,.49],[.436,.544],[.414,.583],[.401,.634],[.425,.674],[.435,.723],[.461,.758],[.511,.801],[.55,.845],[.56,.883],[.588,.932],[.611,.992],[.59,1.065]]},
-  {name:'Mill Creek',width:1.9,coords:[[-.38,.32],[-.19,.335],[-.073,.36],[.04,.343],[.105,.378],[.188,.371],[.278,.386],[.342,.379],[.405,.393],[.465,.421],[.52,.409]]},
-  {name:'Brook',width:1.4,coords:[[-.34,.75],[-.24,.788],[-.135,.827],[-.03,.846],[.073,.848],[.16,.849],[.232,.857],[.32,.869],[.408,.889],[.482,.895],[.56,.883]]},
-  {name:'Dunham Creek',width:1.2,coords:[[1.075,.015],[.988,.036],[.926,.048],[.845,.071],[.782,.085],[.71,.067],[.639,.046],[.568,.054],[.486,.071],[.423,.088],[.372,.10]]},
+  {name:'Drelan Wash',width:1.9,coords:[[-.38,.32],[-.19,.335],[-.073,.36],[.04,.343],[.105,.378],[.188,.371],[.278,.386],[.342,.379],[.405,.393],[.465,.421],[.52,.409]]},
+  {name:'Eshvann Channel',width:1.4,coords:[[-.34,.75],[-.24,.788],[-.135,.827],[-.03,.846],[.073,.848],[.16,.849],[.232,.857],[.32,.869],[.408,.889],[.482,.895],[.56,.883]]},
+  {name:'Rulven Creek',width:1.2,coords:[[1.075,.015],[.988,.036],[.926,.048],[.845,.071],[.782,.085],[.71,.067],[.639,.046],[.568,.054],[.486,.071],[.423,.088],[.372,.10]]},
   {name:'Dry Creek',width:1.1,coords:[[1.095,.417],[.994,.421],[.914,.448],[.857,.487],[.813,.512],[.738,.51],[.675,.489],[.614,.479],[.552,.472],[.458,.49]]},
 ];
 const rockExposures=[
@@ -49,7 +49,7 @@ const rockExposures=[
 ];
 const lakes=[
   {name:'North Cistern',shape:[[.355,-.04],[.399,-.048],[.436,-.029],[.421,-.005],[.393,.007],[.407,.026],[.386,.037],[.361,.025],[.361,.002],[.336,-.012]]},
-  {name:'Alkali Pan',shape:[[.949,.535],[.986,.542],[1.012,.566],[1.016,.601],[.984,.623],[.943,.606],[.93,.577],[.945,.563]]},
+  {name:'Ashkar Pan',shape:[[.949,.535],[.986,.542],[1.012,.566],[1.016,.601],[.984,.623],[.943,.606],[.93,.577],[.945,.563]]},
   {name:'West Saltpan',shape:[[-.548,.32],[-.489,.3],[-.445,.32],[-.455,.349],[-.43,.373],[-.482,.396],[-.544,.375],[-.578,.35]]},
 ];
 // Pre-war minor roads: very fine, no interactive route trace. Ends at
@@ -270,8 +270,8 @@ export function cartographicLayers(geometry,frame,size){
   }).join('');
   const waterText='font-family="DejaVu Serif" font-style="italic" fill="#6b8b9b" font-size="'+w(12)+'"';
   const naturalLabels=label('Serev Wash',.459,.557,waterText+' transform="rotate(-66 '+at(.459,.557).join(' ')+')"')
-    +label('Mill Creek',.08,.363,waterText)
-    +label('Alkali Pan',.921,.625,waterText+' text-anchor="middle"')
+    +label('Drelan',.08,.363,waterText)
+    +label('Ashkar Pan',.921,.625,waterText+' text-anchor="middle"')
     +label('S E R E V   B A S I N',.47,.627,'font-family="DejaVu Sans" fill="#a2a087" font-size="'+w(13.5)+'" text-anchor="middle" opacity=".77"')
     +(lx<-.1?label('Ash Ridge',-.055,.585,geographicText+' font-style="italic"'):'')
     +label('Dry Hills',.95,.315,geographicText+' font-style="italic" text-anchor="middle"')
