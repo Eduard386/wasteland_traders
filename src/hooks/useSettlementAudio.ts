@@ -1,3 +1,4 @@
+import { speechAsset } from '../lib/speechAssets';
 import { useCallback, useEffect, useRef } from 'react';
 import { settlementScene, housePatrolScene, settlementDelay, soundSceneDuration, type SoundScene } from '../lib/settlementSound';
 import { WORLD_CUE_BANK } from '../lib/worldCueBank';
@@ -18,7 +19,7 @@ const requests=new Map<string,Promise<ArrayBuffer>>();
 function loadBank(file:string) {
   let request=requests.get(file);
   if(!request){
-    request=fetch(getAssetPath(`ambience/${file}.mp3`)).then(r=>{
+    request=fetch(speechAsset(getAssetPath(`ambience/${file}.mp3`))).then(r=>{
       if(!r.ok)throw Error('Settlement soundscape unavailable');
       return r.arrayBuffer();
     }).catch(error=>{requests.delete(file);throw error;});
@@ -233,10 +234,11 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     const center=(Math.random()-.5)*.6;
     for(let i=0;i<ranges.length;i++){
       const [file,offset,duration]=ranges[i]!;
-      const urgent=scene.id.startsWith('crisis:')||scene.clips.some(clip=>clip.includes('-loss'));
-      const rate=urgent||file==='union-hospitality'?1:.90;
+      // Speech assets already use their native natural cadence. Never lower
+      // playback rate to simulate gravity: it changes pitch and every pause.
+      const rate=1;
       if(!slice(file,offset,duration,scene.volume,center+(i%2 ? .12 : -.12),false,delay,true,rate)){stopDialogue();return 0;}
-      delay+=duration/rate+.36+Math.random()*.25;
+      delay+=duration+.22+Math.random()*.15;
     }
     return delay;
   },[slice,stopDialogue]);

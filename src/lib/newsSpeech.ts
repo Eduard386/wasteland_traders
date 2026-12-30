@@ -6,8 +6,8 @@ import { NEWS_REPLY_BANK } from './newsReplyBank.ts';
 export type NewsSpeech = { voice: NewsVoice; parts: string[]; reply: {voice: NewsVoice; part: string} };
 // Each indexed clip is a complete sentence, never an isolated word or a
 // clause that needs to be stitched into another person's inflection.
-export const SPEECH_GAP = .38;
-export const REPLY_GAP = .63;
+export const SPEECH_GAP = .18;
+export const REPLY_GAP = .38;
 
 type ReplyMood = 'neutral' | 'bad' | 'good';
 function replyMood(report: RadioReport): ReplyMood {

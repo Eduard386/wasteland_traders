@@ -1,0 +1,1340 @@
+{
+  "direction": "Original voices: veteran with dry candor and impatience; keeper with composed authority, varied emphasis. Normal connected conversation, no artificial pauses. Independent complete sentences.",
+  "accepted": [
+    {
+      "voice": "female2",
+      "key": "hospitality-female2-0",
+      "line": "A traveller is owed shelter. Take a seat."
+    },
+    {
+      "voice": "female2",
+      "key": "hospitality-female2-1",
+      "line": "Leave your pack here. Rest before you cross the market."
+    },
+    {
+      "voice": "female2",
+      "key": "hospitality-female2-2",
+      "line": "There is bread by the hearth. Take what you need for the road."
+    },
+    {
+      "voice": "female2",
+      "key": "hospitality-female2-3",
+      "line": "Come out of the wind. We have a place for you to sit."
+    },
+    {
+      "voice": "male2",
+      "key": "hospitality-male2-0",
+      "line": "Sit. The road has taken its share of your strength."
+    },
+    {
+      "voice": "male2",
+      "key": "hospitality-male2-1",
+      "line": "There is water in the shade. Drink before you speak of business."
+    },
+    {
+      "voice": "male2",
+      "key": "hospitality-male2-2",
+      "line": "Rest your feet, traveller. The dust can wait."
+    },
+    {
+      "voice": "male2",
+      "key": "hospitality-male2-3",
+      "line": "A bowl has been set aside. Eat, then attend to your affairs."
+    },
+    {
+      "voice": "female2",
+      "key": "city-rust_town",
+      "line": "Word has reached us from Vardesh."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-rust_town",
+      "line": "A caravan departed Vardesh."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-rust_town",
+      "line": "It was bound for Vardesh."
+    },
+    {
+      "voice": "female2",
+      "key": "city-metal_hill",
+      "line": "Word has reached us from Drelan."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-metal_hill",
+      "line": "A caravan departed Drelan."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-metal_hill",
+      "line": "It was bound for Drelan."
+    },
+    {
+      "voice": "female2",
+      "key": "city-iron_wells",
+      "line": "Word has reached us from Sarnuk."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-iron_wells",
+      "line": "A caravan departed Sarnuk."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-iron_wells",
+      "line": "It was bound for Sarnuk."
+    },
+    {
+      "voice": "female2",
+      "key": "city-ash_depot",
+      "line": "Word has reached us from Kethram."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-ash_depot",
+      "line": "A caravan departed Kethram."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-ash_depot",
+      "line": "It was bound for Kethram."
+    },
+    {
+      "voice": "female2",
+      "key": "city-dusty_oasis",
+      "line": "Word has reached us from Nerath."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-dusty_oasis",
+      "line": "A caravan departed Nerath."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-dusty_oasis",
+      "line": "It was bound for Nerath."
+    },
+    {
+      "voice": "female2",
+      "key": "city-bottle_cap_canyon",
+      "line": "Word has reached us from Velnor."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-bottle_cap_canyon",
+      "line": "A caravan departed Velnor."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-bottle_cap_canyon",
+      "line": "It was bound for Velnor."
+    },
+    {
+      "voice": "female2",
+      "key": "city-salt_flats",
+      "line": "Word has reached us from Ashkar."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-salt_flats",
+      "line": "A caravan departed Ashkar."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-salt_flats",
+      "line": "It was bound for Ashkar."
+    },
+    {
+      "voice": "female2",
+      "key": "city-cinder_crossing",
+      "line": "Word has reached us from Tarnesh."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-cinder_crossing",
+      "line": "A caravan departed Tarnesh."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-cinder_crossing",
+      "line": "It was bound for Tarnesh."
+    },
+    {
+      "voice": "female2",
+      "key": "city-dunham",
+      "line": "Word has reached us from Rulven."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-dunham",
+      "line": "A caravan departed Rulven."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-dunham",
+      "line": "It was bound for Rulven."
+    },
+    {
+      "voice": "female2",
+      "key": "city-marlow",
+      "line": "Word has reached us from Darsun."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-marlow",
+      "line": "A caravan departed Darsun."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-marlow",
+      "line": "It was bound for Darsun."
+    },
+    {
+      "voice": "female2",
+      "key": "city-brookfield",
+      "line": "Word has reached us from Eshvann."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-brookfield",
+      "line": "A caravan departed Eshvann."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-brookfield",
+      "line": "It was bound for Eshvann."
+    },
+    {
+      "voice": "female2",
+      "key": "city-garrison",
+      "line": "Word has reached us from Dorvek."
+    },
+    {
+      "voice": "female2",
+      "key": "origin-garrison",
+      "line": "A caravan departed Dorvek."
+    },
+    {
+      "voice": "female2",
+      "key": "destination-garrison",
+      "line": "It was bound for Dorvek."
+    },
+    {
+      "voice": "female2",
+      "key": "cargo-water",
+      "line": "The cargo was water."
+    },
+    {
+      "voice": "female2",
+      "key": "cargo-food",
+      "line": "The cargo was food."
+    },
+    {
+      "voice": "female2",
+      "key": "cargo-fuel",
+      "line": "The cargo was fuel."
+    },
+    {
+      "voice": "female2",
+      "key": "cargo-ammo",
+      "line": "The cargo was ammunition."
+    },
+    {
+      "voice": "female2",
+      "key": "cargo-scrap",
+      "line": "The cargo was spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "cargo-medicine",
+      "line": "The cargo was medicine."
+    },
+    {
+      "voice": "female2",
+      "key": "scarce-water",
+      "line": "They're running short of water."
+    },
+    {
+      "voice": "female2",
+      "key": "abundant-water",
+      "line": "They have ample water now."
+    },
+    {
+      "voice": "female2",
+      "key": "recovered-water",
+      "line": "The water shortage has eased."
+    },
+    {
+      "voice": "female2",
+      "key": "normal-water",
+      "line": "The surplus of water is gone."
+    },
+    {
+      "voice": "female2",
+      "key": "scarce-food",
+      "line": "They're running short of food."
+    },
+    {
+      "voice": "female2",
+      "key": "abundant-food",
+      "line": "They have ample food now."
+    },
+    {
+      "voice": "female2",
+      "key": "recovered-food",
+      "line": "The food shortage has eased."
+    },
+    {
+      "voice": "female2",
+      "key": "normal-food",
+      "line": "The surplus of food is gone."
+    },
+    {
+      "voice": "female2",
+      "key": "scarce-fuel",
+      "line": "They're running short of fuel."
+    },
+    {
+      "voice": "female2",
+      "key": "abundant-fuel",
+      "line": "They have ample fuel now."
+    },
+    {
+      "voice": "female2",
+      "key": "recovered-fuel",
+      "line": "The fuel shortage has eased."
+    },
+    {
+      "voice": "female2",
+      "key": "normal-fuel",
+      "line": "The surplus of fuel is gone."
+    },
+    {
+      "voice": "female2",
+      "key": "scarce-ammo",
+      "line": "They're running short of ammunition."
+    },
+    {
+      "voice": "female2",
+      "key": "abundant-ammo",
+      "line": "They have ample ammunition now."
+    },
+    {
+      "voice": "female2",
+      "key": "recovered-ammo",
+      "line": "The ammunition shortage has eased."
+    },
+    {
+      "voice": "female2",
+      "key": "normal-ammo",
+      "line": "The surplus of ammunition is gone."
+    },
+    {
+      "voice": "female2",
+      "key": "scarce-scrap",
+      "line": "They're running short of spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "abundant-scrap",
+      "line": "They have ample spare parts now."
+    },
+    {
+      "voice": "female2",
+      "key": "recovered-scrap",
+      "line": "The spare parts shortage has eased."
+    },
+    {
+      "voice": "female2",
+      "key": "normal-scrap",
+      "line": "The surplus of spare parts is gone."
+    },
+    {
+      "voice": "female2",
+      "key": "scarce-medicine",
+      "line": "They're running short of medicine."
+    },
+    {
+      "voice": "female2",
+      "key": "abundant-medicine",
+      "line": "They have ample medicine now."
+    },
+    {
+      "voice": "female2",
+      "key": "recovered-medicine",
+      "line": "The medicine shortage has eased."
+    },
+    {
+      "voice": "female2",
+      "key": "normal-medicine",
+      "line": "The surplus of medicine is gone."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-started-water",
+      "line": "They're unable to produce water. The machines need spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-ended-water",
+      "line": "They fixed the machines. Production of water is starting again."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-good-water",
+      "line": "They're losing their stocks of water."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-started-food",
+      "line": "They're unable to produce food. The machines need spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-ended-food",
+      "line": "They fixed the machines. Production of food is starting again."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-good-food",
+      "line": "They're losing their stocks of food."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-started-fuel",
+      "line": "They're unable to produce fuel. The machines need spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-ended-fuel",
+      "line": "They fixed the machines. Production of fuel is starting again."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-good-fuel",
+      "line": "They're losing their stocks of fuel."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-started-ammo",
+      "line": "They're unable to produce ammunition. The machines need spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-ended-ammo",
+      "line": "They fixed the machines. Production of ammunition is starting again."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-good-ammo",
+      "line": "They're losing their stocks of ammunition."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-started-scrap",
+      "line": "They're unable to produce spare parts. The machines need spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-ended-scrap",
+      "line": "They fixed the machines. Production of spare parts is starting again."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-good-scrap",
+      "line": "They're losing their stocks of spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-started-medicine",
+      "line": "They're unable to produce medicine. The machines need spare parts."
+    },
+    {
+      "voice": "female2",
+      "key": "breakdown-ended-medicine",
+      "line": "They fixed the machines. Production of medicine is starting again."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-good-medicine",
+      "line": "They're losing their stocks of medicine."
+    },
+    {
+      "voice": "female2",
+      "key": "drought-started",
+      "line": "The wells are drying up. The crops have failed."
+    },
+    {
+      "voice": "female2",
+      "key": "drought-ended",
+      "line": "Rain has finally returned. It will take time to rebuild supplies."
+    },
+    {
+      "voice": "female2",
+      "key": "epidemic-started",
+      "line": "The clinic is overwhelmed. They urgently need medicine, and workers are falling sick."
+    },
+    {
+      "voice": "female2",
+      "key": "epidemic-ended",
+      "line": "The outbreak is easing. People are getting back to work."
+    },
+    {
+      "voice": "female2",
+      "key": "harvest-started",
+      "line": "The farmers expect a good harvest, if water, labour and storage hold out."
+    },
+    {
+      "voice": "female2",
+      "key": "harvest-ended",
+      "line": "The extra growing season has ended."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-started",
+      "line": "A warehouse is burning. They urgently need water, and some exports have stopped."
+    },
+    {
+      "voice": "female2",
+      "key": "fire-ended",
+      "line": "The warehouse fire is out, but there are supplies to replace."
+    },
+    {
+      "voice": "female2",
+      "key": "convoy-sick",
+      "line": "The sickness appeared after a convoy arrived."
+    },
+    {
+      "voice": "male2",
+      "key": "city-rust_town",
+      "line": "Word has reached us from Vardesh."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-rust_town",
+      "line": "A caravan departed Vardesh."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-rust_town",
+      "line": "It was bound for Vardesh."
+    },
+    {
+      "voice": "male2",
+      "key": "city-metal_hill",
+      "line": "Word has reached us from Drelan."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-metal_hill",
+      "line": "A caravan departed Drelan."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-metal_hill",
+      "line": "It was bound for Drelan."
+    },
+    {
+      "voice": "male2",
+      "key": "city-iron_wells",
+      "line": "Word has reached us from Sarnuk."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-iron_wells",
+      "line": "A caravan departed Sarnuk."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-iron_wells",
+      "line": "It was bound for Sarnuk."
+    },
+    {
+      "voice": "male2",
+      "key": "city-ash_depot",
+      "line": "Word has reached us from Kethram."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-ash_depot",
+      "line": "A caravan departed Kethram."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-ash_depot",
+      "line": "It was bound for Kethram."
+    },
+    {
+      "voice": "male2",
+      "key": "city-dusty_oasis",
+      "line": "Word has reached us from Nerath."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-dusty_oasis",
+      "line": "A caravan departed Nerath."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-dusty_oasis",
+      "line": "It was bound for Nerath."
+    },
+    {
+      "voice": "male2",
+      "key": "city-bottle_cap_canyon",
+      "line": "Word has reached us from Velnor."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-bottle_cap_canyon",
+      "line": "A caravan departed Velnor."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-bottle_cap_canyon",
+      "line": "It was bound for Velnor."
+    },
+    {
+      "voice": "male2",
+      "key": "city-salt_flats",
+      "line": "Word has reached us from Ashkar."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-salt_flats",
+      "line": "A caravan departed Ashkar."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-salt_flats",
+      "line": "It was bound for Ashkar."
+    },
+    {
+      "voice": "male2",
+      "key": "city-cinder_crossing",
+      "line": "Word has reached us from Tarnesh."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-cinder_crossing",
+      "line": "A caravan departed Tarnesh."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-cinder_crossing",
+      "line": "It was bound for Tarnesh."
+    },
+    {
+      "voice": "male2",
+      "key": "city-dunham",
+      "line": "Word has reached us from Rulven."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-dunham",
+      "line": "A caravan departed Rulven."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-dunham",
+      "line": "It was bound for Rulven."
+    },
+    {
+      "voice": "male2",
+      "key": "city-marlow",
+      "line": "Word has reached us from Darsun."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-marlow",
+      "line": "A caravan departed Darsun."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-marlow",
+      "line": "It was bound for Darsun."
+    },
+    {
+      "voice": "male2",
+      "key": "city-brookfield",
+      "line": "Word has reached us from Eshvann."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-brookfield",
+      "line": "A caravan departed Eshvann."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-brookfield",
+      "line": "It was bound for Eshvann."
+    },
+    {
+      "voice": "male2",
+      "key": "city-garrison",
+      "line": "Word has reached us from Dorvek."
+    },
+    {
+      "voice": "male2",
+      "key": "origin-garrison",
+      "line": "A caravan departed Dorvek."
+    },
+    {
+      "voice": "male2",
+      "key": "destination-garrison",
+      "line": "It was bound for Dorvek."
+    },
+    {
+      "voice": "male2",
+      "key": "cargo-water",
+      "line": "The cargo was water."
+    },
+    {
+      "voice": "male2",
+      "key": "cargo-food",
+      "line": "The cargo was food."
+    },
+    {
+      "voice": "male2",
+      "key": "cargo-fuel",
+      "line": "The cargo was fuel."
+    },
+    {
+      "voice": "male2",
+      "key": "cargo-ammo",
+      "line": "The cargo was ammunition."
+    },
+    {
+      "voice": "male2",
+      "key": "cargo-scrap",
+      "line": "The cargo was spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "cargo-medicine",
+      "line": "The cargo was medicine."
+    },
+    {
+      "voice": "male2",
+      "key": "scarce-water",
+      "line": "They're running short of water."
+    },
+    {
+      "voice": "male2",
+      "key": "abundant-water",
+      "line": "They have ample water now."
+    },
+    {
+      "voice": "male2",
+      "key": "recovered-water",
+      "line": "The water shortage has eased."
+    },
+    {
+      "voice": "male2",
+      "key": "normal-water",
+      "line": "The surplus of water is gone."
+    },
+    {
+      "voice": "male2",
+      "key": "scarce-food",
+      "line": "They're running short of food."
+    },
+    {
+      "voice": "male2",
+      "key": "abundant-food",
+      "line": "They have ample food now."
+    },
+    {
+      "voice": "male2",
+      "key": "recovered-food",
+      "line": "The food shortage has eased."
+    },
+    {
+      "voice": "male2",
+      "key": "normal-food",
+      "line": "The surplus of food is gone."
+    },
+    {
+      "voice": "male2",
+      "key": "scarce-fuel",
+      "line": "They're running short of fuel."
+    },
+    {
+      "voice": "male2",
+      "key": "abundant-fuel",
+      "line": "They have ample fuel now."
+    },
+    {
+      "voice": "male2",
+      "key": "recovered-fuel",
+      "line": "The fuel shortage has eased."
+    },
+    {
+      "voice": "male2",
+      "key": "normal-fuel",
+      "line": "The surplus of fuel is gone."
+    },
+    {
+      "voice": "male2",
+      "key": "scarce-ammo",
+      "line": "They're running short of ammunition."
+    },
+    {
+      "voice": "male2",
+      "key": "abundant-ammo",
+      "line": "They have ample ammunition now."
+    },
+    {
+      "voice": "male2",
+      "key": "recovered-ammo",
+      "line": "The ammunition shortage has eased."
+    },
+    {
+      "voice": "male2",
+      "key": "normal-ammo",
+      "line": "The surplus of ammunition is gone."
+    },
+    {
+      "voice": "male2",
+      "key": "scarce-scrap",
+      "line": "They're running short of spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "abundant-scrap",
+      "line": "They have ample spare parts now."
+    },
+    {
+      "voice": "male2",
+      "key": "recovered-scrap",
+      "line": "The spare parts shortage has eased."
+    },
+    {
+      "voice": "male2",
+      "key": "normal-scrap",
+      "line": "The surplus of spare parts is gone."
+    },
+    {
+      "voice": "male2",
+      "key": "scarce-medicine",
+      "line": "They're running short of medicine."
+    },
+    {
+      "voice": "male2",
+      "key": "abundant-medicine",
+      "line": "They have ample medicine now."
+    },
+    {
+      "voice": "male2",
+      "key": "recovered-medicine",
+      "line": "The medicine shortage has eased."
+    },
+    {
+      "voice": "male2",
+      "key": "normal-medicine",
+      "line": "The surplus of medicine is gone."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-started-water",
+      "line": "They're unable to produce water. The machines need spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-ended-water",
+      "line": "They fixed the machines. Production of water is starting again."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-good-water",
+      "line": "They're losing their stocks of water."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-started-food",
+      "line": "They're unable to produce food. The machines need spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-ended-food",
+      "line": "They fixed the machines. Production of food is starting again."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-good-food",
+      "line": "They're losing their stocks of food."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-started-fuel",
+      "line": "They're unable to produce fuel. The machines need spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-ended-fuel",
+      "line": "They fixed the machines. Production of fuel is starting again."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-good-fuel",
+      "line": "They're losing their stocks of fuel."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-started-ammo",
+      "line": "They're unable to produce ammunition. The machines need spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-ended-ammo",
+      "line": "They fixed the machines. Production of ammunition is starting again."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-good-ammo",
+      "line": "They're losing their stocks of ammunition."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-started-scrap",
+      "line": "They're unable to produce spare parts. The machines need spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-ended-scrap",
+      "line": "They fixed the machines. Production of spare parts is starting again."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-good-scrap",
+      "line": "They're losing their stocks of spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-started-medicine",
+      "line": "They're unable to produce medicine. The machines need spare parts."
+    },
+    {
+      "voice": "male2",
+      "key": "breakdown-ended-medicine",
+      "line": "They fixed the machines. Production of medicine is starting again."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-good-medicine",
+      "line": "They're losing their stocks of medicine."
+    },
+    {
+      "voice": "male2",
+      "key": "drought-started",
+      "line": "The wells are drying up. The crops have failed."
+    },
+    {
+      "voice": "male2",
+      "key": "drought-ended",
+      "line": "Rain has finally returned. It will take time to rebuild supplies."
+    },
+    {
+      "voice": "male2",
+      "key": "epidemic-started",
+      "line": "The clinic is overwhelmed. They urgently need medicine, and workers are falling sick."
+    },
+    {
+      "voice": "male2",
+      "key": "epidemic-ended",
+      "line": "The outbreak is easing. People are getting back to work."
+    },
+    {
+      "voice": "male2",
+      "key": "harvest-started",
+      "line": "The farmers expect a good harvest, if water, labour and storage hold out."
+    },
+    {
+      "voice": "male2",
+      "key": "harvest-ended",
+      "line": "The extra growing season has ended."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-started",
+      "line": "A warehouse is burning. They urgently need water, and some exports have stopped."
+    },
+    {
+      "voice": "male2",
+      "key": "fire-ended",
+      "line": "The warehouse fire is out, but there are supplies to replace."
+    },
+    {
+      "voice": "male2",
+      "key": "convoy-sick",
+      "line": "The sickness appeared after a convoy arrived."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Vardesh.",
+      "line": "House Vareth has taken Vardesh."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Vardesh.",
+      "line": "The Union has taken Vardesh."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Drelan.",
+      "line": "House Vareth has taken Drelan."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Drelan.",
+      "line": "The Union has taken Drelan."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Sarnuk.",
+      "line": "House Vareth has taken Sarnuk."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Sarnuk.",
+      "line": "The Union has taken Sarnuk."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Kethram.",
+      "line": "House Vareth has taken Kethram."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Kethram.",
+      "line": "The Union has taken Kethram."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Nerath.",
+      "line": "House Vareth has taken Nerath."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Nerath.",
+      "line": "The Union has taken Nerath."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Velnor.",
+      "line": "House Vareth has taken Velnor."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Velnor.",
+      "line": "The Union has taken Velnor."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Ashkar.",
+      "line": "House Vareth has taken Ashkar."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Ashkar.",
+      "line": "The Union has taken Ashkar."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Tarnesh.",
+      "line": "House Vareth has taken Tarnesh."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Tarnesh.",
+      "line": "The Union has taken Tarnesh."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Rulven.",
+      "line": "House Vareth has taken Rulven."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Rulven.",
+      "line": "The Union has taken Rulven."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Darsun.",
+      "line": "House Vareth has taken Darsun."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Darsun.",
+      "line": "The Union has taken Darsun."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Eshvann.",
+      "line": "House Vareth has taken Eshvann."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Eshvann.",
+      "line": "The Union has taken Eshvann."
+    },
+    {
+      "voice": "radio",
+      "key": "House Vareth has taken Dorvek.",
+      "line": "House Vareth has taken Dorvek."
+    },
+    {
+      "voice": "radio",
+      "key": "The Union has taken Dorvek.",
+      "line": "The Union has taken Dorvek."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Vardesh — Sarnuk.",
+      "line": "Road between Vardesh and Sarnuk."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Sarnuk — Kethram.",
+      "line": "Road between Sarnuk and Kethram."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Kethram — Tarnesh.",
+      "line": "Road between Kethram and Tarnesh."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Tarnesh — Ashkar.",
+      "line": "Road between Tarnesh and Ashkar."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Ashkar — Velnor.",
+      "line": "Road between Ashkar and Velnor."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Velnor — Nerath.",
+      "line": "Road between Velnor and Nerath."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Nerath — Vardesh.",
+      "line": "Road between Nerath and Vardesh."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Vardesh — Drelan.",
+      "line": "Road between Vardesh and Drelan."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Drelan — Velnor.",
+      "line": "Road between Drelan and Velnor."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Drelan — Sarnuk.",
+      "line": "Road between Drelan and Sarnuk."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Drelan — Ashkar.",
+      "line": "Road between Drelan and Ashkar."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Vardesh — Velnor.",
+      "line": "Road between Vardesh and Velnor."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Sarnuk — Tarnesh.",
+      "line": "Road between Sarnuk and Tarnesh."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Nerath — Rulven.",
+      "line": "Road between Nerath and Rulven."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Rulven — Darsun.",
+      "line": "Road between Rulven and Darsun."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Darsun — Velnor.",
+      "line": "Road between Darsun and Velnor."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Vardesh — Darsun.",
+      "line": "Road between Vardesh and Darsun."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Kethram — Eshvann.",
+      "line": "Road between Kethram and Eshvann."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Eshvann — Dorvek.",
+      "line": "Road between Eshvann and Dorvek."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Dorvek — Tarnesh.",
+      "line": "Road between Dorvek and Tarnesh."
+    },
+    {
+      "voice": "radio",
+      "key": "Route: Ashkar — Dorvek.",
+      "line": "Road between Ashkar and Dorvek."
+    },
+    {
+      "voice": "radio",
+      "key": "gang-start",
+      "line": "An armed gang has been sighted."
+    },
+    {
+      "voice": "radio",
+      "key": "gang-end",
+      "line": "The raider gang has dispersed."
+    },
+    {
+      "voice": "radio",
+      "key": "patrol-routine",
+      "line": "A patrol is now on duty."
+    },
+    {
+      "voice": "radio",
+      "key": "patrol-victory",
+      "line": "The patrol has defeated the raider gang and secured the road."
+    },
+    {
+      "voice": "radio",
+      "key": "patrol-end",
+      "line": "The patrol has withdrawn. Protection is no longer available."
+    },
+    {
+      "voice": "radio",
+      "key": "blockade",
+      "line": "A barricade has closed the road."
+    },
+    {
+      "voice": "radio",
+      "key": "washout",
+      "line": "Flood damage has blocked the road."
+    },
+    {
+      "voice": "radio",
+      "key": "inspect-blocked",
+      "line": "Inspection confirms flood damage is blocking the road."
+    },
+    {
+      "voice": "radio",
+      "key": "open",
+      "line": "The road has reopened."
+    },
+    {
+      "voice": "radio",
+      "key": "inspect-open",
+      "line": "Inspection confirms the road is open."
+    },
+    {
+      "voice": "radio",
+      "key": "loss-water",
+      "line": "A convoy carrying water was attacked."
+    },
+    {
+      "voice": "radio",
+      "key": "loss-food",
+      "line": "A convoy carrying food was attacked."
+    },
+    {
+      "voice": "radio",
+      "key": "loss-fuel",
+      "line": "A convoy carrying fuel was attacked."
+    },
+    {
+      "voice": "radio",
+      "key": "loss-ammunition",
+      "line": "A convoy carrying ammunition was attacked."
+    },
+    {
+      "voice": "radio",
+      "key": "loss-spare parts",
+      "line": "A convoy carrying spare parts was attacked."
+    },
+    {
+      "voice": "radio",
+      "key": "loss-medicine",
+      "line": "A convoy carrying medicine was attacked."
+    },
+    {
+      "voice": "female2",
+      "key": "reply-neutral-1",
+      "line": "I shall bear that in mind."
+    },
+    {
+      "voice": "female2",
+      "key": "reply-neutral-2",
+      "line": "We will remember that."
+    },
+    {
+      "voice": "female2",
+      "key": "reply-bad-1",
+      "line": "That is cause for concern."
+    },
+    {
+      "voice": "female2",
+      "key": "reply-bad-2",
+      "line": "They will need help."
+    },
+    {
+      "voice": "female2",
+      "key": "reply-good-1",
+      "line": "That is some relief."
+    },
+    {
+      "voice": "female2",
+      "key": "reply-good-2",
+      "line": "Good. Let us hope it lasts."
+    },
+    {
+      "voice": "male2",
+      "key": "reply-neutral-1",
+      "line": "I shall bear that in mind."
+    },
+    {
+      "voice": "male2",
+      "key": "reply-neutral-2",
+      "line": "We will remember that."
+    },
+    {
+      "voice": "male2",
+      "key": "reply-bad-1",
+      "line": "That is cause for concern."
+    },
+    {
+      "voice": "male2",
+      "key": "reply-bad-2",
+      "line": "They will need help."
+    },
+    {
+      "voice": "male2",
+      "key": "reply-good-1",
+      "line": "That is some relief."
+    },
+    {
+      "voice": "male2",
+      "key": "reply-good-2",
+      "line": "Good. Let us hope it lasts."
+    }
+  ]
+}

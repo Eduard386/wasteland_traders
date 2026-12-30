@@ -28,9 +28,12 @@ Technology is normal, not a spectacle. Show customs through small decisions,
 gestures, speech, worn materials and consequences, not through an obligatory
 ancient monument or improbable industrial location in every settlement.
 
-**Voice and field sound:** the common people speak deliberately, dryly, with
-a restrained didactic edge; urgency, grief, and cries for help may interrupt
-that reserve. Radio dispatch is strict and clipped but not fast. The Union's
+**Voice and field sound:** the common people speak in connected, normally paced phrases: dryly, with
+a restrained didactic edge and varied stresses. Severity comes from character,
+not artificially elongated syllables, silence between words, or uniformly
+rasped voices. Urgency, grief, and cries for help may interrupt that reserve.
+Radio dispatch is strict and clipped but not fast. Distinguish the practical,
+blunt veteran from the precise, composed and slightly imperious keeper. The Union's
 guest rite acknowledges a traveller's dignity: shelter, a seat, a drink or
 food are offered matter-of-factly, never as flattery. This is a civic
 obligation rather than a free-goods mechanic. The House's official greeting

@@ -1,3 +1,4 @@
+import { speechAsset } from '../lib/speechAssets';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { radioVoiceParts } from '../lib/radioVoice';
 import { RADIO_WAR_BANK } from '../lib/radioWarBank';
@@ -15,7 +16,7 @@ const assets = new Map<string, Promise<ArrayBuffer>>();
 function loadRecording(name: string) {
   let recording = assets.get(name);
   if (!recording) {
-    recording = fetch(`${import.meta.env.BASE_URL}assets/notebook/${name}`)
+    recording = fetch(speechAsset(`${import.meta.env.BASE_URL}assets/notebook/${name}`))
       .then(response => {
         if (!response.ok) throw new Error('Radio audio unavailable');
         return response.arrayBuffer();
@@ -130,10 +131,10 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
           const source = context.createBufferSource();
           source.buffer = war?warAudio:audio;
           source.connect(channel);
-          const rate=war?1:.9; // measured date header, followed by independent sentences
+          const rate=1; // All speech is mastered at natural pace.
           source.playbackRate.value=rate;
           source.start(when, offset, duration);
-          when += duration/rate + (war ? .23 : .06);
+          when += duration + (war ? .20 : .035);
         }
         const closing = radioStatic(context, staticAudio, starts, when);
         closing.onended = () => finish();

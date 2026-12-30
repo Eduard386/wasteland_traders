@@ -12,11 +12,11 @@ import { SETTLEMENT_AUDIO_BANK } from '../src/lib/settlementAudioBank.ts';
 import { NEWS_REPLY_BANK } from '../src/lib/newsReplyBank.ts';
 import { initialWar, isFront } from '../src/lib/war.ts';
 
-test('two lead speakers rotate in receipt order, and each caravan has complete origin, destination and cargo sentences in a single voice',()=>{
+test('four lead speakers rotate in receipt order, and each caravan has complete origin, destination and cargo sentences in a single voice',()=>{
   const graph=createWorldGraph(), world={...graph,tick:2}, road=graph.roads[0];
   const reports=Object.keys(GOODS).map((good,i)=>({id:'news-'+i,day:2,kind:'caravan',...road,good}));
   const notes=notebookItems(world,reports.map(report=>({day:2,kind:'radio',report,detail:''})));
-  assert.equal(new Set(notes.slice(0,4).map(n=>n.speech.voice)).size,2);
+  assert.equal(new Set(notes.slice(0,4).map(n=>n.speech.voice)).size,4);
   for(const [i,n] of notes.entries()){
     assert.deepEqual(n.speech.parts,[`origin-${road.from}`,`destination-${road.to}`,`cargo-${reports[i].good}`]);
     assert.ok(n.speech.parts.every(k=>NEWS_SPEECH_BANK[n.speech.voice][k]?.[1]>0));
@@ -78,7 +78,7 @@ test('ordinary reports have independently varied listeners and sentiment; radio 
       assert.equal(newsSpeechDuration(speech),duration);
     }
   }
-  assert.equal(pairings.size,6);
+  assert.equal(pairings.size,12);
   assert.equal(lines.size,24);
   assert.equal(newsSpeech({kind:'raiders',id:'radio',day:3}),undefined);
 });
@@ -135,4 +135,26 @@ test('droids and both vehicle speeds occur throughout the desert; animals and ho
     for(const k of ['frontier-siren-a','frontier-siren-b'])assert.equal(heard.has(k),frontier&&owner==='north',k);
     assert.ok([...heard].every(k=>!/^(truck|jeep|cow|sheep|goat|mosquito)-/.test(k)));
   }
+});
+
+test('new speech assets preserve complete role-specific utterances and have measured natural sentence cadence',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const {RADIO_WAR_BANK}=await import('../src/lib/radioWarBank.ts');
+  const {HOSPITALITY_BANK}=await import('../src/lib/hospitalityBank.ts');
+  const original=JSON.parse(await readFile(new URL('../scripts/world-voice-script.json',import.meta.url),'utf8'));
+  const additions=JSON.parse(await readFile(new URL('../scripts/character-voice-script.json',import.meta.url),'utf8')).accepted;
+  const median=xs=>[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
+  const words=s=>s.trim().split(/\s+/).length;
+  const radio=original.radio.map(row=>words(row.line)*60/RADIO_WAR_BANK[row.key][1]);
+  assert.ok(median(radio)>=110&&median(radio)<=180,'radio pacing: '+median(radio));
+  for(const voice of ['male2','female2']){
+    const lines=additions.filter(row=>row.voice===voice&&!row.key.startsWith('reply-')&&!row.key.startsWith('hospitality-'));
+    assert.equal(lines.length,93);
+    assert.equal(Object.keys(NEWS_SPEECH_BANK[voice]).length,lines.length);
+    const speeds=lines.map(row=>words(row.line)*60/NEWS_SPEECH_BANK[voice][row.key][1]);
+    assert.ok(median(speeds)>=110&&median(speeds)<=180,voice+' pacing: '+median(speeds));
+  }
+  const hospitality=original.hospitality.flatMap(group=>group.rows).map(row=>words(row.line)*60/HOSPITALITY_BANK[row.key][1]);
+  assert.ok(median(hospitality)>=105&&median(hospitality)<=180);
+  assert.ok(SPEECH_GAP<=.2&&REPLY_GAP<=.45);
 });

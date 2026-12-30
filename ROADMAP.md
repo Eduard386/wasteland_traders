@@ -344,3 +344,8 @@ resident performances and measure contract versus ordinary barter again.
 - Wind in all towns, droids, two scales of aircraft, indigenous pack beasts only under The Union.
 - Faction-specific frontline alerts and dignified once-per-visit Union hospitality.
 - Reassess relative ambience levels and spoken timing in a real listening playtest.
+
+### Voice cadence and performance (implemented; listening playtest pending)
+- Normal connected sentence pace, no blanket slowdown; measured trimming and pitch-preserving mastering.
+- Four news leads with different roles and separate replies, new radio and hospitality takes.
+- Validate natural stress and character by listening in context; use focused corrections for specific weak lines rather than stretching utterances to fixed slots.

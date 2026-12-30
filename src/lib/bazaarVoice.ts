@@ -1,3 +1,4 @@
+import { speechAsset } from './speechAssets.ts';
 import { offerRecording, type BazaarOffer } from './bazaar.ts';
 
 import { GOOD_IDS } from './markets.ts';
@@ -10,7 +11,7 @@ function load(actor:number,ctx:AudioContext,compound:boolean):Promise<AudioBuffe
   const key=compound?`compound-${actor}`:`merchant-${actor}`;
   const cached=recordings.get(key);
   if(cached)return cached;
-  const pending=fetch(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/${key}.mp3`)
+  const pending=fetch(speechAsset(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/${key}.mp3`))
     .then(r=>{if(!r.ok)throw new Error('Merchant recording unavailable');return r.arrayBuffer();})
     .then(bytes=>ctx.decodeAudioData(bytes))
     .catch(error=>{recordings.delete(key);throw error;});
@@ -55,7 +56,7 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
     }
     try {
       cue=new Audio(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/offer-${offer.speaker}-${offerCueGood(offer)}.mp3`);
-      cue.volume=.95;cue.playbackRate=.90;
+      cue.volume=.95;
       cue.onended=finish;
       cue.onerror=finish;
       timeout=setTimeout(()=>{cue?.pause();finish();},6500);
@@ -71,12 +72,12 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
     void load(actor,ctx,Object.keys(offer.give).length>1||Object.keys(offer.take).length>1).then(buffer=>{
       if(cancelled||completed||expired)return;
       clearTimeout(timeout);
-      source=ctx.createBufferSource();source.buffer=buffer;source.playbackRate.value=.90;
+      source=ctx.createBufferSource();source.buffer=buffer;
       const gain=ctx.createGain();gain.gain.value=.95;
       source.connect(gain);gain.connect(ctx.destination);
       source.onended=finish;
       source.start(0,offset,duration);
-      timeout=setTimeout(finish,(duration/.90+1)*1000);
+      timeout=setTimeout(finish,(duration+1)*1000);
     }).catch(()=>{if(!expired)fallback();});
   }else fallback();
   return ()=>{
@@ -99,7 +100,7 @@ export function announcePlayerRequest(good: import('./types.ts').GoodId, enabled
   if(!enabled||typeof Audio==='undefined'){timeout=setTimeout(finish,0);}
   else {
     audio=new Audio(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/request-${good}.mp3`);
-    audio.volume=.95;audio.playbackRate=.90;audio.onended=finish;audio.onerror=finish;
+    audio.volume=.95;audio.onended=finish;audio.onerror=finish;
     timeout=setTimeout(()=>{audio?.pause();finish();},4500);
     void audio.play().catch(finish);
   }
