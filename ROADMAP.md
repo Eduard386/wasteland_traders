@@ -115,9 +115,8 @@ proposals are not approved replacements of the current presentation.
    also suspends new bulk parts/water loads for two days, with bounded
    dispatch notices in the notebook. Matched 100-seed three-mode audit
    measures deliveries and importer scarcity. Next: human playtest, replace
-   old cheerful voice takes (incompatible clips now disabled), record the new House Vareth / The Union dialogue and all 24 capture sentences, and record distinctive field beds (twelve runtime
-   mixes and eight new tabletop materials are implemented; new audio file
-   transfer failed even for an individual take), then evaluate a second
+   remaining cheerful voice takes (incompatible clips disabled; 15 new House Vareth / The Union phrases and all 24 capture sentences are bundled), validate pronunciation and emotional performance in human playtest and record distinctive field beds (twelve runtime
+   mixes and eight new tabletop materials are implemented), then evaluate a second
    phenomenon with actual route/logistics consequences. Preserve original
    human motives and the shared economy.
 

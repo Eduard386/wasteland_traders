@@ -1,3 +1,4 @@
+import { FACTION_RENEWAL_BANK } from './factionRenewalBank.ts';
 import { CULTURE_DIALOGUE_BANK } from './cultureDialogueBank.ts';
 import { pilotSettlement, tideState } from './pilotWorld.ts';
 import { PILOT_DIALOGUE_BANK } from './pilotDialogueBank.ts';
@@ -20,6 +21,9 @@ export function localStanding(score:number):LocalStanding {
   return score<=-30?'hostile':score<=-10?'suspect':score>=30?'trusted':score>=10?'friendly':'neutral';
 }
 const pair=(id:string,clips:readonly string[],priority=false,volume=.61):Dialogue=>({id,clips,priority,volume});
+const recorded=(key:string,fallback:string)=>FACTION_RENEWAL_BANK[key]?key:fallback;
+const newConversation=(id:string,first:string,second:string):Dialogue[]=>
+  FACTION_RENEWAL_BANK[first]&&FACTION_RENEWAL_BANK[second]?[pair(id,[first,second])]:[];
 export function factionSoundContext(world:World,player:Player):FactionSoundContext|undefined {
   const faction=world.war?.owners[player.cityId];if(!faction)return;
   const p=prefix(faction),cityId=player.cityId,day=world.tick,standing=localStanding(player.reputation?.[faction]??0);
@@ -28,7 +32,7 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   const events:Dialogue[]=[];
   if(occupation){
     // Captures alter authority, not the ancestry of the people in town.
-    const announcement=occupation.to==='north'?'n-capture-victory':'s-capture-victory';
+    const announcement=occupation.to==='north'?recorded('vareth-capture','n-capture-victory'):recorded('union-capture','s-capture-victory');
     events.push(pair(`occupation:${cityId}:${occupation.day}`,[announcement,`${prefix(occupation.from)}-occupation`],true));
   }
   // Report-based news is bounded to the actual report archive, and never
@@ -40,7 +44,7 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   if(loss)events.push(pair(loss.id,[`${p}-loss`,'n-loss-b'],true));
   if(faction==='north'&&(world.factionExpenses?.some(e=>e.cityId===cityId&&e.day===day&&e.reason==='requisition')||
     world.war?.lastBattle?.day===day&&world.war.lastBattle.spent.some(e=>e.cityId===cityId))){
-    events.push(pair(`requisition:${cityId}:${day}`,['n-requisition','n-requisition-b'],true));
+    events.push(pair(`requisition:${cityId}:${day}`,[recorded('vareth-requisition','n-requisition'),'n-requisition-b'],true));
   }
   if(faction==='south'&&world.deliveries?.some(d=>d.cityId===cityId&&d.quantity>0))events.push(pair(`relief:${cityId}:${day}`,['s-relief','s-relief-b'],true));
   const strained=localCrisis(world,cityId)||!!world.factionExpenses?.some(e=>e.cityId===cityId&&e.day===day&&e.reason==='emergency');
@@ -90,6 +94,8 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
 }
 export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
   north:[
+    ...newConversation('vareth-credit','vareth-contract-a','vareth-contract-b'),
+    ...newConversation('vareth-oath','vareth-custom-a','vareth-custom-b'),
     pair('north-command',['n-command-a','n-command-b']),
     pair('north-ledger',['culture-north-ledger-a','culture-north-ledger-b']),
     pair('north-passage',['n-passage-a','n-passage-b']),
@@ -98,6 +104,8 @@ export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
     pair('north-checkpoint',['n-checkpoint'],false,.42),
   ],
   south:[
+    ...newConversation('union-inheritance','union-water-a','union-water-b'),
+    ...newConversation('union-technology','union-oath-a','union-oath-b'),
     pair('south-cistern',['culture-south-cistern-a','s-free-b']),
     pair('south-workshop',['culture-south-workshop']),
     pair('south-council',['s-council-a','s-council-b']),
@@ -106,7 +114,9 @@ export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
 };
 export function standingDialogue(ctx:FactionSoundContext):Dialogue {
   const p=prefix(ctx.faction);
-  const key=ctx.standing==='hostile'?`${p}-hostile`:`${p}-neutral`;
+  const name=ctx.faction==='north'?'vareth':'union';
+  const key=ctx.standing==='hostile'?`${p}-hostile`:
+    ctx.standing==='trusted'?recorded(`${name}-trusted`,`${p}-neutral`):recorded(`${name}-neutral`,`${p}-neutral`);
   return pair(`greeting:${ctx.cityId}:${ctx.day}:${ctx.faction}:${ctx.standing}`,[key],true,.72);
 }
 // One contextual clip per event/visit; ordinary overheard disagreements rotate

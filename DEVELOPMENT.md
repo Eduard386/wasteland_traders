@@ -89,7 +89,7 @@ The game has no server and makes no network requests for simulation data.
   spoken from a composable number bank. Radio playback is independent of
   ambient audio and sound effects. After road names or report wording change,
   record new timed phrase takes and pack with `python3 scripts/pack-radio-bank.py <manifest.json>`
-  (NumPy and FFmpeg). Use `scripts/pack-capture-radio.py` to rebuild the war bank from four six-report speech takes. Each of the 24 faction/settlement combinations requires one complete sentence with no separately spliced name or faction; every capture playback begins with its original game day, even on replay. Existing road clips retain their offsets. Until the new takes can be transferred, capture reports use dated written notes without a false recording.
+  (NumPy and FFmpeg). Use `scripts/pack-faction-renewal.py` to rebuild the war and new civic banks from a manifest of small independently recorded speech sets. Each of the 24 faction/settlement combinations requires one complete sentence with no separately spliced name or faction; every capture playback begins with its original game day, even on replay. Existing road clips retain their offsets. All 24 current complete sentences are now bundled. Missing exact sentences use dated written notes without a false recording.
   Tests reject uncovered road variants and require an exact faction name for capture playback.
 - `scripts/player-strategies.mjs`: headless strategy policies use shared legal
   actions, current market, public topology and recorded notebook observations.
@@ -343,6 +343,7 @@ fresh campaigns. Capture reports render as notes unless the full correct
 sentence is present in RADIO_WAR_BANK. Older radio names are not aliases.
 housePatrolScene uses existing recorded boots and short orders outside
 the front; recent occupation raises frequency. Obsolete political clips
-and overtly welcoming greeting takes are not selected. New scripts are
-in scripts/faction-renewal-script.json; the single 4.5-second capture take
-was generated but could not be transferred. No new audio is claimed shipped.
+and overtly welcoming greeting takes are not selected. The new scripts in scripts/faction-renewal-script.json have 15 bundled civic
+phrases and all 24 capture reports. The authorized transfer placed originals
+in the workspace even though its acknowledgment failed; exact byte counts,
+decoding and signal boundaries were verified. Subjective listening was unavailable.

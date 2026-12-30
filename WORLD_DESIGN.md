@@ -120,12 +120,14 @@ contain dissenters and relatives across the line.
 
 Old recordings that identify either side by an obsolete name are excluded
 from runtime selection. Complete compatible lines remain; avoid splicing
-individual faction names or goods. Capture notes use a dated handwritten
-report when a matching complete recording is unavailable, never an
-incorrect radio name or a duplicate of audio. The new scripts in
-scripts/faction-renewal-script.json are the recording queue. A single short
-new capture take was generated, but its file could not be transferred to
-the workspace. Do not claim a fresh voice recording shipped until verified.
+individual faction names or goods. All 24 current faction/town radio reports
+and 15 new civic statements from scripts/faction-renewal-script.json are bundled
+as complete AI-recorded phrases with silence-separated slots and verified local
+WAV byte counts and signal boundaries. The file transfer acknowledgment failed
+despite the authorized files being present. Audio audition was unavailable in
+this environment; decode/duration/level checks do not prove pronunciation or
+delivery quality. A dated handwritten report remains the fallback for a missing
+exact recording, never an incorrect faction name or duplicated transcript.
 
 ### Next two implemented locations
 
@@ -159,8 +161,8 @@ Loaded surfaces crossfade without exposing the fallback table. Twelve distinct
 in-game environmental mixes now use the existing recorded/generated beds,
 crossfade by location and duck behind speech or pencil writing. No conventional
 Earth livestock or truck calls in these locations; civilian incidental sounds
-have longer quiet gaps. Fresh AI field recordings and re-recorded dialogue
-remain outstanding: generation succeeded but audio file transfer failed.
+have longer quiet gaps. Fresh AI field recordings and the remaining older trade/news/resident lines
+are still outstanding; the newly named faction dialogue and radio are now bundled.
 Do not treat a mix of existing tracks as a new location recording. Retain the
 existing contextual voices until complete replacement recordings are available.
 

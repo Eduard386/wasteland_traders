@@ -1,3 +1,4 @@
+import {FACTION_RENEWAL_BANK} from '../src/lib/factionRenewalBank.ts';
 import {CULTURE_DIALOGUE_BANK} from '../src/lib/cultureDialogueBank.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
@@ -50,8 +51,8 @@ test('five attitude levels preserve jurisdiction thresholds with restrained gree
     const ctx=factionSoundContext(world,local);
     assert.equal(localStanding(score),state); assert.equal(ctx.standing,state);
     assert.equal(relation(local,'north'),score<=-30?'hostile':score>=30?'trusted':'neutral');
-    assert.equal(standingDialogue(ctx).clips[0],state==='hostile'?'n-hostile':'n-neutral');
-    assert.ok(FACTION_AUDIO_BANK[standingDialogue(ctx).clips[0]]);
+    assert.equal(standingDialogue(ctx).clips[0],state==='hostile'?'n-hostile':state==='trusted'?'vareth-trusted':'vareth-neutral');
+    assert.ok(FACTION_AUDIO_BANK[standingDialogue(ctx).clips[0]]||FACTION_RENEWAL_BANK[standingDialogue(ctx).clips[0]]);
   }
 });
 test('occupation uses both former residents and current ruler, then fades naturally; recapture updates memory',()=>{
@@ -61,10 +62,10 @@ test('occupation uses both former residents and current ruler, then fades natura
   const ctx=factionSoundContext(occupied,local);
   assert.deepEqual(ctx.occupation,{from:'north',to:'south',day:4});
   const event=chooseFactionDialogue(ctx,new Set(),[],()=>0);
-  assert.deepEqual(event.clips,['s-capture-victory','n-occupation']);
+  assert.deepEqual(event.clips,['union-capture','n-occupation']);
   assert.equal(factionSoundContext({...occupied,tick:11},local).occupation,undefined);
   const retaken={...occupied,tick:9,war:{...occupied.war,owners:{...occupied.war.owners,[id]:'north'},captures:[capture,{cityId:id,day:9,from:'south',to:'north'}]}};
-  assert.deepEqual(chooseFactionDialogue(factionSoundContext(retaken,local),new Set(),[],()=>0).clips,['n-capture-victory','s-occupation']);
+  assert.deepEqual(chooseFactionDialogue(factionSoundContext(retaken,local),new Set(),[],()=>0).clips,['vareth-capture','s-occupation']);
 });
 test('local dialogue requires actual published/received events, does not leak remote losses or fabricate deliveries',()=>{
   const {world,player}=fresh(),id=find(world,'south');
@@ -98,7 +99,7 @@ test('recorded complete phrases cover all dialogue variants with distinct voice 
   assert.equal(reels.size,4);
   for(const faction of ['north','south']){
     assert.ok(existsSync(new URL('faction-'+faction+'-bed.mp3',base)));
-    for(const dialogue of CIVIL_DIALOGUES[faction])for(const clip of dialogue.clips)assert.ok(FACTION_AUDIO_BANK[clip]||CULTURE_DIALOGUE_BANK[clip],clip);
+    for(const dialogue of CIVIL_DIALOGUES[faction])for(const clip of dialogue.clips)assert.ok(FACTION_AUDIO_BANK[clip]||CULTURE_DIALOGUE_BANK[clip]||FACTION_RENEWAL_BANK[clip],clip);
   }
 });
 
@@ -130,4 +131,18 @@ test('standing, civilian and capture scenes never identify the factions by obsol
       for(const dialogue of ctx.events)assert.ok(dialogue.clips.every(clip=>!forbidden.has(clip)));
     }
   }
+});
+
+test('new complete civic statements ship as a single decoded reel with distinct, bounded clip intervals',()=>{
+  assert.equal(Object.keys(FACTION_RENEWAL_BANK).length,15);
+  const ranges=Object.values(FACTION_RENEWAL_BANK).sort((a,b)=>a[1]-b[1]);
+  for(let i=0;i<ranges.length;i++){
+    const [file,start,duration]=ranges[i];
+    assert.equal(file,'faction-renewal');
+    assert.ok(start>=0&&duration>.5&&duration<10);
+    if(i)assert.ok(start>=ranges[i-1][1]+ranges[i-1][2]);
+    assert.ok(statSync(new URL('../public/assets/ambience/'+file+'.mp3',import.meta.url)).size>10000);
+  }
+  assert.ok(CIVIL_DIALOGUES.north.some(d=>d.clips.includes('vareth-contract-a')&&d.clips.includes('vareth-contract-b')));
+  assert.ok(CIVIL_DIALOGUES.south.some(d=>d.clips.includes('union-oath-a')&&d.clips.includes('union-oath-b')));
 });

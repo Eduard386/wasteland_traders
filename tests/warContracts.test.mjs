@@ -181,12 +181,13 @@ test('capture news is global and dated; new faction names never play obsolete re
   const entry=p.journal.find(e=>e.report?.kind==='capture');
   assert.ok(entry);
   assert.equal(entry.detail,'Report from Day 5: House Vareth has taken Garrison.');
-  assert.equal(notebookItems(next,[entry])[0].kind,RADIO_WAR_BANK[captureSentence('north','Garrison')]?'radio':'text');
+  assert.equal(notebookItems(next,[entry])[0].kind,'radio');
   const bank={...RADIO_VOICE_BANK,...RADIO_WAR_BANK};
   for(const city of w.cities)for(const f of FACTIONS){
     const sentence=captureSentence(f,city.name);
-    assert.deepEqual(radioVoiceParts(sentence),bank[sentence]?[sentence]:[]);
-    assert.deepEqual(radioVoiceParts(`Report from Day 5: ${sentence}`),bank[sentence]?['Report from Day','five',sentence]:[]);
+    assert.ok(bank[sentence]?.[1]>0,sentence);
+    assert.deepEqual(radioVoiceParts(sentence),[sentence]);
+    assert.deepEqual(radioVoiceParts(`Report from Day 5: ${sentence}`),['Report from Day','five',sentence]);
   }
   const late=receiveJournalRadio({...next,tick:next.tick+2},trader('dusty_oasis'));
   assert.ok(notebookPages({...next,tick:next.tick+2},late).find(p=>p.day===capture.day).entries.some(e=>e.report?.kind==='capture'));
