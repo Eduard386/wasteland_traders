@@ -55,7 +55,7 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
       timeout=setTimeout(finish,350);return;
     }
     try {
-      cue=new Audio(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/offer-${offer.speaker}-${offerCueGood(offer)}.mp3`);
+      cue=new Audio(speechAsset(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/offer-${offer.speaker}-${offerCueGood(offer)}.mp3`));
       cue.volume=.95;
       cue.onended=finish;
       cue.onerror=finish;

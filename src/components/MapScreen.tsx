@@ -181,8 +181,8 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
   // Only actionable blockers retain a visible warning.
   const routeWarning = traveling ? null :
     swarm ? 'Needlefly swarm. Ground travel is suspended.' :
-    route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, days)})` :
-    route && glasswindWear(world,route) ? ((player.inv.scrap??0)>0?'Glasswind: Spare Parts ×1 required.':'Glasswind: one extra day for repairs.') :
+    route && !canTravel ? `Not enough Rations or Water for this road (need ${travelSupplyCost(player.inv, days)})` :
+    route && glasswindWear(world,route) ? ((player.inv.scrap??0)>0?'Glasswind: Components ×1 required.':'Glasswind: one extra day for repairs.') :
     route && selected && medalRevocation(world,player,selected.id) ? 'They may take back their service medal for aiding their enemy.' : null;
   const travelLabel = traveling ? trip?.encounter?.phase === 'paused' ? 'Stopped…' :
     trip?.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning…' : 'Travelling…' :
@@ -345,7 +345,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
             }}>Agree &amp; travel</button>
           </div>
         </div> : <div className="map-actions">
-          {showWait&&<button type="button" className="btn wait-btn" aria-label="Wait (1 water or 1 food)"
+          {showWait&&<button type="button" className="btn wait-btn" aria-label="Wait (1 water or 1 ration)"
             title="Wait one day (1 water or 1 food)" disabled={traveling||pendingTrade||rationCount(player.inv)<1}
             onClick={()=>state.doTick()}>Wait</button>}
           <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>

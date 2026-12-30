@@ -67,9 +67,9 @@ export function merchantName(cityId:string,speaker:number):string {
 }
 function spokenGood(good: GoodId, count: number): string {
   const units: Record<GoodId, [string,string]> = {
-    water: ['jug of water','jugs of water'], food: ['can of food','cans of food'],
-    fuel: ['can of fuel','cans of fuel'], ammo: ['box of ammo','boxes of ammo'],
-    medicine: ['pack of medicine','packs of medicine'], scrap: ['set of spare parts','sets of spare parts'],
+    water: ['water flask','water flasks'], food: ['ration bundle','ration bundles'],
+    fuel: ['fuel cell','fuel cells'], ammo: ['charge pack','charge packs'],
+    medicine: ['medpack','medpacks'], scrap: ['component kit','component kits'],
   };
   return `${count} ${units[good][count === 1 ? 0 : 1]}`;
 }

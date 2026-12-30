@@ -1,0 +1,4319 @@
+[
+  {
+    "name": "merchant-0",
+    "rows": [
+      {
+        "key": "offer-water",
+        "line": "I have water for trade.",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "key": "offer-food",
+        "line": "I have rations for trade.",
+        "start": 3.45,
+        "end": 6.45
+      },
+      {
+        "key": "offer-fuel",
+        "line": "I have fuel cells for trade.",
+        "start": 6.9,
+        "end": 9.9
+      },
+      {
+        "key": "offer-ammo",
+        "line": "I have charge packs for trade.",
+        "start": 10.35,
+        "end": 13.35
+      },
+      {
+        "key": "offer-scrap",
+        "line": "I have components for trade.",
+        "start": 13.799999999999999,
+        "end": 16.799999999999997
+      },
+      {
+        "key": "offer-medicine",
+        "line": "I have medpacks for trade.",
+        "start": 17.249999999999996,
+        "end": 20.249999999999996
+      },
+      {
+        "key": "deal",
+        "line": "Agreed.",
+        "start": 20.699999999999996,
+        "end": 23.699999999999996
+      },
+      {
+        "key": "water:1:food:2",
+        "line": "I'll give you two ration bundles for one water flask.",
+        "start": 24.149999999999995,
+        "end": 28.749999999999993
+      },
+      {
+        "key": "water:2:fuel:1",
+        "line": "I'll give you one fuel cell for two water flasks.",
+        "start": 29.199999999999992,
+        "end": 33.79999999999999
+      },
+      {
+        "key": "water:1:ammo:4",
+        "line": "I'll give you four charge packs for one water flask.",
+        "start": 34.24999999999999,
+        "end": 38.849999999999994
+      },
+      {
+        "key": "water:4:medicine:1",
+        "line": "I'll give you one medpack for four water flasks.",
+        "start": 39.3,
+        "end": 43.9
+      },
+      {
+        "key": "water:2:scrap:2",
+        "line": "I'll give you two component kits for two water flasks.",
+        "start": 44.35,
+        "end": 48.95
+      },
+      {
+        "key": "food:2:water:2",
+        "line": "I'll give you two water flasks for two ration bundles.",
+        "start": 49.400000000000006,
+        "end": 54.00000000000001
+      },
+      {
+        "key": "food:1:fuel:2",
+        "line": "I'll give you two fuel cells for one ration bundle.",
+        "start": 54.45000000000001,
+        "end": 59.05000000000001
+      },
+      {
+        "key": "food:2:ammo:1",
+        "line": "I'll give you one charge pack for two ration bundles.",
+        "start": 59.500000000000014,
+        "end": 64.10000000000001
+      },
+      {
+        "key": "food:1:medicine:4",
+        "line": "I'll give you four medpacks for one ration bundle.",
+        "start": 64.55000000000001,
+        "end": 69.15
+      },
+      {
+        "key": "food:4:scrap:1",
+        "line": "I'll give you one component kit for four ration bundles.",
+        "start": 69.60000000000001,
+        "end": 74.2
+      },
+      {
+        "key": "fuel:4:water:1",
+        "line": "I'll give you one water flask for four fuel cells.",
+        "start": 74.65,
+        "end": 79.25
+      },
+      {
+        "key": "fuel:2:food:2",
+        "line": "I'll give you two ration bundles for two fuel cells.",
+        "start": 79.7,
+        "end": 84.3
+      },
+      {
+        "key": "fuel:1:ammo:2",
+        "line": "I'll give you two charge packs for one fuel cell.",
+        "start": 84.75,
+        "end": 89.35
+      },
+      {
+        "key": "fuel:2:medicine:1",
+        "line": "I'll give you one medpack for two fuel cells.",
+        "start": 89.8,
+        "end": 94.39999999999999
+      },
+      {
+        "key": "fuel:1:scrap:4",
+        "line": "I'll give you four component kits for one fuel cell.",
+        "start": 94.85,
+        "end": 99.44999999999999
+      },
+      {
+        "key": "ammo:1:water:4",
+        "line": "I'll give you four water flasks for one charge pack.",
+        "start": 99.89999999999999,
+        "end": 104.49999999999999
+      },
+      {
+        "key": "ammo:4:food:1",
+        "line": "I'll give you one ration bundle for four charge packs.",
+        "start": 104.94999999999999,
+        "end": 109.54999999999998
+      },
+      {
+        "key": "ammo:2:fuel:2",
+        "line": "I'll give you two fuel cells for two charge packs.",
+        "start": 109.99999999999999,
+        "end": 114.59999999999998
+      },
+      {
+        "key": "ammo:1:medicine:2",
+        "line": "I'll give you two medpacks for one charge pack.",
+        "start": 115.04999999999998,
+        "end": 119.64999999999998
+      },
+      {
+        "key": "ammo:2:scrap:1",
+        "line": "I'll give you one component kit for two charge packs.",
+        "start": 120.09999999999998,
+        "end": 124.69999999999997
+      },
+      {
+        "key": "medicine:2:water:1",
+        "line": "I'll give you one water flask for two medpacks.",
+        "start": 125.14999999999998,
+        "end": 129.74999999999997
+      },
+      {
+        "key": "medicine:1:food:4",
+        "line": "I'll give you four ration bundles for one medpack.",
+        "start": 130.19999999999996,
+        "end": 134.79999999999995
+      },
+      {
+        "key": "medicine:4:fuel:1",
+        "line": "I'll give you one fuel cell for four medpacks.",
+        "start": 135.24999999999994,
+        "end": 139.84999999999994
+      },
+      {
+        "key": "medicine:2:ammo:2",
+        "line": "I'll give you two charge packs for two medpacks.",
+        "start": 140.29999999999993,
+        "end": 144.89999999999992
+      },
+      {
+        "key": "medicine:1:scrap:2",
+        "line": "I'll give you two component kits for one medpack.",
+        "start": 145.3499999999999,
+        "end": 149.9499999999999
+      },
+      {
+        "key": "scrap:1:water:2",
+        "line": "I'll give you two water flasks for one component kit.",
+        "start": 150.3999999999999,
+        "end": 154.9999999999999
+      }
+    ]
+  },
+  {
+    "name": "merchant-1",
+    "rows": [
+      {
+        "key": "offer-water",
+        "line": "I've got water to spare.",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "key": "offer-food",
+        "line": "I've got rations to spare.",
+        "start": 3.45,
+        "end": 6.45
+      },
+      {
+        "key": "offer-fuel",
+        "line": "I've got fuel cells to spare.",
+        "start": 6.9,
+        "end": 9.9
+      },
+      {
+        "key": "offer-ammo",
+        "line": "I've got charge packs to spare.",
+        "start": 10.35,
+        "end": 13.35
+      },
+      {
+        "key": "offer-scrap",
+        "line": "I've got components to spare.",
+        "start": 13.799999999999999,
+        "end": 16.799999999999997
+      },
+      {
+        "key": "offer-medicine",
+        "line": "I've got medpacks to spare.",
+        "start": 17.249999999999996,
+        "end": 20.249999999999996
+      },
+      {
+        "key": "deal",
+        "line": "Deal.",
+        "start": 20.699999999999996,
+        "end": 23.699999999999996
+      },
+      {
+        "key": "water:2:food:1",
+        "line": "How about one ration bundle for two water flasks?",
+        "start": 24.149999999999995,
+        "end": 28.749999999999993
+      },
+      {
+        "key": "water:1:fuel:4",
+        "line": "How about four fuel cells for one water flask?",
+        "start": 29.199999999999992,
+        "end": 33.79999999999999
+      },
+      {
+        "key": "water:4:ammo:1",
+        "line": "How about one charge pack for four water flasks?",
+        "start": 34.24999999999999,
+        "end": 38.849999999999994
+      },
+      {
+        "key": "water:2:medicine:2",
+        "line": "How about two medpacks for two water flasks?",
+        "start": 39.3,
+        "end": 43.9
+      },
+      {
+        "key": "water:1:scrap:1",
+        "line": "How about one component kit for one water flask?",
+        "start": 44.35,
+        "end": 48.95
+      },
+      {
+        "key": "food:1:water:1",
+        "line": "How about one water flask for one ration bundle?",
+        "start": 49.400000000000006,
+        "end": 54.00000000000001
+      },
+      {
+        "key": "food:2:fuel:1",
+        "line": "How about one fuel cell for two ration bundles?",
+        "start": 54.45000000000001,
+        "end": 59.05000000000001
+      },
+      {
+        "key": "food:1:ammo:4",
+        "line": "How about four charge packs for one ration bundle?",
+        "start": 59.500000000000014,
+        "end": 64.10000000000001
+      },
+      {
+        "key": "food:4:medicine:1",
+        "line": "How about one medpack for four ration bundles?",
+        "start": 64.55000000000001,
+        "end": 69.15
+      },
+      {
+        "key": "food:2:scrap:2",
+        "line": "How about two component kits for two ration bundles?",
+        "start": 69.60000000000001,
+        "end": 74.2
+      },
+      {
+        "key": "fuel:2:water:2",
+        "line": "How about two water flasks for two fuel cells?",
+        "start": 74.65,
+        "end": 79.25
+      },
+      {
+        "key": "fuel:1:food:1",
+        "line": "How about one ration bundle for one fuel cell?",
+        "start": 79.7,
+        "end": 84.3
+      },
+      {
+        "key": "fuel:2:ammo:1",
+        "line": "How about one charge pack for two fuel cells?",
+        "start": 84.75,
+        "end": 89.35
+      },
+      {
+        "key": "fuel:1:medicine:4",
+        "line": "How about four medpacks for one fuel cell?",
+        "start": 89.8,
+        "end": 94.39999999999999
+      },
+      {
+        "key": "fuel:4:scrap:1",
+        "line": "How about one component kit for four fuel cells?",
+        "start": 94.85,
+        "end": 99.44999999999999
+      },
+      {
+        "key": "ammo:4:water:1",
+        "line": "How about one water flask for four charge packs?",
+        "start": 99.89999999999999,
+        "end": 104.49999999999999
+      },
+      {
+        "key": "ammo:2:food:2",
+        "line": "How about two ration bundles for two charge packs?",
+        "start": 104.94999999999999,
+        "end": 109.54999999999998
+      },
+      {
+        "key": "ammo:1:fuel:1",
+        "line": "How about one fuel cell for one charge pack?",
+        "start": 109.99999999999999,
+        "end": 114.59999999999998
+      },
+      {
+        "key": "ammo:2:medicine:1",
+        "line": "How about one medpack for two charge packs?",
+        "start": 115.04999999999998,
+        "end": 119.64999999999998
+      },
+      {
+        "key": "ammo:1:scrap:4",
+        "line": "How about four component kits for one charge pack?",
+        "start": 120.09999999999998,
+        "end": 124.69999999999997
+      },
+      {
+        "key": "medicine:1:water:4",
+        "line": "How about four water flasks for one medpack?",
+        "start": 125.14999999999998,
+        "end": 129.74999999999997
+      },
+      {
+        "key": "medicine:4:food:1",
+        "line": "How about one ration bundle for four medpacks?",
+        "start": 130.19999999999996,
+        "end": 134.79999999999995
+      },
+      {
+        "key": "medicine:2:fuel:2",
+        "line": "How about two fuel cells for two medpacks?",
+        "start": 135.24999999999994,
+        "end": 139.84999999999994
+      },
+      {
+        "key": "medicine:1:ammo:1",
+        "line": "How about one charge pack for one medpack?",
+        "start": 140.29999999999993,
+        "end": 144.89999999999992
+      },
+      {
+        "key": "medicine:2:scrap:1",
+        "line": "How about one component kit for two medpacks?",
+        "start": 145.3499999999999,
+        "end": 149.9499999999999
+      },
+      {
+        "key": "scrap:2:water:1",
+        "line": "How about one water flask for two component kits?",
+        "start": 150.3999999999999,
+        "end": 154.9999999999999
+      }
+    ]
+  },
+  {
+    "name": "merchant-2",
+    "rows": [
+      {
+        "key": "offer-water",
+        "line": "I can offer water.",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "key": "offer-food",
+        "line": "I can offer rations.",
+        "start": 3.45,
+        "end": 6.45
+      },
+      {
+        "key": "offer-fuel",
+        "line": "I can offer fuel cells.",
+        "start": 6.9,
+        "end": 9.9
+      },
+      {
+        "key": "offer-ammo",
+        "line": "I can offer charge packs.",
+        "start": 10.35,
+        "end": 13.35
+      },
+      {
+        "key": "offer-scrap",
+        "line": "I can offer components.",
+        "start": 13.799999999999999,
+        "end": 16.799999999999997
+      },
+      {
+        "key": "offer-medicine",
+        "line": "I can offer medpacks.",
+        "start": 17.249999999999996,
+        "end": 20.249999999999996
+      },
+      {
+        "key": "deal",
+        "line": "Done.",
+        "start": 20.699999999999996,
+        "end": 23.699999999999996
+      },
+      {
+        "key": "water:1:food:4",
+        "line": "I need one water flask. I can offer four ration bundles.",
+        "start": 24.149999999999995,
+        "end": 28.749999999999993
+      },
+      {
+        "key": "water:4:fuel:1",
+        "line": "I need four water flasks. I can offer one fuel cell.",
+        "start": 29.199999999999992,
+        "end": 33.79999999999999
+      },
+      {
+        "key": "water:2:ammo:2",
+        "line": "I need two water flasks. I can offer two charge packs.",
+        "start": 34.24999999999999,
+        "end": 38.849999999999994
+      },
+      {
+        "key": "water:1:medicine:1",
+        "line": "I need one water flask. I can offer one medpack.",
+        "start": 39.3,
+        "end": 43.9
+      },
+      {
+        "key": "water:1:scrap:2",
+        "line": "I need one water flask. I can offer two component kits.",
+        "start": 44.35,
+        "end": 48.95
+      },
+      {
+        "key": "food:1:water:2",
+        "line": "I need one ration bundle. I can offer two water flasks.",
+        "start": 49.400000000000006,
+        "end": 54.00000000000001
+      },
+      {
+        "key": "food:1:fuel:4",
+        "line": "I need one ration bundle. I can offer four fuel cells.",
+        "start": 54.45000000000001,
+        "end": 59.05000000000001
+      },
+      {
+        "key": "food:4:ammo:1",
+        "line": "I need four ration bundles. I can offer one charge pack.",
+        "start": 59.500000000000014,
+        "end": 64.10000000000001
+      },
+      {
+        "key": "food:2:medicine:2",
+        "line": "I need two ration bundles. I can offer two medpacks.",
+        "start": 64.55000000000001,
+        "end": 69.15
+      },
+      {
+        "key": "food:1:scrap:1",
+        "line": "I need one ration bundle. I can offer one component kit.",
+        "start": 69.60000000000001,
+        "end": 74.2
+      },
+      {
+        "key": "fuel:1:water:1",
+        "line": "I need one fuel cell. I can offer one water flask.",
+        "start": 74.65,
+        "end": 79.25
+      },
+      {
+        "key": "fuel:1:food:2",
+        "line": "I need one fuel cell. I can offer two ration bundles.",
+        "start": 79.7,
+        "end": 84.3
+      },
+      {
+        "key": "fuel:1:ammo:4",
+        "line": "I need one fuel cell. I can offer four charge packs.",
+        "start": 84.75,
+        "end": 89.35
+      },
+      {
+        "key": "fuel:4:medicine:1",
+        "line": "I need four fuel cells. I can offer one medpack.",
+        "start": 89.8,
+        "end": 94.39999999999999
+      },
+      {
+        "key": "fuel:2:scrap:2",
+        "line": "I need two fuel cells. I can offer two component kits.",
+        "start": 94.85,
+        "end": 99.44999999999999
+      },
+      {
+        "key": "ammo:2:water:2",
+        "line": "I need two charge packs. I can offer two water flasks.",
+        "start": 99.89999999999999,
+        "end": 104.49999999999999
+      },
+      {
+        "key": "ammo:1:food:1",
+        "line": "I need one charge pack. I can offer one ration bundle.",
+        "start": 104.94999999999999,
+        "end": 109.54999999999998
+      },
+      {
+        "key": "ammo:1:fuel:2",
+        "line": "I need one charge pack. I can offer two fuel cells.",
+        "start": 109.99999999999999,
+        "end": 114.59999999999998
+      },
+      {
+        "key": "ammo:1:medicine:4",
+        "line": "I need one charge pack. I can offer four medpacks.",
+        "start": 115.04999999999998,
+        "end": 119.64999999999998
+      },
+      {
+        "key": "ammo:4:scrap:1",
+        "line": "I need four charge packs. I can offer one component kit.",
+        "start": 120.09999999999998,
+        "end": 124.69999999999997
+      },
+      {
+        "key": "medicine:4:water:1",
+        "line": "I need four medpacks. I can offer one water flask.",
+        "start": 125.14999999999998,
+        "end": 129.74999999999997
+      },
+      {
+        "key": "medicine:2:food:2",
+        "line": "I need two medpacks. I can offer two ration bundles.",
+        "start": 130.19999999999996,
+        "end": 134.79999999999995
+      },
+      {
+        "key": "medicine:1:fuel:1",
+        "line": "I need one medpack. I can offer one fuel cell.",
+        "start": 135.24999999999994,
+        "end": 139.84999999999994
+      },
+      {
+        "key": "medicine:1:ammo:2",
+        "line": "I need one medpack. I can offer two charge packs.",
+        "start": 140.29999999999993,
+        "end": 144.89999999999992
+      },
+      {
+        "key": "medicine:1:scrap:4",
+        "line": "I need one medpack. I can offer four component kits.",
+        "start": 145.3499999999999,
+        "end": 149.9499999999999
+      },
+      {
+        "key": "scrap:1:water:4",
+        "line": "I need one component kit. I can offer four water flasks.",
+        "start": 150.3999999999999,
+        "end": 154.9999999999999
+      }
+    ]
+  },
+  {
+    "name": "merchant-3",
+    "rows": [
+      {
+        "key": "offer-water",
+        "line": "Will you trade for water?",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "key": "offer-food",
+        "line": "Will you trade for rations?",
+        "start": 3.45,
+        "end": 6.45
+      },
+      {
+        "key": "offer-fuel",
+        "line": "Will you trade for fuel cells?",
+        "start": 6.9,
+        "end": 9.9
+      },
+      {
+        "key": "offer-ammo",
+        "line": "Will you trade for charge packs?",
+        "start": 10.35,
+        "end": 13.35
+      },
+      {
+        "key": "offer-scrap",
+        "line": "Will you trade for components?",
+        "start": 13.799999999999999,
+        "end": 16.799999999999997
+      },
+      {
+        "key": "offer-medicine",
+        "line": "Will you trade for medpacks?",
+        "start": 17.249999999999996,
+        "end": 20.249999999999996
+      },
+      {
+        "key": "deal",
+        "line": "Very well.",
+        "start": 20.699999999999996,
+        "end": 23.699999999999996
+      },
+      {
+        "key": "water:4:food:1",
+        "line": "Trade four water flasks for one ration bundle.",
+        "start": 24.149999999999995,
+        "end": 28.749999999999993
+      },
+      {
+        "key": "water:2:fuel:2",
+        "line": "Trade two water flasks for two fuel cells.",
+        "start": 29.199999999999992,
+        "end": 33.79999999999999
+      },
+      {
+        "key": "water:1:ammo:1",
+        "line": "Trade one water flask for one charge pack.",
+        "start": 34.24999999999999,
+        "end": 38.849999999999994
+      },
+      {
+        "key": "water:1:medicine:2",
+        "line": "Trade one water flask for two medpacks.",
+        "start": 39.3,
+        "end": 43.9
+      },
+      {
+        "key": "water:2:scrap:1",
+        "line": "Trade two water flasks for one component kit.",
+        "start": 44.35,
+        "end": 48.95
+      },
+      {
+        "key": "food:2:water:1",
+        "line": "Trade two ration bundles for one water flask.",
+        "start": 49.400000000000006,
+        "end": 54.00000000000001
+      },
+      {
+        "key": "food:4:fuel:1",
+        "line": "Trade four ration bundles for one fuel cell.",
+        "start": 54.45000000000001,
+        "end": 59.05000000000001
+      },
+      {
+        "key": "food:2:ammo:2",
+        "line": "Trade two ration bundles for two charge packs.",
+        "start": 59.500000000000014,
+        "end": 64.10000000000001
+      },
+      {
+        "key": "food:1:medicine:1",
+        "line": "Trade one ration bundle for one medpack.",
+        "start": 64.55000000000001,
+        "end": 69.15
+      },
+      {
+        "key": "food:1:scrap:2",
+        "line": "Trade one ration bundle for two component kits.",
+        "start": 69.60000000000001,
+        "end": 74.2
+      },
+      {
+        "key": "fuel:1:water:2",
+        "line": "Trade one fuel cell for two water flasks.",
+        "start": 74.65,
+        "end": 79.25
+      },
+      {
+        "key": "fuel:2:food:1",
+        "line": "Trade two fuel cells for one ration bundle.",
+        "start": 79.7,
+        "end": 84.3
+      },
+      {
+        "key": "fuel:4:ammo:1",
+        "line": "Trade four fuel cells for one charge pack.",
+        "start": 84.75,
+        "end": 89.35
+      },
+      {
+        "key": "fuel:2:medicine:2",
+        "line": "Trade two fuel cells for two medpacks.",
+        "start": 89.8,
+        "end": 94.39999999999999
+      },
+      {
+        "key": "fuel:1:scrap:1",
+        "line": "Trade one fuel cell for one component kit.",
+        "start": 94.85,
+        "end": 99.44999999999999
+      },
+      {
+        "key": "ammo:1:water:1",
+        "line": "Trade one charge pack for one water flask.",
+        "start": 99.89999999999999,
+        "end": 104.49999999999999
+      },
+      {
+        "key": "ammo:1:food:2",
+        "line": "Trade one charge pack for two ration bundles.",
+        "start": 104.94999999999999,
+        "end": 109.54999999999998
+      },
+      {
+        "key": "ammo:2:fuel:1",
+        "line": "Trade two charge packs for one fuel cell.",
+        "start": 109.99999999999999,
+        "end": 114.59999999999998
+      },
+      {
+        "key": "ammo:4:medicine:1",
+        "line": "Trade four charge packs for one medpack.",
+        "start": 115.04999999999998,
+        "end": 119.64999999999998
+      },
+      {
+        "key": "ammo:2:scrap:2",
+        "line": "Trade two charge packs for two component kits.",
+        "start": 120.09999999999998,
+        "end": 124.69999999999997
+      },
+      {
+        "key": "medicine:2:water:2",
+        "line": "Trade two medpacks for two water flasks.",
+        "start": 125.14999999999998,
+        "end": 129.74999999999997
+      },
+      {
+        "key": "medicine:1:food:1",
+        "line": "Trade one medpack for one ration bundle.",
+        "start": 130.19999999999996,
+        "end": 134.79999999999995
+      },
+      {
+        "key": "medicine:1:fuel:2",
+        "line": "Trade one medpack for two fuel cells.",
+        "start": 135.24999999999994,
+        "end": 139.84999999999994
+      },
+      {
+        "key": "medicine:2:ammo:1",
+        "line": "Trade two medpacks for one charge pack.",
+        "start": 140.29999999999993,
+        "end": 144.89999999999992
+      },
+      {
+        "key": "medicine:4:scrap:1",
+        "line": "Trade four medpacks for one component kit.",
+        "start": 145.3499999999999,
+        "end": 149.9499999999999
+      },
+      {
+        "key": "scrap:4:water:1",
+        "line": "Trade four component kits for one water flask.",
+        "start": 150.3999999999999,
+        "end": 154.9999999999999
+      }
+    ]
+  },
+  {
+    "name": "merchant-4",
+    "rows": [
+      {
+        "key": "offer-water",
+        "line": "I have water. Name your terms.",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "key": "offer-food",
+        "line": "I have rations. Name your terms.",
+        "start": 3.45,
+        "end": 6.45
+      },
+      {
+        "key": "offer-fuel",
+        "line": "I have fuel cells. Name your terms.",
+        "start": 6.9,
+        "end": 9.9
+      },
+      {
+        "key": "offer-ammo",
+        "line": "I have charge packs. Name your terms.",
+        "start": 10.35,
+        "end": 13.35
+      },
+      {
+        "key": "offer-scrap",
+        "line": "I have components. Name your terms.",
+        "start": 13.799999999999999,
+        "end": 16.799999999999997
+      },
+      {
+        "key": "offer-medicine",
+        "line": "I have medpacks. Name your terms.",
+        "start": 17.249999999999996,
+        "end": 20.249999999999996
+      },
+      {
+        "key": "deal",
+        "line": "Agreed.",
+        "start": 20.699999999999996,
+        "end": 23.699999999999996
+      },
+      {
+        "key": "water:2:food:2",
+        "line": "two ration bundles for two water flasks. That's my price.",
+        "start": 24.149999999999995,
+        "end": 28.749999999999993
+      },
+      {
+        "key": "water:1:fuel:1",
+        "line": "one fuel cell for one water flask. That's my price.",
+        "start": 29.199999999999992,
+        "end": 33.79999999999999
+      },
+      {
+        "key": "water:1:ammo:2",
+        "line": "two charge packs for one water flask. That's my price.",
+        "start": 34.24999999999999,
+        "end": 38.849999999999994
+      },
+      {
+        "key": "water:2:medicine:1",
+        "line": "one medpack for two water flasks. That's my price.",
+        "start": 39.3,
+        "end": 43.9
+      },
+      {
+        "key": "water:1:scrap:4",
+        "line": "four component kits for one water flask. That's my price.",
+        "start": 44.35,
+        "end": 48.95
+      },
+      {
+        "key": "food:1:water:4",
+        "line": "four water flasks for one ration bundle. That's my price.",
+        "start": 49.400000000000006,
+        "end": 54.00000000000001
+      },
+      {
+        "key": "food:2:fuel:2",
+        "line": "two fuel cells for two ration bundles. That's my price.",
+        "start": 54.45000000000001,
+        "end": 59.05000000000001
+      },
+      {
+        "key": "food:1:ammo:1",
+        "line": "one charge pack for one ration bundle. That's my price.",
+        "start": 59.500000000000014,
+        "end": 64.10000000000001
+      },
+      {
+        "key": "food:1:medicine:2",
+        "line": "two medpacks for one ration bundle. That's my price.",
+        "start": 64.55000000000001,
+        "end": 69.15
+      },
+      {
+        "key": "food:2:scrap:1",
+        "line": "one component kit for two ration bundles. That's my price.",
+        "start": 69.60000000000001,
+        "end": 74.2
+      },
+      {
+        "key": "fuel:2:water:1",
+        "line": "one water flask for two fuel cells. That's my price.",
+        "start": 74.65,
+        "end": 79.25
+      },
+      {
+        "key": "fuel:1:food:4",
+        "line": "four ration bundles for one fuel cell. That's my price.",
+        "start": 79.7,
+        "end": 84.3
+      },
+      {
+        "key": "fuel:2:ammo:2",
+        "line": "two charge packs for two fuel cells. That's my price.",
+        "start": 84.75,
+        "end": 89.35
+      },
+      {
+        "key": "fuel:1:medicine:1",
+        "line": "one medpack for one fuel cell. That's my price.",
+        "start": 89.8,
+        "end": 94.39999999999999
+      },
+      {
+        "key": "fuel:1:scrap:2",
+        "line": "two component kits for one fuel cell. That's my price.",
+        "start": 94.85,
+        "end": 99.44999999999999
+      },
+      {
+        "key": "ammo:1:water:2",
+        "line": "two water flasks for one charge pack. That's my price.",
+        "start": 99.89999999999999,
+        "end": 104.49999999999999
+      },
+      {
+        "key": "ammo:2:food:1",
+        "line": "one ration bundle for two charge packs. That's my price.",
+        "start": 104.94999999999999,
+        "end": 109.54999999999998
+      },
+      {
+        "key": "ammo:1:fuel:4",
+        "line": "four fuel cells for one charge pack. That's my price.",
+        "start": 109.99999999999999,
+        "end": 114.59999999999998
+      },
+      {
+        "key": "ammo:2:medicine:2",
+        "line": "two medpacks for two charge packs. That's my price.",
+        "start": 115.04999999999998,
+        "end": 119.64999999999998
+      },
+      {
+        "key": "ammo:1:scrap:1",
+        "line": "one component kit for one charge pack. That's my price.",
+        "start": 120.09999999999998,
+        "end": 124.69999999999997
+      },
+      {
+        "key": "medicine:1:water:1",
+        "line": "one water flask for one medpack. That's my price.",
+        "start": 125.14999999999998,
+        "end": 129.74999999999997
+      },
+      {
+        "key": "medicine:1:food:2",
+        "line": "two ration bundles for one medpack. That's my price.",
+        "start": 130.19999999999996,
+        "end": 134.79999999999995
+      },
+      {
+        "key": "medicine:2:fuel:1",
+        "line": "one fuel cell for two medpacks. That's my price.",
+        "start": 135.24999999999994,
+        "end": 139.84999999999994
+      },
+      {
+        "key": "medicine:1:ammo:4",
+        "line": "four charge packs for one medpack. That's my price.",
+        "start": 140.29999999999993,
+        "end": 144.89999999999992
+      },
+      {
+        "key": "medicine:2:scrap:2",
+        "line": "two component kits for two medpacks. That's my price.",
+        "start": 145.3499999999999,
+        "end": 149.9499999999999
+      },
+      {
+        "key": "scrap:2:water:2",
+        "line": "two water flasks for two component kits. That's my price.",
+        "start": 150.3999999999999,
+        "end": 154.9999999999999
+      }
+    ]
+  },
+  {
+    "name": "merchant-5",
+    "rows": [
+      {
+        "key": "offer-water",
+        "line": "You need water? I can help.",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "key": "offer-food",
+        "line": "You need rations? I can help.",
+        "start": 3.45,
+        "end": 6.45
+      },
+      {
+        "key": "offer-fuel",
+        "line": "You need fuel cells? I can help.",
+        "start": 6.9,
+        "end": 9.9
+      },
+      {
+        "key": "offer-ammo",
+        "line": "You need charge packs? I can help.",
+        "start": 10.35,
+        "end": 13.35
+      },
+      {
+        "key": "offer-scrap",
+        "line": "You need components? I can help.",
+        "start": 13.799999999999999,
+        "end": 16.799999999999997
+      },
+      {
+        "key": "offer-medicine",
+        "line": "You need medpacks? I can help.",
+        "start": 17.249999999999996,
+        "end": 20.249999999999996
+      },
+      {
+        "key": "deal",
+        "line": "It's settled.",
+        "start": 20.699999999999996,
+        "end": 23.699999999999996
+      },
+      {
+        "key": "water:1:food:1",
+        "line": "I can spare one ration bundle for one water flask.",
+        "start": 24.149999999999995,
+        "end": 28.749999999999993
+      },
+      {
+        "key": "water:1:fuel:2",
+        "line": "I can spare two fuel cells for one water flask.",
+        "start": 29.199999999999992,
+        "end": 33.79999999999999
+      },
+      {
+        "key": "water:2:ammo:1",
+        "line": "I can spare one charge pack for two water flasks.",
+        "start": 34.24999999999999,
+        "end": 38.849999999999994
+      },
+      {
+        "key": "water:1:medicine:4",
+        "line": "I can spare four medpacks for one water flask.",
+        "start": 39.3,
+        "end": 43.9
+      },
+      {
+        "key": "water:4:scrap:1",
+        "line": "I can spare one component kit for four water flasks.",
+        "start": 44.35,
+        "end": 48.95
+      },
+      {
+        "key": "food:4:water:1",
+        "line": "I can spare one water flask for four ration bundles.",
+        "start": 49.400000000000006,
+        "end": 54.00000000000001
+      },
+      {
+        "key": "food:1:fuel:1",
+        "line": "I can spare one fuel cell for one ration bundle.",
+        "start": 54.45000000000001,
+        "end": 59.05000000000001
+      },
+      {
+        "key": "food:1:ammo:2",
+        "line": "I can spare two charge packs for one ration bundle.",
+        "start": 59.500000000000014,
+        "end": 64.10000000000001
+      },
+      {
+        "key": "food:2:medicine:1",
+        "line": "I can spare one medpack for two ration bundles.",
+        "start": 64.55000000000001,
+        "end": 69.15
+      },
+      {
+        "key": "food:1:scrap:4",
+        "line": "I can spare four component kits for one ration bundle.",
+        "start": 69.60000000000001,
+        "end": 74.2
+      },
+      {
+        "key": "fuel:1:water:4",
+        "line": "I can spare four water flasks for one fuel cell.",
+        "start": 74.65,
+        "end": 79.25
+      },
+      {
+        "key": "fuel:4:food:1",
+        "line": "I can spare one ration bundle for four fuel cells.",
+        "start": 79.7,
+        "end": 84.3
+      },
+      {
+        "key": "fuel:1:ammo:1",
+        "line": "I can spare one charge pack for one fuel cell.",
+        "start": 84.75,
+        "end": 89.35
+      },
+      {
+        "key": "fuel:1:medicine:2",
+        "line": "I can spare two medpacks for one fuel cell.",
+        "start": 89.8,
+        "end": 94.39999999999999
+      },
+      {
+        "key": "fuel:2:scrap:1",
+        "line": "I can spare one component kit for two fuel cells.",
+        "start": 94.85,
+        "end": 99.44999999999999
+      },
+      {
+        "key": "ammo:2:water:1",
+        "line": "I can spare one water flask for two charge packs.",
+        "start": 99.89999999999999,
+        "end": 104.49999999999999
+      },
+      {
+        "key": "ammo:1:food:4",
+        "line": "I can spare four ration bundles for one charge pack.",
+        "start": 104.94999999999999,
+        "end": 109.54999999999998
+      },
+      {
+        "key": "ammo:4:fuel:1",
+        "line": "I can spare one fuel cell for four charge packs.",
+        "start": 109.99999999999999,
+        "end": 114.59999999999998
+      },
+      {
+        "key": "ammo:1:medicine:1",
+        "line": "I can spare one medpack for one charge pack.",
+        "start": 115.04999999999998,
+        "end": 119.64999999999998
+      },
+      {
+        "key": "ammo:1:scrap:2",
+        "line": "I can spare two component kits for one charge pack.",
+        "start": 120.09999999999998,
+        "end": 124.69999999999997
+      },
+      {
+        "key": "medicine:1:water:2",
+        "line": "I can spare two water flasks for one medpack.",
+        "start": 125.14999999999998,
+        "end": 129.74999999999997
+      },
+      {
+        "key": "medicine:2:food:1",
+        "line": "I can spare one ration bundle for two medpacks.",
+        "start": 130.19999999999996,
+        "end": 134.79999999999995
+      },
+      {
+        "key": "medicine:1:fuel:4",
+        "line": "I can spare four fuel cells for one medpack.",
+        "start": 135.24999999999994,
+        "end": 139.84999999999994
+      },
+      {
+        "key": "medicine:4:ammo:1",
+        "line": "I can spare one charge pack for four medpacks.",
+        "start": 140.29999999999993,
+        "end": 144.89999999999992
+      },
+      {
+        "key": "medicine:1:scrap:1",
+        "line": "I can spare one component kit for one medpack.",
+        "start": 145.3499999999999,
+        "end": 149.9499999999999
+      },
+      {
+        "key": "scrap:1:water:1",
+        "line": "I can spare one water flask for one component kit.",
+        "start": 150.3999999999999,
+        "end": 154.9999999999999
+      }
+    ]
+  },
+  {
+    "name": "player",
+    "rows": [
+      {
+        "key": "water",
+        "line": "Looking for water.",
+        "start": 0,
+        "end": 3.25
+      },
+      {
+        "key": "food",
+        "line": "Looking for rations.",
+        "start": 4,
+        "end": 7.25
+      },
+      {
+        "key": "fuel",
+        "line": "Looking for fuel cells.",
+        "start": 8,
+        "end": 11.25
+      },
+      {
+        "key": "ammo",
+        "line": "Looking for charge packs.",
+        "start": 12,
+        "end": 15.25
+      },
+      {
+        "key": "scrap",
+        "line": "Looking for components.",
+        "start": 16,
+        "end": 19.25
+      },
+      {
+        "key": "medicine",
+        "line": "Looking for medpacks.",
+        "start": 20,
+        "end": 23.25
+      }
+    ]
+  },
+  {
+    "name": "news-male2-0",
+    "rows": [
+      {
+        "key": "city-rust_town",
+        "line": "News from Vardesh.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "origin-rust_town",
+        "line": "The caravan departed Vardesh.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "destination-rust_town",
+        "line": "It was bound for Vardesh.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "city-metal_hill",
+        "line": "News from Drelan.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "origin-metal_hill",
+        "line": "The caravan departed Drelan.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "destination-metal_hill",
+        "line": "It was bound for Drelan.",
+        "start": 15,
+        "end": 17.5
+      },
+      {
+        "key": "city-iron_wells",
+        "line": "News from Sarnuk.",
+        "start": 18,
+        "end": 20.5
+      },
+      {
+        "key": "origin-iron_wells",
+        "line": "The caravan departed Sarnuk.",
+        "start": 21,
+        "end": 23.5
+      },
+      {
+        "key": "destination-iron_wells",
+        "line": "It was bound for Sarnuk.",
+        "start": 24,
+        "end": 26.5
+      },
+      {
+        "key": "city-ash_depot",
+        "line": "News from Kethram.",
+        "start": 27,
+        "end": 29.5
+      },
+      {
+        "key": "origin-ash_depot",
+        "line": "The caravan departed Kethram.",
+        "start": 30,
+        "end": 32.5
+      },
+      {
+        "key": "destination-ash_depot",
+        "line": "It was bound for Kethram.",
+        "start": 33,
+        "end": 35.5
+      },
+      {
+        "key": "city-dusty_oasis",
+        "line": "News from Nerath.",
+        "start": 36,
+        "end": 38.5
+      },
+      {
+        "key": "origin-dusty_oasis",
+        "line": "The caravan departed Nerath.",
+        "start": 39,
+        "end": 41.5
+      },
+      {
+        "key": "destination-dusty_oasis",
+        "line": "It was bound for Nerath.",
+        "start": 42,
+        "end": 44.5
+      },
+      {
+        "key": "city-bottle_cap_canyon",
+        "line": "News from Velnor.",
+        "start": 45,
+        "end": 47.5
+      },
+      {
+        "key": "origin-bottle_cap_canyon",
+        "line": "The caravan departed Velnor.",
+        "start": 48,
+        "end": 50.5
+      },
+      {
+        "key": "destination-bottle_cap_canyon",
+        "line": "It was bound for Velnor.",
+        "start": 51,
+        "end": 53.5
+      },
+      {
+        "key": "city-salt_flats",
+        "line": "News from Ashkar.",
+        "start": 54,
+        "end": 56.5
+      },
+      {
+        "key": "origin-salt_flats",
+        "line": "The caravan departed Ashkar.",
+        "start": 57,
+        "end": 59.5
+      },
+      {
+        "key": "destination-salt_flats",
+        "line": "It was bound for Ashkar.",
+        "start": 60,
+        "end": 62.5
+      },
+      {
+        "key": "city-cinder_crossing",
+        "line": "News from Tarnesh.",
+        "start": 63,
+        "end": 65.5
+      },
+      {
+        "key": "origin-cinder_crossing",
+        "line": "The caravan departed Tarnesh.",
+        "start": 66,
+        "end": 68.5
+      },
+      {
+        "key": "destination-cinder_crossing",
+        "line": "It was bound for Tarnesh.",
+        "start": 69,
+        "end": 71.5
+      },
+      {
+        "key": "city-dunham",
+        "line": "News from Rulven.",
+        "start": 72,
+        "end": 74.5
+      },
+      {
+        "key": "origin-dunham",
+        "line": "The caravan departed Rulven.",
+        "start": 75,
+        "end": 77.5
+      },
+      {
+        "key": "destination-dunham",
+        "line": "It was bound for Rulven.",
+        "start": 78,
+        "end": 80.5
+      },
+      {
+        "key": "city-marlow",
+        "line": "News from Darsun.",
+        "start": 81,
+        "end": 83.5
+      },
+      {
+        "key": "origin-marlow",
+        "line": "The caravan departed Darsun.",
+        "start": 84,
+        "end": 86.5
+      },
+      {
+        "key": "destination-marlow",
+        "line": "It was bound for Darsun.",
+        "start": 87,
+        "end": 89.5
+      },
+      {
+        "key": "city-brookfield",
+        "line": "News from Eshvann.",
+        "start": 90,
+        "end": 92.5
+      },
+      {
+        "key": "origin-brookfield",
+        "line": "The caravan departed Eshvann.",
+        "start": 93,
+        "end": 95.5
+      },
+      {
+        "key": "destination-brookfield",
+        "line": "It was bound for Eshvann.",
+        "start": 96,
+        "end": 98.5
+      },
+      {
+        "key": "city-garrison",
+        "line": "News from Dorvek.",
+        "start": 99,
+        "end": 101.5
+      },
+      {
+        "key": "origin-garrison",
+        "line": "The caravan departed Dorvek.",
+        "start": 102,
+        "end": 104.5
+      },
+      {
+        "key": "destination-garrison",
+        "line": "It was bound for Dorvek.",
+        "start": 105,
+        "end": 107.5
+      }
+    ]
+  },
+  {
+    "name": "news-male2-1",
+    "rows": [
+      {
+        "key": "cargo-water",
+        "line": "They were carrying water.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-water",
+        "line": "They're short of water.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-water",
+        "line": "They have plenty of water.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-water",
+        "line": "The shortage of water has eased.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "normal-water",
+        "line": "The surplus of water is gone.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "breakdown-started-water",
+        "line": "Production of water has stopped. They need components.",
+        "start": 15,
+        "end": 18.2
+      },
+      {
+        "key": "breakdown-ended-water",
+        "line": "Repairs are done. Production of water has resumed.",
+        "start": 18.7,
+        "end": 21.9
+      },
+      {
+        "key": "fire-good-water",
+        "line": "Stocks of water are burning.",
+        "start": 22.4,
+        "end": 24.9
+      },
+      {
+        "key": "cargo-food",
+        "line": "They were carrying rations.",
+        "start": 25.4,
+        "end": 27.9
+      },
+      {
+        "key": "scarce-food",
+        "line": "They're short of rations.",
+        "start": 28.4,
+        "end": 30.9
+      },
+      {
+        "key": "abundant-food",
+        "line": "They have plenty of rations.",
+        "start": 31.4,
+        "end": 33.9
+      },
+      {
+        "key": "recovered-food",
+        "line": "The shortage of rations has eased.",
+        "start": 34.4,
+        "end": 36.9
+      },
+      {
+        "key": "normal-food",
+        "line": "The surplus of rations is gone.",
+        "start": 37.4,
+        "end": 39.9
+      },
+      {
+        "key": "breakdown-started-food",
+        "line": "Production of rations has stopped. They need components.",
+        "start": 40.4,
+        "end": 43.6
+      },
+      {
+        "key": "breakdown-ended-food",
+        "line": "Repairs are done. Production of rations has resumed.",
+        "start": 44.1,
+        "end": 47.3
+      },
+      {
+        "key": "fire-good-food",
+        "line": "Stocks of rations are burning.",
+        "start": 47.8,
+        "end": 50.3
+      },
+      {
+        "key": "cargo-fuel",
+        "line": "They were carrying fuel cells.",
+        "start": 50.8,
+        "end": 53.3
+      },
+      {
+        "key": "scarce-fuel",
+        "line": "They're short of fuel cells.",
+        "start": 53.8,
+        "end": 56.3
+      },
+      {
+        "key": "abundant-fuel",
+        "line": "They have plenty of fuel cells.",
+        "start": 56.8,
+        "end": 59.3
+      },
+      {
+        "key": "recovered-fuel",
+        "line": "The shortage of fuel cells has eased.",
+        "start": 59.8,
+        "end": 62.6
+      },
+      {
+        "key": "normal-fuel",
+        "line": "The surplus of fuel cells is gone.",
+        "start": 63.1,
+        "end": 65.9
+      },
+      {
+        "key": "breakdown-started-fuel",
+        "line": "Production of fuel cells has stopped. They need components.",
+        "start": 66.4,
+        "end": 69.9
+      },
+      {
+        "key": "breakdown-ended-fuel",
+        "line": "Repairs are done. Production of fuel cells has resumed.",
+        "start": 70.4,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-fuel",
+        "line": "Stocks of fuel cells are burning.",
+        "start": 74.4,
+        "end": 76.9
+      }
+    ]
+  },
+  {
+    "name": "news-male2-2",
+    "rows": [
+      {
+        "key": "cargo-ammo",
+        "line": "They were carrying charge packs.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-ammo",
+        "line": "They're short of charge packs.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-ammo",
+        "line": "They have plenty of charge packs.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-ammo",
+        "line": "The shortage of charge packs has eased.",
+        "start": 9,
+        "end": 11.8
+      },
+      {
+        "key": "normal-ammo",
+        "line": "The surplus of charge packs is gone.",
+        "start": 12.3,
+        "end": 15.1
+      },
+      {
+        "key": "breakdown-started-ammo",
+        "line": "Production of charge packs has stopped. They need components.",
+        "start": 15.6,
+        "end": 19.1
+      },
+      {
+        "key": "breakdown-ended-ammo",
+        "line": "Repairs are done. Production of charge packs has resumed.",
+        "start": 19.6,
+        "end": 23.1
+      },
+      {
+        "key": "fire-good-ammo",
+        "line": "Stocks of charge packs are burning.",
+        "start": 23.6,
+        "end": 26.1
+      },
+      {
+        "key": "cargo-scrap",
+        "line": "They were carrying components.",
+        "start": 26.6,
+        "end": 29.1
+      },
+      {
+        "key": "scarce-scrap",
+        "line": "They're short of components.",
+        "start": 29.6,
+        "end": 32.1
+      },
+      {
+        "key": "abundant-scrap",
+        "line": "They have plenty of components.",
+        "start": 32.6,
+        "end": 35.1
+      },
+      {
+        "key": "recovered-scrap",
+        "line": "The shortage of components has eased.",
+        "start": 35.6,
+        "end": 38.1
+      },
+      {
+        "key": "normal-scrap",
+        "line": "The surplus of components is gone.",
+        "start": 38.6,
+        "end": 41.1
+      },
+      {
+        "key": "breakdown-started-scrap",
+        "line": "Production of components has stopped. They need components.",
+        "start": 41.6,
+        "end": 44.8
+      },
+      {
+        "key": "breakdown-ended-scrap",
+        "line": "Repairs are done. Production of components has resumed.",
+        "start": 45.3,
+        "end": 48.5
+      },
+      {
+        "key": "fire-good-scrap",
+        "line": "Stocks of components are burning.",
+        "start": 49,
+        "end": 51.5
+      },
+      {
+        "key": "cargo-medicine",
+        "line": "They were carrying medpacks.",
+        "start": 52,
+        "end": 54.5
+      },
+      {
+        "key": "scarce-medicine",
+        "line": "They're short of medpacks.",
+        "start": 55,
+        "end": 57.5
+      },
+      {
+        "key": "abundant-medicine",
+        "line": "They have plenty of medpacks.",
+        "start": 58,
+        "end": 60.5
+      },
+      {
+        "key": "recovered-medicine",
+        "line": "The shortage of medpacks has eased.",
+        "start": 61,
+        "end": 63.5
+      },
+      {
+        "key": "normal-medicine",
+        "line": "The surplus of medpacks is gone.",
+        "start": 64,
+        "end": 66.5
+      },
+      {
+        "key": "breakdown-started-medicine",
+        "line": "Production of medpacks has stopped. They need components.",
+        "start": 67,
+        "end": 70.2
+      },
+      {
+        "key": "breakdown-ended-medicine",
+        "line": "Repairs are done. Production of medpacks has resumed.",
+        "start": 70.7,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-medicine",
+        "line": "Stocks of medpacks are burning.",
+        "start": 74.4,
+        "end": 76.9
+      },
+      {
+        "key": "drought-started",
+        "line": "Drought has struck. Water is running low.",
+        "start": 77.4,
+        "end": 80.2
+      },
+      {
+        "key": "drought-ended",
+        "line": "The drought has passed. Wells are recovering.",
+        "start": 80.7,
+        "end": 83.5
+      },
+      {
+        "key": "epidemic-started",
+        "line": "An illness is spreading. The clinic urgently needs medpacks.",
+        "start": 84,
+        "end": 87.5
+      },
+      {
+        "key": "epidemic-ended",
+        "line": "The outbreak has eased. Work is resuming.",
+        "start": 88,
+        "end": 90.8
+      },
+      {
+        "key": "harvest-started",
+        "line": "The growers are gathering a harvest. Rations are coming in.",
+        "start": 91.3,
+        "end": 95.1
+      },
+      {
+        "key": "harvest-ended",
+        "line": "The harvest is over.",
+        "start": 95.6,
+        "end": 98.1
+      },
+      {
+        "key": "fire-started",
+        "line": "A warehouse is burning. They need water.",
+        "start": 98.6,
+        "end": 101.4
+      },
+      {
+        "key": "fire-ended",
+        "line": "The fire has been contained.",
+        "start": 101.9,
+        "end": 104.4
+      },
+      {
+        "key": "convoy-sick",
+        "line": "The sickness followed a caravan.",
+        "start": 104.9,
+        "end": 107.4
+      }
+    ]
+  },
+  {
+    "name": "news-female2-0",
+    "rows": [
+      {
+        "key": "city-rust_town",
+        "line": "News from Vardesh.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "origin-rust_town",
+        "line": "The caravan departed Vardesh.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "destination-rust_town",
+        "line": "It was bound for Vardesh.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "city-metal_hill",
+        "line": "News from Drelan.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "origin-metal_hill",
+        "line": "The caravan departed Drelan.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "destination-metal_hill",
+        "line": "It was bound for Drelan.",
+        "start": 15,
+        "end": 17.5
+      },
+      {
+        "key": "city-iron_wells",
+        "line": "News from Sarnuk.",
+        "start": 18,
+        "end": 20.5
+      },
+      {
+        "key": "origin-iron_wells",
+        "line": "The caravan departed Sarnuk.",
+        "start": 21,
+        "end": 23.5
+      },
+      {
+        "key": "destination-iron_wells",
+        "line": "It was bound for Sarnuk.",
+        "start": 24,
+        "end": 26.5
+      },
+      {
+        "key": "city-ash_depot",
+        "line": "News from Kethram.",
+        "start": 27,
+        "end": 29.5
+      },
+      {
+        "key": "origin-ash_depot",
+        "line": "The caravan departed Kethram.",
+        "start": 30,
+        "end": 32.5
+      },
+      {
+        "key": "destination-ash_depot",
+        "line": "It was bound for Kethram.",
+        "start": 33,
+        "end": 35.5
+      },
+      {
+        "key": "city-dusty_oasis",
+        "line": "News from Nerath.",
+        "start": 36,
+        "end": 38.5
+      },
+      {
+        "key": "origin-dusty_oasis",
+        "line": "The caravan departed Nerath.",
+        "start": 39,
+        "end": 41.5
+      },
+      {
+        "key": "destination-dusty_oasis",
+        "line": "It was bound for Nerath.",
+        "start": 42,
+        "end": 44.5
+      },
+      {
+        "key": "city-bottle_cap_canyon",
+        "line": "News from Velnor.",
+        "start": 45,
+        "end": 47.5
+      },
+      {
+        "key": "origin-bottle_cap_canyon",
+        "line": "The caravan departed Velnor.",
+        "start": 48,
+        "end": 50.5
+      },
+      {
+        "key": "destination-bottle_cap_canyon",
+        "line": "It was bound for Velnor.",
+        "start": 51,
+        "end": 53.5
+      },
+      {
+        "key": "city-salt_flats",
+        "line": "News from Ashkar.",
+        "start": 54,
+        "end": 56.5
+      },
+      {
+        "key": "origin-salt_flats",
+        "line": "The caravan departed Ashkar.",
+        "start": 57,
+        "end": 59.5
+      },
+      {
+        "key": "destination-salt_flats",
+        "line": "It was bound for Ashkar.",
+        "start": 60,
+        "end": 62.5
+      },
+      {
+        "key": "city-cinder_crossing",
+        "line": "News from Tarnesh.",
+        "start": 63,
+        "end": 65.5
+      },
+      {
+        "key": "origin-cinder_crossing",
+        "line": "The caravan departed Tarnesh.",
+        "start": 66,
+        "end": 68.5
+      },
+      {
+        "key": "destination-cinder_crossing",
+        "line": "It was bound for Tarnesh.",
+        "start": 69,
+        "end": 71.5
+      },
+      {
+        "key": "city-dunham",
+        "line": "News from Rulven.",
+        "start": 72,
+        "end": 74.5
+      },
+      {
+        "key": "origin-dunham",
+        "line": "The caravan departed Rulven.",
+        "start": 75,
+        "end": 77.5
+      },
+      {
+        "key": "destination-dunham",
+        "line": "It was bound for Rulven.",
+        "start": 78,
+        "end": 80.5
+      },
+      {
+        "key": "city-marlow",
+        "line": "News from Darsun.",
+        "start": 81,
+        "end": 83.5
+      },
+      {
+        "key": "origin-marlow",
+        "line": "The caravan departed Darsun.",
+        "start": 84,
+        "end": 86.5
+      },
+      {
+        "key": "destination-marlow",
+        "line": "It was bound for Darsun.",
+        "start": 87,
+        "end": 89.5
+      },
+      {
+        "key": "city-brookfield",
+        "line": "News from Eshvann.",
+        "start": 90,
+        "end": 92.5
+      },
+      {
+        "key": "origin-brookfield",
+        "line": "The caravan departed Eshvann.",
+        "start": 93,
+        "end": 95.5
+      },
+      {
+        "key": "destination-brookfield",
+        "line": "It was bound for Eshvann.",
+        "start": 96,
+        "end": 98.5
+      },
+      {
+        "key": "city-garrison",
+        "line": "News from Dorvek.",
+        "start": 99,
+        "end": 101.5
+      },
+      {
+        "key": "origin-garrison",
+        "line": "The caravan departed Dorvek.",
+        "start": 102,
+        "end": 104.5
+      },
+      {
+        "key": "destination-garrison",
+        "line": "It was bound for Dorvek.",
+        "start": 105,
+        "end": 107.5
+      }
+    ]
+  },
+  {
+    "name": "news-female2-1",
+    "rows": [
+      {
+        "key": "cargo-water",
+        "line": "They were carrying water.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-water",
+        "line": "They're short of water.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-water",
+        "line": "They have plenty of water.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-water",
+        "line": "The shortage of water has eased.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "normal-water",
+        "line": "The surplus of water is gone.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "breakdown-started-water",
+        "line": "Production of water has stopped. They need components.",
+        "start": 15,
+        "end": 18.2
+      },
+      {
+        "key": "breakdown-ended-water",
+        "line": "Repairs are done. Production of water has resumed.",
+        "start": 18.7,
+        "end": 21.9
+      },
+      {
+        "key": "fire-good-water",
+        "line": "Stocks of water are burning.",
+        "start": 22.4,
+        "end": 24.9
+      },
+      {
+        "key": "cargo-food",
+        "line": "They were carrying rations.",
+        "start": 25.4,
+        "end": 27.9
+      },
+      {
+        "key": "scarce-food",
+        "line": "They're short of rations.",
+        "start": 28.4,
+        "end": 30.9
+      },
+      {
+        "key": "abundant-food",
+        "line": "They have plenty of rations.",
+        "start": 31.4,
+        "end": 33.9
+      },
+      {
+        "key": "recovered-food",
+        "line": "The shortage of rations has eased.",
+        "start": 34.4,
+        "end": 36.9
+      },
+      {
+        "key": "normal-food",
+        "line": "The surplus of rations is gone.",
+        "start": 37.4,
+        "end": 39.9
+      },
+      {
+        "key": "breakdown-started-food",
+        "line": "Production of rations has stopped. They need components.",
+        "start": 40.4,
+        "end": 43.6
+      },
+      {
+        "key": "breakdown-ended-food",
+        "line": "Repairs are done. Production of rations has resumed.",
+        "start": 44.1,
+        "end": 47.3
+      },
+      {
+        "key": "fire-good-food",
+        "line": "Stocks of rations are burning.",
+        "start": 47.8,
+        "end": 50.3
+      },
+      {
+        "key": "cargo-fuel",
+        "line": "They were carrying fuel cells.",
+        "start": 50.8,
+        "end": 53.3
+      },
+      {
+        "key": "scarce-fuel",
+        "line": "They're short of fuel cells.",
+        "start": 53.8,
+        "end": 56.3
+      },
+      {
+        "key": "abundant-fuel",
+        "line": "They have plenty of fuel cells.",
+        "start": 56.8,
+        "end": 59.3
+      },
+      {
+        "key": "recovered-fuel",
+        "line": "The shortage of fuel cells has eased.",
+        "start": 59.8,
+        "end": 62.6
+      },
+      {
+        "key": "normal-fuel",
+        "line": "The surplus of fuel cells is gone.",
+        "start": 63.1,
+        "end": 65.9
+      },
+      {
+        "key": "breakdown-started-fuel",
+        "line": "Production of fuel cells has stopped. They need components.",
+        "start": 66.4,
+        "end": 69.9
+      },
+      {
+        "key": "breakdown-ended-fuel",
+        "line": "Repairs are done. Production of fuel cells has resumed.",
+        "start": 70.4,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-fuel",
+        "line": "Stocks of fuel cells are burning.",
+        "start": 74.4,
+        "end": 76.9
+      }
+    ]
+  },
+  {
+    "name": "news-female2-2",
+    "rows": [
+      {
+        "key": "cargo-ammo",
+        "line": "They were carrying charge packs.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-ammo",
+        "line": "They're short of charge packs.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-ammo",
+        "line": "They have plenty of charge packs.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-ammo",
+        "line": "The shortage of charge packs has eased.",
+        "start": 9,
+        "end": 11.8
+      },
+      {
+        "key": "normal-ammo",
+        "line": "The surplus of charge packs is gone.",
+        "start": 12.3,
+        "end": 15.1
+      },
+      {
+        "key": "breakdown-started-ammo",
+        "line": "Production of charge packs has stopped. They need components.",
+        "start": 15.6,
+        "end": 19.1
+      },
+      {
+        "key": "breakdown-ended-ammo",
+        "line": "Repairs are done. Production of charge packs has resumed.",
+        "start": 19.6,
+        "end": 23.1
+      },
+      {
+        "key": "fire-good-ammo",
+        "line": "Stocks of charge packs are burning.",
+        "start": 23.6,
+        "end": 26.1
+      },
+      {
+        "key": "cargo-scrap",
+        "line": "They were carrying components.",
+        "start": 26.6,
+        "end": 29.1
+      },
+      {
+        "key": "scarce-scrap",
+        "line": "They're short of components.",
+        "start": 29.6,
+        "end": 32.1
+      },
+      {
+        "key": "abundant-scrap",
+        "line": "They have plenty of components.",
+        "start": 32.6,
+        "end": 35.1
+      },
+      {
+        "key": "recovered-scrap",
+        "line": "The shortage of components has eased.",
+        "start": 35.6,
+        "end": 38.1
+      },
+      {
+        "key": "normal-scrap",
+        "line": "The surplus of components is gone.",
+        "start": 38.6,
+        "end": 41.1
+      },
+      {
+        "key": "breakdown-started-scrap",
+        "line": "Production of components has stopped. They need components.",
+        "start": 41.6,
+        "end": 44.8
+      },
+      {
+        "key": "breakdown-ended-scrap",
+        "line": "Repairs are done. Production of components has resumed.",
+        "start": 45.3,
+        "end": 48.5
+      },
+      {
+        "key": "fire-good-scrap",
+        "line": "Stocks of components are burning.",
+        "start": 49,
+        "end": 51.5
+      },
+      {
+        "key": "cargo-medicine",
+        "line": "They were carrying medpacks.",
+        "start": 52,
+        "end": 54.5
+      },
+      {
+        "key": "scarce-medicine",
+        "line": "They're short of medpacks.",
+        "start": 55,
+        "end": 57.5
+      },
+      {
+        "key": "abundant-medicine",
+        "line": "They have plenty of medpacks.",
+        "start": 58,
+        "end": 60.5
+      },
+      {
+        "key": "recovered-medicine",
+        "line": "The shortage of medpacks has eased.",
+        "start": 61,
+        "end": 63.5
+      },
+      {
+        "key": "normal-medicine",
+        "line": "The surplus of medpacks is gone.",
+        "start": 64,
+        "end": 66.5
+      },
+      {
+        "key": "breakdown-started-medicine",
+        "line": "Production of medpacks has stopped. They need components.",
+        "start": 67,
+        "end": 70.2
+      },
+      {
+        "key": "breakdown-ended-medicine",
+        "line": "Repairs are done. Production of medpacks has resumed.",
+        "start": 70.7,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-medicine",
+        "line": "Stocks of medpacks are burning.",
+        "start": 74.4,
+        "end": 76.9
+      },
+      {
+        "key": "drought-started",
+        "line": "Drought has struck. Water is running low.",
+        "start": 77.4,
+        "end": 80.2
+      },
+      {
+        "key": "drought-ended",
+        "line": "The drought has passed. Wells are recovering.",
+        "start": 80.7,
+        "end": 83.5
+      },
+      {
+        "key": "epidemic-started",
+        "line": "An illness is spreading. The clinic urgently needs medpacks.",
+        "start": 84,
+        "end": 87.5
+      },
+      {
+        "key": "epidemic-ended",
+        "line": "The outbreak has eased. Work is resuming.",
+        "start": 88,
+        "end": 90.8
+      },
+      {
+        "key": "harvest-started",
+        "line": "The growers are gathering a harvest. Rations are coming in.",
+        "start": 91.3,
+        "end": 95.1
+      },
+      {
+        "key": "harvest-ended",
+        "line": "The harvest is over.",
+        "start": 95.6,
+        "end": 98.1
+      },
+      {
+        "key": "fire-started",
+        "line": "A warehouse is burning. They need water.",
+        "start": 98.6,
+        "end": 101.4
+      },
+      {
+        "key": "fire-ended",
+        "line": "The fire has been contained.",
+        "start": 101.9,
+        "end": 104.4
+      },
+      {
+        "key": "convoy-sick",
+        "line": "The sickness followed a caravan.",
+        "start": 104.9,
+        "end": 107.4
+      }
+    ]
+  },
+  {
+    "name": "radio-cargo",
+    "rows": [
+      {
+        "key": "water",
+        "line": "Cargo lost: water.",
+        "start": 0,
+        "end": 3.5
+      },
+      {
+        "key": "food",
+        "line": "Cargo lost: rations.",
+        "start": 4,
+        "end": 7.5
+      },
+      {
+        "key": "fuel",
+        "line": "Cargo lost: fuel cells.",
+        "start": 8,
+        "end": 11.5
+      },
+      {
+        "key": "ammo",
+        "line": "Cargo lost: charge packs.",
+        "start": 12,
+        "end": 15.5
+      },
+      {
+        "key": "scrap",
+        "line": "Cargo lost: components.",
+        "start": 16,
+        "end": 19.5
+      },
+      {
+        "key": "medicine",
+        "line": "Cargo lost: medpacks.",
+        "start": 20,
+        "end": 23.5
+      }
+    ]
+  },
+  {
+    "name": "news-male1-0",
+    "rows": [
+      {
+        "key": "city-rust_town",
+        "line": "News from Vardesh.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "origin-rust_town",
+        "line": "The caravan departed Vardesh.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "destination-rust_town",
+        "line": "It was bound for Vardesh.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "city-metal_hill",
+        "line": "News from Drelan.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "origin-metal_hill",
+        "line": "The caravan departed Drelan.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "destination-metal_hill",
+        "line": "It was bound for Drelan.",
+        "start": 15,
+        "end": 17.5
+      },
+      {
+        "key": "city-iron_wells",
+        "line": "News from Sarnuk.",
+        "start": 18,
+        "end": 20.5
+      },
+      {
+        "key": "origin-iron_wells",
+        "line": "The caravan departed Sarnuk.",
+        "start": 21,
+        "end": 23.5
+      },
+      {
+        "key": "destination-iron_wells",
+        "line": "It was bound for Sarnuk.",
+        "start": 24,
+        "end": 26.5
+      },
+      {
+        "key": "city-ash_depot",
+        "line": "News from Kethram.",
+        "start": 27,
+        "end": 29.5
+      },
+      {
+        "key": "origin-ash_depot",
+        "line": "The caravan departed Kethram.",
+        "start": 30,
+        "end": 32.5
+      },
+      {
+        "key": "destination-ash_depot",
+        "line": "It was bound for Kethram.",
+        "start": 33,
+        "end": 35.5
+      },
+      {
+        "key": "city-dusty_oasis",
+        "line": "News from Nerath.",
+        "start": 36,
+        "end": 38.5
+      },
+      {
+        "key": "origin-dusty_oasis",
+        "line": "The caravan departed Nerath.",
+        "start": 39,
+        "end": 41.5
+      },
+      {
+        "key": "destination-dusty_oasis",
+        "line": "It was bound for Nerath.",
+        "start": 42,
+        "end": 44.5
+      },
+      {
+        "key": "city-bottle_cap_canyon",
+        "line": "News from Velnor.",
+        "start": 45,
+        "end": 47.5
+      },
+      {
+        "key": "origin-bottle_cap_canyon",
+        "line": "The caravan departed Velnor.",
+        "start": 48,
+        "end": 50.5
+      },
+      {
+        "key": "destination-bottle_cap_canyon",
+        "line": "It was bound for Velnor.",
+        "start": 51,
+        "end": 53.5
+      },
+      {
+        "key": "city-salt_flats",
+        "line": "News from Ashkar.",
+        "start": 54,
+        "end": 56.5
+      },
+      {
+        "key": "origin-salt_flats",
+        "line": "The caravan departed Ashkar.",
+        "start": 57,
+        "end": 59.5
+      },
+      {
+        "key": "destination-salt_flats",
+        "line": "It was bound for Ashkar.",
+        "start": 60,
+        "end": 62.5
+      },
+      {
+        "key": "city-cinder_crossing",
+        "line": "News from Tarnesh.",
+        "start": 63,
+        "end": 65.5
+      },
+      {
+        "key": "origin-cinder_crossing",
+        "line": "The caravan departed Tarnesh.",
+        "start": 66,
+        "end": 68.5
+      },
+      {
+        "key": "destination-cinder_crossing",
+        "line": "It was bound for Tarnesh.",
+        "start": 69,
+        "end": 71.5
+      },
+      {
+        "key": "city-dunham",
+        "line": "News from Rulven.",
+        "start": 72,
+        "end": 74.5
+      },
+      {
+        "key": "origin-dunham",
+        "line": "The caravan departed Rulven.",
+        "start": 75,
+        "end": 77.5
+      },
+      {
+        "key": "destination-dunham",
+        "line": "It was bound for Rulven.",
+        "start": 78,
+        "end": 80.5
+      },
+      {
+        "key": "city-marlow",
+        "line": "News from Darsun.",
+        "start": 81,
+        "end": 83.5
+      },
+      {
+        "key": "origin-marlow",
+        "line": "The caravan departed Darsun.",
+        "start": 84,
+        "end": 86.5
+      },
+      {
+        "key": "destination-marlow",
+        "line": "It was bound for Darsun.",
+        "start": 87,
+        "end": 89.5
+      },
+      {
+        "key": "city-brookfield",
+        "line": "News from Eshvann.",
+        "start": 90,
+        "end": 92.5
+      },
+      {
+        "key": "origin-brookfield",
+        "line": "The caravan departed Eshvann.",
+        "start": 93,
+        "end": 95.5
+      },
+      {
+        "key": "destination-brookfield",
+        "line": "It was bound for Eshvann.",
+        "start": 96,
+        "end": 98.5
+      },
+      {
+        "key": "city-garrison",
+        "line": "News from Dorvek.",
+        "start": 99,
+        "end": 101.5
+      },
+      {
+        "key": "origin-garrison",
+        "line": "The caravan departed Dorvek.",
+        "start": 102,
+        "end": 104.5
+      },
+      {
+        "key": "destination-garrison",
+        "line": "It was bound for Dorvek.",
+        "start": 105,
+        "end": 107.5
+      }
+    ]
+  },
+  {
+    "name": "news-male1-1",
+    "rows": [
+      {
+        "key": "cargo-water",
+        "line": "They were carrying water.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-water",
+        "line": "They're short of water.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-water",
+        "line": "They have plenty of water.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-water",
+        "line": "The shortage of water has eased.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "normal-water",
+        "line": "The surplus of water is gone.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "breakdown-started-water",
+        "line": "Production of water has stopped. They need components.",
+        "start": 15,
+        "end": 18.2
+      },
+      {
+        "key": "breakdown-ended-water",
+        "line": "Repairs are done. Production of water has resumed.",
+        "start": 18.7,
+        "end": 21.9
+      },
+      {
+        "key": "fire-good-water",
+        "line": "Stocks of water are burning.",
+        "start": 22.4,
+        "end": 24.9
+      },
+      {
+        "key": "cargo-food",
+        "line": "They were carrying rations.",
+        "start": 25.4,
+        "end": 27.9
+      },
+      {
+        "key": "scarce-food",
+        "line": "They're short of rations.",
+        "start": 28.4,
+        "end": 30.9
+      },
+      {
+        "key": "abundant-food",
+        "line": "They have plenty of rations.",
+        "start": 31.4,
+        "end": 33.9
+      },
+      {
+        "key": "recovered-food",
+        "line": "The shortage of rations has eased.",
+        "start": 34.4,
+        "end": 36.9
+      },
+      {
+        "key": "normal-food",
+        "line": "The surplus of rations is gone.",
+        "start": 37.4,
+        "end": 39.9
+      },
+      {
+        "key": "breakdown-started-food",
+        "line": "Production of rations has stopped. They need components.",
+        "start": 40.4,
+        "end": 43.6
+      },
+      {
+        "key": "breakdown-ended-food",
+        "line": "Repairs are done. Production of rations has resumed.",
+        "start": 44.1,
+        "end": 47.3
+      },
+      {
+        "key": "fire-good-food",
+        "line": "Stocks of rations are burning.",
+        "start": 47.8,
+        "end": 50.3
+      },
+      {
+        "key": "cargo-fuel",
+        "line": "They were carrying fuel cells.",
+        "start": 50.8,
+        "end": 53.3
+      },
+      {
+        "key": "scarce-fuel",
+        "line": "They're short of fuel cells.",
+        "start": 53.8,
+        "end": 56.3
+      },
+      {
+        "key": "abundant-fuel",
+        "line": "They have plenty of fuel cells.",
+        "start": 56.8,
+        "end": 59.3
+      },
+      {
+        "key": "recovered-fuel",
+        "line": "The shortage of fuel cells has eased.",
+        "start": 59.8,
+        "end": 62.6
+      },
+      {
+        "key": "normal-fuel",
+        "line": "The surplus of fuel cells is gone.",
+        "start": 63.1,
+        "end": 65.9
+      },
+      {
+        "key": "breakdown-started-fuel",
+        "line": "Production of fuel cells has stopped. They need components.",
+        "start": 66.4,
+        "end": 69.9
+      },
+      {
+        "key": "breakdown-ended-fuel",
+        "line": "Repairs are done. Production of fuel cells has resumed.",
+        "start": 70.4,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-fuel",
+        "line": "Stocks of fuel cells are burning.",
+        "start": 74.4,
+        "end": 76.9
+      }
+    ]
+  },
+  {
+    "name": "news-male1-2",
+    "rows": [
+      {
+        "key": "cargo-ammo",
+        "line": "They were carrying charge packs.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-ammo",
+        "line": "They're short of charge packs.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-ammo",
+        "line": "They have plenty of charge packs.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-ammo",
+        "line": "The shortage of charge packs has eased.",
+        "start": 9,
+        "end": 11.8
+      },
+      {
+        "key": "normal-ammo",
+        "line": "The surplus of charge packs is gone.",
+        "start": 12.3,
+        "end": 15.1
+      },
+      {
+        "key": "breakdown-started-ammo",
+        "line": "Production of charge packs has stopped. They need components.",
+        "start": 15.6,
+        "end": 19.1
+      },
+      {
+        "key": "breakdown-ended-ammo",
+        "line": "Repairs are done. Production of charge packs has resumed.",
+        "start": 19.6,
+        "end": 23.1
+      },
+      {
+        "key": "fire-good-ammo",
+        "line": "Stocks of charge packs are burning.",
+        "start": 23.6,
+        "end": 26.1
+      },
+      {
+        "key": "cargo-scrap",
+        "line": "They were carrying components.",
+        "start": 26.6,
+        "end": 29.1
+      },
+      {
+        "key": "scarce-scrap",
+        "line": "They're short of components.",
+        "start": 29.6,
+        "end": 32.1
+      },
+      {
+        "key": "abundant-scrap",
+        "line": "They have plenty of components.",
+        "start": 32.6,
+        "end": 35.1
+      },
+      {
+        "key": "recovered-scrap",
+        "line": "The shortage of components has eased.",
+        "start": 35.6,
+        "end": 38.1
+      },
+      {
+        "key": "normal-scrap",
+        "line": "The surplus of components is gone.",
+        "start": 38.6,
+        "end": 41.1
+      },
+      {
+        "key": "breakdown-started-scrap",
+        "line": "Production of components has stopped. They need components.",
+        "start": 41.6,
+        "end": 44.8
+      },
+      {
+        "key": "breakdown-ended-scrap",
+        "line": "Repairs are done. Production of components has resumed.",
+        "start": 45.3,
+        "end": 48.5
+      },
+      {
+        "key": "fire-good-scrap",
+        "line": "Stocks of components are burning.",
+        "start": 49,
+        "end": 51.5
+      },
+      {
+        "key": "cargo-medicine",
+        "line": "They were carrying medpacks.",
+        "start": 52,
+        "end": 54.5
+      },
+      {
+        "key": "scarce-medicine",
+        "line": "They're short of medpacks.",
+        "start": 55,
+        "end": 57.5
+      },
+      {
+        "key": "abundant-medicine",
+        "line": "They have plenty of medpacks.",
+        "start": 58,
+        "end": 60.5
+      },
+      {
+        "key": "recovered-medicine",
+        "line": "The shortage of medpacks has eased.",
+        "start": 61,
+        "end": 63.5
+      },
+      {
+        "key": "normal-medicine",
+        "line": "The surplus of medpacks is gone.",
+        "start": 64,
+        "end": 66.5
+      },
+      {
+        "key": "breakdown-started-medicine",
+        "line": "Production of medpacks has stopped. They need components.",
+        "start": 67,
+        "end": 70.2
+      },
+      {
+        "key": "breakdown-ended-medicine",
+        "line": "Repairs are done. Production of medpacks has resumed.",
+        "start": 70.7,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-medicine",
+        "line": "Stocks of medpacks are burning.",
+        "start": 74.4,
+        "end": 76.9
+      },
+      {
+        "key": "drought-started",
+        "line": "Drought has struck. Water is running low.",
+        "start": 77.4,
+        "end": 80.2
+      },
+      {
+        "key": "drought-ended",
+        "line": "The drought has passed. Wells are recovering.",
+        "start": 80.7,
+        "end": 83.5
+      },
+      {
+        "key": "epidemic-started",
+        "line": "An illness is spreading. The clinic urgently needs medpacks.",
+        "start": 84,
+        "end": 87.5
+      },
+      {
+        "key": "epidemic-ended",
+        "line": "The outbreak has eased. Work is resuming.",
+        "start": 88,
+        "end": 90.8
+      },
+      {
+        "key": "harvest-started",
+        "line": "The growers are gathering a harvest. Rations are coming in.",
+        "start": 91.3,
+        "end": 95.1
+      },
+      {
+        "key": "harvest-ended",
+        "line": "The harvest is over.",
+        "start": 95.6,
+        "end": 98.1
+      },
+      {
+        "key": "fire-started",
+        "line": "A warehouse is burning. They need water.",
+        "start": 98.6,
+        "end": 101.4
+      },
+      {
+        "key": "fire-ended",
+        "line": "The fire has been contained.",
+        "start": 101.9,
+        "end": 104.4
+      },
+      {
+        "key": "convoy-sick",
+        "line": "The sickness followed a caravan.",
+        "start": 104.9,
+        "end": 107.4
+      }
+    ]
+  },
+  {
+    "name": "news-female1-0",
+    "rows": [
+      {
+        "key": "city-rust_town",
+        "line": "News from Vardesh.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "origin-rust_town",
+        "line": "The caravan departed Vardesh.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "destination-rust_town",
+        "line": "It was bound for Vardesh.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "city-metal_hill",
+        "line": "News from Drelan.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "origin-metal_hill",
+        "line": "The caravan departed Drelan.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "destination-metal_hill",
+        "line": "It was bound for Drelan.",
+        "start": 15,
+        "end": 17.5
+      },
+      {
+        "key": "city-iron_wells",
+        "line": "News from Sarnuk.",
+        "start": 18,
+        "end": 20.5
+      },
+      {
+        "key": "origin-iron_wells",
+        "line": "The caravan departed Sarnuk.",
+        "start": 21,
+        "end": 23.5
+      },
+      {
+        "key": "destination-iron_wells",
+        "line": "It was bound for Sarnuk.",
+        "start": 24,
+        "end": 26.5
+      },
+      {
+        "key": "city-ash_depot",
+        "line": "News from Kethram.",
+        "start": 27,
+        "end": 29.5
+      },
+      {
+        "key": "origin-ash_depot",
+        "line": "The caravan departed Kethram.",
+        "start": 30,
+        "end": 32.5
+      },
+      {
+        "key": "destination-ash_depot",
+        "line": "It was bound for Kethram.",
+        "start": 33,
+        "end": 35.5
+      },
+      {
+        "key": "city-dusty_oasis",
+        "line": "News from Nerath.",
+        "start": 36,
+        "end": 38.5
+      },
+      {
+        "key": "origin-dusty_oasis",
+        "line": "The caravan departed Nerath.",
+        "start": 39,
+        "end": 41.5
+      },
+      {
+        "key": "destination-dusty_oasis",
+        "line": "It was bound for Nerath.",
+        "start": 42,
+        "end": 44.5
+      },
+      {
+        "key": "city-bottle_cap_canyon",
+        "line": "News from Velnor.",
+        "start": 45,
+        "end": 47.5
+      },
+      {
+        "key": "origin-bottle_cap_canyon",
+        "line": "The caravan departed Velnor.",
+        "start": 48,
+        "end": 50.5
+      },
+      {
+        "key": "destination-bottle_cap_canyon",
+        "line": "It was bound for Velnor.",
+        "start": 51,
+        "end": 53.5
+      },
+      {
+        "key": "city-salt_flats",
+        "line": "News from Ashkar.",
+        "start": 54,
+        "end": 56.5
+      },
+      {
+        "key": "origin-salt_flats",
+        "line": "The caravan departed Ashkar.",
+        "start": 57,
+        "end": 59.5
+      },
+      {
+        "key": "destination-salt_flats",
+        "line": "It was bound for Ashkar.",
+        "start": 60,
+        "end": 62.5
+      },
+      {
+        "key": "city-cinder_crossing",
+        "line": "News from Tarnesh.",
+        "start": 63,
+        "end": 65.5
+      },
+      {
+        "key": "origin-cinder_crossing",
+        "line": "The caravan departed Tarnesh.",
+        "start": 66,
+        "end": 68.5
+      },
+      {
+        "key": "destination-cinder_crossing",
+        "line": "It was bound for Tarnesh.",
+        "start": 69,
+        "end": 71.5
+      },
+      {
+        "key": "city-dunham",
+        "line": "News from Rulven.",
+        "start": 72,
+        "end": 74.5
+      },
+      {
+        "key": "origin-dunham",
+        "line": "The caravan departed Rulven.",
+        "start": 75,
+        "end": 77.5
+      },
+      {
+        "key": "destination-dunham",
+        "line": "It was bound for Rulven.",
+        "start": 78,
+        "end": 80.5
+      },
+      {
+        "key": "city-marlow",
+        "line": "News from Darsun.",
+        "start": 81,
+        "end": 83.5
+      },
+      {
+        "key": "origin-marlow",
+        "line": "The caravan departed Darsun.",
+        "start": 84,
+        "end": 86.5
+      },
+      {
+        "key": "destination-marlow",
+        "line": "It was bound for Darsun.",
+        "start": 87,
+        "end": 89.5
+      },
+      {
+        "key": "city-brookfield",
+        "line": "News from Eshvann.",
+        "start": 90,
+        "end": 92.5
+      },
+      {
+        "key": "origin-brookfield",
+        "line": "The caravan departed Eshvann.",
+        "start": 93,
+        "end": 95.5
+      },
+      {
+        "key": "destination-brookfield",
+        "line": "It was bound for Eshvann.",
+        "start": 96,
+        "end": 98.5
+      },
+      {
+        "key": "city-garrison",
+        "line": "News from Dorvek.",
+        "start": 99,
+        "end": 101.5
+      },
+      {
+        "key": "origin-garrison",
+        "line": "The caravan departed Dorvek.",
+        "start": 102,
+        "end": 104.5
+      },
+      {
+        "key": "destination-garrison",
+        "line": "It was bound for Dorvek.",
+        "start": 105,
+        "end": 107.5
+      }
+    ]
+  },
+  {
+    "name": "news-female1-1",
+    "rows": [
+      {
+        "key": "cargo-water",
+        "line": "They were carrying water.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-water",
+        "line": "They're short of water.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-water",
+        "line": "They have plenty of water.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-water",
+        "line": "The shortage of water has eased.",
+        "start": 9,
+        "end": 11.5
+      },
+      {
+        "key": "normal-water",
+        "line": "The surplus of water is gone.",
+        "start": 12,
+        "end": 14.5
+      },
+      {
+        "key": "breakdown-started-water",
+        "line": "Production of water has stopped. They need components.",
+        "start": 15,
+        "end": 18.2
+      },
+      {
+        "key": "breakdown-ended-water",
+        "line": "Repairs are done. Production of water has resumed.",
+        "start": 18.7,
+        "end": 21.9
+      },
+      {
+        "key": "fire-good-water",
+        "line": "Stocks of water are burning.",
+        "start": 22.4,
+        "end": 24.9
+      },
+      {
+        "key": "cargo-food",
+        "line": "They were carrying rations.",
+        "start": 25.4,
+        "end": 27.9
+      },
+      {
+        "key": "scarce-food",
+        "line": "They're short of rations.",
+        "start": 28.4,
+        "end": 30.9
+      },
+      {
+        "key": "abundant-food",
+        "line": "They have plenty of rations.",
+        "start": 31.4,
+        "end": 33.9
+      },
+      {
+        "key": "recovered-food",
+        "line": "The shortage of rations has eased.",
+        "start": 34.4,
+        "end": 36.9
+      },
+      {
+        "key": "normal-food",
+        "line": "The surplus of rations is gone.",
+        "start": 37.4,
+        "end": 39.9
+      },
+      {
+        "key": "breakdown-started-food",
+        "line": "Production of rations has stopped. They need components.",
+        "start": 40.4,
+        "end": 43.6
+      },
+      {
+        "key": "breakdown-ended-food",
+        "line": "Repairs are done. Production of rations has resumed.",
+        "start": 44.1,
+        "end": 47.3
+      },
+      {
+        "key": "fire-good-food",
+        "line": "Stocks of rations are burning.",
+        "start": 47.8,
+        "end": 50.3
+      },
+      {
+        "key": "cargo-fuel",
+        "line": "They were carrying fuel cells.",
+        "start": 50.8,
+        "end": 53.3
+      },
+      {
+        "key": "scarce-fuel",
+        "line": "They're short of fuel cells.",
+        "start": 53.8,
+        "end": 56.3
+      },
+      {
+        "key": "abundant-fuel",
+        "line": "They have plenty of fuel cells.",
+        "start": 56.8,
+        "end": 59.3
+      },
+      {
+        "key": "recovered-fuel",
+        "line": "The shortage of fuel cells has eased.",
+        "start": 59.8,
+        "end": 62.6
+      },
+      {
+        "key": "normal-fuel",
+        "line": "The surplus of fuel cells is gone.",
+        "start": 63.1,
+        "end": 65.9
+      },
+      {
+        "key": "breakdown-started-fuel",
+        "line": "Production of fuel cells has stopped. They need components.",
+        "start": 66.4,
+        "end": 69.9
+      },
+      {
+        "key": "breakdown-ended-fuel",
+        "line": "Repairs are done. Production of fuel cells has resumed.",
+        "start": 70.4,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-fuel",
+        "line": "Stocks of fuel cells are burning.",
+        "start": 74.4,
+        "end": 76.9
+      }
+    ]
+  },
+  {
+    "name": "news-female1-2",
+    "rows": [
+      {
+        "key": "cargo-ammo",
+        "line": "They were carrying charge packs.",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "key": "scarce-ammo",
+        "line": "They're short of charge packs.",
+        "start": 3,
+        "end": 5.5
+      },
+      {
+        "key": "abundant-ammo",
+        "line": "They have plenty of charge packs.",
+        "start": 6,
+        "end": 8.5
+      },
+      {
+        "key": "recovered-ammo",
+        "line": "The shortage of charge packs has eased.",
+        "start": 9,
+        "end": 11.8
+      },
+      {
+        "key": "normal-ammo",
+        "line": "The surplus of charge packs is gone.",
+        "start": 12.3,
+        "end": 15.1
+      },
+      {
+        "key": "breakdown-started-ammo",
+        "line": "Production of charge packs has stopped. They need components.",
+        "start": 15.6,
+        "end": 19.1
+      },
+      {
+        "key": "breakdown-ended-ammo",
+        "line": "Repairs are done. Production of charge packs has resumed.",
+        "start": 19.6,
+        "end": 23.1
+      },
+      {
+        "key": "fire-good-ammo",
+        "line": "Stocks of charge packs are burning.",
+        "start": 23.6,
+        "end": 26.1
+      },
+      {
+        "key": "cargo-scrap",
+        "line": "They were carrying components.",
+        "start": 26.6,
+        "end": 29.1
+      },
+      {
+        "key": "scarce-scrap",
+        "line": "They're short of components.",
+        "start": 29.6,
+        "end": 32.1
+      },
+      {
+        "key": "abundant-scrap",
+        "line": "They have plenty of components.",
+        "start": 32.6,
+        "end": 35.1
+      },
+      {
+        "key": "recovered-scrap",
+        "line": "The shortage of components has eased.",
+        "start": 35.6,
+        "end": 38.1
+      },
+      {
+        "key": "normal-scrap",
+        "line": "The surplus of components is gone.",
+        "start": 38.6,
+        "end": 41.1
+      },
+      {
+        "key": "breakdown-started-scrap",
+        "line": "Production of components has stopped. They need components.",
+        "start": 41.6,
+        "end": 44.8
+      },
+      {
+        "key": "breakdown-ended-scrap",
+        "line": "Repairs are done. Production of components has resumed.",
+        "start": 45.3,
+        "end": 48.5
+      },
+      {
+        "key": "fire-good-scrap",
+        "line": "Stocks of components are burning.",
+        "start": 49,
+        "end": 51.5
+      },
+      {
+        "key": "cargo-medicine",
+        "line": "They were carrying medpacks.",
+        "start": 52,
+        "end": 54.5
+      },
+      {
+        "key": "scarce-medicine",
+        "line": "They're short of medpacks.",
+        "start": 55,
+        "end": 57.5
+      },
+      {
+        "key": "abundant-medicine",
+        "line": "They have plenty of medpacks.",
+        "start": 58,
+        "end": 60.5
+      },
+      {
+        "key": "recovered-medicine",
+        "line": "The shortage of medpacks has eased.",
+        "start": 61,
+        "end": 63.5
+      },
+      {
+        "key": "normal-medicine",
+        "line": "The surplus of medpacks is gone.",
+        "start": 64,
+        "end": 66.5
+      },
+      {
+        "key": "breakdown-started-medicine",
+        "line": "Production of medpacks has stopped. They need components.",
+        "start": 67,
+        "end": 70.2
+      },
+      {
+        "key": "breakdown-ended-medicine",
+        "line": "Repairs are done. Production of medpacks has resumed.",
+        "start": 70.7,
+        "end": 73.9
+      },
+      {
+        "key": "fire-good-medicine",
+        "line": "Stocks of medpacks are burning.",
+        "start": 74.4,
+        "end": 76.9
+      },
+      {
+        "key": "drought-started",
+        "line": "Drought has struck. Water is running low.",
+        "start": 77.4,
+        "end": 80.2
+      },
+      {
+        "key": "drought-ended",
+        "line": "The drought has passed. Wells are recovering.",
+        "start": 80.7,
+        "end": 83.5
+      },
+      {
+        "key": "epidemic-started",
+        "line": "An illness is spreading. The clinic urgently needs medpacks.",
+        "start": 84,
+        "end": 87.5
+      },
+      {
+        "key": "epidemic-ended",
+        "line": "The outbreak has eased. Work is resuming.",
+        "start": 88,
+        "end": 90.8
+      },
+      {
+        "key": "harvest-started",
+        "line": "The growers are gathering a harvest. Rations are coming in.",
+        "start": 91.3,
+        "end": 95.1
+      },
+      {
+        "key": "harvest-ended",
+        "line": "The harvest is over.",
+        "start": 95.6,
+        "end": 98.1
+      },
+      {
+        "key": "fire-started",
+        "line": "A warehouse is burning. They need water.",
+        "start": 98.6,
+        "end": 101.4
+      },
+      {
+        "key": "fire-ended",
+        "line": "The fire has been contained.",
+        "start": 101.9,
+        "end": 104.4
+      },
+      {
+        "key": "convoy-sick",
+        "line": "The sickness followed a caravan.",
+        "start": 104.9,
+        "end": 107.4
+      }
+    ]
+  },
+  {
+    "name": "compound-0",
+    "rows": [
+      {
+        "key": "food:2+medicine:5>ammo:7",
+        "line": "I'll give you seven charge packs for two ration bundles and five medpacks.",
+        "start": 0,
+        "end": 5.1
+      },
+      {
+        "key": "scrap:2+medicine:4>water:6",
+        "line": "I'll give you six water flasks for two component kits and four medpacks.",
+        "start": 5.6,
+        "end": 10.8
+      },
+      {
+        "key": "fuel:1+medicine:5>food:6",
+        "line": "I'll give you six ration bundles for one fuel cell and five medpacks.",
+        "start": 11.4,
+        "end": 16.5
+      },
+      {
+        "key": "food:2+ammo:5>fuel:4",
+        "line": "I'll give you four fuel cells for two ration bundles and five charge packs.",
+        "start": 17.1,
+        "end": 22.5
+      },
+      {
+        "key": "food:3+medicine:1>fuel:4",
+        "line": "I'll give you four fuel cells for three ration bundles and one medpack.",
+        "start": 23.1,
+        "end": 28.2
+      },
+      {
+        "key": "food:3>water:1+fuel:4",
+        "line": "I'll give you one water flask and four fuel cells for three ration bundles.",
+        "start": 28.8,
+        "end": 34.2
+      },
+      {
+        "key": "scrap:4+medicine:4>food:6",
+        "line": "I'll give you six ration bundles for four component kits and four medpacks.",
+        "start": 34.8,
+        "end": 39.9
+      },
+      {
+        "key": "ammo:2>food:2+scrap:1",
+        "line": "I'll give you two ration bundles and one component kit for two charge packs.",
+        "start": 40.4,
+        "end": 45.9
+      },
+      {
+        "key": "water:1+scrap:5>food:2",
+        "line": "I'll give you two ration bundles for one water flask and five component kits.",
+        "start": 46.4,
+        "end": 51.9
+      },
+      {
+        "key": "water:1+scrap:3>fuel:4",
+        "line": "I'll give you four fuel cells for one water flask and three component kits.",
+        "start": 52.5,
+        "end": 57.9
+      },
+      {
+        "key": "scrap:5+medicine:4>fuel:6",
+        "line": "I'll give you six fuel cells for five component kits and four medpacks.",
+        "start": 58.5,
+        "end": 63.6
+      },
+      {
+        "key": "scrap:2+medicine:5>food:7",
+        "line": "I'll give you seven ration bundles for two component kits and five medpacks.",
+        "start": 64.2,
+        "end": 69.3
+      },
+      {
+        "key": "water:1+scrap:5>fuel:4",
+        "line": "I'll give you four fuel cells for one water flask and five component kits.",
+        "start": 69.9,
+        "end": 75.3
+      },
+      {
+        "key": "water:2+medicine:1>scrap:3",
+        "line": "I'll give you three component kits for two water flasks and one medpack.",
+        "start": 75.9,
+        "end": 80.9
+      },
+      {
+        "key": "scrap:6>food:2+ammo:2",
+        "line": "I'll give you two ration bundles and two charge packs for six component kits.",
+        "start": 81.5,
+        "end": 86.9
+      },
+      {
+        "key": "fuel:2+medicine:4>ammo:6",
+        "line": "I'll give you six charge packs for two fuel cells and four medpacks.",
+        "start": 87.5,
+        "end": 92.6
+      },
+      {
+        "key": "fuel:3+medicine:2>scrap:5",
+        "line": "I'll give you five component kits for three fuel cells and two medpacks.",
+        "start": 93.1,
+        "end": 98.2
+      },
+      {
+        "key": "scrap:4>food:1+ammo:1",
+        "line": "I'll give you one ration bundle and one charge pack for four component kits.",
+        "start": 98.8,
+        "end": 104.2
+      }
+    ]
+  },
+  {
+    "name": "compound-1",
+    "rows": [
+      {
+        "key": "water:3+medicine:1>scrap:4",
+        "line": "Trade three water flasks and one medpack for four component kits.",
+        "start": 0,
+        "end": 4.4
+      },
+      {
+        "key": "water:3+food:2>ammo:4",
+        "line": "Trade three water flasks and two ration bundles for four charge packs.",
+        "start": 5,
+        "end": 9.7
+      },
+      {
+        "key": "food:2+fuel:4>scrap:6",
+        "line": "Trade two ration bundles and four fuel cells for six component kits.",
+        "start": 10.3,
+        "end": 15
+      },
+      {
+        "key": "food:1+medicine:2>ammo:2",
+        "line": "Trade one ration bundle and two medpacks for two charge packs.",
+        "start": 15.6,
+        "end": 20
+      },
+      {
+        "key": "water:1+scrap:5>ammo:4",
+        "line": "Trade one water flask and five component kits for four charge packs.",
+        "start": 20.6,
+        "end": 25.3
+      },
+      {
+        "key": "water:2+scrap:4>fuel:4",
+        "line": "Trade two water flasks and four component kits for four fuel cells.",
+        "start": 25.9,
+        "end": 30.6
+      },
+      {
+        "key": "food:3+ammo:6>water:5",
+        "line": "Trade three ration bundles and six charge packs for five water flasks.",
+        "start": 31.2,
+        "end": 35.9
+      },
+      {
+        "key": "water:1+ammo:5>food:2",
+        "line": "Trade one water flask and five charge packs for two ration bundles.",
+        "start": 36.4,
+        "end": 41.2
+      },
+      {
+        "key": "food:1+scrap:3>water:4",
+        "line": "Trade one ration bundle and three component kits for four water flasks.",
+        "start": 41.8,
+        "end": 46.5
+      },
+      {
+        "key": "food:3>ammo:1+scrap:4",
+        "line": "Trade three ration bundles for one charge pack and four component kits.",
+        "start": 47.1,
+        "end": 51.8
+      },
+      {
+        "key": "food:2+ammo:5>fuel:6",
+        "line": "Trade two ration bundles and five charge packs for six fuel cells.",
+        "start": 52.4,
+        "end": 57.1
+      },
+      {
+        "key": "food:1+medicine:1>fuel:3",
+        "line": "Trade one ration bundle and one medpack for three fuel cells.",
+        "start": 57.7,
+        "end": 62.1
+      },
+      {
+        "key": "water:3+medicine:2>scrap:5",
+        "line": "Trade three water flasks and two medpacks for five component kits.",
+        "start": 62.7,
+        "end": 67.1
+      },
+      {
+        "key": "water:2+scrap:2>ammo:4",
+        "line": "Trade two water flasks and two component kits for four charge packs.",
+        "start": 67.6,
+        "end": 72.4
+      },
+      {
+        "key": "fuel:4+medicine:4>water:6",
+        "line": "Trade four fuel cells and four medpacks for six water flasks.",
+        "start": 73,
+        "end": 77.4
+      },
+      {
+        "key": "food:3+medicine:3>fuel:6",
+        "line": "Trade three ration bundles and three medpacks for six fuel cells.",
+        "start": 78,
+        "end": 82.4
+      },
+      {
+        "key": "water:1+medicine:2>scrap:5",
+        "line": "Trade one water flask and two medpacks for five component kits.",
+        "start": 83,
+        "end": 87.4
+      },
+      {
+        "key": "food:3+medicine:3>water:6",
+        "line": "Trade three ration bundles and three medpacks for six water flasks.",
+        "start": 88,
+        "end": 92.4
+      }
+    ]
+  },
+  {
+    "name": "compound-2",
+    "rows": [
+      {
+        "key": "food:1+medicine:3>water:5",
+        "line": "I'll give you five water flasks for one ration bundle and three medpacks.",
+        "start": 0,
+        "end": 5.1
+      },
+      {
+        "key": "medicine:3>food:1+fuel:4",
+        "line": "I'll give you one ration bundle and four fuel cells for three medpacks.",
+        "start": 5.6,
+        "end": 10.8
+      },
+      {
+        "key": "food:3>fuel:2+ammo:4",
+        "line": "I'll give you two fuel cells and four charge packs for three ration bundles.",
+        "start": 11.4,
+        "end": 16.8
+      },
+      {
+        "key": "food:2+medicine:1>scrap:4",
+        "line": "I'll give you four component kits for two ration bundles and one medpack.",
+        "start": 17.4,
+        "end": 22.5
+      },
+      {
+        "key": "medicine:5>fuel:1+scrap:6",
+        "line": "I'll give you one fuel cell and six component kits for five medpacks.",
+        "start": 23.1,
+        "end": 28.2
+      },
+      {
+        "key": "medicine:3>fuel:1+scrap:2",
+        "line": "I'll give you one fuel cell and two component kits for three medpacks.",
+        "start": 28.8,
+        "end": 33.9
+      },
+      {
+        "key": "fuel:6>water:2+scrap:2",
+        "line": "I'll give you two water flasks and two component kits for six fuel cells.",
+        "start": 34.4,
+        "end": 39.9
+      },
+      {
+        "key": "ammo:4>food:1+scrap:2",
+        "line": "I'll give you one ration bundle and two component kits for four charge packs.",
+        "start": 40.4,
+        "end": 45.9
+      },
+      {
+        "key": "food:3+medicine:5>fuel:6",
+        "line": "I'll give you six fuel cells for three ration bundles and five medpacks.",
+        "start": 46.4,
+        "end": 51.6
+      },
+      {
+        "key": "food:3>ammo:1+scrap:1",
+        "line": "I'll give you one charge pack and one component kit for three ration bundles.",
+        "start": 52.2,
+        "end": 57.6
+      },
+      {
+        "key": "food:1+medicine:4>scrap:5",
+        "line": "I'll give you five component kits for one ration bundle and four medpacks.",
+        "start": 58.2,
+        "end": 63.3
+      },
+      {
+        "key": "water:1+medicine:4>food:4",
+        "line": "I'll give you four ration bundles for one water flask and four medpacks.",
+        "start": 63.9,
+        "end": 68.9
+      },
+      {
+        "key": "ammo:4+medicine:3>fuel:6",
+        "line": "I'll give you six fuel cells for four charge packs and three medpacks.",
+        "start": 69.5,
+        "end": 74.6
+      },
+      {
+        "key": "food:3+ammo:5>scrap:6",
+        "line": "I'll give you six component kits for three ration bundles and five charge packs.",
+        "start": 75.1,
+        "end": 80.6
+      },
+      {
+        "key": "food:2+fuel:3>water:6",
+        "line": "I'll give you six water flasks for two ration bundles and three fuel cells.",
+        "start": 81.1,
+        "end": 86.6
+      },
+      {
+        "key": "food:2+medicine:2>water:5",
+        "line": "I'll give you five water flasks for two ration bundles and two medpacks.",
+        "start": 87.1,
+        "end": 92.2
+      },
+      {
+        "key": "food:2>water:2+scrap:1",
+        "line": "I'll give you two water flasks and one component kit for two ration bundles.",
+        "start": 92.8,
+        "end": 98.2
+      },
+      {
+        "key": "food:2>water:2+fuel:2",
+        "line": "I'll give you two water flasks and two fuel cells for two ration bundles.",
+        "start": 98.8,
+        "end": 104.2
+      }
+    ]
+  },
+  {
+    "name": "compound-3",
+    "rows": [
+      {
+        "key": "medicine:5>water:1+ammo:6",
+        "line": "Trade five medpacks for one water flask and six charge packs.",
+        "start": 0,
+        "end": 4.4
+      },
+      {
+        "key": "ammo:3+medicine:2>fuel:3",
+        "line": "Trade three charge packs and two medpacks for three fuel cells.",
+        "start": 5,
+        "end": 9.4
+      },
+      {
+        "key": "medicine:5>fuel:1+ammo:6",
+        "line": "Trade five medpacks for one fuel cell and six charge packs.",
+        "start": 10,
+        "end": 14.4
+      },
+      {
+        "key": "medicine:2>water:2+ammo:1",
+        "line": "Trade two medpacks for two water flasks and one charge pack.",
+        "start": 15,
+        "end": 19.4
+      },
+      {
+        "key": "medicine:3>fuel:2+scrap:4",
+        "line": "Trade three medpacks for two fuel cells and four component kits.",
+        "start": 20,
+        "end": 24.3
+      },
+      {
+        "key": "scrap:2+medicine:4>fuel:5",
+        "line": "Trade two component kits and four medpacks for five fuel cells.",
+        "start": 24.9,
+        "end": 29.3
+      },
+      {
+        "key": "water:1+medicine:5>fuel:4",
+        "line": "Trade one water flask and five medpacks for four fuel cells.",
+        "start": 29.9,
+        "end": 34.3
+      },
+      {
+        "key": "water:1+medicine:4>fuel:6",
+        "line": "Trade one water flask and four medpacks for six fuel cells.",
+        "start": 34.8,
+        "end": 39.2
+      },
+      {
+        "key": "ammo:1+medicine:5>water:6",
+        "line": "Trade one charge pack and five medpacks for six water flasks.",
+        "start": 39.8,
+        "end": 44.2
+      },
+      {
+        "key": "medicine:5>water:2+ammo:4",
+        "line": "Trade five medpacks for two water flasks and four charge packs.",
+        "start": 44.8,
+        "end": 49.2
+      },
+      {
+        "key": "scrap:4>fuel:2+ammo:1",
+        "line": "Trade four component kits for two fuel cells and one charge pack.",
+        "start": 49.8,
+        "end": 54.5
+      },
+      {
+        "key": "water:3+medicine:4>ammo:7",
+        "line": "Trade three water flasks and four medpacks for seven charge packs.",
+        "start": 55.1,
+        "end": 59.5
+      },
+      {
+        "key": "food:3+medicine:4>water:4",
+        "line": "Trade three ration bundles and four medpacks for four water flasks.",
+        "start": 60.1,
+        "end": 64.5
+      },
+      {
+        "key": "fuel:1+medicine:4>water:4",
+        "line": "Trade one fuel cell and four medpacks for four water flasks.",
+        "start": 65.1,
+        "end": 69.5
+      },
+      {
+        "key": "medicine:4>food:2+ammo:2",
+        "line": "Trade four medpacks for two ration bundles and two charge packs.",
+        "start": 70.1,
+        "end": 74.5
+      },
+      {
+        "key": "ammo:4+medicine:1>food:5",
+        "line": "Trade four charge packs and one medpack for five ration bundles.",
+        "start": 75.1,
+        "end": 79.5
+      },
+      {
+        "key": "water:2+medicine:1>food:4",
+        "line": "Trade two water flasks and one medpack for four ration bundles.",
+        "start": 80.1,
+        "end": 84.5
+      },
+      {
+        "key": "medicine:3>fuel:2+ammo:1",
+        "line": "Trade three medpacks for two fuel cells and one charge pack.",
+        "start": 85.1,
+        "end": 89.5
+      }
+    ]
+  },
+  {
+    "name": "compound-4",
+    "rows": [
+      {
+        "key": "scrap:2+medicine:5>fuel:4",
+        "line": "I'll give you four fuel cells for two component kits and five medpacks.",
+        "start": 0,
+        "end": 5.1
+      },
+      {
+        "key": "water:3+medicine:1>food:3",
+        "line": "I'll give you three ration bundles for three water flasks and one medpack.",
+        "start": 5.6,
+        "end": 10.8
+      },
+      {
+        "key": "fuel:1+medicine:3>food:3",
+        "line": "I'll give you three ration bundles for one fuel cell and three medpacks.",
+        "start": 11.4,
+        "end": 16.5
+      },
+      {
+        "key": "scrap:6+medicine:3>fuel:3",
+        "line": "I'll give you three fuel cells for six component kits and three medpacks.",
+        "start": 17.1,
+        "end": 22.2
+      },
+      {
+        "key": "medicine:5>ammo:1+scrap:4",
+        "line": "I'll give you one charge pack and four component kits for five medpacks.",
+        "start": 22.8,
+        "end": 27.9
+      },
+      {
+        "key": "ammo:3+medicine:5>scrap:5",
+        "line": "I'll give you five component kits for three charge packs and five medpacks.",
+        "start": 28.5,
+        "end": 33.6
+      },
+      {
+        "key": "scrap:2+medicine:1>fuel:3",
+        "line": "I'll give you three fuel cells for two component kits and one medpack.",
+        "start": 34.2,
+        "end": 39.3
+      },
+      {
+        "key": "scrap:1+medicine:5>water:5",
+        "line": "I'll give you five water flasks for one component kit and five medpacks.",
+        "start": 39.8,
+        "end": 44.9
+      },
+      {
+        "key": "water:2+food:3>fuel:3",
+        "line": "I'll give you three fuel cells for two water flasks and three ration bundles.",
+        "start": 45.4,
+        "end": 50.9
+      },
+      {
+        "key": "food:3+medicine:2>scrap:4",
+        "line": "I'll give you four component kits for three ration bundles and two medpacks.",
+        "start": 51.5,
+        "end": 56.6
+      },
+      {
+        "key": "water:1+food:2>ammo:2",
+        "line": "I'll give you two charge packs for one water flask and two ration bundles.",
+        "start": 57.2,
+        "end": 62.6
+      },
+      {
+        "key": "medicine:2>water:2+scrap:1",
+        "line": "I'll give you two water flasks and one component kit for two medpacks.",
+        "start": 63.2,
+        "end": 68.3
+      },
+      {
+        "key": "water:2+medicine:5>ammo:6",
+        "line": "I'll give you six charge packs for two water flasks and five medpacks.",
+        "start": 68.9,
+        "end": 73.9
+      },
+      {
+        "key": "water:1+scrap:4>ammo:4",
+        "line": "I'll give you four charge packs for one water flask and four component kits.",
+        "start": 74.5,
+        "end": 79.9
+      },
+      {
+        "key": "fuel:4>ammo:1+scrap:2",
+        "line": "I'll give you one charge pack and two component kits for four fuel cells.",
+        "start": 80.5,
+        "end": 85.9
+      },
+      {
+        "key": "food:1+medicine:3>fuel:4",
+        "line": "I'll give you four fuel cells for one ration bundle and three medpacks.",
+        "start": 86.5,
+        "end": 91.6
+      },
+      {
+        "key": "scrap:4+medicine:2>ammo:5",
+        "line": "I'll give you five charge packs for four component kits and two medpacks.",
+        "start": 92.1,
+        "end": 97.2
+      },
+      {
+        "key": "water:3+food:2>scrap:2",
+        "line": "I'll give you two component kits for three water flasks and two ration bundles.",
+        "start": 97.8,
+        "end": 103.2
+      }
+    ]
+  },
+  {
+    "name": "compound-5",
+    "rows": [
+      {
+        "key": "water:2>fuel:1+scrap:1",
+        "line": "Trade two water flasks for one fuel cell and one component kit.",
+        "start": 0,
+        "end": 4.7
+      },
+      {
+        "key": "water:2+medicine:4>scrap:7",
+        "line": "Trade two water flasks and four medpacks for seven component kits.",
+        "start": 5.3,
+        "end": 9.6
+      },
+      {
+        "key": "medicine:5>water:1+scrap:6",
+        "line": "Trade five medpacks for one water flask and six component kits.",
+        "start": 10.2,
+        "end": 14.6
+      },
+      {
+        "key": "water:1+medicine:2>food:4",
+        "line": "Trade one water flask and two medpacks for four ration bundles.",
+        "start": 15.2,
+        "end": 19.6
+      },
+      {
+        "key": "water:3+scrap:4>food:5",
+        "line": "Trade three water flasks and four component kits for five ration bundles.",
+        "start": 20.2,
+        "end": 24.9
+      },
+      {
+        "key": "water:3+fuel:6>scrap:7",
+        "line": "Trade three water flasks and six fuel cells for seven component kits.",
+        "start": 25.5,
+        "end": 30.2
+      },
+      {
+        "key": "fuel:4+medicine:5>ammo:5",
+        "line": "Trade four fuel cells and five medpacks for five charge packs.",
+        "start": 30.8,
+        "end": 35.2
+      },
+      {
+        "key": "medicine:5>water:1+food:6",
+        "line": "Trade five medpacks for one water flask and six ration bundles.",
+        "start": 35.8,
+        "end": 40.2
+      },
+      {
+        "key": "medicine:5>water:1+fuel:6",
+        "line": "Trade five medpacks for one water flask and six fuel cells.",
+        "start": 40.8,
+        "end": 45.2
+      },
+      {
+        "key": "water:3>fuel:2+ammo:3",
+        "line": "Trade three water flasks for two fuel cells and three charge packs.",
+        "start": 45.8,
+        "end": 50.5
+      },
+      {
+        "key": "medicine:3>fuel:1+ammo:4",
+        "line": "Trade three medpacks for one fuel cell and four charge packs.",
+        "start": 51.1,
+        "end": 55.5
+      },
+      {
+        "key": "ammo:6>water:1+fuel:3",
+        "line": "Trade six charge packs for one water flask and three fuel cells.",
+        "start": 56.1,
+        "end": 60.8
+      },
+      {
+        "key": "water:1+food:1>ammo:1",
+        "line": "Trade one water flask and one ration bundle for one charge pack.",
+        "start": 61.4,
+        "end": 66.1
+      },
+      {
+        "key": "water:1+medicine:3>fuel:3",
+        "line": "Trade one water flask and three medpacks for three fuel cells.",
+        "start": 66.6,
+        "end": 71.1
+      },
+      {
+        "key": "scrap:2>water:1+ammo:1",
+        "line": "Trade two component kits for one water flask and one charge pack.",
+        "start": 71.6,
+        "end": 76.4
+      },
+      {
+        "key": "medicine:4>food:2+scrap:5",
+        "line": "Trade four medpacks for two ration bundles and five component kits.",
+        "start": 77,
+        "end": 81.4
+      },
+      {
+        "key": "scrap:5>food:2+fuel:1",
+        "line": "Trade five component kits for two ration bundles and one fuel cell.",
+        "start": 82,
+        "end": 86.7
+      },
+      {
+        "key": "food:2+medicine:3>ammo:5",
+        "line": "Trade two ration bundles and three medpacks for five charge packs.",
+        "start": 87.3,
+        "end": 91.7
+      }
+    ]
+  },
+  {
+    "name": "merchant-3-cues",
+    "rows": [
+      {
+        "key": "offer-water",
+        "line": "Will you trade for water?",
+        "start": 0,
+        "end": 2.6
+      },
+      {
+        "key": "offer-food",
+        "line": "Will you trade for rations?",
+        "start": 4.5,
+        "end": 7.1
+      },
+      {
+        "key": "offer-fuel",
+        "line": "Will you trade for fuel cells?",
+        "start": 9,
+        "end": 11.6
+      },
+      {
+        "key": "offer-ammo",
+        "line": "Will you trade for charge packs?",
+        "start": 13.5,
+        "end": 16.1
+      },
+      {
+        "key": "offer-scrap",
+        "line": "Will you trade for components?",
+        "start": 18,
+        "end": 20.6
+      },
+      {
+        "key": "offer-medicine",
+        "line": "Will you trade for medpacks?",
+        "start": 22.5,
+        "end": 25.1
+      },
+      {
+        "key": "deal",
+        "line": "Very well.",
+        "start": 27,
+        "end": 29.6
+      }
+    ]
+  }
+]

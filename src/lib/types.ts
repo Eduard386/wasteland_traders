@@ -3,11 +3,11 @@ export type GoodId = "water" | "food" | "fuel" | "ammo" | "scrap" | "medicine";
 
 export const GOODS: Record<GoodId, string> = {
   water: "Water",
-  food: "Food",
-  fuel: "Fuel",
-  ammo: "Ammo",
-  scrap: "Spare Parts",
-  medicine: "Medicine",
+  food: "Rations",
+  fuel: "Fuel Cells",
+  ammo: "Charge Packs",
+  scrap: "Components",
+  medicine: "Medpacks",
 };
 
 // Город и дорога

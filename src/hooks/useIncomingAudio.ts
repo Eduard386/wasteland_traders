@@ -19,7 +19,7 @@ const takes = new Map<NewsVoice, Promise<ArrayBuffer>>();
 function recording(voice: NewsVoice) {
   let take = takes.get(voice);
   if (!take) {
-    take = fetch(speechAsset(getAssetPath(`notebook/news-v4-${voice}.mp3`))).then(r=>{
+    take = fetch(speechAsset(getAssetPath(`notebook/news-v5-${voice}.mp3`))).then(r=>{
       if(!r.ok)throw new Error('News speech unavailable');
       return r.arrayBuffer();
     }).catch(error=>{takes.delete(voice);throw error;});

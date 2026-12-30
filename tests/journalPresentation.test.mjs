@@ -13,7 +13,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     const { recordReport } = await vite.ssrLoadModule('/src/lib/journal.ts');
     const world = {...createWorldGraph(), seed:1,tick:2,cityStates:{}};
     const cityId='bottle_cap_canyon';
-    const barter='Exchanged Food ×1, Ammo ×1 for Medicine ×4.';
+    const barter='Exchanged Rations ×1, Charge Packs ×1 for Medpacks ×4.';
     let player={cityId,inv:{},journal:[
       {day:0,cityId:'rust_town',kind:'start',title:'',detail:''},
       {day:1,cityId:'dusty_oasis',kind:'wait',title:'',detail:'Rested for a day.'},
@@ -23,7 +23,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     player=recordReport(world,player,{id:'road',day:2,availableAt:2,kind:'region',region:'serev',effect:'dust-storm',change:'started'});
     player=recordReport(world,player,{id:'patrol',day:2,availableAt:2,kind:'patrol',from:'metal_hill',to:cityId,change:'started',routine:true});
     player={...player,journal:player.journal.map(entry=>entry.report?.id==='patrol' ? {...entry,detail:entry.detail+' The risk of attack is lower while they remain.'} :
-      entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medicine supplies in Drelan.'} : entry)};
+      entry.report?.id==='market' ? {...entry,detail:'Merchants reported plentiful Medpacks supplies in Drelan.'} : entry)};
     player={...player,journal:[...player.journal,
       {day:2,cityId,kind:'radio',title:'',detail:'Local shortage',report:{id:'saved-local',kind:'market',cityId,good:'scrap',condition:'scarce',day:2,availableAt:2}},
       {day:1,cityId:'dusty_oasis',kind:'radio',title:'',detail:'Local surplus',report:{id:'saved-historical',kind:'market',cityId:'dusty_oasis',good:'water',condition:'abundant',day:1,availableAt:1}},
@@ -32,7 +32,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(html,/A patrol is securing the road between Drelan and Velnor/);
     assert.doesNotMatch(html,/Dust storm over Serev Narrows/);
     assert.doesNotMatch(html,/aria-label="Replay regional report"/);
-    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Spare Parts are limited in Velnor/);
+    assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Components are limited in Velnor/);
     assert.match(html, /Day 3\. <strong>Velnor<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
     assert.match(html, /<p class="journal-landmark">Terraced farms and a small clinic; both depend on fuel<\/p>/);
@@ -42,13 +42,13 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(html, /aria-label="Close journal"/);
     const middle=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:1}));
     assert.match(middle,/Day 2\. <strong>Nerath<\/strong>\./);
-    assert.match(middle, /<p class="journal-landmark">Moisture farms and cultivated fungus terraces; irrigation pumps need spare parts<\/p>/);
+    assert.match(middle, /<p class="journal-landmark">Moisture farms and sheltered arid crop terraces; irrigation pumps need components<\/p>/);
     assert.match(middle,/aria-label="Back"/);
     assert.match(middle,/aria-label="Next"><span aria-hidden="true">↓<\/span>/);
     assert.doesNotMatch(middle,/Velnor|Vardesh|Nerath has ample Water/);
     const oldest=renderToStaticMarkup(createElement(TravelNotebook,{world,player,pageIndex:2}));
     assert.match(oldest,/Day 1\. <strong>Vardesh<\/strong>\./);
-    assert.match(oldest, /<p class="journal-landmark">Sandstone spaceport and worn droid workshops; fuel keeps the loading machinery running<\/p>/);
+    assert.match(oldest, /<p class="journal-landmark">Cliffside spaceport and worn droid workshops; fuel keeps the loading machinery running<\/p>/);
     assert.match(oldest,/aria-label="Next"/);
     assert.doesNotMatch(oldest,/aria-label="Back"|Nerath|Velnor/);
     const first=renderToStaticMarkup(createElement(TravelNotebook,{world:{...world,tick:0},player:{cityId:'rust_town',inv:{},journal:[]}}));
@@ -63,12 +63,12 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(controls,/<dialog|>Journal<\/button>|Close journal/);
     player=recordReport(world,player,{id:'scarcity',day:2,availableAt:2,kind:'market',cityId:'metal_hill',good:'fuel',condition:'scarce'});
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
-    assert.match(withShortage,/Supplies of Fuel are limited in Drelan/);
-    const news1=html.indexOf('Supplies of Medicine are abundant in Drelan.');
+    assert.match(withShortage,/Supplies of Fuel Cells are limited in Drelan/);
+    const news1=html.indexOf('Supplies of Medpacks are abundant in Drelan.');
     const news2=html.lastIndexOf('class="radio-track"');
     assert.ok(news1>=0 && news1<news2);
     assert.ok(!html.includes(barter));
-    assert.doesNotMatch(oldest,/Exchanged Spare Parts|<li class="journal-note">/);
+    assert.doesNotMatch(oldest,/Exchanged Components|<li class="journal-note">/);
     assert.doesNotMatch(html, /journal-group-heading|journal-news-group/);
     assert.equal((html.match(/class="radio-track"/g)??[]).length,2);
     assert.doesNotMatch(html,/radio-message|radio-transcript|radio-date|>Text<|Report from Day/);
@@ -83,7 +83,7 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     assert.doesNotMatch(dated,/Report from Day 1|The patrol has withdrawn|radio-transcript|radio-message/);
     const waiting=renderToStaticMarkup(createElement(TravelNotebook,{world,player,arrivals:{2:Date.now()}}));
     assert.match(waiting,/Day 3/);
-    assert.doesNotMatch(waiting,/radio-track|Supplies of Medicine|Rangers are patrolling/);
+    assert.doesNotMatch(waiting,/radio-track|Supplies of Medpacks|Rangers are patrolling/);
     for (const pageHtml of [html, middle, withShortage]) {
       const notes = [...pageHtml.matchAll(/<li class="journal-note">(.*?)<\/li>/g)];
       assert.ok(notes.length > 0);

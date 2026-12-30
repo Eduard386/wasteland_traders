@@ -128,7 +128,7 @@ test('reports announce the failure but never a fabricated completion date', () =
   const started = unreadReports(w,player).find(r => r.kind === 'breakdown');
   assert.equal(started.change,'started');
   assert.equal(started.partsRequired,6);
-  assert.match(reportDescription(w, started).detail, /Fuel production has stopped/);
+  assert.match(reportDescription(w, started).detail, /Fuel Cells production has stopped/);
   assert.equal(w.radioReports.some(r => r.kind==='breakdown' && r.change==='ended'), false);
   w = publishRadio({ ...w, tick: 10, events: [{ ...event, endsAt: 10, remainingParts:0, workDaysRemaining:0 }] });
   assert.equal(unreadReports(w,player).some(r => r.kind==='breakdown' && r.change==='ended'), true);

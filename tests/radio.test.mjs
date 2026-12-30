@@ -87,7 +87,7 @@ test('caravan loss messages have no quantities and survive the loss record expir
   const report = unreadReports(world, player).find(r => r.kind === 'freight_loss');
   assert.ok(report);
   assert.equal(Object.hasOwn(report,'quantity'), false);
-  assert.match(reportDescription(world, report).detail, /robbed a convoy carrying Fuel/);
+  assert.match(reportDescription(world, report).detail, /robbed a convoy carrying Fuel Cells/);
   assert.ok(!Object.hasOwn(report,'destination'));
 });
 
@@ -142,7 +142,7 @@ test('a caravan sighting is partial, same-day, local and immutable regardless of
       assert.equal(r.availableAt,4);
       assert.ok(!Object.hasOwn(r,'quantity'));
       assert.ok(!Object.hasOwn(r,'destination'));
-      assert.match(reportDescription(w,r).detail,/^A caravan carrying (Medicine|Fuel) was spotted travelling from .+ to .+\.$/);
+      assert.match(reportDescription(w,r).detail,/^A caravan carrying (Medpacks|Fuel Cells) was spotted travelling from .+ to .+\.$/);
       assert.doesNotMatch(reportDescription(w,r).detail,/\d|×/);
     }
     const heard=receiveReports(w,player);

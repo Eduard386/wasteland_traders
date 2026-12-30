@@ -253,7 +253,7 @@ test('buying a scarce good crosses out every competing bid that can no longer su
 test('a previously spoken rate is firm even after a legal exchange changes the marginal quote',()=>{
   setup();
   const before=state(),id=before.player.cityId,city=before.world.cityStates[id];
-  // Ammo at abundant pricing; food at normal pricing. Buying food will
+  // Charge Packs at abundant pricing; food at normal pricing. Buying food will
   // take the warehouse through the scarcity threshold while ammo rises.
   useGameStore.setState({
     world:{...before.world,cityStates:{...before.world.cityStates,[id]:withStock(city,{...city.stock,ammo:10,food:5})}},
@@ -294,7 +294,7 @@ test('rare offers use the same merchant’s prerecorded cue, never a synthesized
     for(let speaker=0;speaker<6;speaker++){
       const cancel=announceBazaarOffer({...base,speaker},true,()=>{count++;});
       const line=played.at(-1);
-      assert.match(line.src,new RegExp('offer-'+speaker+'-fuel[.]mp3$'));
+      assert.match(line.src,new RegExp('offer-'+speaker+'-fuel[.]mp3[?]speech=commodities-1$'));
       assert.equal(merchantDealEffect(speaker),'merchant-deal-'+speaker);
       assert.equal(count,0);
       cancel();
@@ -394,7 +394,7 @@ test('mixed deals are atomic, keep spoken terms, and invalidate only quotes that
   const player={...before.player,inv:{food:6,ammo:6,water:3,medicine:3}};
   const first={id:'mixed',cityId:id,day:world.tick,give:{food:2,ammo:1},take:{fuel:3},speaker:0,status:'active',revealedAt:0};
   const other={id:'other',cityId:id,day:world.tick,give:{medicine:2},take:{fuel:4},speaker:1,status:'active'};
-  assert.equal(offerText(first),'Get x3 Fuel for x2 Food and x1 Ammo.');
+  assert.equal(offerText(first),'Get x3 Fuel Cells for x2 Rations and x1 Charge Packs.');
   assert.ok(canTrade(world,player,first.give,first.take));
   useGameStore.setState({world,player,bazaarOffers:[first,other]});
   assert.equal(state().dealBazaarOffer(first.id),true);

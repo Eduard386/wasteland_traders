@@ -45,7 +45,7 @@ test('radio copy is self-contained without titles, market numbers, or real-time 
   const world={...createWorldGraph(),tick:2};
   const base={id:'test',day:0,availableAt:1};
   for (const [report,expected] of [
-    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Medicine is plentiful in Velnor.'],
+    [{kind:'market',cityId:'bottle_cap_canyon',good:'medicine',condition:'abundant'},'Medpacks are plentiful in Velnor.'],
     [{kind:'drought',cityId:'iron_wells',change:'started'},'The wells are running dry in Sarnuk. Harvests have failed.'],
     [{kind:'caravan',from:'dusty_oasis',to:'bottle_cap_canyon',good:'water'},'A caravan carrying Water was spotted travelling from Nerath to Velnor.'],
     [{kind:'washout',from:'metal_hill',to:'bottle_cap_canyon',change:'started'},'Flood damage has blocked the road between Drelan and Velnor.'],
@@ -123,7 +123,7 @@ test('a long-running crisis remains available and is not reannounced as active a
   assert.equal(heard.reports[0].id,'long:started');
   assert.equal(heard.journal.length,1);
   assert.equal(heard.journal[0].localObservation,true);
-  assert.match(heard.journal[0].detail,/Mechanics still need Spare Parts ×3/);
+  assert.match(heard.journal[0].detail,/Mechanics still need Components ×3/);
   const ended=publishRadio({...world,events:[{...event,endsAt:20}]});
   assert.deepEqual(receiveJournalRadio(ended,player).journal.map(e=>e.report.id),['long:ended']);
 });
@@ -153,9 +153,9 @@ test('flat notebook preserves the recorded mixed sequence and ignores stale repo
     ['report:m2','text'],['report:m5','text'],['report:c1','text'],['report:c2','text'],['report:c3','text'],['report:c4','text'],
     ['report:l1','radio'],['report:l2','radio'],
   ]);
-  assert.match(groups[6].text,/robbed a convoy carrying Fuel/);
-  assert.equal(groups[0].text,'Velnor has ample Spare Parts.');
-  assert.equal(groups[2].text,'A caravan carrying Ammo was spotted travelling from Ashkar to Velnor.');
+  assert.match(groups[6].text,/robbed a convoy carrying Fuel Cells/);
+  assert.equal(groups[0].text,'Velnor has ample Components.');
+  assert.equal(groups[2].text,'A caravan carrying Charge Packs was spotted travelling from Ashkar to Velnor.');
   assert.equal(groups[4].text,'A caravan carrying Water was spotted travelling from Velnor to Ashkar.');
   assert.deepEqual(entries,before);
 });
@@ -257,7 +257,7 @@ test('the notebook omits local stock observations but retains received intellige
   const originalEntries=reports.map(report=>({day:3,cityId,kind:'radio',title:'',detail:'',report}));
   const groups=notebookItems(world,originalEntries,cityId);
   assert.deepEqual(groups.map(item=>item.text),[
-    'Fuel is scarce in Vardesh.',
+    'Fuel Cells are scarce in Vardesh.',
     'The wells are running dry in Nerath. Harvests have failed.',
   ]);
   // On a historical page the reception city, not the current location, decides
@@ -269,7 +269,7 @@ test('headless knowledge excludes received but unprinted reports', async () => {
   const { notebookKnowledge } = await import('../src/lib/intelligence.ts');
   const hidden = {id:'hidden',kind:'market',cityId:'rust_town',good:'ammo',day:1,availableAt:1,condition:'scarce'};
   const seen = {...hidden,id:'seen',cityId:'metal_hill'};
-  const player = {cityId:'rust_town',inv:{},reports:[hidden,seen],journal:[{day:1,cityId:'rust_town',kind:'radio',title:'',detail:'Ammo is scarce.',report:seen}]};
+  const player = {cityId:'rust_town',inv:{},reports:[hidden,seen],journal:[{day:1,cityId:'rust_town',kind:'radio',title:'',detail:'Charge Packs is scarce.',report:seen}]};
   assert.deepEqual(notebookKnowledge(player).reports,[seen]);
   assert.deepEqual(player.reports,[hidden,seen]);
 });

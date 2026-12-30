@@ -20,7 +20,7 @@ export function marketReportDetail(world: World, report: MarketRumor, goods: rea
   const names = [...new Set(goods)].map(good => GOODS[good]);
   const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(names);
   const plural = names.length > 1;
-  const verb = (plural || goods.includes('scrap')) ? 'are' : 'is';
+  const verb = (plural || goods.some(good=>good!=='water')) ? 'are' : 'is';
   const variant = report.day % 3;
   if (report.condition === 'scarce') return [
     `${list} ${verb} scarce in ${city}.`,
@@ -53,7 +53,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
     ? { title: `Workshop failure · ${name(r.cityId)}`, detail: `${GOODS[r.good]} production has stopped in ${name(r.cityId)}. Mechanics need ${GOODS.scrap} ×${r.partsRequired} to repair the machinery.` }
     : { title: `Workshop running again · ${name(r.cityId)}`, detail: `Mechanics in ${name(r.cityId)} have repaired the machinery. ${GOODS[r.good]} production is resuming.` };
   if (r.kind === 'epidemic') return r.change === 'started'
-    ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic in ${name(r.cityId)} is overflowing. Medicine is urgently needed; workshops are short of hands.${r.sourceCityId ? ' Cases followed the arrival of a convoy.' : ''}` }
+    ? { title: `Sickness · ${name(r.cityId)}`, detail: `The clinic in ${name(r.cityId)} is overflowing. Medpacks are urgently needed; workshops are short of hands.${r.sourceCityId ? ' Cases followed the arrival of a convoy.' : ''}` }
     : { title: `Clinic quiet again · ${name(r.cityId)}`, detail: `The outbreak in ${name(r.cityId)} has subsided. Workers are returning.` };
   if (r.kind === 'harvest') return r.change === 'started'
     ? { title: `Good growing conditions · ${name(r.cityId)}`, detail: `Farmers in ${name(r.cityId)} expect a good harvest if water, labour and storage hold out.` }

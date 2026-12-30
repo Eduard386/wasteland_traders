@@ -12,26 +12,26 @@ test('photographic goods show exact quantities and bounded stacks without price 
     const { default: GoodItem } = await vite.ssrLoadModule('/src/components/GoodItem.tsx');
     for (const [count, layers] of [[1, 0], [2, 1], [3, 2], [6, 5], [17, 5], [120, 5]]) {
       const html = renderToStaticMarkup(createElement(GoodItem, { goodId: 'food', count, onClick: () => {} }));
-      assert.match(html, new RegExp(`title="Food: ${count} available"`));
+      assert.match(html, new RegExp(`title="Rations: ${count} available"`));
       assert.match(html, new RegExp(`class="good-count">${count}</span>`));
       assert.match(html, /goods\/cards\/food\.webp/);
       assert.equal((html.match(/class="good-card-layer"/g) ?? []).length, layers);
       assert.equal((html.match(/class="good-card-face"/g) ?? []).length, 1);
       assert.equal((html.match(/--card-angle:-?\d+(?:\.\d+)?deg/g) ?? []).length, layers + 1);
-      assert.doesNotMatch(html, /good-card-title|good-name|>Food</);
+      assert.doesNotMatch(html, /good-card-title|good-name|>Rations</);
       assert.doesNotMatch(html, /cheap|\bexp\b|price-indicator|good-quote|Buy ·|Sell ·|Value ·|<button[^>]*disabled/i);
     }
     const disabled = renderToStaticMarkup(createElement(GoodItem, {
       goodId: 'food', count: 0, isMarket: true, isLimitReached: true, statusLabel: 'Sold out',
     }));
-    assert.match(disabled, /title="Food: 0 available · Sold out"/);
+    assert.match(disabled, /title="Rations: 0 available · Sold out"/);
     assert.match(disabled, /class="good-count">0<\/span>/);
     assert.match(disabled, /limit-reached/);
     assert.match(disabled, /<button[^>]*disabled=""/);
     assert.doesNotMatch(disabled, /good-card-layer/);
     for (const goodId of ['water', 'food', 'fuel', 'ammo', 'scrap', 'medicine']) {
       const html = renderToStaticMarkup(createElement(GoodItem, { goodId, count: 2, onClick: () => {} }));
-      if (goodId === 'scrap') assert.match(html, /title="Spare Parts: 2 available"/);
+      if (goodId === 'scrap') assert.match(html, /title="Components: 2 available"/);
       assert.match(html, new RegExp(`goods/cards/${goodId === 'scrap' ? 'spare-parts' : goodId}\\.webp`));
     }
   } finally {

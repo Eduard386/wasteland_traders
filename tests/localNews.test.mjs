@@ -25,11 +25,11 @@ test('ongoing local incidents are observed on arrival; neighboring radio is date
   const news = groups(world,observed);
   assert.equal(news.length,1);
   assert.equal(news[0].key,'report:local:started');
-  assert.match(news[0].text,/Medicine ×2 each day.*Last treatment: 1\/2 supplied/);
+  assert.match(news[0].text,/Medpacks ×2 each day.*Last treatment: 1\/2 supplied/);
   const archive = groups(world,observed,1);
   assert.equal(archive.length,1);
   assert.equal(archive[0].key,'report:near:started');
-  assert.match(archive[0].text,/^Report from Day 2: The clinic in .* Medicine is urgently needed/);
+  assert.match(archive[0].text,/^Report from Day 2: The clinic in .* Medpacks are urgently needed/);
   assert.doesNotMatch(archive[0].text,/×2|1\/2|severe/);
   assert.equal(receiveJournalRadio(world,observed),observed);
   // A new day updates local conditions without reannouncing the earlier radio bulletin.
@@ -55,7 +55,7 @@ test('local snapshots cover all city incidents, replace same-day generic radio a
   const observation = receiveJournalRadio(world,initial);
   const news = lines(world,observation);
   assert.equal(news.length,5);
-  for (const expected of [/New cases reported/, /Spare Parts ×3/, /Food ×7.*Water ×4/, /Harvests have failed/, /Drought prevents the extra harvest/]) {
+  for (const expected of [/New cases reported/, /Components ×3/, /Rations ×7.*Water ×4/, /Harvests have failed/, /Drought prevents the extra harvest/]) {
     assert.ok(news.some(line=>expected.test(line)),String(expected));
   }
   const generic = observation.journal.map(e=>({...e,localObservation:undefined,detail:'Generic report'}));
@@ -67,7 +67,7 @@ test('local snapshots cover all city incidents, replace same-day generic radio a
   const recovered = receiveJournalRadio(next,observation);
   assert.equal(lines(next,recovered).length,5);
   assert.ok(lines(next,recovered).some(line=>/outbreak has subsided/.test(line)));
-  assert.ok(lines(next,recovered).every(line=>!/still need|needs Medicine|running dry/.test(line)));
+  assert.ok(lines(next,recovered).every(line=>!/still need|needs Medpacks|running dry/.test(line)));
   assert.deepEqual(lines(next,recovered,4),news);
 });
 

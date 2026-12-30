@@ -7,21 +7,21 @@ import { sameFaction } from './war.ts';
 export const WORLD_NAME='The Serev Basin';
 export const PILOT_SETTLEMENTS={
   rust_town:{
-    landmark:'Sandstone spaceport and worn droid workshops; fuel keeps the loading machinery running',
+    landmark:'Cliffside spaceport and worn droid workshops; fuel keeps the loading machinery running',
     good:'scrap' as GoodId,
     sound:'port' as const,
     circuit:'port' as const,
-    intro:'Copper prayer tags are fixed to the old loading rails. The mechanics will not remove them, even when a rail is replaced. The port keeps its droids working with salvaged fittings.',
-    warning:'The rails are humming. The Hollow Tide is expected tomorrow. Parts output will slow and no new bulk parts convoys will load for two days.',
-    active:'The Hollow Tide has stalled the heavy hoists. Workshops are working by hand; new bulk spare-parts shipments are suspended. Loaded convoys can still travel.',
-    recovery:'The hoists can load freight again. Parts reserves and dispatch orders will take time to recover.',
+    intro:'Weathered ceramic prayer tags are fixed to the old loading rails. The mechanics will not remove them, even when a rail is replaced. The port keeps its droids working with salvaged fittings.',
+    warning:'The rails are humming. The Hollow Tide is expected tomorrow. Component output will slow and no new bulk component convoys will load for two days.',
+    active:'The Hollow Tide has stalled the heavy hoists. Workshops are working by hand; new bulk component shipments are suspended. Loaded convoys can still travel.',
+    recovery:'The hoists can load freight again. Component reserves and dispatch orders will take time to recover.',
   },
   iron_wells:{
-    landmark:'Water station and communal cisterns beneath fungal shade; guards need ammunition',
+    landmark:'Water station and communal cisterns around the ancient monolith; guards need charge packs',
     good:'water' as GoodId,
     sound:'monolith' as const,
     circuit:'well' as const,
-    intro:'Copper condensers feed the communal cisterns. A stone stands beside the oldest collector; some keepers say the water comes from it. They forbid cutting it. No one agrees why.',
+    intro:'Old ceramic condensers feed the communal cisterns. A stone stands beside the oldest collector; some keepers say the water comes from it. They forbid cutting it. No one agrees why.',
     warning:'The stone is humming low. Keepers expect the Hollow Tide tomorrow. Water production and bulk tanker loading will suffer for two days.',
     active:'The monolith still yields water, but the bulk pumps have stalled. New water convoys cannot load; drinking cisterns and trade remain open.',
     recovery:'The collectors and tanker pumps are working again. The drinking cisterns need time to refill.',

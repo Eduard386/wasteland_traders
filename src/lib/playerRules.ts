@@ -42,7 +42,7 @@ export function newGame(seed: number, opening = true, startInPilot=false): { wor
   if(world.opening){
     const o=world.opening,estimate=openingMarketEstimate(world);
     initial.journal!.push({day:0,cityId,kind:'memory',title:'',immediate:true,
-      detail:`${cityName(world,cityId)}. Home. Mae needs four medicine packs for our clinic. Our stores are low. I have ${inv.medicine??0} packs. ${cityName(world,o.market)} is short of medicine${estimate?`; four packs might fetch ${GOODS[estimate.good]} ×${estimate.quantity} there`:''}. Help at home, trade elsewhere, or keep my reserves?`});
+      detail:`${cityName(world,cityId)}. Home. Mae needs four medpacks for our clinic. Our stores are low. I have ${inv.medicine??0} packs. ${cityName(world,o.market)} is short of medpacks${estimate?`; four packs might fetch ${GOODS[estimate.good]} ×${estimate.quantity} there`:''}. Help at home, trade elsewhere, or keep my reserves?`});
   }
   const player=receiveNotebook(world,rememberArrival(world,initial));
   return { world, player };
@@ -126,7 +126,7 @@ export function journey(world: World, player: Player, target: string, guarded = 
   const latest = observed !== result.player ? observed.reports?.at(-1) : undefined;
   const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
   const detail = [
-    result.glasswindPartsSpent ? 'Used Spare Parts ×1 to repair glasswind damage.' : '',
+    result.glasswindPartsSpent ? 'Used Components ×1 to repair glasswind damage.' : '',
     failed ? `The road to ${cityName(world, target)} was ${result.blockedBy==='blockade'?'blocked':'washed out'}. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
     result.denied ? `Entry denied in ${cityName(world,target)}. Returned to ${cityName(world,player.cityId)}.` : '',
     result.ambushed ? guarded

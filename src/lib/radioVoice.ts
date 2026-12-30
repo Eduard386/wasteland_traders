@@ -80,7 +80,7 @@ export function radioVoiceParts(text: string): string[] {
     else if(prefix===`${name} have left the road`)status=`gang-${id}-end`;
     else if(prefix.startsWith(`${name} robbed a convoy carrying `)){
       const cargo=prefix.slice(`${name} robbed a convoy carrying `.length).replace(/ on the road$/,'');
-      status=`gang-${id}-robbed`;extra=`loss-${cargo==='Ammo'?'ammunition':cargo.toLowerCase()}`;
+      status=`gang-${id}-robbed`;extra=`loss-${({'Charge Packs':'ammunition','Fuel Cells':'fuel','Rations':'food','Components':'spare parts','Medpacks':'medicine'} as Record<string,string>)[cargo]??cargo.toLowerCase()}`;
     }
   }
   if(prefix==='A patrol is securing the road')status='patrol-routine';

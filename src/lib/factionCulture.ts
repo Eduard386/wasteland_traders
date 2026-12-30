@@ -4,7 +4,7 @@ import type { FactionId, World } from './types.ts';
 // Customs and material culture persist when the town changes hands.
 export const FACTION_CULTURES:Readonly<Record<FactionId,{observation:string;claim:string;cost:string}>>={
   north:{
-    observation:'House Vareth relies on outside credit and technical support. Dispatch offices prioritize frontier fuel and ammunition; families still keep the old water and burial customs.',
+    observation:'House Vareth relies on outside credit and technical support. Dispatch offices prioritize frontier fuel cells and charge packs; families still keep the old water and burial customs.',
     claim:'Common standards, reliable freight and outside agreements will keep the basin independent of shortages.',
     cost:'External obligations, compulsory requisitions and centralized authority diminish the power of local councils.',
   },

@@ -64,19 +64,19 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.match(html,/class="map-city current /);
     assert.match(html,/class="map-city neighbor selected"/);
     assert.doesNotMatch(html,/Typically produces|map-good/);
-    assert.doesNotMatch(html, /Food or Water per day|map-route-info|Select a settlement to inspect its route|faction-legend|You are here/);
+    assert.doesNotMatch(html, /Rations or Water per day|map-route-info|Select a settlement to inspect its route|faction-legend|You are here/);
     assert.doesNotMatch(html, /<strong>Drelan<\/strong>/);
     assert.doesNotMatch(html, /estimated ambush risk|Estimated risk/i);
     assert.match(html, /Travel \(1 day\)/);
     assert.doesNotMatch(html, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, inv: { food: 1, medicine: 38 } };
     const loaded = renderToStaticMarkup(createElement(MapScreen));
-    assert.doesNotMatch(loaded, /Food or Water per day/);
+    assert.doesNotMatch(loaded, /Rations or Water per day/);
     assert.match(loaded, /need 2/);
     assert.match(loaded, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, inv: {} };
     const noSupplies = renderToStaticMarkup(createElement(MapScreen));
-    assert.match(noSupplies, /Not enough Food or Water/);
+    assert.match(noSupplies, /Not enough Rations or Water/);
     assert.match(noSupplies, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, reports: [...reports, { id: 'closure', kind: 'washout', from, to, day: 4, availableAt: 4, change: 'started' }] };
     const blocked = renderToStaticMarkup(createElement(MapScreen));
@@ -105,7 +105,7 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.match(transit,/class="map-route-ink"/); // restored trip is already traced
     assert.match(transit,/aria-label="Vardesh, home, departure city"/);
     assert.doesNotMatch(transit,/I(?:&#x27;|')m here|aria-current="location"/);
-    assert.doesNotMatch(transit,/Vardesh → Drelan|Food or Water per day/);
+    assert.doesNotMatch(transit,/Vardesh → Drelan|Rations or Water per day/);
     assert.match(transit,/Travelling…/);
     assert.match(transit,/class="btn travel-btn" disabled/);
     assert.doesNotMatch(transit,/travel-screen/);
@@ -130,8 +130,8 @@ test('the encounter overlay lists stolen goods, or reports a successful escort',
     assert.match(robbed,/<dialog/);
     assert.match(robbed,/You were robbed!/);
     assert.match(robbed,/aria-label="Close encounter"/);
-    assert.match(robbed,/Ammo<\/span><strong>×2/);
-    assert.match(robbed,/Food<\/span><strong>×1/);
+    assert.match(robbed,/Charge Packs<\/span><strong>×2/);
+    assert.match(robbed,/Rations<\/span><strong>×1/);
     assert.match(robbed,/goods\/cards\/ammo\.webp/);
     assert.match(robbed,/goods\/cards\/food\.webp/);
     assert.doesNotMatch(robbed,/goods\/[^/]+\.png/);
@@ -180,9 +180,9 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',escortOpen:false});
     const html=renderToStaticMarkup(createElement(App));
     assert.match(html,/journal-day-heading">Day 1\. <strong>Vardesh<\/strong>\./);
-    assert.equal((html.match(/Sandstone spaceport and worn droid workshops/g)??[]).length,1);
+    assert.equal((html.match(/Cliffside spaceport and worn droid workshops/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
-    assert.match(html,/Wait \(1 water or 1 food\)/);
+    assert.match(html,/Wait \(1 water or 1 ration\)/);
     assert.match(html,/aria-label="Game sound" aria-pressed="true"/);
     assert.doesNotMatch(html,/class="city-content"/);
     assert.doesNotMatch(html,/aria-label="Manual barter"/);
@@ -299,8 +299,8 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.equal((neutral.match(/class="contract-accept"/g)??[]).length,1);
     assert.equal((neutral.match(/<input type="checkbox"\/>/g)??[]).length,1);
     assert.doesNotMatch(neutral,/Other requests|more-contracts|Accepted deliveries|Delivery requests/);
-    assert.doesNotMatch(neutral,/Food ×3 needed. Payment: Water ×5/);
-    assert.match(neutral,/Fuel ×3 needed. Payment: Spare Parts ×5/);
+    assert.doesNotMatch(neutral,/Rations ×3 needed. Payment: Water ×5/);
+    assert.match(neutral,/Fuel Cells ×3 needed. Payment: Components ×5/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30}};
     const hostile=renderToStaticMarkup(createElement(App));
     assert.match(hostile,/data-faction="south" data-relation="hostile"/);
@@ -311,7 +311,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(hostile,/data-road-id="metal_hill:rust_town"/);
     assert.match(hostile,/class="btn travel-btn" disabled/);
     assert.equal((hostile.match(/class="contract-accept"/g)??[]).length,1);
-    assert.doesNotMatch(hostile,/Food ×3 needed. Payment: Water ×5|data-delivery-id="test-order"/);
+    assert.doesNotMatch(hostile,/Rations ×3 needed. Payment: Water ×5|data-delivery-id="test-order"/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:0}};
     const acceptedState=acceptContract(world,receiveNotebook(world,{...snapshot.player,cityId:"salt_flats"}),offer.id);
     assert.ok(acceptedState);

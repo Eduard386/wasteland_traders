@@ -50,7 +50,7 @@ export function localCityNews(world: World, cityId: string): { report: CityCrisi
         break;
       case 'epidemic':
         detail = ended ? 'The outbreak has subsided. Workers are returning, and production is recovering.'
-          : `The clinic is overwhelmed${event.severity >= 4 ? ' by a severe outbreak' : ''}. Workers are absent; local production is reduced. The clinic needs Medicine ×${CLINIC_DEMAND} each day.${event.startsAt === world.tick
+          : `The clinic is overwhelmed${event.severity >= 4 ? ' by a severe outbreak' : ''}. Workers are absent; local production is reduced. The clinic needs Medpacks ×${CLINIC_DEMAND} each day.${event.startsAt === world.tick
             ? ' New cases reported.' : ` Last treatment: ${event.treatedToday}/${CLINIC_DEMAND} supplied.`}`;
         break;
       case 'fire': {
@@ -62,7 +62,7 @@ export function localCityNews(world: World, cityId: string): { report: CityCrisi
       case 'harvest': {
         const yieldToday = event.lastYield?.day === world.tick ? event.lastYield : undefined;
         detail = ended ? 'The extra growing season has ended. Ordinary production resumes.'
-          : yieldToday ? `Extra Food stored today: ${yieldToday.food}. Water used: ${yieldToday.water}.${yieldToday.constraint ? ` ${harvestConstraints[yieldToday.constraint]}` : ''}`
+          : yieldToday ? `Extra Rations stored today: ${yieldToday.food}. Water used: ${yieldToday.water}.${yieldToday.constraint ? ` ${harvestConstraints[yieldToday.constraint]}` : ''}`
             : 'Farmers expect a good harvest if water, labour and storage hold out.';
         break;
       }

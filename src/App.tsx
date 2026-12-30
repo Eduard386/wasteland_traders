@@ -37,7 +37,7 @@ function App() {
     <div className="app">
       <AmbientAudio manualMarketOpen={manualOpen}>
         <main className={`game-desk${cityScene?' city-scene':''}`} style={cityScene?{backgroundImage:`url("${getAssetPath(cityScenePath(visible.player.cityId))}")`}:undefined} key={world.seed} inert={ended || phase === 'encounter' || phase === 'briefing'}>
-          {cityScene?<CityScene cityId={visible.player.cityId} cityName={cityName} inventory={visible.player.inv} day={visible.world.tick} interactive={canInquire} onRequestSpeaking={setRequestSpeaking}/>:<TableSurface cityId={visible.player.cityId} />}
+          {cityScene?<CityScene cityId={visible.player.cityId} cityName={cityName} inventory={visible.player.inv} interactive={canInquire} onRequestSpeaking={setRequestSpeaking}/>:<TableSurface cityId={visible.player.cityId} />}
           <div className="planning-desk">
             <section className="game-scene map-pane" aria-label="World map">
               <MapScreen manualOpen={manualOpen} showWait onToggleManual={manualExperiment?()=>setManualOpen(open=>!open):undefined} pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} requestSpeaking={requestSpeaking} /> } bookHand={cityScene?<BookHand/>:undefined} />

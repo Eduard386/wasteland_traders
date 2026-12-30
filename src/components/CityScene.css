@@ -2,16 +2,15 @@
 .city-camera { position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:#786b55; }
 .city-camera-plate { position:absolute;right:0;top:50%;transform:translateY(-50%) scale(1.026);width:max(100%,177.683dvh);height:max(100%,56.280vw);transform-origin:50% 60%;animation:standing-sway 11.7s ease-in-out infinite; }
 .city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none; }
-/* Reuse the actual Vardesh rug pixels, not eleven approximations. The city
-   plates have matching ground and light so the foreground cutout is seamless. */
-.shared-rug { clip-path:polygon(37% 61.2%,47% 60.7%,66% 60.6%,87% 59.1%,92% 59.3%,95.5% 64%,100% 68.2%,100% 100%,20% 100%,25.5% 88%,31% 75%); }
+/* A standalone portable textile, composited over every city plate. */
+.shared-rug {position:absolute;left:38%;top:61%;width:68%;height:39%;object-fit:fill;user-select:none;filter:drop-shadow(1px 3px 3px #211a115e);}
 .rug-inventory { position:absolute;inset:0; }
-.rug-item { position:absolute;display:block;transform:translate(-50%,-92%);aspect-ratio:1;pointer-events:none; }
-.rug-item::before { content:"";position:absolute;left:13%;bottom:8%;width:75%;height:14%;background:#17130b88;border-radius:50%;filter:blur(3px); }
-.rug-item img { position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 3px 2px #1b160f85);user-select:none; }
+.rug-item { position:absolute;display:block;transform:translate(-50%,-92%) rotate(var(--item-angle,0deg));transition:left .35s ease,top .35s ease,width .35s ease;aspect-ratio:1;pointer-events:none; }
+.rug-item::before { content:"";position:absolute;left:12%;bottom:-1%;width:82%;height:12%;background:radial-gradient(ellipse, #17130b94 0%, #17130b65 35%, transparent 72%);border-radius:50%;filter:blur(1px);transform:translateX(4%); }
+.rug-item[data-good="water"]::before,.rug-item[data-good="fuel"]::before {left:25%;width:54%;height:10%;}
+.rug-item img { position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 2px 2px #1b160f4d);user-select:none; }
 .rug-item.ghost img { filter:grayscale(1);opacity:.37; }
-.rug-item.ghost::before { opacity:.16; }
-.rug-quantity { position:absolute;transform:translate(-50%,-50%);padding:.1em .32em;color:#f3e6c5;background:#2d2923b5;border-radius:2px;font:700 clamp(13px,1.25vw,22px)/1 'Caveat',cursive; }
+.rug-item.ghost::before { opacity:.12; }
 .rug-inquiry { position:absolute;z-index:2;pointer-events:auto;appearance:none;background:transparent;border:0;padding:0;cursor:pointer;color:transparent;outline:none;box-shadow:none; }
 .rug-inquiry:disabled { pointer-events:none;cursor:default; }
 .rug-inquiry:focus-visible { outline:2px dashed #e7d6a7;outline-offset:2px;border-radius:8px; }
@@ -23,7 +22,7 @@
 .rug-item.disappearing { animation:rug-disappear .85s ease-in-out both; }
 @keyframes rug-appear { from{opacity:0} to{opacity:1} }
 @keyframes rug-disappear { from{opacity:1} to{opacity:0} }
-@media(prefers-reduced-motion:reduce){.rug-item.appearing{animation:none}.rug-item.disappearing{animation:none;opacity:0}}
+@media(prefers-reduced-motion:reduce){.rug-item{transition:none}.rug-item.appearing{animation:none}.rug-item.disappearing{animation:none;opacity:0}}
 
 /* Front view of a single photographed bound notebook and its left-hand
    grip. Actual map and Notes/Trade controls are printed onto its blank

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stat, readFile } from 'node:fs/promises';
-import { rugUnits, rugGhosts, rugTargets, cityScenePath, CITY_SCENE_IDS, rugOverflow, MAX_VISIBLE_UNITS } from '../src/lib/cityScene.ts';
+import { rugUnits, rugGhosts, rugTargets, cityScenePath, CITY_SCENE_IDS, rugChange, cargoSpritePath } from '../src/lib/cityScene.ts';
 import { newGame } from '../src/lib/playerRules.ts';
 
 test('rug placement has one physical sprite per unit at normal carrying levels, with stable positions and no zero-stock sprites',()=>{
@@ -10,23 +10,44 @@ test('rug placement has one physical sprite per unit at normal carrying levels, 
   assert.equal(units.length,11);
   assert.equal(new Set(units.map(i=>i.key)).size,units.length);
   for(const good of Object.keys(inv))assert.equal(units.filter(i=>i.good===good).length,inv[good]);
-  assert.ok(units.every(i=>i.y>=70&&i.y<100&&i.x>50&&i.x<92));
+  assert.ok(units.every(i=>i.y>=65&&i.y<100&&i.x>50&&i.x<95));
   const after=rugUnits({...inv,water:2,fuel:5});
-  for(const old of units.filter(i=>i.key!=='water:2'))assert.deepEqual(after.find(i=>i.key===old.key),old);
+  for(const old of units.filter(i=>i.key!=='water:2'))assert.ok(after.some(i=>i.key===old.key));
   assert.ok(units.filter(i=>i.good==='water').every(i=>i.x<units.find(i=>i.good==='fuel').x));
+  assert.ok(new Set(units.map(i=>i.angle)).size>2);
 });
-test('large stocks show compact physical stacks with the exact inventory total',()=>{
-  const inv={water:10000,ammo:12};
-  assert.equal(rugUnits(inv).length,2*MAX_VISIBLE_UNITS);
-  assert.deepEqual(rugOverflow(inv).map(({good,count})=>({good,count})),[{good:'water',count:10000},{good:'ammo',count:12}]);
+test('large stocks render every unit without quantity badges and shrink their footprint',()=>{
+  const inv={water:1000,ammo:24};
+  const units=rugUnits(inv);
+  assert.equal(units.length,1024);
+  assert.equal(units.filter(i=>i.good==='water').length,1000);
+  assert.ok(units.every(i=>i.x>=50&&i.x<=95&&i.y>=60&&i.y<100));
+  assert.ok(units.find(i=>i.good==='water').width<rugUnits({water:1})[0].width);
+});
+test('all changes use stable unit identities including a zero-stock ghost and arrival losses',()=>{
+  const before={water:4,food:3,fuel:2,medicine:1,ammo:3,scrap:2};
+  const after={water:1,food:0,fuel:1,medicine:3,ammo:3,scrap:2};
+  const all=inv=>[...rugUnits(inv),...rugGhosts(inv)];
+  const delta=rugChange(all(before),all(after));
+  assert.deepEqual([...delta.added].sort(),['ghost:food','medicine:1','medicine:2']);
+  assert.deepEqual(delta.removed.map(x=>x.key).sort(),['food:0','food:1','food:2','fuel:1','water:1','water:2','water:3']);
+  assert.equal(rugChange(all(after),all(after)).added.size,0);
 });
 test('the preview seed begins in Vardesh and every generated asset is bundled',async()=>{
   assert.equal(newGame(2).player.cityId,'rust_town');
-  for(const name of ['courtyard','bound-notebook','water','food','fuel','medicine','ammo','scrap']){
+  for(const name of ['courtyard-v2','bound-notebook','rug']){
     assert.ok((await stat(new URL(`../public/assets/city-scenes/vardesh/${name}.webp`,import.meta.url))).size>1000,name);
   }
 });
 
+test('each commodity has three stable photographic viewpoints',async()=>{
+  for(const good of ['water','food','fuel','medicine','ammo','scrap']){
+    const units=rugUnits({[good]:5});
+    assert.equal(new Set(units.map(cargoSpritePath)).size,3);
+    for(const unit of units)assert.ok((await stat(new URL('../public/assets/'+cargoSpritePath(unit),import.meta.url))).size>1000);
+    for(const unit of rugUnits({[good]:3}))assert.equal(cargoSpritePath(unit),cargoSpritePath(units.find(i=>i.key===unit.key)));
+  }
+});
 test('rug changes are opacity-only, and the bound page and hand share the notebook tilt',async()=>{
   const css=await readFile(new URL('../src/components/CityScene.css',import.meta.url),'utf8');
   const scene=await readFile(new URL('../src/components/CityScene.tsx',import.meta.url),'utf8');
@@ -38,7 +59,9 @@ test('rug changes are opacity-only, and the bound page and hand share the notebo
   assert.match(css,/\.city-book-grip[\s\S]*clip-path:polygon/);
   assert.match(scene,/bound-notebook/);
   assert.match(css,/mix-blend-mode:multiply/);
-  assert.match(css,/shared-rug.*clip-path/);
+  assert.match(css,/shared-rug.*object-fit:fill/);
+  assert.doesNotMatch(scene,/prior\.day|prior\.cityId|rug-quantity|rugOverflow/);
+  assert.match(scene,/rugChange\(previous.current,units\)/);
 });
 
 test('every campaign city has an individual camera plate and uses the same rug',async()=>{

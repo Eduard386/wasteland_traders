@@ -99,7 +99,7 @@ test('same-day market intelligence is geographically limited and changes only wh
   assert.equal(known.length,1);
   assert.equal(known[0].condition,'scarce');
   assert.equal(marketCondition(w.cityStates[target],'food'),'abundant');
-  assert.equal(reportDescription(w,known[0]).detail,`${w.cities.find(c=>c.id===target).name} is short of Food.`);
+  assert.equal(reportDescription(w,known[0]).detail,`${w.cities.find(c=>c.id===target).name} is short of Rations.`);
   assert.deepEqual(knownMarketRumors({tick:2},informed,target),known);
   assert.deepEqual(knownMarketRumors({tick:6},informed,target),[]);
   assert.ok(informed.reports.includes(known[0]));
@@ -180,24 +180,24 @@ test('market prose rotates by observation day, handles grouped goods and stays i
   const initial={kind:'market',cityId:target,good:'fuel',id:'test',day:0,availableAt:0};
   const variants=[
     ['scarce',undefined,[
-      'Fuel is scarce in Drelan.',
-      'Drelan is short of Fuel.',
-      'Supplies of Fuel are limited in Drelan.',
+      'Fuel Cells are scarce in Drelan.',
+      'Drelan is short of Fuel Cells.',
+      'Supplies of Fuel Cells are limited in Drelan.',
     ]],
     ['abundant',undefined,[
-      'Fuel is plentiful in Drelan.',
-      'Drelan has ample Fuel.',
-      'Supplies of Fuel are abundant in Drelan.',
+      'Fuel Cells are plentiful in Drelan.',
+      'Drelan has ample Fuel Cells.',
+      'Supplies of Fuel Cells are abundant in Drelan.',
     ]],
     ['adequate','scarce',[
-      'The Fuel shortage has eased in Drelan.',
-      'Drelan is no longer short of Fuel.',
-      'Supplies of Fuel have recovered in Drelan.',
+      'The Fuel Cells shortage has eased in Drelan.',
+      'Drelan is no longer short of Fuel Cells.',
+      'Supplies of Fuel Cells have recovered in Drelan.',
     ]],
     ['adequate','abundant',[
-      'The Fuel surplus has diminished in Drelan.',
-      'Drelan no longer has a surplus of Fuel.',
-      'Fuel supplies are back to normal in Drelan.',
+      'The Fuel Cells surplus has diminished in Drelan.',
+      'Drelan no longer has a surplus of Fuel Cells.',
+      'Fuel Cells supplies are back to normal in Drelan.',
     ]],
   ];
   for(const [condition,previous,phrases] of variants) {
@@ -208,12 +208,12 @@ test('market prose rotates by observation day, handles grouped goods and stays i
       assert.equal(reportDescription(world,{...report,day:day+3}).detail,expected);
     }
   }
-  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'scarce'}),'Spare Parts are scarce in Drelan.');
-  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'abundant'}),'Spare Parts are plentiful in Drelan.');
-  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'adequate',previous:'scarce'}),'The Spare Parts shortage has eased in Drelan.');
-  assert.equal(marketReportDetail(world,{...initial,condition:'scarce'},['water','food','water']),'Water and Food are scarce in Drelan.');
-  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'scarce'},['water','food']),'The Water and Food shortages have eased in Drelan.');
-  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'abundant'},['water','food']),'The Water and Food surpluses have diminished in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'scarce'}),'Components are scarce in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'abundant'}),'Components are plentiful in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,good:'scrap',condition:'adequate',previous:'scarce'}),'The Components shortage has eased in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'scarce'},['water','food','water']),'Water and Rations are scarce in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'scarce'},['water','food']),'The Water and Rations shortages have eased in Drelan.');
+  assert.equal(marketReportDetail(world,{...initial,condition:'adequate',previous:'abundant'},['water','food']),'The Water and Rations surpluses have diminished in Drelan.');
 });
 
 test('merchants share market observations only within their current faction, even with a neutral player', async()=>{
