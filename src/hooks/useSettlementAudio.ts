@@ -28,9 +28,8 @@ function loadBank(file:string) {
   return request;
 }
 const files=['home-contacts','settlement-soundscape','desert-world-cues','union-hospitality','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set([...Object.values(CULTURE_DIALOGUE_BANK),...Object.values(FACTION_RENEWAL_BANK)].map(range=>range[0]))];
-// One audio bus for local conversations/effects and a quieter independent
-// faction bed. Never overlap two intelligible conversations; foreground
-// notebook/radio/effect voices immediately take priority.
+// Separate buses for ambience, voices and effects. A foreground voice changes
+// gains gently; ongoing background conversations and effects finish naturally.
 export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number,dialoguePaused=false,environment:readonly AmbientLayer[]=[]) {
   const context=useRef<AudioContext|null>(null);
   const prepareRef=useRef<()=>void>(()=>{});
@@ -125,36 +124,34 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     source.buffer=buffer;source.loop=true;gain.gain.value=0;
     source.connect(gain).connect(destination);
     source.onended=()=>{source.disconnect();gain.disconnect();};
-    source.start();gain.gain.setTargetAtTime(latest.current?.strained ? .10 : .17,ctx.currentTime,.7);
+    source.start();gain.gain.setTargetAtTime(latest.current?.strained ? .17 : .26,ctx.currentTime,.7);
     bed.current={source,gain,file};
   },[enabled,stopBed]);
   const duck=useCallback(()=>{
     const ctx=context.current;if(!ctx)return;
     const busy=speaking.current||performance.now()<quietUntil.current;
-    bus.current?.gain.setTargetAtTime(busy ? .30 : writing.current ? .60 : 1,ctx.currentTime,.10);
-    speechBus.current?.gain.setTargetAtTime(busy || pauseConversations.current ? 0 : writing.current ? .38 : 1,ctx.currentTime,.04);
-    environmentBus.current?.gain.setTargetAtTime(busy ? .45 : writing.current ? .70 : 1,ctx.currentTime,.15);
-    bedBus.current?.gain.setTargetAtTime(busy ? .28 : writing.current ? .55 : 1,ctx.currentTime,.15);
+    bus.current?.gain.setTargetAtTime(busy ? .76 : writing.current ? .88 : 1,ctx.currentTime,.24);
+    speechBus.current?.gain.setTargetAtTime(busy || pauseConversations.current ? .58 : writing.current ? .80 : 1,ctx.currentTime,.24);
+    environmentBus.current?.gain.setTargetAtTime(busy ? .82 : writing.current ? .90 : 1,ctx.currentTime,.32);
+    bedBus.current?.gain.setTargetAtTime(busy ? .72 : writing.current ? .85 : 1,ctx.currentTime,.32);
   },[]);
   useEffect(()=>{
     pauseConversations.current=dialoguePaused;
-    if(dialoguePaused)stopDialogue();
     duck();
-  },[dialoguePaused,stopDialogue,duck]);
+  },[dialoguePaused,duck]);
   const setForegroundVoice=useCallback((value:boolean)=>{
     speaking.current=value;
-    if(value)stopDialogue();
     duck();
-  },[duck,stopDialogue]);
+  },[duck]);
   const setNotebookWriting=useCallback((value:boolean)=>{writing.current=value;duck();},[duck]);
-  // Effect confirmations are not an ambient voice. Stop any conversation
-  // already playing, and reserve a short window before the next one.
+  // Effect confirmations reserve room before the next conversation.
+  // An ongoing conversation is never aborted by them.
   const suppressDialogue=useCallback((ms:number)=>{
     quietUntil.current=Math.max(quietUntil.current,performance.now()+ms);
-    stopDialogue();duck();
+    duck();
     clearTimeout(quietTimer.current);
     quietTimer.current=setTimeout(duck,Math.max(0,quietUntil.current-performance.now())+30);
-  },[duck,stopDialogue]);
+  },[duck]);
   useEffect(()=>{
     if(!enabled||typeof AudioContext==='undefined')return;
     let disposed=false;
@@ -166,7 +163,8 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           try{context.current=new AudioContext({sampleRate:24000});}
           catch{context.current=new AudioContext();}
           bus.current=context.current.createGain();speechBus.current=context.current.createGain();bedBus.current=context.current.createGain();environmentBus.current=context.current.createGain();
-          bus.current.connect(context.current.destination);speechBus.current.connect(context.current.destination);bedBus.current.connect(context.current.destination);environmentBus.current.connect(context.current.destination);duck();
+          const master=context.current.createDynamicsCompressor();master.threshold.value=-10;master.knee.value=12;master.ratio.value=3;master.attack.value=.02;master.release.value=.26;
+          bus.current.connect(master);speechBus.current.connect(master);bedBus.current.connect(master);environmentBus.current.connect(master);master.connect(context.current.destination);duck();
         }
         const ctx=context.current;
         const pilot=latest.current&&pilotSettlement(latest.current.cityId);
@@ -194,8 +192,8 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     };
   },[enabled,stop,stopBed,syncBed,duck,stopEnvironment,syncEnvironment]);
   useEffect(()=>{if(active)prepareRef.current();},[cityId,active]);
-  const faction=factionContext?.faction, day=factionContext?.day, standing=factionContext?.standing, strained=factionContext?.strained;
-  useEffect(()=>{syncBed();if(bed.current&&context.current)bed.current.gain.gain.setTargetAtTime(strained ? .10 : .17,context.current.currentTime,.5);},[active,faction,strained,syncBed]);
+  const faction=factionContext?.faction, strained=factionContext?.strained;
+  useEffect(()=>{syncBed();if(bed.current&&context.current)bed.current.gain.gain.setTargetAtTime(strained ? .17 : .26,context.current.currentTime,.5);},[active,faction,strained,syncBed]);
 
   const slice=useCallback((file:string,offset:number,duration:number,volume:number,pan:number,moving:boolean,delay:number,isDialogue:boolean,rate=1)=>{
     const ctx=context.current,buffer=banks.current.get(file),output=isDialogue?speechBus.current:bus.current;
@@ -244,11 +242,10 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   },[slice,stopDialogue]);
   useEffect(()=>{
     if(!enabled||!active)return;
-    let insectTimer:ReturnType<typeof setTimeout>,flybyTimer:ReturnType<typeof setTimeout>,timer:ReturnType<typeof setTimeout>,frontTimer:ReturnType<typeof setTimeout>,markTimer:ReturnType<typeof setTimeout>,first=true,conversationNext=!!faction,previous:string|undefined,openingRetries=0,heavyNext=Math.random()<.5;
+    let insectTimer:ReturnType<typeof setTimeout>,flybyTimer:ReturnType<typeof setTimeout>,droidTimer:ReturnType<typeof setTimeout>,timer:ReturnType<typeof setTimeout>,frontTimer:ReturnType<typeof setTimeout>,markTimer:ReturnType<typeof setTimeout>,first=true,conversationNext=!!faction,previous:string|undefined,openingRetries=0,heavyNext=Math.random()<.5;
     const scheduleInsect=(delay=5500+Math.random()*6500)=>{
       insectTimer=setTimeout(()=>{
         if(document.hidden)return;
-        if(speaking.current||performance.now()<quietUntil.current){scheduleInsect(2200+Math.random()*2000);return;}
         if(!play({clip:Math.random()<.5?'mosquito-1':'mosquito-2',volume:.58,pan:Math.random()<.5?-.82:.82,moving:true})){scheduleInsect(1500);return;}
         scheduleInsect(16000+Math.random()*17000);
       },delay);
@@ -256,10 +253,16 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
     const scheduleFlyby=(delay=12000+Math.random()*8000)=>{
       flybyTimer=setTimeout(()=>{
         if(document.hidden)return;
-        if(speaking.current||performance.now()<quietUntil.current){scheduleFlyby(3000+Math.random()*1800);return;}
         if(!play({clip:heavyNext?'transport-heavy':'transport-fast',volume:heavyNext?.40:.46,pan:Math.random()<.5?-.85:.85,moving:true})){scheduleFlyby(1500);return;}
         heavyNext=!heavyNext;
         scheduleFlyby(24000+Math.random()*18000);
+      },delay);
+    };
+    const scheduleDroid=(delay=8000+Math.random()*8500)=>{
+      droidTimer=setTimeout(()=>{
+        if(document.hidden)return;
+        if(!play({clip:Math.random()<.5?'droid-a':'droid-b',volume:.34,pan:(Math.random()-.5)*1.5,moving:true})){scheduleDroid(1500);return;}
+        scheduleDroid(16000+Math.random()*19000);
       },delay);
     };
     const firstFrontier=()=>{
@@ -291,21 +294,20 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
             }
           }
         }
-        if(conversationNext&&local&&busy&&!pauseConversations.current){schedule(1200+Math.random()*600);return;}
         // A normal town need not cough or cry every few seconds. Leave room
         // for the wind, machinery and merchant voices; frontier cues stay frequent.
         const patrol=housePatrolScene(local?.faction,!!local?.occupation,front,Math.random);
-        if(!patrol&&!front&&Math.random()<.70){first=false;conversationNext=!!local;schedule(settlementDelay(false,false,Math.random())+6000);return;}
+        if(!patrol&&!front&&Math.random()<.35){first=false;conversationNext=!!local;schedule(settlementDelay(false,false,Math.random())+6000);return;}
         const scene=patrol??settlementScene(front,first,Math.random,previous,cityId,local?.faction);
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;
         schedule(settlementDelay(front,false,Math.random())+soundSceneDuration(scene)*1000);
       },after??(faction?(latest.current?.events.some(e=>e.id.startsWith('home-opening:')&&!heard.current.has(e.id))?250:1300+Math.random()*1700):settlementDelay(front,first,Math.random())));
     };
-    const visibility=()=>{clearTimeout(timer);clearTimeout(insectTimer);clearTimeout(flybyTimer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();}};
-    if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();}
+    const visibility=()=>{clearTimeout(timer);clearTimeout(insectTimer);clearTimeout(flybyTimer);clearTimeout(droidTimer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();scheduleDroid();}};
+    if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();scheduleDroid();}
     document.addEventListener('visibilitychange',visibility);
-    return ()=>{clearTimeout(timer);clearTimeout(insectTimer);clearTimeout(flybyTimer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();document.removeEventListener('visibilitychange',visibility);};
-  },[enabled,active,cityId,front,faction,day,standing,play,playDialogue,stop,duck]);
+    return ()=>{clearTimeout(timer);clearTimeout(insectTimer);clearTimeout(flybyTimer);clearTimeout(droidTimer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();document.removeEventListener('visibilitychange',visibility);};
+  },[enabled,active,cityId,front,faction,play,playDialogue,stop,duck]);
   return {setForegroundVoice,setNotebookWriting,suppressDialogue};
 }

@@ -118,7 +118,8 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
   const orders=world.freightOrders?.orders??freightOrders(world);
 
   for(const original of world.caravans??[]){
-    const caravan:Caravan={...original,leg:original.leg&&{...original.leg}};
+    const caravan:Caravan={...original};
+    if(original.leg)caravan.leg={...original.leg};else delete caravan.leg;
     const owner=outfits[caravan.origin]??(outfits[caravan.origin]=emptyOutfit());
     const style=freightStyle(world.seed,caravan.origin);
     // A newly hostile border stops a convoy before the next crossing. Its

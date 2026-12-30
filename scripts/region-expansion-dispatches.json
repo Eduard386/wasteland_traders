@@ -1,0 +1,164 @@
+{
+  "radio": [
+    {
+      "key": "needlefly-flint-start",
+      "line": "Needleflies have swarmed Flint Escarpment. All ground travel is suspended."
+    },
+    {
+      "key": "needlefly-flint-end",
+      "line": "Needleflies have dispersed from Flint Escarpment. Ground travel is safe again."
+    },
+    {
+      "key": "needlefly-salt-start",
+      "line": "Needleflies have swarmed Saltwind Flats. All ground travel is suspended."
+    },
+    {
+      "key": "needlefly-salt-end",
+      "line": "Needleflies have dispersed from Saltwind Flats. Ground travel is safe again."
+    },
+    {
+      "key": "needlefly-serev-start",
+      "line": "Needleflies have swarmed Serev Narrows. All ground travel is suspended."
+    },
+    {
+      "key": "needlefly-serev-end",
+      "line": "Needleflies have dispersed from Serev Narrows. Ground travel is safe again."
+    },
+    {
+      "key": "needlefly-cinder-start",
+      "line": "Needleflies have swarmed Cinder Reach. All ground travel is suspended."
+    },
+    {
+      "key": "needlefly-cinder-end",
+      "line": "Needleflies have dispersed from Cinder Reach. Ground travel is safe again."
+    },
+    {
+      "key": "needlefly-pale-start",
+      "line": "Needleflies have swarmed The Pale Steppe. All ground travel is suspended."
+    },
+    {
+      "key": "needlefly-pale-end",
+      "line": "Needleflies have dispersed from The Pale Steppe. Ground travel is safe again."
+    },
+    {
+      "key": "sunstatic-flint-start",
+      "line": "Sunstatic over Flint Escarpment. Radio reports may arrive late."
+    },
+    {
+      "key": "sunstatic-flint-end",
+      "line": "Sunstatic has cleared over Flint Escarpment. Radio reception is returning."
+    },
+    {
+      "key": "sunstatic-salt-start",
+      "line": "Sunstatic over Saltwind Flats. Radio reports may arrive late."
+    },
+    {
+      "key": "sunstatic-salt-end",
+      "line": "Sunstatic has cleared over Saltwind Flats. Radio reception is returning."
+    },
+    {
+      "key": "sunstatic-serev-start",
+      "line": "Sunstatic over Serev Narrows. Radio reports may arrive late."
+    },
+    {
+      "key": "sunstatic-serev-end",
+      "line": "Sunstatic has cleared over Serev Narrows. Radio reception is returning."
+    },
+    {
+      "key": "sunstatic-cinder-start",
+      "line": "Sunstatic over Cinder Reach. Radio reports may arrive late."
+    },
+    {
+      "key": "sunstatic-cinder-end",
+      "line": "Sunstatic has cleared over Cinder Reach. Radio reception is returning."
+    },
+    {
+      "key": "sunstatic-pale-start",
+      "line": "Sunstatic over The Pale Steppe. Radio reports may arrive late."
+    },
+    {
+      "key": "sunstatic-pale-end",
+      "line": "Sunstatic has cleared over The Pale Steppe. Radio reception is returning."
+    },
+    {
+      "key": "glasswind-flint-start",
+      "line": "Glasswind across Flint Escarpment. Carry spare parts for the crossing."
+    },
+    {
+      "key": "glasswind-flint-end",
+      "line": "Glasswind has died down over Flint Escarpment."
+    },
+    {
+      "key": "glasswind-salt-start",
+      "line": "Glasswind across Saltwind Flats. Carry spare parts for the crossing."
+    },
+    {
+      "key": "glasswind-salt-end",
+      "line": "Glasswind has died down over Saltwind Flats."
+    },
+    {
+      "key": "glasswind-serev-start",
+      "line": "Glasswind across Serev Narrows. Carry spare parts for the crossing."
+    },
+    {
+      "key": "glasswind-serev-end",
+      "line": "Glasswind has died down over Serev Narrows."
+    },
+    {
+      "key": "glasswind-cinder-start",
+      "line": "Glasswind across Cinder Reach. Carry spare parts for the crossing."
+    },
+    {
+      "key": "glasswind-cinder-end",
+      "line": "Glasswind has died down over Cinder Reach."
+    },
+    {
+      "key": "glasswind-pale-start",
+      "line": "Glasswind across The Pale Steppe. Carry spare parts for the crossing."
+    },
+    {
+      "key": "glasswind-pale-end",
+      "line": "Glasswind has died down over The Pale Steppe."
+    },
+    {
+      "key": "sporefall-flint-start",
+      "line": "Sporefall over Flint Escarpment. Settlements urgently need medicine."
+    },
+    {
+      "key": "sporefall-flint-end",
+      "line": "Sporefall has ended over Flint Escarpment."
+    },
+    {
+      "key": "sporefall-salt-start",
+      "line": "Sporefall over Saltwind Flats. Settlements urgently need medicine."
+    },
+    {
+      "key": "sporefall-salt-end",
+      "line": "Sporefall has ended over Saltwind Flats."
+    },
+    {
+      "key": "sporefall-serev-start",
+      "line": "Sporefall over Serev Narrows. Settlements urgently need medicine."
+    },
+    {
+      "key": "sporefall-serev-end",
+      "line": "Sporefall has ended over Serev Narrows."
+    },
+    {
+      "key": "sporefall-cinder-start",
+      "line": "Sporefall over Cinder Reach. Settlements urgently need medicine."
+    },
+    {
+      "key": "sporefall-cinder-end",
+      "line": "Sporefall has ended over Cinder Reach."
+    },
+    {
+      "key": "sporefall-pale-start",
+      "line": "Sporefall over The Pale Steppe. Settlements urgently need medicine."
+    },
+    {
+      "key": "sporefall-pale-end",
+      "line": "Sporefall has ended over The Pale Steppe."
+    }
+  ]
+}

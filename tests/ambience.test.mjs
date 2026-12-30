@@ -94,13 +94,15 @@ test('all twelve local sound mixes are unique, bounded and use bundled sources',
     assert.ok(scene.layers.length>=2);
     assert.ok(Math.abs(scene.layers.reduce((sum,layer)=>sum+layer.gain,0)-scene.volume)<1e-9);
     for(const layer of scene.layers){
-      assert.ok(layer.gain>0&&layer.gain<=.45);
+      assert.ok(layer.gain>0&&layer.gain<=.85);
       assert.ok(existsSync(new URL('../public/assets/ambience/'+layer.track+'.mp3',import.meta.url)));
     }
-    assert.ok(scene.layers.some(layer=>layer.track==='wind'&&layer.gain>=.08));
+    assert.ok(scene.layers.some(layer=>layer.track==='wind'&&layer.gain>=.20));
+    assert.ok(scene.layers.some(layer=>layer.track==='town-bed'&&layer.gain>=.30));
+    assert.ok(scene.layers.some(layer=>layer.track==='mechanism-bed'&&layer.gain>=.20));
     mixes.add(JSON.stringify(scene.layers));
   }
   assert.equal(mixes.size,12);
-  assert.deepEqual(ambienceScene(w([event('drought','dusty_oasis',{endsAt:4})]),'dusty_oasis',true).layers,[{track:'wind',gain:.45}]);
-  assert.deepEqual(ambienceScene(w([event('fire','rust_town')]),'rust_town',false).layers,[{track:'wind',gain:.35}]);
+  assert.ok(ambienceScene(w([event('drought','dusty_oasis',{endsAt:4})]),'dusty_oasis',true).layers.every(l=>['wind','town-bed','mechanism-bed'].includes(l.track)));
+  assert.deepEqual(ambienceScene(w([event('fire','rust_town')]),'rust_town',false).layers,[{track:'wind',gain:.48}]);
 });

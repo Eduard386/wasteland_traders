@@ -91,7 +91,7 @@ test('bundled voice bank covers every road, direction, incident variant, good an
   assert.ok(radioDayWords('9007199254740991').every(part=>RADIO_VOICE_BANK[part]?.[1]>0));
   const mp3=await stat(new URL('../public/assets/notebook/radio-voice-neural-v2.mp3',import.meta.url));
   assert.ok(mp3.size>100_000);
-  for (const asset of ['radio-war-v3.mp3','radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
+  for (const asset of ['radio-war-v4.mp3','radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
     assert.ok((await stat(new URL('../public/assets/notebook/'+asset,import.meta.url))).size>1000,asset);
   }
 });

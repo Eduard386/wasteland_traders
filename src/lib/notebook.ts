@@ -3,7 +3,7 @@ import { isHomeRequest } from './opening.ts';
 import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type Player, type RadioReport, type World } from './types.ts';
 import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
-import { canEnter, FACTION_NAMES, relation } from './war.ts';
+import { canEnter, FACTION_NAMES, relation, factionOf } from './war.ts';
 import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 import { radioVoiceParts } from './radioVoice.ts';
@@ -57,7 +57,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       return;
     }
     if (!report || report.day > entry.day ||
-        (report.day !== entry.day && !isRoadThreat(report) && !isCityCrisisReport(report))) return;
+        (report.day !== entry.day && !isRoadThreat(report) && !isCityCrisisReport(report) && report.kind!=='freight_loss')) return;
     if (report.kind === 'market' && report.cityId === (entry.cityId ?? home)) return;
     if (seen.has(report.id)) return;
     seen.add(report.id);
@@ -81,7 +81,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
 export function notebookPageDay(entry: JournalEntry): number {
   const report = entry.report;
   if (entry.kind === 'radio' && report && !entry.localObservation &&
-      report.day < entry.day && (isRoadThreat(report) || isCityCrisisReport(report))) {
+      report.day < entry.day && (isRoadThreat(report) || isCityCrisisReport(report) || report.kind==='freight_loss')) {
     return report.day;
   }
   return entry.day;
@@ -113,7 +113,9 @@ export function notebookPages(world: Pick<World, 'tick'|'war'>, player: Player):
   // Filter by actual reception time before relocating late broadcasts.
   const received={...player,journal:(player.journal??[]).filter(entry=>entry.day<=world.tick)};
   const records=syncDailyDeliveries(world,received).journal??[];
-  const days=journalDays(records.filter(entry=>!entry.delivery||(relation(player,entry.delivery.offer.faction)!=='hostile'&&canEnter(world,player,entry.delivery.offer.cityId))));
+  const days=journalDays(records.filter(entry=>!entry.delivery||
+    (relation(player,entry.delivery.offer.faction)!=='hostile'&&canEnter(world,player,entry.delivery.offer.cityId)&&
+      (entry.day!==world.tick||entry.delivery.acceptedAt!==undefined||!world.war||entry.delivery.offer.faction===factionOf(world,player.cityId)))));
   if (days[0]?.day !== world.tick) {
     days.unshift({ day: world.tick, cityId: player.cityId, entries: [] });
   } else {

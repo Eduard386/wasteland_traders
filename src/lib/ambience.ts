@@ -7,7 +7,7 @@ import { activeEpidemic } from './epidemic.ts';
 import { activeFire } from './fire.ts';
 
 export type AmbienceTrack = 'wind' | 'industry' | 'oasis' | 'port' | 'monolith' | typeof EXPANDED_SETTLEMENTS[keyof typeof EXPANDED_SETTLEMENTS]['track'];
-export type EnvironmentTrack = AmbienceTrack | 'fire' | 'bazaar-bed';
+export type EnvironmentTrack = AmbienceTrack | 'fire' | 'bazaar-bed' | 'town-bed' | 'mechanism-bed';
 export type AmbientLayer = { track: EnvironmentTrack; gain: number };
 type Settlement = { landmark: string; track: AmbienceTrack };
 
@@ -37,7 +37,7 @@ const MIXES: Record<string, readonly [AmbienceTrack, number][]> = {
 };
 
 export function ambienceScene(world: World, cityId: string, inSettlement: boolean) {
-  if (!inSettlement) return { track: 'wind' as AmbienceTrack, volume: .35, fire: false, layers: [{track:'wind',gain:.35}] as AmbientLayer[] };
+  if (!inSettlement) return { track: 'wind' as AmbienceTrack, volume: .48, fire: false, layers: [{track:'wind',gain:.48}] as AmbientLayer[] };
   const normal = SETTLEMENTS[cityId]?.track ?? 'wind';
   const local=expandedSettlement(cityId);
   const dry = (normal==='monolith'||local?.droughtSensitive) && !!activeDrought(world, cityId);
@@ -45,10 +45,19 @@ export function ambienceScene(world: World, cityId: string, inSettlement: boolea
   const silentWorkshop = (normal==='port'||normal==='monolith'||local?.mechanical) && !!activeBreakdown(world, cityId);
   const tideSilence=!!pilotSettlement(cityId)&&Number.isFinite(world.seed)&&tideState(world).phase==='active';
   const track = dry || sick ? 'wind' as AmbienceTrack : normal;
-  const volume = sick || silentWorkshop ? .18 : tideSilence ? .28 : .45;
+  const volume = sick ? .72 : silentWorkshop ? 1.02 : tideSilence ? 1.08 : 1.28;
   const fire = !!activeFire(world, cityId);
   const mix: readonly [AmbienceTrack,number][] = dry || sick ? [['wind',1]] : MIXES[cityId] ?? [['wind',1]];
-  const layers: AmbientLayer[] = mix.map(([track,ratio])=>({track,gain:volume*ratio}));
+  // Keep three continuous beds audible, even in the quietest settlement.
+  // Each local specialty still changes the balance; quiet workshops suppress
+  // machinery without silencing the inhabited street or wind.
+  const base=new Map<EnvironmentTrack,number>();
+  const add=(track:EnvironmentTrack,gain:number)=>base.set(track,(base.get(track)??0)+gain);
+  const mechanical=(sick||silentWorkshop) ? .04 : tideSilence ? .11 : .20;
+  const street=sick ? .17 : .32;
+  for(const [track,ratio] of mix)add(track,(1-.20-street-mechanical)*ratio);
+  add('wind',.20);add('town-bed',street);add('mechanism-bed',mechanical);
+  const layers: AmbientLayer[] = [...base].map(([track,ratio])=>({track,gain:volume*ratio}));
   if(fire)layers.push({track:'fire',gain:.17});
   return {track,volume,fire,layers};
 }

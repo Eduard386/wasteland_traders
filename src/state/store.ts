@@ -1,4 +1,4 @@
-import { REGION_IDS, normalizeRegionNotes, type RegionId, type RegionNote, type RegionEffect } from '../lib/regions.ts';
+import { REGION_IDS, REGION_EFFECT_IDS, normalizeRegionNotes, type RegionId, type RegionNote, type RegionEffect } from '../lib/regions.ts';
 import { restoreHomeLetter } from '../lib/legacy.ts';
 import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
 import { acceptContract, canDeliver, deliverContract } from '../lib/contracts.ts';
@@ -224,7 +224,7 @@ export const useGameStore = create<GameState>()(
         if (notes !== state.mapNotes) set({ mapNotes: notes });
       },
       toggleRegionNote:(region,effect)=>{
-        const state=get();if(!canPlan(state)||!REGION_IDS.includes(region))return;
+        const state=get();if(!canPlan(state)||!REGION_IDS.includes(region)||!REGION_EFFECT_IDS.includes(effect))return;
         const notes=state.regionNotes;
         set({regionNotes:notes.some(n=>n.region===region&&n.effect===effect)?notes.filter(n=>n.region!==region||n.effect!==effect):[...notes,{region,effect}]});
       },

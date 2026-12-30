@@ -39,7 +39,7 @@ test('receipt shuffles all three channels together, once, with deterministic sav
     const {world,player}=scenario(seed);
     const received=receiveNotebook(world,player);
     const items=itemsFor(world,received);
-    assert.equal(items.filter(i=>i.kind==='delivery').length,2);
+    assert.equal(items.filter(i=>i.kind==='delivery').length,1);
     assert.equal(items.filter(i=>i.kind==='radio').length,2);
     assert.equal(items.filter(i=>i.kind==='text').length,3);
     assert.equal(items.filter(i=>i.kind==='text'&&[expandedSettlement(cityId).observation,tideDispatchNotice(world,cityId)?.detail].includes(i.text)).length,1);
@@ -86,7 +86,7 @@ test('acceptance annotates the exact recorded request, never reorders, rewrites 
   const after=itemsFor(accepted.world,accepted.player);
   assert.deepEqual(signature(after),signature(before));
   assert.equal(after.find(i=>i.key==='delivery:'+offer.id).delivery.acceptedAt,0);
-  assert.equal(after.find(i=>i.key==='delivery:'+other.id).delivery.acceptedAt,undefined);
+  assert.equal(after.find(i=>i.key==='delivery:'+other.id),undefined);
   assert.equal(accepted.player.journal.length,received.journal.length);
   assert.equal(accepted.world.cityStates[destination].stock.scrap,world.cityStates[destination].stock.scrap-offer.rewardQuantity);
   assert.equal(acceptContract(accepted.world,accepted.player,offer.id),null);
@@ -114,7 +114,7 @@ test('all carried active deliveries are visible immediately and never consume re
   const {world,player}=scenario();
   const received=receiveNotebook(world,player);
   const first=acceptContract(world,received,offer.id);
-  const second=acceptContract(first.world,first.player,other.id);
+  const second=acceptContract(first.world,{...first.player,cityId:'salt_flats'},other.id);
   assert.ok(second);
   const nextWorld={...second.world,tick:2};
   const arrived=receiveNotebook(nextWorld,{...second.player,cityId:destination});
@@ -176,4 +176,18 @@ test('payment annotation begins immediately, shares the pencil cadence, and fini
   const periodAt=receipt.lettersAt.at(-1);
   assert.equal(isNotebookWriting([receipt],periodAt),true);
   assert.equal(isNotebookWriting([receipt],periodAt+LETTER_MS),false);
+});
+
+test('current faction alone advertises new work; a previous accepted delivery travels across the border',()=>{
+  const {world,player}=scenario();
+  const received=receiveNotebook(world,player);
+  assert.deepEqual(itemsFor(world,received).filter(i=>i.kind==='delivery').map(i=>i.delivery.offer.id),[offer.id]);
+  assert.equal(acceptContract(world,received,other.id),null);
+  const accepted=acceptContract(world,received,offer.id);
+  assert.ok(accepted);
+  const moved=receiveNotebook({...accepted.world,tick:1},{...accepted.player,cityId:'salt_flats'});
+  const items=itemsFor({...accepted.world,tick:1},moved).filter(i=>i.kind==='delivery');
+  assert.ok(items.some(i=>i.delivery.offer.id===offer.id&&i.delivery.acceptedAt===0&&i.carried));
+  assert.ok(items.some(i=>i.delivery.offer.id===other.id&&i.delivery.acceptedAt===undefined));
+  assert.ok(acceptContract({...accepted.world,tick:1},moved,other.id));
 });

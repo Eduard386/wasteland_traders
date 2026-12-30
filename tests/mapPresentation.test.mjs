@@ -291,11 +291,12 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(neutral,/data-faction="north" data-relation="trusted"/);
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
     assert.doesNotMatch(neutral,/aria-label="Faction territories and relations"|faction-legend|map-route-info|Select a settlement to inspect its route/);
-    assert.match(neutral,/Delivery \(<strong>Sarnuk · The Union<\/strong>\)/);
-    assert.equal((neutral.match(/class="contract-accept"/g)??[]).length,2);
-    assert.equal((neutral.match(/<input type="checkbox"\/>/g)??[]).length,2);
+    assert.doesNotMatch(neutral,/Delivery \(<strong>Sarnuk · The Union<\/strong>\)/);
+    assert.equal((neutral.match(/class="contract-accept"/g)??[]).length,1);
+    assert.equal((neutral.match(/<input type="checkbox"\/>/g)??[]).length,1);
     assert.doesNotMatch(neutral,/Other requests|more-contracts|Accepted deliveries|Delivery requests/);
-    assert.match(neutral,/Food ×3 needed. Payment: Water ×5/);
+    assert.doesNotMatch(neutral,/Food ×3 needed. Payment: Water ×5/);
+    assert.match(neutral,/Fuel ×3 needed. Payment: Spare Parts ×5/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30}};
     const hostile=renderToStaticMarkup(createElement(App));
     assert.match(hostile,/data-faction="south" data-relation="hostile"/);
@@ -308,14 +309,15 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.equal((hostile.match(/class="contract-accept"/g)??[]).length,1);
     assert.doesNotMatch(hostile,/Food ×3 needed. Payment: Water ×5|data-delivery-id="test-order"/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:0}};
-    const acceptedState=acceptContract(world,snapshot.player,offer.id);
+    const acceptedState=acceptContract(world,receiveNotebook(world,{...snapshot.player,cityId:"salt_flats"}),offer.id);
     assert.ok(acceptedState);
-    Object.assign(snapshot,acceptedState);
+    const crossingWorld={...acceptedState.world,tick:1};
+    Object.assign(snapshot,{world:crossingWorld,player:receiveNotebook(crossingWorld,{...acceptedState.player,cityId:"metal_hill"})});
     const accepted=renderToStaticMarkup(createElement(App));
     assert.doesNotMatch(accepted,/Accepted deliveries|Delivery requests/);
     assert.doesNotMatch(accepted,/Due Day|offer expires|Accepted delivery|>Deliver<|Abandon/);
     assert.equal((accepted.match(/class="contract-accept"/g)??[]).length,2);
-    assert.deepEqual([...accepted.matchAll(/data-delivery-id="([^"]+)"/g)].map(m=>m[1]),[...neutral.matchAll(/data-delivery-id="([^"]+)"/g)].map(m=>m[1]));
+    assert.deepEqual([...accepted.matchAll(/data-delivery-id="([^"]+)"/g)].map(m=>m[1]).sort(),["test-order","test-order-2"]);
     assert.match(accepted,/<label class="contract-accept"><span>Accept delivery<\/span><input[^>]*type="checkbox"[^>]*disabled=""[^>]*checked=""/);
     snapshot.player={...snapshot.player,reputation:{north:30,south:-30},contracts:[]};
     // Conquest changes only the town's live ink, not the baked road plate.

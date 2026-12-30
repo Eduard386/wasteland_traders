@@ -113,7 +113,8 @@ test('posted contracts are funded by stock and accepted rewards are physical esc
   w=withOffers(w,[offer(w)]);
   const p=trader(),before=totals(w,p);
   assert.equal(availableContracts(w,p).length,1);
-  assert.ok(acceptContract(w,trader('garrison'),w.war.offers[0].id)); // a four-day, multi-leg route
+  assert.ok(acceptContract(w,trader('dunham'),w.war.offers[0].id)); // same-faction multi-leg route
+  assert.equal(acceptContract(w,trader('garrison'),w.war.offers[0].id),null);
   assert.equal(acceptContract(w,{...trader('garrison'),reputation:{north:-40,south:0}},w.war.offers[0].id),null);
   const a=acceptContract(w,p,w.war.offers[0].id);
   assert.ok(a);
@@ -145,7 +146,7 @@ test('success, failure, capture and frontline contracts change independent reput
   assert.ok(b.player.legacy.keepsakes.some(a=>a.kind==='faction'&&a.faction==='north'));
   const n=offer(w,'metal_hill'),s=offer(w,'iron_wells',{rewardGood:'water'});
   const two=acceptContract(withOffers(w,[n,s]),{...trader(),reputation:{north:-15,south:-15}},n.id);
-  const both=acceptContract(two.world,two.player,s.id);
+  const both=acceptContract(two.world,{...two.player,cityId:'salt_flats'},s.id);
   assert.equal(both.player.contracts.length,2);
   assert.equal(acceptContract(both.world,both.player,'other'),null);
   assert.equal(settleContracts({...both.world,tick:both.player.contracts[0].dueAt},both.player).player.contracts.length,2);
@@ -251,8 +252,8 @@ test('an accepted delivery to a newly hostile faction is cancelled immediately w
   const {notebookPages}=await import('../src/lib/notebook.ts');
   const w=base();
   const north=offer(w,'metal_hill'),south=offer(w,'iron_wells',{rewardGood:'water'});
-  const a=acceptContract(withOffers(w,[north,south]),{...trader(),reputation:{north:0,south:-24}},south.id);
-  const b=acceptContract(a.world,a.player,north.id);
+  const a=acceptContract(withOffers(w,[north,south]),{...trader('salt_flats'),reputation:{north:0,south:-24}},south.id);
+  const b=acceptContract(a.world,{...a.player,cityId:'rust_town'},north.id);
   assert.equal(b.player.contracts.length,2);
   assert.equal(b.world.cityStates.iron_wells.stock.water,w.cityStates.iron_wells.stock.water-south.rewardQuantity);
   const done=deliverContract(b.world,{...b.player,cityId:north.cityId},north.id);

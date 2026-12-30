@@ -6,7 +6,7 @@ import { rationCount, quoteGuards, travelSupplyCost } from '../src/lib/travel.ts
 import { estimatedRoadRisk, lastWashoutReport, notebookKnowledge, latestThreatReport } from '../src/lib/intelligence.ts';
 import { createRNG } from '../src/lib/random.ts';
 import { canEnter, isExiled, relation, ownsCount } from '../src/lib/war.ts';
-import { travelDays } from '../src/lib/regions.ts';
+import { travelDays, needleflyBlocked } from '../src/lib/regions.ts';
 import { acceptContract, deliverContract, deliveryReach, availableContracts } from '../src/lib/contracts.ts';
 import { receiveNotebook } from '../src/lib/notebookReception.ts';
 const FOOD = ['food','water'];
@@ -295,7 +295,7 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     const distances=active?distanceTo(world,player,active.cityId):null;
     const rng=createRNG(seed,world.tick,'policy:'+strategy);
     memory[player.cityId]={stock:{...stockOf(world.cityStates[player.cityId])},day:world.tick};
-    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&travelDays(world,r)<=horizon-world.tick&&canEnter(world,player,side(r,player.cityId))).map(r=>({...r,length:travelDays(world,r)}));
+    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&!needleflyBlocked(world,r)&&travelDays(world,r)<=horizon-world.tick&&canEnter(world,player,side(r,player.cityId))).map(r=>({...r,length:travelDays(world,r)}));
     let choice,guarded=false;
     if(strategy==='random'){
       const candidates=[...roads].sort((a,b)=>a.length-b.length);

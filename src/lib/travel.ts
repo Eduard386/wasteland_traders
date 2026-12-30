@@ -1,4 +1,4 @@
-import { travelDays } from './regions.ts';
+import { travelDays, needleflyBlocked, glasswindWear } from './regions.ts';
 import { gangForRoad, type GangId } from './gangs.ts';
 import { settleRoadServices } from './roadServices.ts';
 import { rememberArrival } from './legacy.ts';
@@ -47,11 +47,13 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market || world.war?.winner || !canEnter(world,player,target)) return null;
-  const cargo = consumeRations(player.inv, travelSupplyCost(player.inv, travelDays(world,road)), world.seed, world.tick);
+  if(needleflyBlocked(world,road))return null;
+  const cargo = consumeRations(player.inv, travelSupplyCost(player.inv, travelDays(world,road,player.inv)), world.seed, world.tick);
+  if(cargo&&glasswindWear(world,road)&&(cargo.scrap??0)>0){cargo.scrap!--;if(!cargo.scrap)delete cargo.scrap;}
   if (!cargo) return null;
   const risk = estimatedRoadRisk(player, road);
   const cargoValue = inventoryValue(cargo, market);
-  const cost = guardCost(cargoValue, travelDays(world,road), road.risk);
+  const cost = guardCost(cargoValue, travelDays(world,road,player.inv), road.risk);
   if (cargoValue < cost) return null;
   const prices = getAllPrices(market);
   // Small integer barter fee: minimize overpayment, then avoid paying with
@@ -82,7 +84,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
 
 export interface TripResult {
   world: World; player: Player; stolenItems: Inventory; ambushed: boolean; duration: number;
-  returnedAfterAmbush: boolean; gangId?: GangId; blockedOn?: number; blockedBy?: 'blockade' | 'flood'; denied?: boolean; guardPayment: Inventory;
+  returnedAfterAmbush: boolean; gangId?: GangId; blockedOn?: number; blockedBy?: 'blockade' | 'flood'; denied?: boolean; guardPayment: Inventory; glasswindPartsSpent?:number;
 }
 
 // Risk is per attempt, not per day; every outcome advances the same scheduled
@@ -91,8 +93,11 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   const road = getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market || !world.cityStates[target] || world.war?.winner || !canEnter(world,player,target)) return null;
-  const inv = consumeRations(player.inv, travelSupplyCost(player.inv, travelDays(world,road)), world.seed, world.tick);
+  if(needleflyBlocked(world,road))return null;
+  const inv = consumeRations(player.inv, travelSupplyCost(player.inv, travelDays(world,road,player.inv)), world.seed, world.tick);
   if (!inv) return null;
+  const glasswindPartsSpent=glasswindWear(world,road)&&(inv.scrap??0)>0?1:0;
+  if(glasswindPartsSpent){inv.scrap!--;if(!inv.scrap)delete inv.scrap;}
   let guardPayment: Inventory = {};
   if (guarded) {
     const quote = quoteGuards(world, player, target);
@@ -112,7 +117,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   let nextWorld = recordTraffic(world, road, inventoryValue(inv, market));
   let blockedOn: number | undefined;
   let blockedBy: TripResult['blockedBy'];
-  const duration=travelDays(world,road);
+  const duration=travelDays(world,road,player.inv);
   for (let day = 0; day < duration; day++) {
     const obstruction=activeWashout(nextWorld,road);
     if (blockedOn === undefined && obstruction){blockedOn=nextWorld.tick;blockedBy=obstruction.blockade?'blockade':'flood';}
@@ -156,6 +161,6 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     world: settled.world,
     player: rememberArrival(settled.world,{ ...settled.player, cityId: destination }),
     ...(denied?{denied:true}:{}),
-    stolenItems, ambushed, duration, ...(ambushed?{gangId:activeRaid(world,road)?.gangId??gangForRoad(road)}:{}), returnedAfterAmbush, blockedOn, blockedBy, guardPayment,
+    stolenItems, ambushed, duration, ...(ambushed?{gangId:activeRaid(world,road)?.gangId??gangForRoad(road)}:{}), returnedAfterAmbush, blockedOn, blockedBy, guardPayment, ...(glasswindPartsSpent?{glasswindPartsSpent}:{}),
   };
 }

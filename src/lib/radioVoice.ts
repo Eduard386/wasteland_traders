@@ -1,7 +1,7 @@
 // Road reports reuse recorded phrases. Capture reports play an entire
 // faction-and-town sentence in one recording; the date is a separate header.
 import { GANGS, type GangId } from './gangs.ts';
-import { REGIONS, REGION_IDS } from './regions.ts';
+import { REGION_IDS, REGION_EFFECT_IDS, regionalDispatch, regionalDispatchKey } from './regions.ts';
 import { FACTION_NAMES, FACTIONS } from './war.ts';
 import { RADIO_VOICE_BANK } from './radioVoiceBank.ts';
 import { RADIO_WAR_BANK } from './radioWarBank.ts';
@@ -59,11 +59,9 @@ export function radioVoiceParts(text: string): string[] {
     return [...(date?['Report from Day',...radioDayWords(date)]:[]),body];
   }
   const header=date?['Report from Day',...radioDayWords(date)]:[];
-  for(const id of REGION_IDS){
-    const name=REGIONS[id].name;
-    const kind=body===`Dust storm over ${name}. Expect twice the usual travel time.`?'start':
-      body===`The dust has settled over ${name}. Travel times are normal again.`?'end':undefined;
-    if(kind){const key=`dust-${id}-${kind}`;return RADIO_WAR_BANK[key]?[...header,key]:[];}
+  for(const id of REGION_IDS)for(const effect of REGION_EFFECT_IDS)for(const change of ['started','ended'] as const){
+    if(body!==regionalDispatch(id,effect,change))continue;
+    const key=regionalDispatchKey(id,effect,change);return RADIO_WAR_BANK[key]?[...header,key]:[];
   }
   const split=body.indexOf(' between ');
   if(split<0)return [];

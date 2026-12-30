@@ -197,4 +197,6 @@ with the factions controlling its endpoints at resolution by 14 each.
 No positive reputation for sabotage; no stolen cargo paid to the trader.
 Road work cannot guarantee interruption of a particular caravan. A raid
 may miss, an outfit might use a detour, and an existing convoy may already
-have passed its ambush check. Patrols never cross a hostile faction boundary. Regional storms replace paid road closures and clearing services.
+have passed its ambush check. Patrols never cross a hostile faction boundary. Regional storms and swarms replace paid road closures and clearing services. Glasswind consumes one real Spare Parts unit when carried, otherwise adds one day of provisions and time. Sporefall and glasswind also create real daily medicine and spare-parts consumption in affected towns.
+
+New delivery offers are broadcast and accepted only while the trader stands in a settlement controlled by the issuing faction. Previously accepted deliveries remain in the journal and keep their escrow and expiry across a neutral border crossing; ordinary hostility, capture and deadline rules still apply.

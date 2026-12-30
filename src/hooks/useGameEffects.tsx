@@ -30,6 +30,8 @@ export function useGameEffects(enabled: boolean) {
   // offer must not cut short a two-second erasure. Encounter dialogue has
   // its own channel so a quick barter or page turn cannot interrupt it.
   const activeEffects = useRef(new Map<string, AudioBufferSourceNode>());
+  const activeVoiceFallbacks=useRef(new Set<HTMLAudioElement>());
+  const voiceSequence=useRef(0);
   const prepareEffects = useCallback(() => {
     // Unlock on the first user gesture. Decode once, before journal clicks;
     // don't wait for an asynchronous decode in the page-turn handler.
@@ -57,6 +59,7 @@ export function useGameEffects(enabled: boolean) {
   const stopEffects = () => {
     activeEffects.current.forEach(source => source.stop());
     activeEffects.current.clear();
+    activeVoiceFallbacks.current.forEach(audio=>audio.pause());activeVoiceFallbacks.current.clear();
     Object.values(effects).forEach(ref => ref.current?.pause());
   };
   const playEffect = useCallback((effect: GameEffect) => {
@@ -64,10 +67,16 @@ export function useGameEffects(enabled: boolean) {
     const audio = effects[effect].current;
     if (!audio) return;
     const effectChannel = channel(effect);
-    activeEffects.current.get(effectChannel)?.stop();
-    activeEffects.current.delete(effectChannel);
-    for (const [key, ref] of Object.entries(effects)) {
-      if (channel(key as GameEffect) === effectChannel) ref.current?.pause();
+    // A second voiced scene never stops the first one midway. Only very
+    // short repeated button/Foley events remain monophonic within their lane.
+    const voiced=['trade','encounter','contract'].includes(effectChannel);
+    const playbackKey=voiced?`${effectChannel}:${++voiceSequence.current}`:effectChannel;
+    if(!voiced){
+      activeEffects.current.get(playbackKey)?.stop();
+      activeEffects.current.delete(playbackKey);
+      for (const [key, ref] of Object.entries(effects)) {
+        if (channel(key as GameEffect) === effectChannel) ref.current?.pause();
+      }
     }
     const volume = effect === 'radio-arrival' ? .92 : effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : effect.startsWith('engine-') ? .75 : 1;
     const context = effectContext.current;
@@ -78,9 +87,9 @@ export function useGameEffects(enabled: boolean) {
       source.buffer = buffer;
       gain.gain.value = volume;
       source.connect(gain).connect(context.destination);
-      activeEffects.current.set(effectChannel, source);
+      activeEffects.current.set(playbackKey, source);
       source.onended = () => {
-        if (activeEffects.current.get(effectChannel) === source) activeEffects.current.delete(effectChannel);
+        if (activeEffects.current.get(playbackKey) === source) activeEffects.current.delete(playbackKey);
         source.disconnect();
         gain.disconnect();
       };
@@ -88,16 +97,24 @@ export function useGameEffects(enabled: boolean) {
       return;
     }
     // The fallback also begins in this click; never replay late when decode finishes.
-    audio.currentTime = 0;
-    audio.volume = volume;
-    void audio.play().catch(() => {});
+    const element=voiced?new Audio(audio.src):audio;
+    if(voiced){
+      const release=()=>activeVoiceFallbacks.current.delete(element);
+      activeVoiceFallbacks.current.add(element);
+      element.addEventListener('ended',release,{once:true});
+      element.addEventListener('error',release,{once:true});
+    }
+    element.currentTime = 0;
+    element.volume = volume;
+    void element.play().catch(() => {activeVoiceFallbacks.current.delete(element);});
   }, [enabled, effects]);
   useEffect(() => {
-    const sources = activeEffects.current;
+    const sources = activeEffects.current, voices=activeVoiceFallbacks.current;
     const stopIfHidden = () => {
       if (document.hidden) {
         sources.forEach(source => source.stop());
         sources.clear();
+        voices.forEach(audio=>audio.pause());voices.clear();
         pageTurn.current?.pause();
         itemSelect.current?.pause();
         tradeSuccess.current?.pause();
@@ -119,6 +136,7 @@ export function useGameEffects(enabled: boolean) {
       document.removeEventListener('visibilitychange', stopIfHidden);
       sources.forEach(source => source.stop());
       sources.clear();
+      voices.forEach(audio=>audio.pause());voices.clear();
       void effectContext.current?.close().catch(() => {});
       effectContext.current = null;
     };

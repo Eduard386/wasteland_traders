@@ -1,4 +1,4 @@
-import { regionRoads } from './regions.ts';
+import { regionRoads, radioInterference } from './regions.ts';
 // Received observations only. No live distant world events are queried.
 import type { CaravanSighting, Player, RadioReport, Road, World } from './types.ts';
 import { sameFaction } from './war.ts';
@@ -34,7 +34,9 @@ export function knownCaravans(world: Pick<World, 'tick' | 'roads'>, player: Play
 export function localReports(world: World, cityId: string): RadioReport[] {
   const broadcasts = (world.radioReports ?? []).filter(r => r.day <= world.tick && r.availableAt <= world.tick);
   const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
+  const interference=radioInterference(world,cityId);
   return broadcasts.filter(r => inRadioRange(world, cityId, r) &&
+    (!interference||(r.kind==='region'&&r.effect==='sunstatic')||('cityId' in r&&r.cityId===cityId&&r.kind!=='capture')) &&
     (r.kind !== 'caravan' || freshSighting(world, r)) && (r.kind !== 'market' || latestMarket.has(r.id)));
 }
 

@@ -1,4 +1,4 @@
-import { REGIONS } from './regions.ts';
+import { REGIONS, REGION_EFFECT_LABELS, regionalDispatch } from './regions.ts';
 import { gangName } from './gangs.ts';
 // Presentation is a pure function of historical observations and city names.
 import { captureSentence } from './war.ts';
@@ -67,8 +67,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
     : { title: `Fire extinguished · ${name(r.cityId)}`, detail: `The warehouse fire in ${name(r.cityId)} is out. Lost supplies still need to be replaced.` };
   if (r.kind==='region') {
     const area=REGIONS[r.region].name;
-    return r.change==='started'?{title:`Dust storm · ${area}`,detail:`Dust storm over ${area}. Expect twice the usual travel time.`}:
-      {title:`Dust settles · ${area}`,detail:`The dust has settled over ${area}. Travel times are normal again.`};
+    return {title:`${REGION_EFFECT_LABELS[r.effect]}${r.change==='ended'?' ended':''} · ${area}`,detail:regionalDispatch(r.region,r.effect,r.change)};
   }
   if (r.kind === 'capture') return { title: `Town captured · ${name(r.cityId)}`, detail: captureSentence(r.faction, name(r.cityId)) };
   const road = `${name(r.from)} — ${name(r.to)}`;

@@ -1,4 +1,4 @@
-import { REGIONS, REGION_IDS, travelDays, type RegionId } from '../lib/regions';
+import { REGIONS, REGION_IDS, REGION_EFFECT_IDS, REGION_EFFECT_LABELS, needleflyBlocked, glasswindWear, travelDays, type RegionEffect, type RegionId } from '../lib/regions';
 import { canEnter, canUseRoad, factionOf, FACTION_NAMES, relation } from '../lib/war';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useGameStore } from '../state/store';
@@ -63,7 +63,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
   const roadsRef = useRef<SVGSVGElement>(null);
   const [canvasSize,setCanvasSize] = useState({width:450,height:700});
   const [regionMenu,setRegionMenu]=useState<RegionId|null>(null);
-  const [regionAnimation,setRegionAnimation]=useState<{region:RegionId;erasing:boolean}|null>(null);
+  const [regionAnimation,setRegionAnimation]=useState<{region:RegionId;effect:RegionEffect;erasing:boolean}|null>(null);
   const regionTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   useEffect(()=>()=>clearTimeout(regionTimer.current),[]);
   const [menu,setMenu] = useState<{roadId:string;x:number;y:number}|null>(null);
@@ -173,13 +173,16 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
   const route = selected ? getRoad(player.cityId, selected.id, world.roads) : undefined;
   const selectedDrawing = route ? drawings.find(d => d.road === route) : undefined;
   const animateSelection = !traveling || targetSerial > 0;
-  const days=route?travelDays(world,route):0;
-  const canTravel = !!route && rationCount(player.inv) >= travelSupplyCost(player.inv, days);
+  const days=route?travelDays(world,route,player.inv):0;
+  const swarm=!!route&&needleflyBlocked(world,route);
+  const canTravel = !!route && !swarm && rationCount(player.inv) >= travelSupplyCost(player.inv, days);
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
   // Do not duplicate the selected town or its journey length in the footer.
   // Only actionable blockers retain a visible warning.
   const routeWarning = traveling ? null :
+    swarm ? 'Needlefly swarm. Ground travel is suspended.' :
     route && !canTravel ? `Not enough Food or Water for this road (need ${travelSupplyCost(player.inv, days)})` :
+    route && glasswindWear(world,route) ? ((player.inv.scrap??0)>0?'Glasswind: Spare Parts ×1 required.':'Glasswind: one extra day for repairs.') :
     route && selected && medalRevocation(world,player,selected.id) ? 'They may take back their service medal for aiding their enemy.' : null;
   const travelLabel = traveling ? trip?.encounter?.phase === 'paused' ? 'Stopped…' :
     trip?.encounter?.phase === 'resolved' && trip.encounter.returned ? 'Returning…' : 'Travelling…' :
@@ -253,24 +256,29 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
                 const angle=i/64*Math.PI*2, r=area.radius*(1+.024*Math.sin(angle*7)+.018*Math.cos(angle*11));
                 return `${(area.x+r*Math.cos(angle))*1000} ${(area.y+r*Math.sin(angle))*1000}`;
               });
+              const effects=REGION_EFFECT_IDS.filter(effect=>state.regionNotes?.some(n=>n.region===id&&n.effect===effect)||regionAnimation?.region===id&&regionAnimation.effect===effect&&regionAnimation.erasing);
               const animated=regionAnimation?.region===id;
-              return <g key={id} className={animated?(regionAnimation.erasing?'region-erasing':'region-writing'):undefined}>
+              const whole=animated&&effects.length===1;
+              return <g key={id} className={whole?(regionAnimation.erasing?'region-erasing':'region-writing'):undefined}>
                 <path d={`M${points.join(' L')} Z`} pathLength="1" vectorEffect="non-scaling-stroke"/>
-                <text x={area.x*1000} y={(area.y+area.radius*.68)*1000} textAnchor="middle">Dust storm</text>
+                {effects.map((effect,i)=><text key={effect} className={!whole&&animated&&regionAnimation.effect===effect?(regionAnimation.erasing?'region-erasing':'region-writing-label'):undefined} x={area.x*1000} y={(area.y+area.radius*.54)*1000+i*32} textAnchor="middle">{REGION_EFFECT_LABELS[effect]}</text>)}
               </g>;
             })}
           </svg>
           {REGION_IDS.map(id=>{
-            const area=REGIONS[id],marked=!!state.regionNotes?.some(n=>n.region===id);
-            return <div key={id} className="region-anchor" style={{left:`${area.x*100}%`,top:`${area.y*100}%`}}>
+            const area=REGIONS[id];
+            return <div key={id} className="region-anchor" data-bottom={area.y>.65} data-right={area.x>.68} style={{left:`${area.x*100}%`,top:`${area.y*100}%`}}>
               <button type="button" className="region-name" disabled={traveling} aria-label={`Notes for ${area.name}`} aria-expanded={regionMenu===id}
                 onKeyDown={e=>{if(e.key==='Escape')closeMenu();}} onClick={()=>{setMenu(null);setRegionMenu(old=>old===id?null:id);}}>{area.name}</button>
               {regionMenu===id&&<div className="region-note-menu" role="dialog" aria-label={`Mark ${area.name}`}>
-                <button type="button" aria-pressed={marked} disabled={!!regionAnimation} onClick={()=>{
-                  state.toggleRegionNote(id,'dust-storm');setRegionAnimation({region:id,erasing:marked});closeMenu();
-                  sound.playEffect(marked?'map-eraser':'map-pencil');
-                  regionTimer.current=setTimeout(()=>setRegionAnimation(null),marked?2000:1550);
-                }}>{marked?'Erase dust storm':'Dust storm'}</button>
+                {REGION_EFFECT_IDS.map(effect=>{
+                  const marked=!!state.regionNotes?.some(n=>n.region===id&&n.effect===effect);
+                  return <button key={effect} type="button" aria-pressed={marked} disabled={!!regionAnimation} onClick={()=>{
+                    state.toggleRegionNote(id,effect);setRegionAnimation({region:id,effect,erasing:marked});closeMenu();
+                    sound.playEffect(marked?'map-eraser':'map-pencil');
+                    regionTimer.current=setTimeout(()=>setRegionAnimation(null),marked?2000:1550);
+                  }}>{marked?`Erase ${REGION_EFFECT_LABELS[effect].toLowerCase()}`:REGION_EFFECT_LABELS[effect]}</button>;
+                })}
               </div>}
             </div>;
           })}

@@ -1,4 +1,5 @@
 // Journal records immutable local observations and dated received news.
+import { cityInRegion } from './regions.ts';
 import type { ContractOffer, DeliveryRecord, JournalEntry, Player, RadioReport, World } from './types.ts';
 import { latestThreatReport, lastWashoutReport, localReports, receiveReports } from './intelligence.ts';
 import { sameFaction } from './war.ts';
@@ -101,6 +102,13 @@ export function receiveJournalRadio(world: World, player: Player): Player {
     const current=local.filter(r=>r.kind==='region'&&r.region===report.region&&r.effect===report.effect).sort((a,b)=>b.day-a.day)[0];
     if(current?.id!==report.id)continue;
     if(report.change==='started'||recorded.has(report.id.replace(/:ended$/,':started')))bulletin.push(report);
+  }
+  // When reception returns, catch up on delayed freight-loss dispatches.
+  // Keep the original observation date, rather than promising current danger.
+  const cleared=(world.events??[]).filter(e=>e.kind==='region'&&e.effect==='sunstatic'&&e.endsAt===world.tick&&cityInRegion(world,e.region,player.cityId));
+  if(cleared.length){
+    const since=Math.min(...cleared.map(e=>e.startsAt));
+    for(const report of local)if(report.kind==='freight_loss'&&report.day>=since&&report.day<world.tick&&!recorded.has(report.id))bulletin.push(report);
   }
   // Catch up on a nearby ongoing crisis only once, from the available
   // broadcasts, and label its original date. Never announce a superseded start.

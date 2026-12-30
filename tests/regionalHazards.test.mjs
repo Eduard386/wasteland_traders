@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph } from '../src/lib/graph.ts';
 import { ensureEconomy } from '../src/lib/markets.ts';
-import { REGIONS, REGION_IDS, roadInRegion, regionRoads, travelDays, createDustStorm, normalizeRegionNotes } from '../src/lib/regions.ts';
+import { REGIONS, REGION_IDS, roadInRegion, regionRoads, travelDays, createDustStorm, normalizeRegionNotes, REGION_EFFECT_IDS, createRegionEvent, needleflyBlocked, glasswindWear, radioInterference, regionalDemand, cityInRegion,regionalDispatch, regionalDispatchKey } from '../src/lib/regions.ts';
 import { GANGS, gangForRoad, gangName } from '../src/lib/gangs.ts';
 import { publishRadio } from '../src/lib/broadcasts.ts';
-import { inRadioRange } from '../src/lib/intelligence.ts';
+import { inRadioRange, localReports } from '../src/lib/intelligence.ts';
 import { reportDescription } from '../src/lib/newsText.ts';
 import { radioVoiceParts } from '../src/lib/radioVoice.ts';
 import { advanceFreight } from '../src/lib/freight.ts';
-import { resolveTrip } from '../src/lib/travel.ts';
+import { isRoadClosed } from '../src/lib/worldEvents.ts';
+import { resolveTrip, quoteGuards } from '../src/lib/travel.ts';
 import { ROAD_SERVICE_KINDS, roadServiceQuote } from '../src/lib/roadServices.ts';
 const graph=createWorldGraph();
 const make=()=>ensureEconomy({seed:448,tick:12,...graph,roads:graph.roads.map(r=>({...r,risk:0})),cityStates:{},events:[]});
@@ -76,4 +77,68 @@ test('NPC freight departing an affected road uses the same doubled leg duration'
   assert.equal(normal.leg.length,road.length);
   assert.equal(slowed.leg.length,road.length*2);
   assert.equal(slowed.leg.remaining,road.length*2);
+});
+
+test('needleflies suspend both directions, block guards and freight, and clear after expiry',()=>{
+  const world=make(),e=createRegionEvent(world,'needlefly'),road=regionRoads(world,e.region)[0],active={...world,events:[e]};
+  const player={cityId:road.from,inv:{water:20,scrap:3}};
+  assert.equal(needleflyBlocked(active,road),true);
+  assert.equal(needleflyBlocked(active,{from:road.to,to:road.from}),true);
+  assert.equal(resolveTrip(active,player,road.to),null);
+  assert.equal(quoteGuards(active,player,road.to),null);
+  const convoy={id:'swarm-convoy',origin:road.from,destination:road.to,cityId:road.from,good:'food',quantity:3,escorted:true,leg:{to:road.to,remaining:road.length,length:road.length,departedAt:world.tick}};
+  const convoyWorld={...active,roads:[road],caravans:[convoy],freightOrders:{day:world.tick,orders:[]}};
+  assert.equal(isRoadClosed(convoyWorld,road),true);
+  const halted=advanceFreight(convoyWorld,r=>isRoadClosed(convoyWorld,r)).caravans.find(c=>c.id===convoy.id);
+  assert.equal(halted.leg.remaining,road.length);
+  assert.equal(needleflyBlocked({...active,tick:e.endsAt},road),false);
+  assert.ok(resolveTrip({...active,tick:e.endsAt},player,road.to));
+});
+test('glasswind takes one carried spare part or adds one day when not carrying any',()=>{
+  const world=make(),e=createRegionEvent(world,'glasswind'),road=regionRoads(world,e.region)[0],active={...world,events:[e]};
+  assert.ok(glasswindWear(active,road));
+  const p={cityId:road.from,inv:{water:30,scrap:3}};
+  const withParts=resolveTrip(active,p,road.to);
+  assert.equal(withParts.duration,road.length);
+  assert.equal(withParts.player.inv.scrap,2);
+  assert.equal(withParts.glasswindPartsSpent,1);
+  const without=resolveTrip(active,{...p,inv:{water:30}},road.to);
+  assert.equal(without.duration,road.length+1);
+  assert.equal(without.player.inv.water,30-road.length-1);
+});
+test('sunstatic prevents remote broadcasts without deleting them; normal reception resumes',()=>{
+  const world=make(),e=createRegionEvent(world,'sunstatic');
+  const city=world.cities.find(c=>cityInRegion(world,e.region,c.id)).id;
+  const road=world.roads.find(r=>r.from===city||r.to===city);
+  const report={id:'delayed',day:world.tick,availableAt:world.tick,kind:'bandits',change:'started',from:road.from,to:road.to};
+  const active=publishRadio({...world,events:[e],radioReports:[report]});
+  assert.ok(radioInterference(active,city));
+  assert.ok(localReports(active,city).some(r=>r.kind==='region'&&r.effect==='sunstatic'));
+  assert.ok(!localReports(active,city).some(r=>r.id===report.id));
+  assert.ok(active.radioReports.some(r=>r.id===report.id));
+  const ended=publishRadio({...active,tick:e.endsAt});
+  assert.equal(radioInterference(ended,city),false);
+  assert.ok(localReports(ended,city).some(r=>r.id===report.id));
+});
+test('sporefall and glasswind demand applies only to settlements inside the region',()=>{
+  const world=make(),e=createRegionEvent(world,'sporefall'),g={...e,id:'glass',effect:'glasswind'},active={...world,events:[e,g]};
+  for(const city of world.cities){
+    const within=cityInRegion(world,e.region,city.id);
+    assert.deepEqual(regionalDemand(active,city.id),{medicine:within?2:0,scrap:within?1:0});
+  }
+});
+test('every regional event has dated start/end news, and multiple personal marks coexist',()=>{
+  const w=make();
+  for(const effect of REGION_EFFECT_IDS)for(const region of REGION_IDS){
+    for(const change of ['started','ended']){
+      const dispatch=regionalDispatch(region,effect,change);
+      assert.ok(dispatch.includes(REGIONS[region].name));
+      const parts=radioVoiceParts(dispatch);
+      if(['dust-storm','glasswind','sporefall'].includes(effect))assert.deepEqual(parts,[regionalDispatchKey(region,effect,change)]);
+      else assert.deepEqual(parts,[]); // unavailable recorded speech deliberately falls back to a written note
+    }
+  }
+  const marks=REGION_EFFECT_IDS.map(effect=>({region:'flint',effect}));
+  assert.deepEqual(normalizeRegionNotes([...marks,marks[0],{region:'flint',effect:'incorrect'}]),marks);
+  assert.deepEqual(w.events,[]);
 });

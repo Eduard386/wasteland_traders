@@ -253,13 +253,15 @@
 .region-name:hover,.region-name:focus-visible { color:#3b2c16; text-shadow:0 0 1px #3b2c16; }
 .region-note-menu { position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:130px; padding:5px;
   background:#e9dec0;border:1px solid #8d8066;box-shadow:2px 4px 9px #21170f70;white-space:nowrap; }
+.region-anchor[data-bottom="true"] .region-note-menu { top:auto;bottom:100%; }
+.region-anchor[data-right="true"] .region-note-menu { left:auto;right:0;transform:none; }
 .region-note-menu button { background:transparent;color:#382e20;border:0;padding:6px;text-align:left;cursor:pointer;width:100%;font:14px system-ui; }
 .region-note-menu button:hover { background:#ad936b36; }
 .regional-pencil { position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:5; }
 .regional-pencil path { fill:none;stroke:#62513e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85; }
 .regional-pencil text { font:600 35px 'Caveat','Bradley Hand','Segoe Print',cursive; fill:#62513e; }
 .region-writing path { stroke-dasharray:1; animation:region-draw 1.1s linear both; }
-.region-writing text { animation:region-fade-in .45s .9s both; }
+.region-writing text,.region-writing-label { animation:region-fade-in .45s .9s both; }
 .region-erasing { animation:region-fade-out 2s linear both; }
 @keyframes region-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 @keyframes region-fade-in { from { opacity:0; } to { opacity:1; } }

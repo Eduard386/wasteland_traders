@@ -12,7 +12,11 @@ random streams between unrelated processes.
 | Cause | Actual consequence and recovery |
 |---|---|
 | Drought | Destroys half of food/water reserves at onset; depresses production until expiry. Lost goods are not restored. |
-| Dust storm | Named geographic region covers several roads; all trips departing on affected roads take twice the ordinary travel time and provisions. NPC freight has the same departure-time delay. Lasts two to four days; overlapping storms do not multiply. |
+| Dust storm | Named geographic region covers several roads; trips departing on impacted roads take twice the ordinary travel time and provisions. NPC freight has the same departure-time delay. Lasts two to four days; overlapping storms do not multiply. |
+| Needlefly swarm | For one or two days, ground journeys cannot depart on intersecting roads; existing NPC freight waits until the swarm disperses. Guards cannot make the route safe. |
+| Sunstatic | Two to four days of obstructed remote radio reception in town interiors within the affected region. The local interference warning and firsthand city observations remain accessible. Recent relevant messages can be heard after clearance, dated to their observation. |
+| Glasswind | Two to four days. Departing traders use one actual spare part to repair wear, or spend one extra day (and its provisions) without one. NPC freight schedules an extra maintenance day. Affected settlements consume one spare part per day and seek repairs. |
+| Sporefall | Two to four days. Settlements within the area consume up to two medicine units per day and post higher-priority medical requests. |
 | Named bandit gangs | Five geographically stable independent bands; at most two active threats; busy valuable corridors attract danger through decaying actual traffic. Active gangs raise baseline hazard. |
 | Patrols | Up to three patrols; routine patrols and patrols after gang departure only on roads connecting settlements of the same faction. A capture that divides the two ends immediately withdraws the patrol, with a dated radio report. Patrolled road hazard is 15% of baseline and new gangs cannot occupy that road. |
 | Breakdown | Stops affected specialty output and new exports; consumes actual spare parts, then labour time. |
@@ -21,7 +25,7 @@ random streams between unrelated processes.
 | Hollow Tide | A predictable ten-day phase cycle; two active days reduce Vardesh parts and Sarnuk water output, and stop new NPC bulk loads of those goods. Previously loaded convoys and player trade remain possible. No stock or expenses are deducted for a blocked load. |
 | Harvest | Short extra growing window: real water and workers/storage are required; other crises can limit realized extra food. |
 
-A new game includes drought, a dust storm and an eligible local patrol. On ordinary
+A new game includes drought, a dust storm and an eligible local patrol. Subsequent regional events share a 24% daily trigger, a cap of two active phenomena and at most one needlefly swarm at a time; the affected regions are selected deterministically. Departure time is committed for the player, so an event beginning after departure does not retroactively invalidate a trip. On ordinary
 roads an unescorted ambush targets 50–80% of marked cargo value, on a gang's
 road 75–100%; indivisible cards and available cargo may make realized loss
 different. A successful robbery with remaining cargo takes at least one item.
@@ -69,5 +73,5 @@ The separately dated Hollow Tide dispatch notice can warn about tomorrow’s phy
 loading suspension in a directly connected same-faction town; it cannot expose hidden
 stock or promise a shipment arrival. The public player map shows no generated hazard markers; faction ownership, hostile status and the front
 are public. Road hazards have only
-manually drawn pencil annotations, which do not affect the simulation. Named regions can be marked or erased independently of road notes. The physical
+manually drawn pencil annotations, which do not affect the simulation. Named regions can carry several separate manually added effects at once and can be marked or erased independently of road notes. The physical
 simulation can change before a report is heard.
