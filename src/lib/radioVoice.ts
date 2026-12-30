@@ -1,6 +1,6 @@
 // Road reports reuse recorded phrases. Capture reports play an entire
 // faction-and-town sentence in one recording; the date is a separate header.
-import { FACTION_NAMES, FACTION_RADIO_CALLSIGNS, FACTIONS } from './war.ts';
+import { FACTION_NAMES, FACTIONS } from './war.ts';
 import { RADIO_WAR_BANK } from './radioWarBank.ts';
 import { createWorldGraph } from './graph.ts';
 
@@ -46,20 +46,14 @@ export function radioDayWords(day: string): string[] {
 export function radioVoiceParts(text: string): string[] {
   const date = text.match(/^Report from Day (\d+): /)?.[1];
   const body = text.replace(/^Report from Day \d+: /, '');
-  // An intercepted military bulletin uses its formation's established
-  // call sign. Prefer a complete recording of the political name if one
-  // exists; otherwise use the complete, corresponding radio call sign.
+  // Never substitute an obsolete formation name for the current faction.
+  // A missing complete sentence is displayed as a written report instead.
   for (const faction of FACTIONS) {
-    const namesForFaction=[FACTION_NAMES[faction],FACTION_RADIO_CALLSIGNS[faction]];
-    const captured=namesForFaction.map(name=>`The ${name} has taken `).find(prefix=>body.startsWith(prefix));
-    if(!captured)continue;
-    const city=body.slice(captured.length).replace(/\.$/,'');
-    if (![...names.values()].includes(city)) return [];
-    const official=`The ${FACTION_NAMES[faction]} has taken ${city}.`;
-    const callsign=`The ${FACTION_RADIO_CALLSIGNS[faction]} has taken ${city}.`;
-    const phrase=RADIO_WAR_BANK[official]?official:callsign;
-    if(!RADIO_WAR_BANK[phrase])return [];
-    return [...(date?['Report from Day',...radioDayWords(date)]:[]),phrase];
+    const prefix=`${FACTION_NAMES[faction]} has taken `;
+    if(!body.startsWith(prefix))continue;
+    const city=body.slice(prefix.length).replace(/\.$/,'');
+    if (![...names.values()].includes(city) || !RADIO_WAR_BANK[body]) return [];
+    return [...(date?['Report from Day',...radioDayWords(date)]:[]),body];
   }
   const split = body.indexOf(' between ');
   if (split < 0) return [];

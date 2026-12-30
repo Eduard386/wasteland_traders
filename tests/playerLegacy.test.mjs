@@ -142,7 +142,8 @@ test('residents remember visits and one leaves when occupied, returns on recaptu
   assert.equal(back.legacy.towns[city].absentResidents.length,0);
   assert.ok(back.journal.some(e=>e.detail.includes('has returned')));
   const ctx=factionSoundContext(retaken,back);
-  assert.ok(ctx.events.some(e=>e.id.startsWith('resident-visit')));
+  assert.ok(ctx.events.some(e=>e.id.startsWith('resident-worry')));
+  assert.ok(!ctx.events.some(e=>e.clips.some(clip=>clip.startsWith('resident-')&&clip.endsWith('-return'))));
   assert.equal(RESIDENTS.length,24);
   assert.equal(Object.keys(RESIDENT_AUDIO_BANK).length,96);
   for(const [file,offset,duration] of Object.values(RESIDENT_AUDIO_BANK)){

@@ -3,14 +3,10 @@ import { GOOD_IDS, dailyDemand, withStock } from './markets.ts';
 import type { FactionId, Inventory, Player, Road, World, WarState } from './types.ts';
 
 export const FACTIONS: readonly FactionId[] = ['north', 'south'];
-export const FACTION_NAMES: Record<FactionId, string> = { north: 'Directorate', south: 'Clan Accord' };
-// Radio traffic still uses the old operational formations' call signs. These
-// are not the political names shown on the atlas or in contracts.
-export const FACTION_RADIO_CALLSIGNS: Readonly<Record<FactionId,string>> = {
-  north: 'Northern Union', south: 'Southern Alliance',
-};
+export const FACTION_NAMES: Record<FactionId, string> = { north: 'House Vareth', south: 'The Union' };
+export const captureSentence = (faction: FactionId, city: string) => `${FACTION_NAMES[faction]} has taken ${city}.`;
 export const rival = (faction: FactionId): FactionId => faction === 'north' ? 'south' : 'north';
-// Six settlements already under colonial administration when the campaign begins.
+// Six settlements already under House Vareth administration when the campaign begins.
 const NORTH = new Set(['rust_town','metal_hill','dusty_oasis','bottle_cap_canyon','dunham','marlow']);
 export const initialWar = (world: Pick<World,'cities'|'seed'>): WarState => ({
   owners: Object.fromEntries(world.cities.map(c => [c.id, NORTH.has(c.id) ? 'north' : 'south'])),

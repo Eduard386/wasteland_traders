@@ -28,7 +28,7 @@ The game has no server and makes no network requests for simulation data.
 - `src/lib/broadcasts.ts`, `marketRumors.ts`: publish world-side observations.
   `intelligence.ts`: receive/filter reports and interpret player knowledge.
   Market rumors are shared only between settlements of the same current faction;
-  frontier danger/capture radio remains available.
+  frontier danger radio and dated capture reports remain available.
   `localNews.ts`: first-hand city observations; `newsText.ts`: news prose.
   `journal.ts`: immutable dated recordings; `notebook.ts`: flat presentation;
   `notebookTimeline.ts`: deterministic real-time reveal schedule.
@@ -89,8 +89,8 @@ The game has no server and makes no network requests for simulation data.
   spoken from a composable number bank. Radio playback is independent of
   ambient audio and sound effects. After road names or report wording change,
   record new timed phrase takes and pack with `python3 scripts/pack-radio-bank.py <manifest.json>`
-  (NumPy and FFmpeg). Use `scripts/pack-capture-radio.py` to rebuild the war bank from four six-report speech takes. Each of the 24 faction/settlement combinations has one complete sentence with no separately spliced name or faction; every capture playback begins with its original game day, even on replay. Existing road clips retain their offsets.
-  Tests reject uncovered report variants.
+  (NumPy and FFmpeg). Use `scripts/pack-capture-radio.py` to rebuild the war bank from four six-report speech takes. Each of the 24 faction/settlement combinations requires one complete sentence with no separately spliced name or faction; every capture playback begins with its original game day, even on replay. Existing road clips retain their offsets. Until the new takes can be transferred, capture reports use dated written notes without a false recording.
+  Tests reject uncovered road variants and require an exact faction name for capture playback.
 - `scripts/player-strategies.mjs`: headless strategy policies use shared legal
   actions, current market, public topology and recorded notebook observations.
   Their estimates are not hidden simulation state. Headless policies assume
@@ -332,16 +332,17 @@ substrate and interactive geometry with an original Serev freight survey and
 drier exposed strata. Map selection, road paths and ownership names remain
 the authoritative game state. No new asset delivery dependency.
 
-### Colonial faction identity
+### House Vareth and The Union faction identity
 
-Internal faction IDs remain north/south; the public names are centralized
-in FACTION_NAMES. The Directorate begins with six administered settlements
-and the first offensive; the Clan Accord can counterattack normally.
-A new save key (v20) starts fresh campaigns. capture radio selects a whole
-recorded sentence, preferring the political name if bundled, otherwise the
-historic armed formation call sign. All 24 combinations remain playable
-without assembling words. colonialPatrolScene uses the existing recorded
-boots and short movement orders, only in non-front Directorate towns;
-recent occupation raises frequency, but never invents distant combat.
-Fresh voiced lines could not be transferred from the generator; scripts
-document their exact text for a later recording pass.
+Internal faction IDs remain north/south; public names are centralized in
+FACTION_NAMES, capture text in captureSentence. House Vareth begins with six
+settlements and first offensive; The Union can counterattack normally. Both
+are local factions of the same people. The exterior support is political
+backstory, not a separate unsimulated supply source. Save key v21 starts
+fresh campaigns. Capture reports render as notes unless the full correct
+sentence is present in RADIO_WAR_BANK. Older radio names are not aliases.
+housePatrolScene uses existing recorded boots and short orders outside
+the front; recent occupation raises frequency. Obsolete political clips
+and overtly welcoming greeting takes are not selected. New scripts are
+in scripts/faction-renewal-script.json; the single 4.5-second capture take
+was generated but could not be transferred. No new audio is claimed shipped.

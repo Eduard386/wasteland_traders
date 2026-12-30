@@ -462,7 +462,7 @@ test('accepted Mill Creek order stays checked across real store travel, reload a
 });
 
 test('real conquests are committed, globally reported once, and survive a reload; recapture does not rewrite history',async()=>{
-  const {factionOf,canEnter,FACTION_RADIO_CALLSIGNS}=await import('../src/lib/war.ts');
+  const {factionOf,canEnter,captureSentence}=await import('../src/lib/war.ts');
   const {RADIO_WAR_BANK}=await import('../src/lib/radioWarBank.ts');
   const {notebookPages,notebookItems}=await import('../src/lib/notebook.ts');
   const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
@@ -485,9 +485,10 @@ test('real conquests are committed, globally reported once, and survive a reload
       const page=notebookPages(after.world,after.player).find(p=>p.day===capture.day);
       const item=notebookItems(after.world,page.entries).find(i=>i.key===`report:${reportId}`);
       const name=after.world.cities.find(c=>c.id===capture.cityId).name;
-      const sentence=`The ${capture.to==='north'?'Directorate':'Clan Accord'} has taken ${name}.`;
+      const sentence=captureSentence(capture.to,name);
       assert.equal(item.text,`Report from Day ${capture.day+1}: ${sentence}`);
-      const recorded=RADIO_WAR_BANK[sentence]?sentence:`The ${FACTION_RADIO_CALLSIGNS[capture.to]} has taken ${name}.`;
+      const recorded=RADIO_WAR_BANK[sentence]?sentence:undefined;
+      assert.equal(item.kind,recorded?'radio':'text');
       assert.equal(radioVoiceParts(item.text).at(-1),recorded);
       assert.equal(canEnter(after.world,{...after.player,reputation:{[capture.to]:-30}},capture.cityId),false);
       captures.push({capture,reportId,sentence,recorded});
@@ -533,7 +534,7 @@ test('capture during a multi-day journey updates the actual owner and current ma
   const pages=notebookPages(arrived.world,arrived.player);
   assert.ok(pages[0].entries.every(e=>e.report?.kind!=='capture'||e.report.day===arrived.world.tick));
   const historic=pages.find(p=>p.day===4);
-  assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.kind==='radio'&&i.text==='Report from Day 5: The Directorate has taken Wells.'));
+  assert.ok(notebookItems(arrived.world,historic.entries).some(i=>i.text==='Report from Day 5: House Vareth has taken Wells.'));
 });
 
 test('road-service confirmation is persisted, cannot repeat after reload, and settles on one tick', async () => {

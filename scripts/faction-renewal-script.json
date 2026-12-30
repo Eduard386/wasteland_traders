@@ -1,0 +1,100 @@
+{
+  "direction": "Original severe desert society. Dry, close, low, naturally paced, terse. No smiling, no welcoming intonation, no music or other voices in individual takes. Record each full sentence without splices. A reply is a separate complete take. Use varied male/female actors; preserve a character's voice across their lines.",
+  "north": [
+    {
+      "id": "vareth-contract-a",
+      "line": "The House has secured outside credit. Without it, half our collectors would be standing idle.",
+      "role": "clerk, clipped"
+    },
+    {
+      "id": "vareth-contract-b",
+      "line": "Credit is a debt. What did they promise in return?",
+      "role": "older mechanic, suspicious"
+    },
+    {
+      "id": "vareth-custom-a",
+      "line": "My father kept the water oath. I keep it too. That does not mean I have to obey every council.",
+      "role": "dispatcher, matter-of-fact"
+    },
+    {
+      "id": "vareth-custom-b",
+      "line": "An oath is an obligation. Not a stamp on your ledger.",
+      "role": "worker, cold"
+    },
+    {
+      "id": "vareth-requisition",
+      "when": "actual requisition",
+      "line": "Frontier allocation comes first. Take the rest to the market."
+    },
+    {
+      "id": "vareth-capture",
+      "when": "actual House Vareth capture",
+      "line": "This settlement answers to the House now. Keep your accounts in order."
+    },
+    {
+      "id": "vareth-neutral",
+      "line": "State your business."
+    },
+    {
+      "id": "vareth-trusted",
+      "line": "Your record is in order. Pass."
+    }
+  ],
+  "south": [
+    {
+      "id": "union-water-a",
+      "line": "My family has held that water share for seven generations. No outside contract will change it.",
+      "role": "keeper, restrained"
+    },
+    {
+      "id": "union-water-b",
+      "line": "Then make sure the pumps keep working. An oath won't fill a dry jar.",
+      "role": "mechanic, dry"
+    },
+    {
+      "id": "union-oath-a",
+      "line": "The droid needs a new seal. The old pledge still stands. We leave enough for the next household.",
+      "role": "keeper, stern"
+    },
+    {
+      "id": "union-oath-b",
+      "line": "I know the pledge. I need a seal, not a sermon.",
+      "role": "technician, impatient"
+    },
+    {
+      "id": "union-capture",
+      "when": "actual Union capture",
+      "line": "The council holds the gate now. No reprisals against the households that stayed."
+    },
+    {
+      "id": "union-neutral",
+      "line": "What have you brought?"
+    },
+    {
+      "id": "union-trusted",
+      "line": "You kept your word. You may trade."
+    }
+  ],
+  "radio": {
+    "format": "{faction} has taken {city}.",
+    "factions": [
+      "House Vareth",
+      "The Union"
+    ],
+    "cities": [
+      "Benton",
+      "Mill Creek",
+      "Wells",
+      "Hawthorne",
+      "Cottonwood",
+      "Fairview",
+      "Alkali",
+      "Cedar Junction",
+      "Dunham",
+      "Marlow",
+      "Brookfield",
+      "Garrison"
+    ],
+    "delivery": "One short complete sentence per take; no stitched names. Dated notebook fallback until verified recording exists."
+  }
+}

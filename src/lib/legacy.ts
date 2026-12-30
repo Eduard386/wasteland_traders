@@ -136,7 +136,7 @@ export function campaignLegacy(world:World,player:Player):string[] {
   for(const faction of ['north','south'] as const){
     const support=world.warSupport?.[faction];
     if(support?.units)lines.push(`${FACTION_NAMES[faction]} used ${support.units} of your fuel or ammunition units in ${support.battles} ${support.battles===1?'battle':'battles'}.`);
-    if(legacy.delivered[faction])lines.push(`${legacy.delivered[faction]} contracted supply units delivered to the ${FACTION_NAMES[faction]}.`);
+    if(legacy.delivered[faction])lines.push(`${legacy.delivered[faction]} contracted supply units delivered to ${FACTION_NAMES[faction]}.`);
     if(relation(player,faction)==='trusted')lines.push(`${FACTION_NAMES[faction]} trusted you as an ally.`);
     else if(relation(player,faction)==='hostile')lines.push(`${FACTION_NAMES[faction]} closed its gates to you.`);
   }

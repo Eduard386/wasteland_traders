@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createWorldGraph,getRoad} from '../src/lib/graph.ts';
 import {newGame,canTrade,rest} from '../src/lib/playerRules.ts';
 import {advanceWorld} from '../src/lib/worldEvents.ts';
-import {advanceWar,initialWar,ownsCount,FACTIONS,FACTION_NAMES,FACTION_RADIO_CALLSIGNS,relation,canEnter,isExiled,sameFaction,readiness} from '../src/lib/war.ts';
+import {advanceWar,initialWar,ownsCount,FACTIONS,FACTION_NAMES,captureSentence,relation,canEnter,isExiled,sameFaction,readiness} from '../src/lib/war.ts';
 import {acceptContract,deliverContract,settleContracts,refreshContracts,availableContracts,canDeliver,deliveryReach,postedContracts} from '../src/lib/contracts.ts';
 import {GOOD_IDS, ECONOMIES} from '../src/lib/markets.ts';
 import {advanceFreight} from '../src/lib/freight.ts';
@@ -173,23 +173,20 @@ test('hostile access is enforced at the rule boundary, with departure allowed to
   assert.ok(resolveTrip({...w,war:{...w.war,nextBattleAt:99},roads:w.roads.map(r=>({...r,risk:0}))},p,'iron_wells'));
   assert.equal(isExiled(w,p),false);
 });
-test('capture news is global and dated; all capture and road phrases have bundled recordings',()=>{
+test('capture news is global and dated; new faction names never play obsolete recordings',()=>{
   const w=base();
   const capture={day:w.tick,cityId:'garrison',from:'south',to:'north'};
   const next=publishRadio({...w,war:{...w.war,captures:[capture],owners:{...w.war.owners,garrison:'north'}}});
   const p=receiveJournalRadio(next,trader('dusty_oasis'));
   const entry=p.journal.find(e=>e.report?.kind==='capture');
   assert.ok(entry);
-  assert.equal(entry.detail,'Report from Day 5: The Directorate has taken Garrison.');
-  assert.equal(notebookItems(next,[entry])[0].kind,'radio');
+  assert.equal(entry.detail,'Report from Day 5: House Vareth has taken Garrison.');
+  assert.equal(notebookItems(next,[entry])[0].kind,RADIO_WAR_BANK[captureSentence('north','Garrison')]?'radio':'text');
   const bank={...RADIO_VOICE_BANK,...RADIO_WAR_BANK};
   for(const city of w.cities)for(const f of FACTIONS){
-    const sentence=`The ${FACTION_NAMES[f]} has taken ${city.name}.`;
-    const callsign=`The ${FACTION_RADIO_CALLSIGNS[f]} has taken ${city.name}.`;
-    const recorded=bank[sentence]?sentence:callsign;
-    assert.deepEqual(radioVoiceParts(sentence),[recorded]);
-    assert.deepEqual(radioVoiceParts(`Report from Day 5: ${sentence}`),['Report from Day','five',recorded]);
-    assert.ok(bank[recorded]?.[1]>0);
+    const sentence=captureSentence(f,city.name);
+    assert.deepEqual(radioVoiceParts(sentence),bank[sentence]?[sentence]:[]);
+    assert.deepEqual(radioVoiceParts(`Report from Day 5: ${sentence}`),bank[sentence]?['Report from Day','five',sentence]:[]);
   }
   const late=receiveJournalRadio({...next,tick:next.tick+2},trader('dusty_oasis'));
   assert.ok(notebookPages({...next,tick:next.tick+2},late).find(p=>p.day===capture.day).entries.some(e=>e.report?.kind==='capture'));
@@ -272,10 +269,10 @@ test('an accepted delivery to a newly hostile faction is cancelled immediately w
   assert.equal(again.world.cityStates.iron_wells.stock.water,w.cityStates.iron_wells.stock.water);
 });
 
-test('the Directorate opens the colonial offensive while the Clan Accord can counterattack',()=>{
+test('House Vareth opens the first offensive while The Union can counterattack',()=>{
   const world=base();
   assert.equal(initialWar(world).nextAttack,'north');
   assert.equal(ownsCount(world,'north'),6);
   assert.equal(ownsCount(world,'south'),6);
-  assert.deepEqual(FACTION_NAMES,{north:'Directorate',south:'Clan Accord'});
+  assert.deepEqual(FACTION_NAMES,{north:'House Vareth',south:'The Union'});
 });

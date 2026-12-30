@@ -33,7 +33,7 @@ road_end = round((max(offset + duration for offset, duration in bank.values()) +
 clips = [decode(source)[:road_end]]
 cursor = road_end
 for batch, path in enumerate(sys.argv[1:]):
-    faction = 'Directorate' if batch < 2 else 'Clan Accord'
+    faction = 'House Vareth' if batch < 2 else 'The Union'
     audio = decode(path)
     if len(audio) != 30 * RATE:
         raise ValueError(f'Expected a 30-second take, got {len(audio)/RATE}s')
@@ -52,7 +52,7 @@ for batch, path in enumerate(sys.argv[1:]):
         fade = RATE//100
         clip[:fade] *= np.linspace(0, 1, fade)
         clip[-fade:] *= np.linspace(1, 0, fade)
-        phrase = f'The {faction} has taken {city}.'
+        phrase = f'{faction} has taken {city}.'
         bank[phrase] = [round(cursor/RATE, 6), round(len(clip)/RATE, 6)]
         clips.extend([clip, np.zeros(RATE//10, dtype=np.float32)])
         cursor += len(clip) + RATE//10

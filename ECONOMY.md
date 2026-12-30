@@ -68,7 +68,7 @@ and any agreed escort fee even when the trader returns.
 
 ## Distinct faction economies
 
-| Policy | Directorate | Clan Accord |
+| Policy | House Vareth | The Union |
 |---|---|---|
 | Export reserve | 8 days of demand | 8 days of demand |
 | Freight routing risk weight | 1.10× | 0.90× |
@@ -77,14 +77,14 @@ and any agreed escort fee even when the trader returns.
 | Contract payout multipliers | .80, .90, .90, 1, 1, 1.10 | .55, .70, .85, 1, 1.20, 1.35 |
 | Additional physical overhead | Frontline Fuel/Ammo requisition | Fuel/Spare Parts for local frontline emergencies |
 
-The Directorate's centralized supply is steadier and more cautious, but consumes
-resources even outside an immediate local crisis. The Clan Accord's flexible
+House Vareth's centralized supply is steadier and more cautious, but consumes
+resources even outside an immediate local crisis. The Union's flexible
 local dispatch prioritizes civilian shortages, accepts more transport risk
 and has a wider range of contract terms. Both keep the same export reserve
 to avoid undermining civilian survival. Every
 third elapsed day, after local production, each side can spend at most one
 real unit from an eligible frontline warehouse, only above a three-day
-subsistence reserve and any reserved repair parts. The Clan Accord spends only
+subsistence reserve and any reserved repair parts. The Union spends only
 during an active local crisis or nearby raider threat. No free stock, hidden
 battle boost or automatic player preference is added. These overheads are
 logged in the current day's faction expenses. An occupied settlement keeps
@@ -94,8 +94,8 @@ capture/escrow rules.
 
 ## Contracts, reputation and war
 
-The colonial Directorate has the first offensive initiative on day four and initially controls Benton, Mill Creek, Cottonwood, Fairview,
-Dunham and Marlow; the Clan Accord controls Wells, Hawthorne, Alkali,
+House Vareth has the first offensive initiative on day four and initially controls Benton, Mill Creek, Cottonwood, Fairview,
+Dunham and Marlow; The Union controls Wells, Hawthorne, Alkali,
 Cedar Junction, Brookfield and Garrison. Both produce all six goods. No neutral
 territory exists; the trader starts independently in a random town with both
 reputations at zero.

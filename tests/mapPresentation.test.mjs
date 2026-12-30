@@ -291,7 +291,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     assert.match(neutral,/data-faction="north" data-relation="trusted"/);
     assert.match(neutral,/data-faction="south" data-relation="neutral"/);
     assert.doesNotMatch(neutral,/aria-label="Faction territories and relations"|faction-legend|map-route-info|Select a settlement to inspect its route/);
-    assert.match(neutral,/Delivery \(<strong>Wells · Clan Accord<\/strong>\)/);
+    assert.match(neutral,/Delivery \(<strong>Wells · The Union<\/strong>\)/);
     assert.equal((neutral.match(/class="contract-accept"/g)??[]).length,2);
     assert.equal((neutral.match(/<input type="checkbox"\/>/g)??[]).length,2);
     assert.doesNotMatch(neutral,/Other requests|more-contracts|Accepted deliveries|Delivery requests/);
@@ -321,11 +321,11 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     // Conquest changes only the town's live ink, not the baked road plate.
     snapshot.world={...world,war:{...world.war,owners:{...world.war.owners,[cityId]:'north'}}};
     const captured=renderToStaticMarkup(createElement(App));
-    assert.match(captured,/data-faction="north" data-relation="trusted"[^>]*aria-label="Wells, direct road, Directorate, trusted"/);
+    assert.match(captured,/data-faction="north" data-relation="trusted"[^>]*aria-label="Wells, direct road, House Vareth, trusted"/);
     assert.doesNotMatch(captured,/map-marker|map-road-outline|road-highlight frontier/);
     snapshot.world={...world,war:{...world.war,winner:'north',owners:Object.fromEntries(world.cities.map(c=>[c.id,'north']))}};
     const won=renderToStaticMarkup(createElement(App));
-    assert.match(won,/Directorate prevails/);
+    assert.match(won,/House Vareth prevails/);
     assert.match(won,/finished as a trusted ally/);
     assert.match(won,/>New Game<\/button>/);
   }finally{await vite.close();}
@@ -342,8 +342,8 @@ test('a fresh campaign opens a central briefing with truthful rules and freezes 
     const briefing=renderToStaticMarkup(createElement(App));
     assert.match(briefing,/class="game-desk" inert=""/);
     assert.match(briefing,/<dialog class="game-dialog briefing-dialog"/);
-    assert.match(briefing,/Directorate/);
-    assert.match(briefing,/Clan Accord/);
+    assert.match(briefing,/House Vareth/);
+    assert.match(briefing,/The Union/);
     assert.match(briefing,/controls all twelve towns/);
     assert.match(briefing,/go bankrupt/);
     assert.match(briefing,/stranded behind hostile gates/);

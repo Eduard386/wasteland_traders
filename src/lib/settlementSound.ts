@@ -51,7 +51,7 @@ export function settlementScene(front: boolean, first: boolean, random: () => nu
 }
 // Routine authority is audible even away from the front. A patrol is not
 // fictional combat: no gunfire, explosions, cries for medics or injured people.
-export function colonialPatrolScene(owner: FactionId | undefined, occupied: boolean, front: boolean, random: () => number): SoundScene | undefined {
+export function housePatrolScene(owner: FactionId | undefined, occupied: boolean, front: boolean, random: () => number): SoundScene | undefined {
   if(owner!=='north'||front||random()>=(occupied ? .65 : .30))return;
   const direction=random()<.5?-.72:.72;
   const boots=pick(available('boots-'),random);

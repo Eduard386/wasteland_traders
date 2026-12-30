@@ -1,17 +1,17 @@
 import type { FactionId, World } from './types.ts';
 
-// Political identity is not ethnicity. Both sides contain settlers and
-// natives, and a captured town keeps its people and old customs.
+// One people, shared inheritance. Political allegiance is not ancestry.
+// Customs and material culture persist when the town changes hands.
 export const FACTION_CULTURES:Readonly<Record<FactionId,{observation:string;claim:string;cost:string}>>={
   north:{
-    observation:'Directorate dispatch offices register wells and freight under colonial concessions. Frontier fuel and ammunition take precedence over civilian freight.',
-    claim:'The settlements established by offworld colonists need secure water concessions, common standards and protected freight routes.',
-    cost:'Colonial permits and compulsory requisitions transfer control of inherited wells and land away from local families.',
+    observation:'House Vareth relies on outside credit and technical support. Dispatch offices prioritize frontier fuel and ammunition; families still keep the old water and burial customs.',
+    claim:'Common standards, reliable freight and outside agreements will keep the basin independent of shortages.',
+    cost:'External obligations, compulsory requisitions and centralized authority diminish the power of local councils.',
   },
   south:{
-    observation:'Clan Accord councils keep water shares and relief lists by family and settlement. A keeper answers to the local council, not a colonial dispatcher.',
-    claim:'The clans have crossed this basin for generations. Those living beside the wells should decide who draws from them.',
-    cost:'Clan obligations and disputes over water shares can leave a neighboring settlement without help.',
+    observation:'The Union keeps the old water shares and agreements witnessed by elders. Local workshops maintain droids and collectors; honor and obligation come before outside contracts.',
+    claim:'The clans have crossed this basin for generations. Our obligations to the living and the dead cannot be signed away.',
+    cost:'Disputes between councils and inherited obligations can delay vital supplies for neighboring communities.',
   },
 };
 export function localFactionCulture(world:Pick<World,'war'>,cityId:string){

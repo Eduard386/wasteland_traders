@@ -131,7 +131,7 @@ test('delivery text writes inline and its checkbox appears only after the entire
     assert.match(partial,/Delivery \(/);
     assert.doesNotMatch(partial,/class="contract-accept"|Payment:/);
     const complete=render(scheduled.endsAt+100);
-    assert.match(complete,/Delivery \(<strong>Mill Creek · Directorate<\/strong>\)/);
+    assert.match(complete,/Delivery \(<strong>Mill Creek · House Vareth<\/strong>\)/);
     assert.match(complete,/<span>Accept delivery<\/span><input type="checkbox"\/>/);
     assert.match(complete,/Six days to deliver\./);
     assert.doesNotMatch(complete,/offer expires|Due Day|Accepted delivery|>Deliver<|Abandon/);
@@ -147,7 +147,7 @@ test('delivery text writes inline and its checkbox appears only after the entire
     const nextWorld={...market,tick:1};
     const carried=recordDelivery(nextWorld,{...player,journal:[]},offer,0);
     const arrived=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:carried,arrivals:{1:Date.now()}}));
-    assert.match(arrived,/Delivery \(<strong>Mill Creek · Directorate<\/strong>\)/);
+    assert.match(arrived,/Delivery \(<strong>Mill Creek · House Vareth<\/strong>\)/);
     assert.match(arrived,/<span>Accept delivery<\/span><input type="checkbox" disabled="" checked=""\/>/);
     const resolved={...carried,journal:carried.journal.map(entry=>({...entry,delivery:{...entry.delivery,resolution:{kind:'delivered',day:1}}}))};
     const completed=renderToStaticMarkup(createElement(TravelNotebook,{world:nextWorld,player:resolved,arrivals:{1:Date.now()}}));

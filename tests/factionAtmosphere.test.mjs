@@ -42,7 +42,7 @@ test('requisition and emergency expenses are real, bounded, local and do not dep
   assert.equal(advanceFactionEconomy(empty).factionExpenses.length,0);
   assert.ok(factionFreightPriority(crisis,south,'medicine')>factionFreightPriority(world,south,'medicine'));
 });
-test('five audible attitude levels do not change game jurisdiction thresholds',()=>{
+test('five attitude levels preserve jurisdiction thresholds with restrained greetings',()=>{
   const {world,player}=fresh();
   const id=find(world,'north');
   for(const [score,state] of [[-30,'hostile'],[-29,'suspect'],[-10,'suspect'],[-9,'neutral'],[0,'neutral'],[10,'friendly'],[29,'friendly'],[30,'trusted']]){
@@ -50,6 +50,7 @@ test('five audible attitude levels do not change game jurisdiction thresholds',(
     const ctx=factionSoundContext(world,local);
     assert.equal(localStanding(score),state); assert.equal(ctx.standing,state);
     assert.equal(relation(local,'north'),score<=-30?'hostile':score>=30?'trusted':'neutral');
+    assert.equal(standingDialogue(ctx).clips[0],state==='hostile'?'n-hostile':'n-neutral');
     assert.ok(FACTION_AUDIO_BANK[standingDialogue(ctx).clips[0]]);
   }
 });
@@ -63,7 +64,7 @@ test('occupation uses both former residents and current ruler, then fades natura
   assert.deepEqual(event.clips,['s-capture-victory','n-occupation']);
   assert.equal(factionSoundContext({...occupied,tick:11},local).occupation,undefined);
   const retaken={...occupied,tick:9,war:{...occupied.war,owners:{...occupied.war.owners,[id]:'north'},captures:[capture,{cityId:id,day:9,from:'south',to:'north'}]}};
-  assert.deepEqual(chooseFactionDialogue(factionSoundContext(retaken,local),new Set(),[],()=>0).clips,['n-occupation-order','s-occupation']);
+  assert.deepEqual(chooseFactionDialogue(factionSoundContext(retaken,local),new Set(),[],()=>0).clips,['n-capture-victory','s-occupation']);
 });
 test('local dialogue requires actual published/received events, does not leak remote losses or fabricate deliveries',()=>{
   const {world,player}=fresh(),id=find(world,'south');
@@ -75,7 +76,7 @@ test('local dialogue requires actual published/received events, does not leak re
   assert.equal(factionSoundContext(w,local).events.some(e=>e.id===loss.id),false);
   assert.equal(factionSoundContext(w,{...local,reports:[{...loss,...remote,id:'remote'}]}).events.some(e=>e.id==='remote'),false);
   const heard=factionSoundContext(w,{...local,reports:[loss]});
-  assert.deepEqual(heard.events.find(e=>e.id===loss.id).clips,['s-loss','s-loss-b']);
+  assert.deepEqual(heard.events.find(e=>e.id===loss.id).clips,['s-loss','n-loss-b']);
   assert.equal(factionSoundContext(w,local).events.some(e=>e.id.startsWith('relief')),false);
   const relief=factionSoundContext({...w,deliveries:[{cityId:id,caravanId:'c',good:'medicine',quantity:3}]},local);
   assert.deepEqual(relief.events.find(e=>e.id.startsWith('relief')).clips,['s-relief','s-relief-b']);
@@ -101,18 +102,32 @@ test('recorded complete phrases cover all dialogue variants with distinct voice 
   }
 });
 
-test('colonial patrol ambience is bounded to Directorate towns and never fakes combat away from the front',async()=>{
-  const {colonialPatrolScene}=await import('../src/lib/settlementSound.ts');
-  assert.equal(colonialPatrolScene('south',true,false,()=>0),undefined);
-  assert.equal(colonialPatrolScene('north',true,true,()=>0),undefined);
-  assert.equal(colonialPatrolScene('north',false,false,()=>.5),undefined);
+test('House patrol ambience is bounded to House Vareth towns and never fakes combat away from the front',async()=>{
+  const {housePatrolScene}=await import('../src/lib/settlementSound.ts');
+  assert.equal(housePatrolScene('south',true,false,()=>0),undefined);
+  assert.equal(housePatrolScene('north',true,true,()=>0),undefined);
+  assert.equal(housePatrolScene('north',false,false,()=>.5),undefined);
   for(let seed=0;seed<100;seed++){
     let n=seed;const random=()=>((n=n*1664525+1013904223>>>0)/4294967296);
-    const scene=colonialPatrolScene('north',true,false,random);
+    const scene=housePatrolScene('north',true,false,random);
     if(scene){
       assert.match(scene.clip,/^(boots-|command-\d+-(?:move|keep-moving)$)/);
       assert.ok(scene.volume<=.30);
     }
   }
-  assert.ok(colonialPatrolScene('north',true,false,()=>.5));
+  assert.ok(housePatrolScene('north',true,false,()=>.5));
+});
+
+test('standing, civilian and capture scenes never identify the factions by obsolete names',()=>{
+  const forbidden=new Set(['n-order-a','n-suspect','n-occupation-order','s-free-a','s-medic-a','s-suspect','s-liberate','s-loss-b','culture-north-standard-a','n-friend','s-friend','n-friendly','s-friendly','n-trusted','s-trusted']);
+  const {world,player}=fresh();
+  for(const faction of ['north','south']){
+    for(const dialogue of CIVIL_DIALOGUES[faction])assert.ok(dialogue.clips.every(clip=>!forbidden.has(clip)));
+    const cityId=find(world,faction);
+    for(const score of [-35,-15,0,15,35]){
+      const ctx=factionSoundContext(world,{...player,cityId,reputation:{[faction]:score}});
+      assert.ok(standingDialogue(ctx).clips.every(clip=>!forbidden.has(clip)));
+      for(const dialogue of ctx.events)assert.ok(dialogue.clips.every(clip=>!forbidden.has(clip)));
+    }
+  }
 });

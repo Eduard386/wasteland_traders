@@ -20,7 +20,7 @@ avoid automatic friendliness and smiling sales pitches. Dialogue can be
 emotional without being theatrical or cute.
 
 **Cultural center:** local communities descended from desert nomads and still-traveling
-clans. Offworld settlers have their own histories and many share local customs. Their practices of kinship, hospitality, water allocation, testimony,
+clans. Both factions belong to the same people. Their practices of kinship, hospitality, water allocation, testimony,
 mourning and apprenticeship predate the present war and cross faction lines.
 A droid is an ordinary tool in a family's workshop; a pilot can heed an
 elder's knowledge of winds without treating the spacecraft as sacred.
@@ -76,58 +76,56 @@ can actually influence. Neither faction is the designated hero or villain.
 
 ## P1 — The cultures and twelve material settlement profiles (implemented; audio expansion pending)
 
-### Colonial war: the Directorate and the Clan Accord
+### Civil conflict: House Vareth and The Union
 
-The Serev Basin was inhabited by desert clans long before offworld settlers
-landed with cargo ships, drills and droids. Some clans welcomed trade and
-leased access to water. As settlements grew, the colonial administration
-turned concessions into permanent claims over wells, transport and land.
-The blue **Directorate** already controls six towns at the opening of the
-game, including established colonial settlements and communities brought
-under its administration. Its next offensive targets clan-held territory.
+The basin is inhabited by one people with a shared inheritance of desert
+clan traditions. House Vareth is a local ruling family, not an offworld
+colonial power. It uses agreements with external suppliers, credit and
+technical support to expand its influence and consolidate authority across
+the basin. Some families support the House for reliable supplies and a
+common administration; others resent its growing power and obligations.
 
-The green **Clan Accord** is a wartime agreement among local clans, settled
-families and town councils to retain their land, routes and water rights.
-Its members have their own disputes over pasture, wells and obligations.
-They can reclaim towns or advance into Directorate-held communities. Native
-families also live in administered towns; settlers are not all officials or
-soldiers. Some oppose expansion but depend on its supply system. Neither
-faction is an ethnicity or species; do not turn civilian voices into a
-uniform moral chorus. The conflict is asymmetric in origin, not a prohibition
-on counterattack or a scripted winner. Towns keep their material culture
-when ownership changes.
+**The Union** (green) is a coalition of local houses, clans and councils
+that puts honor, inherited obligations, traditions and spiritual practice
+before outside agreements and centralized power. Union communities also
+repair droids, fly spacecraft and operate modern water collectors. House
+Vareth communities keep many of the same customs, but statecraft, external
+contracts and administration are more politically prominent there.
 
-| | Directorate (blue) | Clan Accord (green) |
+No faction is a species, ethnicity, or morally uniform society. Towns keep
+their people, material culture and history when ownership changes. Capture
+changes jurisdiction, not the identity of every resident.
+
+| | House Vareth (blue) | The Union (green) |
 |---|---|---|
-| Aim | Expand colonial administration and secure wells, fuel and land | Preserve local custody of wells, land and routes; resist annexation |
-| Everyday signs | Concession ledgers, inspections, standardized fittings, dispatch stations | Kin obligations, witness agreements, keeper's marks, communal cisterns |
-| Argument | Settler families require water and stable supply; common parts keep machines running | Concessions do not erase older claims; councils know which families are in need |
-| Cost | Requisition, permits, loss of local control, dependence on command | Friction coordinating supplies, clan disputes and inherited obligations |
+| Aim | Consolidate local rule with external support and centralized administration | Preserve local ownership, autonomy, honor and inherited obligations |
+| Everyday signs | Dispatch ledgers, standardized fittings, ancestral marks on official seals | Witness agreements, family water shares, traditional marks on functioning equipment |
+| Argument | Reliable outside supply and shared standards are necessary for survival | A family cannot give away its obligations to the living and the dead |
+| Cost | External dependency, permits, requisition, loss of council authority | Disputes between councils, inherited obligations, slow coordination |
 | Physical economic model | Standing frontier expense, priority fuel/ammo freight, consistent contracts, stronger escorts | Local emergency expenses, relief/provision freight, variable contracts, greater routing caution |
 
-The Directorate has the first initiative on day four. Later attempts still
-alternate; physical readiness decides the outcome. Existing stock, pricing,
-road and ownership mechanics remain authoritative. First-hand faction
-observations describe the current administration, not hidden remote events.
+House Vareth has the first initiative on day four. Later attempts alternate;
+physical readiness decides the outcome. External assistance is the political
+backstory, not unaccounted free inventory. Existing stock, pricing, road and
+ownership mechanics remain authoritative.
 
-**Voice and sound direction:** colonial towns have intermittent patrol boots
-and short orders even away from the front, stronger during a recent capture.
-Non-front patrol ambience never simulates a battle or injury. Clan towns
-retain the quieter civilian soundscape. In a captured town one hears both
-the new authority and the former residents; no victory announcement without
-a real capture. Existing recorded political disagreements remain meaningfully
-connected to concessions, control, requisitions, local councils and kinship.
+**Voice and sound direction:** dry, restrained, wary, not welcoming. Use
+distinct male and female voices with natural cadence and restrained anger,
+exhaustion, pride or suspicion; no smiling greetings, theatrical prophecy
+or generic fantasy accents. Even gratitude is terse and earned. House
+Vareth towns can have intermittent patrol boots and short orders away from
+the front; recent capture increases them. Union towns have their own
+civilian soundscape, technologies and traditional practices. Both sides
+contain dissenters and relatives across the line.
 
-The original recordings refer to the Northern Union and Southern Alliance,
-now the armed formations' established radio call signs. This is an explicit
-compatibility bridge, not the political names in the atlas, contracts or
-awards. New captures use the official names in journal data but their radio
-button selects a complete verified sentence (new political name when
-available, existing call sign otherwise); never assemble city or faction
-words from mismatched takes. Eight new colonial/indigenous lines and 24
-complete capture reports were requested as clean speech; transfer failed,
-so no new AI recording is claimed as shipped. The approved text for the next
-recording pass is in scripts/colonial-dialogue-script.json.
+Old recordings that identify either side by an obsolete name are excluded
+from runtime selection. Complete compatible lines remain; avoid splicing
+individual faction names or goods. Capture notes use a dated handwritten
+report when a matching complete recording is unavailable, never an
+incorrect radio name or a duplicate of audio. The new scripts in
+scripts/faction-renewal-script.json are the recording queue. A single short
+new capture take was generated, but its file could not be transferred to
+the workspace. Do not claim a fresh voice recording shipped until verified.
 
 ### Next two implemented locations
 

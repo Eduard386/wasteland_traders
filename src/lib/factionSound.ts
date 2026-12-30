@@ -27,10 +27,8 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   const occupation=capture&&day-capture.day<=6?{from:capture.from,to:capture.to,day:capture.day}:undefined;
   const events:Dialogue[]=[];
   if(occupation){
-    const isRecapture=world.war?.captures.some(c=>c.cityId===cityId&&c.day<occupation.day&&c.from===occupation.to);
-    // A Directorate occupation is an administrative order, not a liberation.
-    // On the Clan side, a return of control is distinguished from a first capture.
-    const announcement=occupation.to==='north'?'n-occupation-order':isRecapture?'s-liberate':'s-capture-victory';
+    // Captures alter authority, not the ancestry of the people in town.
+    const announcement=occupation.to==='north'?'n-capture-victory':'s-capture-victory';
     events.push(pair(`occupation:${cityId}:${occupation.day}`,[announcement,`${prefix(occupation.from)}-occupation`],true));
   }
   // Report-based news is bounded to the actual report archive, and never
@@ -39,7 +37,7 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   const recentCapture=[...reports].reverse().find(r=>r.kind==='capture'&&r.cityId!==cityId&&r.day<=day&&day-r.day<=2);
   if(recentCapture?.kind==='capture')events.push(pair(recentCapture.id,[p+(recentCapture.faction===faction?'-capture-victory':'-capture-defeat')],true));
   const loss=[...reports].reverse().find(r=>r.kind==='freight_loss'&&r.day<=day&&day-r.day<=2&&(r.from===cityId||r.to===cityId));
-  if(loss)events.push(pair(loss.id,[`${p}-loss`,`${p}-loss-b`],true));
+  if(loss)events.push(pair(loss.id,[`${p}-loss`,'n-loss-b'],true));
   if(faction==='north'&&(world.factionExpenses?.some(e=>e.cityId===cityId&&e.day===day&&e.reason==='requisition')||
     world.war?.lastBattle?.day===day&&world.war.lastBattle.spent.some(e=>e.cityId===cityId))){
     events.push(pair(`requisition:${cityId}:${day}`,['n-requisition','n-requisition-b'],true));
@@ -55,11 +53,8 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
       if(day===0&&!player.legacy?.homeReliefDelivered)events.unshift(pair(`home-opening:${cityId}`,['home-mae-intro','home-len-intro'],true,.92));
       else if(capture&&present.some(p=>p.id==='home-len')&&!present.some(p=>p.id==='home-mae')){
         events.unshift(pair(`home-occupied:${capture.day}`,['home-len-worry'],true,.76));
-        if(town.visits>1)events.unshift(pair(`home-return:${town.visits}`,['home-len-return'],true,.76));
       }
-      else if(town.visits>1)events.unshift(pair(`home-return:${town.visits}`,['home-mae-return','home-len-return'],true,.76));
     }
-    const gratitude=(world.civicAid??[]).filter(a=>a.cityId===cityId&&a.status==='earned').at(-1);
     const local:Dialogue[]=[];
     const pilot=pilotSettlement(cityId);
     if(pilot){
@@ -74,12 +69,13 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
         local.push(pair(`culture-well:${town.visits}`,['culture-south-oath'],true,.72));
       }
     }
-    if(gratitude&&residents.length)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${residents[0].id}-thanks`],true,.72));
+    // Keep only terse thanks after actual aid, not enthusiastic greetings.
+    const gratitude=(world.civicAid??[]).filter(a=>a.cityId===cityId&&a.status==='earned').at(-1);
+    const grateful=residents.find(r=>['owen','silas','hank','june','rafael','ed','frank'].includes(r.id));
+    if(gratitude&&grateful)local.push(pair(`resident-thanks:${gratitude.id}`,[`resident-${grateful.id}-thanks`],true,.69));
     for(const person of residents){
       const type=town.visits===1?'intro':'return';
-      // The same stranger is not welcomed as a friend on every return.
-      // Personal warmth remains possible after allegiance or tangible aid.
-      if(type==='return'&&standing!=='friendly'&&standing!=='trusted'&&!gratitude&&!occupation)continue;
+      if(type==='return'||['nora','lena','rafael','rose','mara'].includes(person.id))continue;
       local.push(pair(`resident-visit:${cityId}:${town.visits}:${person.id}`,[`resident-${person.id}-${type}`],true,.69));
     }
     // Material concerns follow a real local crisis. Checkpoint comments
@@ -94,9 +90,7 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
 }
 export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
   north:[
-    pair('north-order',['n-order-a','n-order-b']),
     pair('north-command',['n-command-a','n-command-b']),
-    pair('north-standard',['culture-north-standard-a','culture-north-standard-b']),
     pair('north-ledger',['culture-north-ledger-a','culture-north-ledger-b']),
     pair('north-passage',['n-passage-a','n-passage-b']),
     pair('north-family',['n-family-a','s-family-b']),
@@ -104,24 +98,21 @@ export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
     pair('north-checkpoint',['n-checkpoint'],false,.42),
   ],
   south:[
-    pair('south-free',['s-free-a','s-free-b']),
     pair('south-cistern',['culture-south-cistern-a','s-free-b']),
     pair('south-workshop',['culture-south-workshop']),
-    pair('south-medic',['s-medic-a','s-medic-b']),
     pair('south-council',['s-council-a','s-council-b']),
     pair('south-family',['s-family-a','s-family-b']),
-    pair('south-market',['s-market'],false,.48),
   ],
 };
-export function standingDialogue(ctx:FactionSoundContext,random:()=>number=()=>0):Dialogue {
+export function standingDialogue(ctx:FactionSoundContext):Dialogue {
   const p=prefix(ctx.faction);
-  const key=ctx.standing==='friendly'?p+(random()<.5?'-friendly':'-friend'):ctx.standing==='trusted'?`${p}-trusted`:ctx.standing==='suspect'?`${p}-suspect`:ctx.standing==='hostile'?`${p}-hostile`:`${p}-neutral`;
+  const key=ctx.standing==='hostile'?`${p}-hostile`:`${p}-neutral`;
   return pair(`greeting:${ctx.cityId}:${ctx.day}:${ctx.faction}:${ctx.standing}`,[key],true,.72);
 }
 // One contextual clip per event/visit; ordinary overheard disagreements rotate
 // and do not masquerade as journal entries or influence the simulated economy.
 export function chooseFactionDialogue(ctx:FactionSoundContext,heard:ReadonlySet<string>,recent:readonly string[],random:()=>number):Dialogue|undefined {
-  const greeting=standingDialogue(ctx,random);
+  const greeting=standingDialogue(ctx);
   if(ctx.standing==='hostile'&&!heard.has(greeting.id))return greeting;
   const occupation=ctx.events.find(e=>e.id.startsWith('occupation:')&&!heard.has(e.id));if(occupation)return occupation;
   const home=ctx.events.find(e=>e.id.startsWith('home-')&&!heard.has(e.id));if(home)return home;
