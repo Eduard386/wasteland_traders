@@ -73,7 +73,8 @@ test('the tabletop groups the market, exchange and inventory and hides rejection
     assert.equal((exchange.match(/class="trade-zone"/g) ?? []).length, 2);
     assert.doesNotMatch(exchange, />TAKE<|>GIVE<|trade-zone-title/);
     assert.match(exchange, /aria-label="Barter" disabled=""/);
-    assert.match(exchange, /class="handshake-icon"/);
+    assert.match(exchange, />Deal<\/button>/);
+    assert.doesNotMatch(html,/handshake|<video/);
     assert.match(html.slice(bottom), />Your Goods<\/h3>/);
     assert.doesNotMatch(html, /trade-feedback|The trader won.t accept this offer/);
   } finally {

@@ -8,7 +8,6 @@ import BankruptcyDialog from './components/BankruptcyDialog';
 import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
 import FieldDesk from './components/FieldDesk';
-import KeepsakeDisplay from './components/KeepsakeDisplay';
 import TableSurface, { DeskLighting } from './components/TableSurface';
 import CityScene, { BookHand } from './components/CityScene';
 import { deskView } from './lib/tripPresentation';
@@ -44,7 +43,6 @@ function App() {
               <MapScreen manualOpen={manualOpen} showWait onToggleManual={manualExperiment?()=>setManualOpen(open=>!open):undefined} pendingTrade={pendingTrade} journal={<FieldDesk key={trip?.departedAt ?? world.tick} pendingTrade={pendingTrade} requestSpeaking={requestSpeaking} /> } bookHand={cityScene?<BookHand/>:undefined} />
             </section>
           </div>
-          <KeepsakeDisplay world={visible.world} player={visible.player} area={cityScene?"city":"table"} />
           {!cityScene&&<section className={`game-scene barter-pane${manualOpen ? '' : ' bazaar-mode'}`} aria-label="City barter" inert={escortOpen || phase !== 'planning'}>
             <BarterPanel manualOpen={manualOpen} showWait={false} onDraftChange={setPendingTrade} />
           </section>}

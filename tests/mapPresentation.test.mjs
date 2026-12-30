@@ -194,8 +194,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.match(html,/ghost:water/);
     assert.doesNotMatch(html,/city-background|Typically produces/);
     assert.doesNotMatch(html,/Market Goods|Your Goods/);
-    // The visible label is a handshake; the accessible name and native
-    // disabled-state remain intact, and the composite audio is preloaded.
+    // The old manual barter UI remains absent; the confirmation audio is preloaded.
     assert.doesNotMatch(html,/aria-label="Barter"/);
     assert.doesNotMatch(html,/>Barter<\/button>/);
     assert.match(html,/<audio src="[^"]*barter\/trade-deal\.mp3\?v=2" preload="auto"/);
@@ -405,31 +404,40 @@ test('actual conquest and recapture immediately recolour the corresponding town 
   } finally {await vite.close();}
 });
 
-test('physical keepsakes have distinct desktop positions, detailed artwork and no revoked award',async()=>{
+test('Rewards collects every held keepsake on the notebook, never duplicates map overlays, and excludes revoked awards',async()=>{
   const vite=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'});
   try{
-    const {default:KeepsakeDisplay}=await vite.ssrLoadModule('/src/components/KeepsakeDisplay.tsx');
+    const {default:RewardsNotebook}=await vite.ssrLoadModule('/src/components/RewardsNotebook.tsx');
+    const {default:App}=await vite.ssrLoadModule('/src/App.tsx');
+    const {useGameStore}=await vite.ssrLoadModule('/src/state/store.ts');
     const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const {world,player}=newGame(123);
     const kinds=[['faction','north','north'],['faction','south','south'],['clinic','north','clinic'],['workshop','north','workshop'],['relief','south','relief'],['fire','south','fire']];
     const awards=kinds.map(([kind,faction,id])=>({id,kind,faction,cityId:player.cityId,issuedAt:1,reason:'Verified contribution'}));
     const withAwards={...player,legacy:{...player.legacy,keepsakes:awards}};
-    const atlas=renderToStaticMarkup(createElement(KeepsakeDisplay,{world,player:withAwards,area:'atlas'}));
-    const table=renderToStaticMarkup(createElement(KeepsakeDisplay,{world,player:withAwards,area:'table'}));
-    const css=await readFile(new URL('../src/components/KeepsakeDisplay.css',import.meta.url),'utf8');
+    const rewards=renderToStaticMarkup(createElement(RewardsNotebook,{world,player:withAwards,open:true}));
     for(const [,,id] of kinds){
-      assert.ok(atlas.includes('data-keepsake-slot="'+id+'"'));
-      assert.ok(css.includes('[data-keepsake-slot="'+id+'"]'));
+      assert.ok(rewards.includes('data-reward-kind="'+id+'"'));
       const asset=await readFile(new URL('../public/assets/keepsakes/'+id+'.webp',import.meta.url));
       assert.ok(asset.byteLength>40_000);
       assert.equal(asset.subarray(8,12).toString(),'WEBP');
     }
-    assert.match(atlas,/Workshop Certificate/);
-    assert.match(atlas,/Fire Crew Patch/);
-    assert.match(table,/Clinic Thank-you Letter/);
-    assert.doesNotMatch(table,/data-keepsake-slot="north"/);
-    assert.match(css,/data-keepsake-slot="workshop"[^}]*z-index: 5/);
-    const revoked=renderToStaticMarkup(createElement(KeepsakeDisplay,{world,area:'atlas',player:{...withAwards,legacy:{...withAwards.legacy,keepsakes:awards.map(a=>a.id==='north'?{...a,lostAt:2}:a)}}}));
-    assert.doesNotMatch(revoked,/data-keepsake-slot="north"/);
+    assert.match(rewards,/Workshop Certificate/);
+    assert.match(rewards,/Fire Crew Patch/);
+    assert.match(rewards,/Clinic Thank-you Letter/);
+    assert.match(rewards,/class="rewards-cluster"/);
+    assert.equal((rewards.match(/data-reward-id=/g)??[]).length,6);
+    const revoked=renderToStaticMarkup(createElement(RewardsNotebook,{world,open:true,player:{...withAwards,legacy:{...withAwards.legacy,keepsakes:awards.map(a=>a.id==='north'?{...a,lostAt:2}:a)}}}));
+    assert.doesNotMatch(revoked,/data-reward-kind="north"/);
+    const blank=renderToStaticMarkup(createElement(RewardsNotebook,{world,open:true,player}));
+    assert.match(blank,/No rewards yet/);
+    Object.assign(useGameStore.getInitialState(),{world,player:withAwards,notebookRewardsOpen:true,notebookTradeOpen:false,introPending:false});
+    const html=renderToStaticMarkup(createElement(App));
+    assert.match(html,/id="rewards-tab"[^>]*aria-selected="true"/);
+    assert.match(html,/id="notes-tab"[^>]*aria-selected="false"/);
+    assert.match(html,/id="trade-tab"[^>]*aria-selected="false"/);
+    assert.match(html,/class="journal-layout rewards-layout" role="tabpanel" id="rewards-sheet"/);
+    assert.equal((html.match(/data-reward-id=/g)??[]).length,6);
+    assert.doesNotMatch(html,/desk-keepsakes/);
   }finally{await vite.close();}
 });

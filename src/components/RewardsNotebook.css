@@ -1,0 +1,16 @@
+/* A collection of physical keepsakes laid out on the notebook's blank page.
+   Each real reward is inspectable; no outer card frames or duplicate trophies. */
+.rewards-paper { position:relative; padding:clamp(12px,2cqw,26px) 5% 12px; }
+.rewards-cluster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,2.4cqw,27px) 6%; align-items:center; justify-items:center; padding:8px 4px 14px; }
+.reward-item { border:0; background:none; padding:0; width:82%; max-width:144px; aspect-ratio:1; display:grid; place-items:center; cursor:pointer; transform:rotate(var(--reward-angle)); }
+.reward-item img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(2px 4px 3px #59452975); user-select:none; }
+.reward-item[data-reward-kind="clinic"], .reward-item[data-reward-kind="workshop"] { width:100%; max-width:195px; aspect-ratio:1.35; }
+.reward-item[data-reward-kind="fire"] { aspect-ratio:1.25; }
+.reward-item:focus, .reward-item:focus-visible { outline:none; }
+.reward-item:hover img, .reward-item:focus-visible img, .reward-item[aria-pressed="true"] img { filter:drop-shadow(2px 4px 3px #59452975) drop-shadow(0 0 3px #e8ce8c); }
+.rewards-empty { margin:2.2em 0; text-align:center; font:400 calc(var(--line)*.9)/var(--line) 'Caveat',cursive; color:#786957; }
+.reward-inspection { flex:none; position:relative; padding:6px 9px 10px; max-height:45%; overflow:auto; border-top:1px solid #8b735649; color:#4b3a2c; font:400 calc(var(--line)*.85)/var(--line) 'Caveat',cursive; }
+.reward-inspection strong { font-weight:700; }
+.reward-inspection p { margin:0; }
+.reward-inspection small { font-size:.85em; }
+.reward-close { float:right; color:#4b3a2c; background:transparent; border:0; font:600 23px/1 'Caveat',cursive; padding:0 5px; cursor:pointer; }

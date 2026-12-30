@@ -144,13 +144,13 @@
 /* The second notebook page is part of the same worn paper object. */
 .field-desk .journal-layout[hidden] { display:none; }
 .notebook-tabs {
-  display:flex; justify-content:center; gap:clamp(18px,2vw,34px);
+  display:flex; justify-content:center; gap:clamp(4px,1.2cqw,14px);
   flex:none; padding:0 0 3px; border-bottom:1px solid #788c9e44;
 }
 .notebook-tabs button {
   border:0; background:transparent; color:#887560; cursor:pointer;
-  font:600 clamp(21px,1.65vw,29px)/1.15 'Caveat','Bradley Hand','Segoe Print',cursive;
-  padding:2px 9px 4px; position:relative;
+  font:600 clamp(18px,2.45cqw,29px)/1.15 'Caveat','Bradley Hand','Segoe Print',cursive;
+  padding:2px clamp(1px,.55cqw,7px) 4px; position:relative;
 }
 .notebook-tabs button[aria-selected="true"] { color:#563928; }
 .notebook-tabs button[aria-selected="true"]::after {

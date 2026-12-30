@@ -18,7 +18,6 @@ import { AmbienceContext } from '../context/ambience';
 import { prepareBazaarVoice } from '../lib/bazaarVoice';
 import RoadNoteMenu from './RoadNoteMenu';
 import RegionNoteMenu from './RegionNoteMenu';
-import KeepsakeDisplay from './KeepsakeDisplay';
 import PencilNotes from './PencilNotes';
 import JourneyMarker from './JourneyMarker';
 import RouteInk from './RouteInk';
@@ -328,7 +327,6 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
         </div>
         </div>
         {journal}
-        {!bookHand&&<KeepsakeDisplay world={world} player={player} area="atlas" />}
         </div>
       </div>
       <section className="map-footer">

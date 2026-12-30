@@ -61,3 +61,13 @@ test('missing cargo is exactly one gray selectable ghost; every good has an inde
   assert.ok(targets.every(t=>t.left>=0&&t.top>=0&&t.left+t.width<=100&&t.top+t.height<=100));
   for(const target of targets)assert.equal(target.count,inv[target.good]??0);
 });
+
+test('the city, rug and cargo share one camera sway and the held notebook moves independently, respecting reduced motion',async()=>{
+  const css=await readFile(new URL('../src/components/CityScene.css',import.meta.url),'utf8');
+  const scene=await readFile(new URL('../src/components/CityScene.tsx',import.meta.url),'utf8');
+  assert.match(css,/city-camera-plate[^}]*animation:standing-sway 11\.7s/);
+  assert.match(css,/atlas-objects[^}]*animation:book-sway 7\.9s/);
+  assert.match(css,/prefers-reduced-motion:reduce[\s\S]*?city-camera-plate,\.city-scene \.atlas-objects \{animation:none/);
+  assert.ok(scene.indexOf('className="city-camera-plate"')<scene.indexOf('className="rug-inventory"'));
+  assert.match(css,/scale\(1\.026\)/);
+});

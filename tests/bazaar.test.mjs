@@ -487,3 +487,25 @@ test('exhausted daily demand cannot trap a trader without rations in an idle mar
   const ration={id:'saved',cityId:player.cityId,day:before.world.tick,give:{ammo:1},take:{food:1},speaker:0,status:'active'};
   assert.equal(gamePhase({...before,player,bazaarSequence:MAX_DAILY_OFFERS,bazaarOffers:[ration]}), 'planning');
 });
+
+test('Rewards and Trade are mutually exclusive; browsing rewards preserves the campaign, offers and all cargo',()=>{
+  setup();
+  const offer=announce(), before=state(),paused=state().notesPausedAt;
+  state().setNotebookRewards(true);
+  assert.equal(state().notebookRewardsOpen,true);
+  assert.equal(state().notebookTradeOpen,false);
+  assert.equal(state().notesPausedAt,paused);
+  assert.equal(state().nextBazaarOffer(),false);
+  assert.equal(state().dealBazaarOffer(offer.id),false);
+  assert.deepEqual(state().player.inv,before.player.inv);
+  assert.deepEqual(state().bazaarOffers,before.bazaarOffers);
+  state().setNotebookTrade(true);
+  assert.equal(state().notebookRewardsOpen,false);
+  assert.equal(state().notebookTradeOpen,true);
+  state().setNotebookRewards(true);
+  state().setNotebookRewards(false);
+  assert.equal(state().notesPausedAt,null);
+  assert.equal(state().notebookRewardsOpen,false);
+  assert.equal(state().notebookTradeOpen,false);
+  assert.equal(state().world.tick,before.world.tick);
+});

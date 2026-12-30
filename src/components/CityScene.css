@@ -1,6 +1,6 @@
 /* The same physical rug and camera coordinates are carried to every city. */
 .city-camera { position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:#786b55; }
-.city-camera-plate { position:absolute;right:0;top:50%;transform:translateY(-50%);width:max(100%,177.683dvh);height:max(100%,56.280vw); }
+.city-camera-plate { position:absolute;right:0;top:50%;transform:translateY(-50%) scale(1.026);width:max(100%,177.683dvh);height:max(100%,56.280vw);transform-origin:50% 60%;animation:standing-sway 11.7s ease-in-out infinite; }
 .city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none; }
 /* Reuse the actual Vardesh rug pixels, not eleven approximations. The city
    plates have matching ground and light so the foreground cutout is seamless. */
@@ -40,7 +40,7 @@
   width:min(97%,calc((100cqh - var(--book-bottom-clearance) - 4dvh)*1.22));
   aspect-ratio:1.22;height:auto;
   align-self:end;margin-bottom:var(--book-bottom-clearance);
-  transform:rotate(-3.5deg);transform-origin:50% 60%;container-type:inline-size;
+  transform:rotate(-3.5deg);transform-origin:50% 88%;container-type:inline-size;animation:book-sway 7.9s ease-in-out infinite;
 }
 .city-book-prop,.city-book-grip {
   position:absolute;left:-9.26%;top:-.8%;width:118.53%;height:124.16%;object-fit:fill;
@@ -68,10 +68,6 @@
 .city-scene .journal-day-heading { font-size:clamp(19px,2.7cqw,28px); }
 .city-scene .map-footer { position:relative;z-index:12; }
 .city-scene .map-corner-controls { z-index:12; }
-.city-scene .desk-keepsakes--city { position:absolute;top:1.5dvh;left:1.5vw;z-index:4;display:flex;align-items:center;gap:10px;pointer-events:none; }
-.city-scene .desk-keepsakes--city .keepsake-group { position:relative;width:clamp(28px,2.5vw,50px); }
-.city-scene .desk-keepsakes--city [data-keepsake-slot="workshop"],.city-scene .desk-keepsakes--city [data-keepsake-slot="fire"] { width:clamp(42px,4vw,75px);--award-ratio:1.4; }
-.city-scene .desk-keepsakes--city [data-keepsake-slot="clinic"] { width:clamp(42px,4vw,75px);--award-ratio:1; }
 
 /* Portrait/narrow screens keep the same scene, book and rug rather than
    returning to the retired table. A spread can be panned at phone widths. */
@@ -95,7 +91,26 @@
   .city-scene .atlas-objects > .field-desk { position:absolute;aspect-ratio:auto; }
   .city-scene .map-footer { margin:8px auto 0;width:min(96%,420px); }
   .city-scene .city-camera { position:relative;inset:auto;grid-row:2;aspect-ratio:1/1.12; }
-  .city-scene .city-camera-plate { right:0;top:0;transform:none;width:200%;height:auto;aspect-ratio:1672/941; }
+  .city-scene .city-camera-plate { right:0;top:0;transform:scale(1.026);width:200%;height:auto;aspect-ratio:1672/941; }
   .city-scene .city-camera-image { object-fit:fill; }
-  .city-scene .desk-keepsakes--city { top:3px;left:12px;gap:7px; }
+}
+
+/* Weight shifts and breathing: the distant scene and every object on the rug
+   move together. The nearer held book follows a separate, asymmetric cycle.
+   Overscan keeps all edges filled; individual hit targets follow their art. */
+@keyframes standing-sway {
+  0%,100% { translate:0 0; rotate:0deg; }
+  21% { translate:-.28vw .23dvh; rotate:-.11deg; }
+  43% { translate:.21vw -.25dvh; rotate:.08deg; }
+  67% { translate:.31vw .18dvh; rotate:.12deg; }
+  85% { translate:-.13vw -.15dvh; rotate:-.05deg; }
+}
+@keyframes book-sway {
+  0%,100% { translate:0 0; rotate:0deg; }
+  24% { translate:.17vw -.22dvh; rotate:.16deg; }
+  51% { translate:-.16vw .25dvh; rotate:-.20deg; }
+  76% { translate:.10vw .09dvh; rotate:.07deg; }
+}
+@media(prefers-reduced-motion:reduce){
+  .city-camera-plate,.city-scene .atlas-objects {animation:none;}
 }

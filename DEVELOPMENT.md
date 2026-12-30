@@ -75,11 +75,10 @@ The game has no server and makes no network requests for simulation data.
   and dynamic lines, handwriting and controls are inside the same rotated
   outer object (-3° desktop, -1° phone). Reserved space accounts for the
   rotation; the journal still scrolls independently.
-  `KeepsakeDisplay` scatters larger photographic service and relief medals,
-  a sealed thank-you letter, a certificate tucked under the notebook, and a
-  fabric fire crew patch at fixed independent positions. Detail clicks open
-  the actual issuer and reason; same-type gifts share a small layered pile.
-  Narrow layouts leave the working surface unobstructed.
+  `RewardsNotebook` collects photographic service and relief medals,
+  a sealed thank-you letter, workshop certificates and fabric fire crew patches
+  in a two-column physical cluster. Every held reward has a separate image,
+  with recorded issuer, reason and day on inspection; revoked awards are absent.
   `AmbientAudio` and `useGameEffects` manage audio separately from rules.
   `useWritingSound` follows the actual typed letters and punctuation pauses.
   Road encounters use separately AI-generated dry English dialogue and gunshot Foley, mixed into two prerecorded scenes. The encounter channel is independent of ordinary UI effects. Contract acceptance and delivery play separate AI-recorded English dialogue after the successful store action; departure and committed arrival (including returning to the origin) play recorded engine ignition/shutdown on a separate channel.
@@ -172,47 +171,10 @@ write into the notebook. Audio can be muted without preventing play.
 Original manifests and packing code live in scripts/. The current save
 namespace is v19; old v18 runs are intentionally not imported.
 
-### Successful barter handshake (native alpha video)
+### Successful barter feedback
 
-On successful `executeTrade` or `dealBazaarOffer`, BarterPanel acknowledges the committed exchange once, cancels card flights,
-clears the draft, and plays the handshake. Notebook acceptance plays the
-existing item click and the accepted offer's merchant-specific recorded “Deal!”
-on the dedicated trade channel. The hidden manual panel retains its older
-confirmation only. The superseded photographic WebP poses,
-Canvas motion sampler and sprite animations have been removed.
-
-`src/assets/barter/handshake.webm` is a silent, 90-frame, 30 fps VP9 alpha
-video (1360×2400, exactly three seconds). The source is the supplied
-360×640, 24 fps trader footage. Its natural withdrawal runs backwards for
-the approach, followed by the real clasp and forward release/withdrawal.
-The blue screen has been keyed out, the colour spill reduced, the footage
-rotated uniformly for overhead entry. The original footage is restored
-locally using Real-ESRGAN general 4× V3 (20% normal-strength and 80%
-weak-denoise weights), preserving fine skin and garment texture more clearly
-than the superseded FSRCNN pass. The motion edit is identical; repeated source
-frames share the same restoration. Confidence-weighted optical-flow alignment
-stabilizes only the high-frequency luma residual in reliably tracked interior
-pixels, without blending silhouettes or changing the motion. Mild luma
-sharpening, blue-spill reduction and a smoothed alpha matte finish the video.
-The original audio is discarded. The first and last frames are fully
-transparent. The restored detail is estimated; the source remains 360×640.
-
-The asset and its JSON calibration are discovered at build time. The JSON
-records measured width, height, grip width and clasp centre in video pixels,
-plus the measured safe vertical band. This band excludes exposed
-source-frame and rotated crop edges across the entire clip, not only the clasp.
-The grip spans three unrotated goods-card face widths, adjusted uniformly up
-to 3.7 to keep the screen inside that band. Clamp the vertical position only
-as needed, keeping the clasp near screen centre while hiding the clipped
-elbows above and below the viewport. If the layout cannot fit within the
-scale limit, or reduced motion is enabled, skip the visual rather than stretch
-the hands. The noninteractive portal retains its
-original aspect ratio and stays below desk lighting. Tests verify asset
-discovery, sizing, optional-asset fallback and the unchanged trade commit
-and sound flow. Frame review shows two arms consistently; individual
-fingers can be hidden by the clasp. Live browser visual/decoding review
-is separate from these automated checks.
-
+Manual exchanges commit once, clear the draft and play the confirmation. Notebook Deals play the item click and the accepted merchant's recorded “Deal!”.
+Rug quantities fade to reflect the actual inventory. The former handshake video, calibration and overlay have been removed.
 
 ## Faction identity and settlement dialogue
 
@@ -276,7 +238,7 @@ acting or perceptual loudness.
   town; one leaves if occupied and can return on recapture. The 96 complete
   recorded utterances are loaded in twelve local banks, not assembled from
   word fragments. Contextual voice events use actual visit and assistance data.
-- `KeepsakeDisplay` shows photographic keepsakes at separate positions on the desk with issuer and
+- `RewardsNotebook` shows photographic keepsakes on a separate notebook page with issuer and
   reason on inspection. Both terminal dialogs show factual personal outcomes.
 
 ## Serev Basin setting pilot

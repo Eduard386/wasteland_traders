@@ -52,7 +52,6 @@
   box-shadow: 1px 2px 0 #664326, 2px 4px 5px #140b0780, inset 0 1px 1px #f4d6a9;
   cursor: pointer;
 }
-.city-screen .trade-btn svg { width: 48px; height: 38px; display: block; pointer-events: none; }
 .city-screen .trade-btn:hover:not(:disabled) { background: #efca91; color: #332217; }
 .city-screen .trade-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 2px #140b07ad; }
 .city-screen .trade-btn:focus-visible { outline: 2px solid #ffe5b6; outline-offset: 3px; }
@@ -100,16 +99,5 @@
   .city-screen .action-btn { padding: 5px 9px; font-size: 12px; }
   .city-screen h3 { font-size: 14px; }
   .city-screen .trade-btn { min-height: 42px; padding: 5px 12px; }
-  .city-screen .trade-btn svg { height: 30px; }
   .city-screen .market-section, .city-screen .inventory-section { gap: 3px; }
-}
-
-/* The hands temporarily replace the deal control without shifting any piles. */
-.city-screen .trade-btn.is-confirming { opacity: 0; pointer-events: none; }
-
-/* Keep the original full-size card's physical scale for the existing
-   handshake even when no actual market cards are rendered. */
-.handshake-scale-reference {
-  position:absolute; pointer-events:none; visibility:hidden; height:1px;
-  width:calc(var(--item-size) - 5 * clamp(.65px, calc(var(--item-size) * .016), 1.55px));
 }

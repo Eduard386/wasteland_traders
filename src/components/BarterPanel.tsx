@@ -1,11 +1,8 @@
 import { canEnter } from '../lib/war';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { AmbienceContext } from '../context/ambience';
-import { gamePhase, useGameStore } from '../state/store';
+import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
-import TradeHandshake from './TradeHandshake';
-import { HANDSHAKE_MS } from '../lib/handshakeVideo';
-import { handshakeClip } from '../lib/handshakeAsset';
 import { deskView } from '../lib/tripPresentation';
 import { travelSuppliesPerDay } from '../lib/travel';
 import { useTradeDraft } from '../hooks/useTradeDraft';
@@ -21,20 +18,8 @@ const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraf
   const { world, player } = deskView(state.world, state.player, state.trip);
   const sound = useContext(AmbienceContext);
   const flight = useCardFlights();
-  const [shaking, setShaking] = useState(false);
   const [cooldown, setCooldown] = useState(false);
   const committedDraft = useRef(false);
-  const lastBazaarConfirmation=useRef(state.bazaarConfirmation);
-  const handshakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const inMarket = gamePhase(state) === 'planning' && !state.escortOpen;
-  const finishHandshake=useCallback(()=>{
-    if(handshakeTimer.current!==null)clearTimeout(handshakeTimer.current);
-    handshakeTimer.current=null;
-    setShaking(false);
-  },[]);
-  useEffect(() => () => {
-    if (handshakeTimer.current !== null) clearTimeout(handshakeTimer.current);
-  }, []);
   const currentCity = world.cities.find(c => c.id === player.cityId);
   const currentCityState = world.cityStates[player.cityId];
   const closed = !canEnter(world,player,player.cityId);
@@ -103,32 +88,13 @@ const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraf
   },[state.tradeConfirmedUntil]);
   const isValidTrade = proposeTrade(giveItems, takeItems);
 
-  const confirmTrade = (legacyVoice=true) => {
-    if(legacyVoice)sound.playEffect('trade-success');
-    flight.cancel();
-    clear();
-    if (!handshakeClip || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // Keep the immediate audio/quantity feedback without moving imagery.
-      return;
-    }
-    if(handshakeTimer.current!==null)clearTimeout(handshakeTimer.current);
-    setShaking(true);
-    handshakeTimer.current = setTimeout(finishHandshake, HANDSHAKE_MS);
-  };
-  // Both interfaces share the animation. Notebook Deals play their own
-  // merchant's confirmation in the click handler, not the legacy voice.
-  useEffect(()=>{
-    if(lastBazaarConfirmation.current===state.bazaarConfirmation)return;
-    const previous=lastBazaarConfirmation.current;
-    lastBazaarConfirmation.current=state.bazaarConfirmation;
-    if(state.bazaarConfirmation>previous)confirmTrade(false);
-  });
-
   const handleTrade = () => {
-    if (committedDraft.current || handshakeTimer.current !== null || !isValidTrade || Date.now()<state.tradeConfirmedUntil) return;
+    if (committedDraft.current || !isValidTrade || Date.now()<state.tradeConfirmedUntil) return;
     if (!executeTrade(giveItems, takeItems)) return;
     committedDraft.current=true;
-    confirmTrade();
+    sound.playEffect('trade-success');
+    flight.cancel();
+    clear();
   };
 
   if (!currentCity || !currentCityState) return <div>Loading...</div>;
@@ -143,8 +109,6 @@ const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraf
       className="city-screen" ref={flight.scope}
     >
       {flight.overlay}
-      {handshakeClip&&<TradeHandshake clip={handshakeClip} active={shaking&&inMarket} onFinished={finishHandshake} />}
-      <div className="handshake-scale-reference" aria-hidden="true" />
       {manualOpen&&<div className="city-content">
         <div className="city-market-area">
           {showWait&&<button
@@ -186,17 +150,13 @@ const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraf
           {/* Trade Summary */}
           <div className="trade-summary">
             <button
-              className={`btn trade-btn${shaking ? ' is-confirming' : ''}`}
+              className="btn trade-btn"
               type="button"
               aria-label="Barter"
               onClick={handleTrade}
-              disabled={!isValidTrade || shaking || cooldown}
+              disabled={!isValidTrade || cooldown}
             >
-              <svg className="handshake-icon" viewBox="0 0 32 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-                <path d="M2 5l5 1 2 2-5 9-3-1zM30 5l-5 1-2 2 5 9 3-1z" />
-                <path d="M9 8l3-2c1.2-.8 2.6-.6 4 .2M23 8l-5-2.5a3.2 3.2 0 0 0-3.7.8L11 9.7a2.1 2.1 0 0 0 2.9 3l2.9-2.4 8 6.9" />
-                <path d="M5 16l6.7 6a2 2 0 0 0 2.8-2.8l-1.4-1.5M14.5 19.2l.8.8a2 2 0 0 0 2.9-2.8l-1.8-1.8M18.2 17.2l.8.8a2 2 0 0 0 2.8-2.8M21.8 15.2l.9.9a2 2 0 0 0 2.9-2.8M26 16l1-1" />
-              </svg>
+              Deal
             </button>
           </div>
 

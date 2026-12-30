@@ -39,9 +39,11 @@ interface GameState extends SavedGame {
   selectedCityId: string | null;
   escortOpen: boolean;
   notebookTradeOpen: boolean;
+  notebookRewardsOpen: boolean;
   tradeConfirmedUntil: number;
   bazaarConfirmation: number;
   setNotebookTrade: (open: boolean) => void;
+  setNotebookRewards: (open: boolean) => void;
   requestBazaarGood: (good: GoodId | null) => void;
   nextBazaarOffer: () => boolean;
   revealBazaarOffer: (id: string) => void;
@@ -116,10 +118,10 @@ export const useGameStore = create<GameState>()(
     (set, get) => ({
       world: { seed: 0, tick: 0, cities: [], roads: [], cityStates: {} },
       player: { cityId: '', inv: {} },
-      selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+      selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: {}, introPending: false, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, notebookRewardsOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       initializeGame: (seed) => set({
         ...initialCampaign(seed),
-        selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: sceneDemo?{0:Date.now()}:{}, introPending: !sceneDemo, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+        selectedCityId: null, escortOpen: false, mapNotes: [], regionNotes:[], trip: null, notebookArrivals: sceneDemo?{0:Date.now()}:{}, introPending: !sceneDemo, daylight: "morning", bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookTradeOpen: false, notebookRewardsOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       }),
       beginCampaign: () => {
         const state = get();
@@ -131,7 +133,17 @@ export const useGameStore = create<GameState>()(
         if(open===state.notebookTradeOpen || (open&&!canBarter(state)))return;
         const now=Date.now();
         set({
-          notebookTradeOpen:open, notesPausedAt:open?now:null,
+          notebookTradeOpen:open, notebookRewardsOpen:false, notesPausedAt:open?(state.notesPausedAt??now):null,
+          notebookArrivals:!open?completedNotesArrival(state.world,state.player,state.notebookArrivals,now):state.notebookArrivals,
+        });
+      },
+      setNotebookRewards: (open) => {
+        const state=get();
+        if(open===state.notebookRewardsOpen || (open&&!['planning','travelling'].includes(gamePhase(state))))return;
+        const now=Date.now();
+        set({
+          notebookTradeOpen:false, notebookRewardsOpen:open,
+          notesPausedAt:open?(state.notesPausedAt??now):null,
           notebookArrivals:!open?completedNotesArrival(state.world,state.player,state.notebookArrivals,now):state.notebookArrivals,
         });
       },
@@ -192,7 +204,7 @@ export const useGameStore = create<GameState>()(
         if (!canBarter(state)) return false;
         const next = rest(state.world, state.player);
         if (!next) return false;
-        set({ ...next, ...legalSelection(state,next.world,next.player), notebookTradeOpen:false, notesPausedAt:null, bazaarOffers:[], bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false, tradeConfirmedUntil:0, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
+        set({ ...next, ...legalSelection(state,next.world,next.player), notebookTradeOpen:false,notebookRewardsOpen:false, notesPausedAt:null, bazaarOffers:[], bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false, tradeConfirmedUntil:0, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
       fundRoadService: (kind, from, to) => {
@@ -265,7 +277,7 @@ export const useGameStore = create<GameState>()(
           departureWorld: world, departureInventory: player.inv, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
-        set({ world: result.world, player: result.player, trip, selectedCityId: null, escortOpen: false, notebookTradeOpen:false,notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
+        set({ world: result.world, player: result.player, trip, selectedCityId: null, escortOpen: false, notebookTradeOpen:false,notebookRewardsOpen:false,notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
         return true;
       },
       pauseEncounter: () => {
@@ -280,7 +292,7 @@ export const useGameStore = create<GameState>()(
         const { world, player, trip, notebookArrivals, daylight } = get();
         if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return false;
         const arrived = receiveNotebook(world, player);
-        set({ trip: null, player: arrived, daylight: arrivalDaylight(world.seed, world.tick, arrived.cityId, daylight), notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
+        set({ trip: null, player: arrived, notebookTradeOpen:false, notebookRewardsOpen:false, notesPausedAt:null, daylight: arrivalDaylight(world.seed, world.tick, arrived.cityId, daylight), notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
     }),
@@ -295,7 +307,7 @@ export const useGameStore = create<GameState>()(
         const paused=typeof saved.notesPausedAt==='number'&&arrivals[day]!==undefined;
         const player=restoreHomeLetter(saved.world,saved.trip ? saved.player : syncDailyDeliveries(saved.world,saved.player));
         return { ...current,
-          notebookTradeOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
+          notebookTradeOpen:false,notebookRewardsOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
           bazaarOffers:saved.trip?[]:refreshOffers(saved.world,saved.player,saved.bazaarOffers??[]),
           bazaarSequence:saved.bazaarSequence??0,
           bazaarRequested:saved.trip?null:saved.bazaarRequested??null,bazaarQuiet:!saved.trip&&!!saved.bazaarQuiet,

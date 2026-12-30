@@ -26,22 +26,7 @@ presentation without adding screens or changing the economy.
    independent card flights at their original aspect ratios under the same
    lighting. Preserve the fixed desktop and stacked narrow layout. Review
    real-play readability and spacing at different viewport sizes.
-4. **P1 — Photoreal handshake video (implemented; browser review pending).**
-   Replaced stills, sprites and Canvas with the trader footage supplied by the
-   player. Reversed the natural withdrawal to create the approach, retained
-   the real clasp and forward release, removed the blue backdrop and all source
-   audio, and edited to a three-second VP9 alpha WebM. Different worn olive and
-   brown jackets, two hands, transparent first/last frames. Uniform physical
-   calibration follows the unrotated goods-card width (3–3.7 card widths).
-   Frame-verified safe rows keep cropped elbows outside the screen throughout
-   approach, clasp and release. Skip the visual where the safe band cannot fill
-   the viewport within that scale or reduced motion is requested. Existing
-   trade click and English “Deal!” are retained. The 360×640 source has been
-   locally restored with 4× Real-ESRGAN (weak-denoise dominant), stabilized
-   detail across adjacent frames, and smoothed alpha edges. New detail is
-   estimated rather than recovered from a higher-resolution source. Frame review verified two arms and a consistent clasp;
-   occluded fingers cannot be individually counted in every pose. Browser
-   decoding/transparency and visual scale still merit live review.
+4. **Retired — handshake video.** With the first-person city scene, trading uses the merchant voice and physical rug inventory fades instead of hands or a video overlay.
 
 5. **P1 — Daylight cycle (implemented).** Preserve the existing day-based economy.
    On committed intercity arrival (including a return), choose one of the other
@@ -87,7 +72,7 @@ proposals are not approved replacements of the current presentation.
    - Spoken rates are firm; a change in either side's stock or available
      cargo invalidates affected bids, not still-fulfillable ones. All trades
      use the same atomic physical transfer including actual civic aid.
-     A completed Deal plays the existing handshake and voice.
+     A completed Deal plays the merchant confirmation and updates the physical rug inventory.
    - Trade pauses Notes and local scripted speech, keeping ambient sounds.
      Player inquiries pause merchant announcements. Exact one-piece merchant
      recordings cover single and common compound exchanges; rarer exact bids use a recorded introduction from that same merchant
@@ -175,7 +160,7 @@ primary interactive objects.
    map area and additional visual work.
    If the angled prototype is clearly better, project the entire physical
    tabletop consistently (paper, printed roads, dynamic labels and pencil
-   marks, goods, keepsakes, shadows and hit targets). Recalibrate handshake
+   marks, goods, keepsakes, shadows and hit targets). Recalibrate
    footage, desk textures, object depth, occlusion, popup positions and
    responsive sizing; some existing overhead photographs may need new
    perspective-matched assets. Preserve readable handwriting, accurate
