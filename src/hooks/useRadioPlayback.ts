@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { radioVoiceParts } from '../lib/radioVoice';
 import { RADIO_WAR_BANK } from '../lib/radioWarBank';
 import { RADIO_VOICE_BANK } from '../lib/radioVoiceBank';
+import { RADIO_REGIONAL_BANK } from '../lib/radioRegionalBank';
 
 export interface RadioPlayback {
   available: boolean;
@@ -96,7 +97,11 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     stop();
     setFailed(null);
     const parts = radioVoiceParts(text);
-    const clips = parts.map(part => ({ part, clip: RADIO_VOICE_BANK[part] ?? RADIO_WAR_BANK[part], war: !RADIO_VOICE_BANK[part] }));
+    const clips = parts.map(part => RADIO_VOICE_BANK[part]
+      ? {clip:RADIO_VOICE_BANK[part],bank:'radio-voice-neural-v2.mp3'}
+      : RADIO_WAR_BANK[part]
+        ? {clip:RADIO_WAR_BANK[part],bank:'radio-war-v4.mp3'}
+        : {clip:RADIO_REGIONAL_BANK[part],bank:'radio-regional-sectors.mp3'});
     if (!clips.length || clips.some(c => !c.clip)) { setFailed(key); return; }
 
     let context: AudioContext;
@@ -119,22 +124,24 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     void (async () => {
       try {
         await context.resume();
-        const [bytes, staticBytes, warBytes] = await Promise.all([loadRecording('radio-voice-neural-v2.mp3'), loadRecording('radio-static.mp3'), clips.some(c=>c.war)?loadRecording('radio-war-v4.mp3'):Promise.resolve(null)]);
+        const banks=[...new Set(clips.map(clip=>clip.bank))];
+        const [staticBytes,...recordings]=await Promise.all([loadRecording('radio-static.mp3'),...banks.map(loadRecording)]);
         if (current.current !== session) return;
-        const [audio, staticAudio, warAudio] = await Promise.all([context.decodeAudioData(bytes.slice(0)), context.decodeAudioData(staticBytes.slice(0)), warBytes?context.decodeAudioData(warBytes.slice(0)):Promise.resolve(null)]);
+        const [staticAudio,...decoded]=await Promise.all([staticBytes,...recordings].map(bytes=>context.decodeAudioData(bytes.slice(0))));
+        const audio=new Map(banks.map((bank,index)=>[bank,decoded[index]]));
         if (current.current !== session) return;
         clearTimeout(timeout);
         const starts = context.currentTime + .06;
         let when = starts + .42;
         const channel = voiceChannel(context);
-        for (const {clip:[offset,duration],war} of clips) {
+        for (const {clip:[offset,duration],bank} of clips) {
           const source = context.createBufferSource();
-          source.buffer = war?warAudio:audio;
+          source.buffer = audio.get(bank)!;
           source.connect(channel);
           const rate=1; // All speech is mastered at natural pace.
           source.playbackRate.value=rate;
           source.start(when, offset, duration);
-          when += duration + (war ? .20 : .035);
+          when += duration + (bank==='radio-voice-neural-v2.mp3' ? .035 : .20);
         }
         const closing = radioStatic(context, staticAudio, starts, when);
         closing.onended = () => finish();

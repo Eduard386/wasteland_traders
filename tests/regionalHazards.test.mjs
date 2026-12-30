@@ -135,7 +135,7 @@ test('every regional event has dated start/end news, and multiple personal marks
       assert.ok(dispatch.includes(REGIONS[region].name));
       const parts=radioVoiceParts(dispatch);
       if(['dust-storm','glasswind','sporefall'].includes(effect))assert.deepEqual(parts,[regionalDispatchKey(region,effect,change)]);
-      else assert.deepEqual(parts,[]); // unavailable recorded speech deliberately falls back to a written note
+      else assert.deepEqual(parts,[`sector-${region}`,`${effect}-${change==='started'?'start':'end'}`]);
     }
   }
   const marks=REGION_EFFECT_IDS.map(effect=>({region:'flint',effect}));
@@ -143,7 +143,7 @@ test('every regional event has dated start/end news, and multiple personal marks
   assert.deepEqual(w.events,[]);
 });
 
-test('regional warnings reach towns across the basin and remain readable on the day heard',async()=>{
+test('regional warnings reach towns across the basin and remain replayable on the day heard',async()=>{
   const {receiveJournalRadio}=await import('../src/lib/journal.ts');
   const {notebookItems,notebookPages}=await import('../src/lib/notebook.ts');
   const {notebookTimeline,revealedNotes}=await import('../src/lib/notebookTimeline.ts');
@@ -156,29 +156,35 @@ test('regional warnings reach towns across the basin and remain readable on the 
   const player=receiveJournalRadio(active,{cityId:far.id,inv:{water:3},journal:[]});
   const page=notebookPages(active,player)[0],items=notebookItems(active,page.entries,far.id);
   const warning=items.find(i=>i.key==='report:'+report.id);
-  assert.ok(warning.regional.recording);
-  assert.equal(warning.kind,'text');
+  assert.equal(warning.regional,true);
+  assert.equal(warning.kind,'radio');
+  assert.ok(radioVoiceParts(warning.text).length);
   assert.match(warning.text,/^Report from Day /);
   assert.ok(warning.text.includes(REGIONS[e.region].name));
   const queue=notebookTimeline(items,1000),first=queue.find(i=>i.key===warning.key);
-  assert.equal(first.speechAt,first.startsAt);
-  // Written alerts arrive immediately alongside their spoken dispatch.
-  assert.equal(dueReception(queue,first.speechAt,new Set()).some(i=>i.key===warning.key),true);
+  assert.equal(first.speechAt,undefined);
+  assert.equal(first.endsAt,first.startsAt);
+  assert.deepEqual(first.lettersAt,[]);
+  const heard=new Set();
+  assert.equal(dueReception(queue,first.startsAt,heard).some(i=>i.key===warning.key),true);
+  assert.equal(dueReception(queue,first.startsAt+1,heard).some(i=>i.key===warning.key),false);
   assert.equal(revealedNotes(queue,first.endsAt).find(i=>i.key===warning.key).text,warning.text);
   assert.equal(receiveJournalRadio(active,player).journal.filter(i=>i.report?.id===report.id).length,1);
   const ended=publishRadio({...active,tick:e.endsAt});
   const after=receiveJournalRadio(ended,player);
   const end=notebookItems(ended,notebookPages(ended,after)[0].entries,far.id).find(i=>i.key==='report:'+e.id+':ended');
-  assert.ok(end.regional.recording);
+  assert.equal(end.kind,'radio');
+  assert.ok(radioVoiceParts(end.text).length);
   assert.match(end.text,/settled/);
 });
-test('unrecorded regional effects still get timely visible text and a receipt cue',async()=>{
+test('modular regional dispatches get the normal waveform and receipt cue',async()=>{
   const {notebookItems}=await import('../src/lib/notebook.ts');
   const {notebookTimeline}=await import('../src/lib/notebookTimeline.ts');
   const {dueReception}=await import('../src/lib/receptionAudio.ts');
   const w=make(),report={id:'swarm',kind:'region',effect:'needlefly',region:'flint',change:'started',day:w.tick,availableAt:w.tick};
   const [item]=notebookItems(w,[{kind:'radio',day:w.tick,report,detail:''}]);
-  assert.equal(item.kind,'text');assert.equal(item.regional.recording,undefined);assert.match(item.text,/Needleflies/);
+  assert.equal(item.kind,'radio');assert.match(item.text,/Needleflies/);
+  assert.deepEqual(radioVoiceParts(item.text),['sector-flint','needlefly-start']);
   const queue=notebookTimeline([item],0);
   assert.equal(dueReception(queue,10000,new Set()).length,1);
 });

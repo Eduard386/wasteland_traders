@@ -1,11 +1,9 @@
 // The clock controls presentation only, never day progression or world RNG.
 import type { NotebookItem } from './notebook.ts';
 import { newsSpeechDuration } from './newsSpeech.ts';
-import { RADIO_WAR_BANK } from './radioWarBank.ts';
 
 export const NEWS_INTERVAL_MS = 10_000;
 export const LETTER_MS = 36;
-export const REGIONAL_CUE_SECONDS=2.35;
 export const PAYMENT_RECEIVED = 'Payment received.';
 const pauseAfter = (char: string) => /[.!?]/.test(char) ? 280 : /[,;:—]/.test(char) ? 150 : 0;
 
@@ -35,13 +33,6 @@ export function notebookTimeline(items: readonly NotebookItem[], receivedAt: num
   return items.map(item => {
     // Previously accepted contracts do not consume time or pencil strokes.
     if(item.prewritten)return {...item,startsAt:-Infinity,endsAt:-Infinity,lettersAt:[]};
-    if(item.kind==='text'&&item.regional){
-      const duration=item.regional.recording?RADIO_WAR_BANK[item.regional.recording]?.[1]??0:0;
-      const speechEndsAt=startsAt+Math.round((duration?duration+REGIONAL_CUE_SECONDS:0)*1000);
-      const scheduled={...scheduleNotebookNote(item,startsAt),speechAt:startsAt,speechEndsAt};
-      startsAt=Math.max(startsAt+NEWS_INTERVAL_MS,scheduled.endsAt,speechEndsAt+1000);
-      return scheduled;
-    }
     const speech = item.kind==='text' ? item.speech : undefined;
     const writingAt = speech ? startsAt + Math.round(newsSpeechDuration(speech)*1000) + 2000 : startsAt;
     const scheduled = {...scheduleNotebookNote(item, writingAt), ...(speech ? {speechAt:startsAt,speechEndsAt:writingAt-2000} : {})};

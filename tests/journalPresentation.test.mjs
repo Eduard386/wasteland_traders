@@ -30,8 +30,8 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     ]};
     const html=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.doesNotMatch(html,/A patrol is securing the road between Drelan and Velnor/);
-    assert.match(html,/Dust storm over Serev Narrows/);
-    assert.match(html,/aria-label="Replay regional report"/);
+    assert.doesNotMatch(html,/Dust storm over Serev Narrows/);
+    assert.doesNotMatch(html,/aria-label="Replay regional report"/);
     assert.doesNotMatch(html,/Merchants reported|The risk of attack is lower while they remain|Supplies of Spare Parts are limited in Velnor/);
     assert.match(html, /Day 3\. <strong>Velnor<\/strong>\./);
     assert.equal((html.match(/class="journal-day-heading"/g)??[]).length,1);
@@ -65,16 +65,16 @@ test('the notebook renders a single day and town heading, a flat list of audio a
     const withShortage=renderToStaticMarkup(createElement(TravelNotebook,{world,player}));
     assert.match(withShortage,/Supplies of Fuel are limited in Drelan/);
     const news1=html.indexOf('Supplies of Medicine are abundant in Drelan.');
-    const news2=html.indexOf('class="radio-track"');
+    const news2=html.lastIndexOf('class="radio-track"');
     assert.ok(news1>=0 && news1<news2);
     assert.ok(!html.includes(barter));
     assert.doesNotMatch(oldest,/Exchanged Spare Parts|<li class="journal-note">/);
     assert.doesNotMatch(html, /journal-group-heading|journal-news-group/);
-    assert.equal((html.match(/class="radio-track"/g)??[]).length,1);
+    assert.equal((html.match(/class="radio-track"/g)??[]).length,2);
     assert.doesNotMatch(html,/radio-message|radio-transcript|radio-date|>Text<|Report from Day/);
     const datedPlayer=recordReport(world,player,{id:'late-patrol',day:0,availableAt:0,kind:'patrol',from:'metal_hill',to:cityId,change:'ended'});
     const dated=renderToStaticMarkup(createElement(TravelNotebook,{world,player:datedPlayer}));
-    assert.equal((dated.match(/class="radio-track"/g)??[]).length,1);
+    assert.equal((dated.match(/class="radio-track"/g)??[]).length,2);
     const archived=renderToStaticMarkup(createElement(TravelNotebook,{world,player:datedPlayer,pageIndex:2,
       arrivals:{0:Date.now()}}));
     assert.match(archived,/Day 1\. <strong>Vardesh<\/strong>\./);

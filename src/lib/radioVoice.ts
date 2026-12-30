@@ -5,6 +5,7 @@ import { REGION_IDS, REGION_EFFECT_IDS, regionalDispatch, regionalDispatchKey } 
 import { FACTION_NAMES, FACTIONS } from './war.ts';
 import { RADIO_VOICE_BANK } from './radioVoiceBank.ts';
 import { RADIO_WAR_BANK } from './radioWarBank.ts';
+import { RADIO_REGIONAL_BANK } from './radioRegionalBank.ts';
 import { createWorldGraph } from './graph.ts';
 
 const graph = createWorldGraph();
@@ -61,7 +62,11 @@ export function radioVoiceParts(text: string): string[] {
   const header=date?['Report from Day',...radioDayWords(date)]:[];
   for(const id of REGION_IDS)for(const effect of REGION_EFFECT_IDS)for(const change of ['started','ended'] as const){
     if(body!==regionalDispatch(id,effect,change))continue;
-    const key=regionalDispatchKey(id,effect,change);return RADIO_WAR_BANK[key]?[...header,key]:[];
+    const key=regionalDispatchKey(id,effect,change);
+    if(RADIO_WAR_BANK[key])return [...header,key];
+    // Sector name and status are recorded as standalone complete phrases.
+    const parts=[`sector-${id}`,`${effect}-${change==='started'?'start':'end'}`];
+    return parts.every(part=>RADIO_REGIONAL_BANK[part])?[...header,...parts]:[];
   }
   const split=body.indexOf(' between ');
   if(split<0)return [];

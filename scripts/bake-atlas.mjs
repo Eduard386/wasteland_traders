@@ -29,6 +29,13 @@ try {
     const dest=join(dir,'atlas-'+key+'.webp');
     magick(source,ink,'-compose','Multiply','-composite','(',source,'-alpha','extract',')','-compose','CopyOpacity','-composite','-quality','86',dest);
     assets['atlas-'+key+'.webp']=hash(readFileSync(dest));
+    // For the bound notebook, use the exact same survey ink without the
+    // loose atlas's baked folds, tears or paper. CSS prints it on the book page.
+    if(key==='phone'){
+      const book=join(dir,'atlas-book.webp');
+      magick(ink,'-alpha','off','-quality','90',book);
+      assets['atlas-book.webp']=hash(readFileSync(book));
+    }
   }
   const survey=hash(readFileSync(join(root,'scripts','atlas-geography.mjs')));
   writeFileSync(join(dir,'atlas-manifest.json'),JSON.stringify({geometry:hash(JSON.stringify(geometry)),survey,substrate:hash(readFileSync(source)),assets},null,2)+'\n');

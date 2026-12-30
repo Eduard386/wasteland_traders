@@ -1,9 +1,8 @@
 import { speechAsset } from '../lib/speechAssets';
 import { useCallback, useEffect, useRef } from 'react';
-import { REGIONAL_CUE_SECONDS, type ScheduledNote } from '../lib/notebookTimeline';
+import { type ScheduledNote } from '../lib/notebookTimeline';
 import { NEWS_SPEECH_BANK, type NewsVoice } from '../lib/newsSpeechBank';
 import { NEWS_REPLY_BANK } from '../lib/newsReplyBank';
-import { RADIO_WAR_BANK } from '../lib/radioWarBank';
 import { SPEECH_GAP, REPLY_GAP } from '../lib/newsSpeech';
 import { dueReception } from '../lib/receptionAudio';
 import { getAssetPath } from '../utils/assets';
@@ -16,13 +15,6 @@ function replies() {
   }).catch(error=>{replyRequest=undefined;throw error;});
 }
 
-let regionalRequest: Promise<ArrayBuffer> | undefined;
-function regionalRecording() {
-  return regionalRequest ??= fetch(speechAsset(getAssetPath('notebook/radio-war-v4.mp3'))).then(r=>{
-    if(!r.ok)throw Error('Regional radio bank unavailable');
-    return r.arrayBuffer();
-  }).catch(error=>{regionalRequest=undefined;throw error;});
-}
 const takes = new Map<NewsVoice, Promise<ArrayBuffer>>();
 function recording(voice: NewsVoice) {
   let take = takes.get(voice);
@@ -42,7 +34,6 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
   const context = useRef<AudioContext | null>(null);
   const buffers = useRef(new Map<NewsVoice,AudioBuffer>());
   const replyBuffer = useRef<AudioBuffer|null>(null);
-  const regionalBuffer = useRef<AudioBuffer|null>(null);
   const sources = useRef(new Set<AudioBufferSourceNode>());
   const latest = useRef({timeline,now});
   latest.current = {timeline,now};
@@ -53,18 +44,12 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
   },[]);
   useEffect(() => {
     if (!enabled || typeof AudioContext==='undefined') { stop(); return; }
-    let cancelled=false, replyPending=false, regionalPending=false;
+    let cancelled=false, replyPending=false;
     const decoded = buffers.current;
     const pending = new Set<NewsVoice>();
     const loadUpcoming = () => {
       if(cancelled || document.hidden || !context.current) return;
       const ctx = context.current;
-      if(!regionalBuffer.current&&!regionalPending&&latest.current.timeline.some(n=>n.kind==='text'&&n.regional?.recording&&n.speechAt!==undefined&&Number.isFinite(n.speechAt))) {
-        regionalPending=true;
-        void regionalRecording().then(data=>ctx.decodeAudioData(data.slice(0))).then(buffer=>{
-          if(!cancelled)regionalBuffer.current=buffer;
-        }).catch(()=>{}).finally(()=>{regionalPending=false;});
-      }
       if(!replyBuffer.current&&!replyPending) {
         replyPending=true;
         void replies().then(data=>ctx.decodeAudioData(data.slice(0))).then(buffer=>{
@@ -113,7 +98,7 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
       document.removeEventListener('keydown',prepare,true);
       document.removeEventListener('visibilitychange',visibility);
       void context.current?.close().catch(()=>{});
-      context.current=null; decoded.clear(); replyBuffer.current=null; regionalBuffer.current=null;
+      context.current=null; decoded.clear(); replyBuffer.current=null;
     };
   },[enabled,stop]);
   useEffect(()=>{if(!speechActive)stop();},[speechActive,stop]);
@@ -125,20 +110,6 @@ export function useIncomingAudio(timeline: readonly ScheduledNote[], now: number
     for(const item of dueReception(timeline,now,seen.current)) {
       if(!enabled || document.hidden)continue;
       if(item.kind==='radio') { if(cueActive)radioCue(); continue; }
-      if(item.kind==='text'&&item.regional) {
-        if(cueActive)radioCue();
-        const ctx=context.current, buffer=regionalBuffer.current, key=item.regional.recording;
-        const range=key&&RADIO_WAR_BANK[key];
-        if(speechActive&&range&&ctx?.state==='running'&&buffer) {
-          const source=ctx.createBufferSource(), gain=ctx.createGain(), high=ctx.createBiquadFilter(), low=ctx.createBiquadFilter();
-          source.buffer=buffer;gain.gain.value=.94;high.type='highpass';high.frequency.value=250;low.type='lowpass';low.frequency.value=3650;
-          source.connect(high).connect(low).connect(gain).connect(ctx.destination);
-          sources.current.add(source);
-          source.onended=()=>{sources.current.delete(source);source.disconnect();high.disconnect();low.disconnect();gain.disconnect();};
-          source.start(ctx.currentTime+(cueActive?REGIONAL_CUE_SECONDS:.05),range[0],range[1]);
-        }
-        continue;
-      }
       if(!speechActive||item.kind!=='text'||!item.speech)continue;
       const ctx=context.current, buffer=buffers.current.get(item.speech.voice);
       if(!ctx || ctx.state!=='running'||!buffer)continue;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stat } from 'node:fs/promises';
+import { stat, readFile } from 'node:fs/promises';
 import { rugUnits, rugOverflow, MAX_VISIBLE_UNITS } from '../src/lib/cityScene.ts';
 import { newGame } from '../src/lib/playerRules.ts';
 
@@ -25,4 +25,16 @@ test('the preview seed begins in Vardesh and every generated asset is bundled',a
   for(const name of ['courtyard','book-hand','water','food','fuel','medicine','ammo','scrap']){
     assert.ok((await stat(new URL(`../public/assets/city-scenes/vardesh/${name}.webp`,import.meta.url))).size>1000,name);
   }
+});
+
+test('rug changes are opacity-only, and the bound page and hand share the notebook tilt',async()=>{
+  const css=await readFile(new URL('../src/components/CityScene.css',import.meta.url),'utf8');
+  const scene=await readFile(new URL('../src/components/CityScene.tsx',import.meta.url),'utf8');
+  assert.match(css,/@keyframes rug-appear \{ from\{opacity:0\} to\{opacity:1\} \}/);
+  assert.match(css,/@keyframes rug-disappear \{ from\{opacity:1\} to\{opacity:0\} \}/);
+  assert.doesNotMatch(css+scene,/rug-particles|rug-spark|--particle-color/);
+  assert.match(css,/transform:rotate\(-3\.5deg\)/);
+  assert.match(css,/atlas-book\.webp/);
+  assert.match(css,/width:var\(--hand-width\)/);
+  assert.match(css,/scaleX\(-1\)/);
 });

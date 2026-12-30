@@ -1,0 +1,11 @@
+[
+  {"key":"sector-flint","line":"Sector: Flint Escarpment."},
+  {"key":"sector-salt","line":"Sector: Saltwind Flats."},
+  {"key":"sector-serev","line":"Sector: Serev Narrows."},
+  {"key":"sector-cinder","line":"Sector: Cinder Reach."},
+  {"key":"sector-pale","line":"Sector: The Pale Steppe."},
+  {"key":"needlefly-start","line":"Needlefly swarm. Suspend all ground travel."},
+  {"key":"needlefly-end","line":"Needleflies have dispersed. Ground travel may resume."},
+  {"key":"sunstatic-start","line":"Sunstatic interference. Expect delayed radio reports."},
+  {"key":"sunstatic-end","line":"Sunstatic has cleared. Radio reception is restored."}
+]

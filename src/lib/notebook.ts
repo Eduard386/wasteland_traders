@@ -7,8 +7,6 @@ import { canEnter, FACTION_NAMES, relation, factionOf } from './war.ts';
 import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 import { radioVoiceParts } from './radioVoice.ts';
-import { regionalDispatchKey } from './regions.ts';
-import { RADIO_WAR_BANK } from './radioWarBank.ts';
 function isRoadThreat(report: RadioReport): boolean {
   return report.kind==='region' || report.kind === 'bandits' || report.kind === 'patrol' || report.kind === 'washout' || report.kind === 'capture';
 }
@@ -16,7 +14,7 @@ export type NotebookItem = {
   key: string;
   text: string;
   prewritten?: true;
-} & ({kind: 'text'|'radio';speech?:NewsSpeech;regional?:{fullText:string;recording?:string}} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true;carried?:true});
+} & ({kind: 'text'|'radio';speech?:NewsSpeech;regional?:true} | {kind:'delivery';delivery:DeliveryRecord;prewritten?:true;carried?:true});
 
 export function deliveryText(world: World, offer: ContractOffer): string {
   return [
@@ -65,8 +63,8 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
     seen.add(report.id);
     const text=entry.localObservation ? entry.detail : journalReportText(world, report, entry.day);
     if(report.kind==='region'){
-      const key=regionalDispatchKey(report.region,report.effect,report.change);
-      items.push({key:`report:${report.id}`,kind:'text',text,regional:{fullText:text,...(RADIO_WAR_BANK[key]?{recording:key}:{})}});
+      // Regional bulletins are intercepted radio, never written transcripts.
+      items.push({key:`report:${report.id}`,kind:'radio',text,regional:true});
       return;
     }
     const radioHasRecording=radioVoiceParts(text).length>0;
@@ -80,7 +78,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
   // Stable partition: carried contracts precede fresh reception without
   // changing the established relative order of either group.
   const carried=(item:NotebookItem)=>item.kind==='delivery'&&item.carried===true;
-  return [...items.filter(carried),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind==='text'),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind!=='text'),...items.filter(item=>!carried(item)&&!item.prewritten&&item.kind==='text'&&item.regional),...items.filter(item=>!carried(item)&&!item.prewritten&&!(item.kind==='text'&&item.regional))];
+  return [...items.filter(carried),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind==='text'),...items.filter(item=>!carried(item)&&item.prewritten&&item.kind!=='text'),...items.filter(item=>!carried(item)&&!item.prewritten&&item.kind==='radio'&&item.regional),...items.filter(item=>!carried(item)&&!item.prewritten&&!(item.kind==='radio'&&item.regional))];
 }
 
 // An intercepted historical broadcast belongs to the day it describes, not

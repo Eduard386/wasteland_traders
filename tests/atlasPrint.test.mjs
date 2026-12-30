@@ -38,6 +38,10 @@ test('both weathered atlas plates contain surveyed road curves and distinct buil
     assert.equal(digest(image),manifest.assets[filename]);
   }
   assert.notEqual(manifest.assets['atlas-desktop.webp'],manifest.assets['atlas-phone.webp']);
+  const boundPage=await readFile(new URL('atlas-book.webp',dir));
+  assert.equal(boundPage.subarray(8,12).toString(),'WEBP');
+  assert.equal(digest(boundPage),manifest.assets['atlas-book.webp']);
+  assert.notEqual(manifest.assets['atlas-book.webp'],manifest.assets['atlas-phone.webp']);
 });
 test('interactive field uses the same exact paper fractions on a fixed-size atlas',()=>{
   const style=atlasFieldStyle();

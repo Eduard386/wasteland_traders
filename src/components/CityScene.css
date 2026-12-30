@@ -7,14 +7,12 @@
 .rug-item::before { content:"";position:absolute;left:13%;bottom:8%;width:75%;height:14%;background:#17130b88;border-radius:50%;filter:blur(3px); }
 .rug-item img { position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 3px 2px #1b160f85);user-select:none; }
 .rug-quantity { position:absolute;transform:translate(-50%,-50%);padding:.1em .32em; color:#f3e6c5;background:#2d2923b5;border-radius:2px;font:700 clamp(13px,1.25vw,22px)/1 'Caveat',cursive; }
-.rug-item.appearing { animation:rug-appear .75s ease-out both;--particle-color:#5ef0a7; }
-.rug-item.disappearing { animation:rug-disappear .85s ease-in both;--particle-color:#4b97d4; }
-.rug-particles { position:absolute;inset:0;pointer-events:none; }
-.rug-particles i { position:absolute;left:50%;top:60%;width:4px;height:4px;border-radius:50%;background:var(--particle-color);box-shadow:0 0 5px 1px var(--particle-color);animation:rug-spark .72s ease-out both;animation-delay:calc(var(--i)*14ms); }
-@keyframes rug-appear { 0%{opacity:0;filter:drop-shadow(0 0 14px #59efa8) brightness(1.8);} 25%{opacity:1;filter:drop-shadow(0 0 9px #59efa8) brightness(1.35);} 100%{opacity:1;filter:none;} }
-@keyframes rug-disappear { 0%{opacity:1;filter:none;} 30%{opacity:1;filter:drop-shadow(0 0 8px #387cc5) brightness(1.15);} 100%{opacity:0;filter:drop-shadow(0 0 15px #387cc5);} }
-@keyframes rug-spark { 0%{opacity:0;transform:rotate(var(--a)) translateX(0);} 22%{opacity:1;} 100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r));} }
-@media(prefers-reduced-motion:reduce){.rug-item.appearing{animation:none}.rug-item.disappearing{animation:none;opacity:0}.rug-particles{display:none}}
+/* Cargo and its contact shadow fade together, without flashes or particles. */
+.rug-item.appearing { animation:rug-appear .75s ease-in-out both; }
+.rug-item.disappearing { animation:rug-disappear .85s ease-in-out both; }
+@keyframes rug-appear { from{opacity:0} to{opacity:1} }
+@keyframes rug-disappear { from{opacity:1} to{opacity:0} }
+@media(prefers-reduced-motion:reduce){.rug-item.appearing{animation:none}.rug-item.disappearing{animation:none;opacity:0}}
 
 /* Open book experimental layout. The original interactive map, journal and
    Trade tab are reused; only their physical presentation changes. */
@@ -22,16 +20,46 @@
 .city-scene-preview .planning-desk { z-index:1; }
 .city-scene-preview .map-screen { --atlas-tilt:0deg; overflow:hidden; padding:1.5dvh 1.4vw 1.8dvh; }
 .city-scene-preview .atlas-frame { overflow:visible; }
-.city-scene-preview .atlas-objects { width:100%;height:82%;aspect-ratio:auto;transform:none;container-type:inline-size;
-  border:5px solid #483729;border-radius:7px 6px 12px 9px;background:#e1d5b7;
-  box-shadow:0 4px 0 #7f6d52,0 7px 0 #44362a,5px 13px 18px #251c1485; }
-.city-scene-preview .atlas-objects::after {content:"";position:absolute;z-index:10;left:49.1%;top:0;width:1.8%;height:100%;background:linear-gradient(90deg,#23180d00,#725d44a0 43%,#33261f70 50%,#ede0c233 70%,#23180d00);pointer-events:none;}
-.city-scene-preview .atlas-sheet { left:0;top:0;width:49.8%;height:100%;transform:none;filter:none; background:url('/assets/desk/atlas-phone.webp') center/100% 100% no-repeat;border-radius:2px 0 0 2px; }
+/* The forearm is attached to the spine. Its lower end runs past the
+   physical screen edge rather than stopping as a floating cutout. Both
+   pages, map hit targets and the grip rotate as one object. */
+.city-scene-preview .atlas-objects {
+  --hand-width:48cqw;
+  --book-bottom-clearance:max(0px,calc(13cqw - 55px));
+  width:94%;height:min(82%,calc(100% - var(--book-bottom-clearance) - 5dvh));aspect-ratio:auto;
+  align-self:end;margin-bottom:var(--book-bottom-clearance);
+  transform:rotate(-3.5deg);transform-origin:50% 60%;container-type:inline-size;
+  border:5px solid #483729;border-radius:8px 7px 12px 9px;background:#e5dbc3;
+  box-shadow:0 2px 0 #bdac8c,0 4px 0 #867357,0 6px 0 #d2c2a1,0 9px 0 #44362a,5px 15px 20px #251c1485;
+}
+.city-scene-preview .atlas-objects::after {
+  content:"";position:absolute;z-index:10;left:48.3%;top:0;width:3.4%;height:100%;
+  background:linear-gradient(90deg,transparent,#876e4d30 32%,#49392b85 48%,#37281e90 50%,#efe6ce65 65%,transparent);
+  pointer-events:none;
+}
+.city-scene-preview .atlas-sheet {
+  left:0;top:0;width:50%;height:100%;transform:none;filter:none;
+  /* Ink over the same paper used by Notes; no independent sheet silhouette. */
+  background-image:url('/assets/desk/atlas-book.webp'),linear-gradient(90deg,#c7b99c 0%,#e5dbc3 3%,#e7ddc7 77%,#e2d5b9 94%,#c4b295 100%);
+  background-position:center;background-size:100% 100%;background-repeat:no-repeat;background-blend-mode:multiply;
+  border-radius:3px 0 0 3px;
+  box-shadow:inset 1px 0 3px #7d674b50,inset 0 2px 3px #b8a58355,inset 0 -2px 3px #a9967955;
+}
 .city-scene-preview .world-map { left:var(--atlas-phone-left);top:var(--atlas-phone-top);width:var(--atlas-phone-width);height:var(--atlas-phone-height); }
-.city-scene-preview .atlas-objects > .field-desk { top:0;left:50%;width:50%;height:100%;border:0;filter:none;transform:none;z-index:7;padding:2.2% 2% 1.1%;background:linear-gradient(100deg,#c8b89a 0%,#e4d8bd 7%,#e5dbc3 100%); }
+.city-scene-preview .atlas-objects > .field-desk {
+  top:0;left:50%;width:50%;height:100%;border:0;filter:none;transform:none;z-index:7;
+  padding:2.2% 2% 1.1%;background:linear-gradient(90deg,#c4b295 0%,#e2d5b9 5%,#e7ddc7 26%,#e5dbc3 97%,#cfbea0 100%);
+  border-radius:0 3px 3px 0;box-shadow:inset 0 2px 3px #b8a58355,inset 0 -2px 3px #a9967955;
+}
 .city-scene-preview .field-desk .journal-layout { --line:clamp(17px,1.65vw,25px);--margin:clamp(6px,.65vw,10px);--sheet-left:calc(var(--margin) + 4px);--sheet-right:3px; }
 .city-scene-preview .journal-day-heading { font-size:clamp(19px,2vw,28px); }
 .city-scene-preview .atlas-objects .desk-keepsakes { display:none; }
-.city-book-hand { position:absolute;z-index:11;pointer-events:none;left:34%;top:89%;width:32%;height:auto;transform:scaleX(-1);filter:drop-shadow(2px 3px 2px #231b1060); }
+/* Photo's straight finger edge is at 49% of its height; align that
+   edge with the page bottom, leaving only the thumb above the page. */
+.city-book-hand {
+  position:absolute;z-index:11;pointer-events:none;left:50%;
+  top:calc(100% - var(--hand-width) * .3266667);width:var(--hand-width);height:auto;
+  transform:translateX(-51%) scaleX(-1);filter:drop-shadow(2px 3px 2px #231b1060);
+}
 .city-scene-preview .map-footer { position:relative;z-index:12; }
 .city-scene-preview .map-corner-controls { z-index:12; }

@@ -36,7 +36,7 @@ test('returning to a historical page uses the original clock and no duplicate qu
   assert.deepEqual(revealedNotes(notebookTimeline([text],-Infinity),0),[text]);
 });
 
-test('bandits, patrols and freight losses remain radio; regional warnings are prioritized written reports', async () => {
+test('bandits, patrols and freight losses remain radio; regional warnings are prioritized radio intercepts', async () => {
   const { notebookItems } = await import('../src/lib/notebook.ts');
   const { createWorldGraph } = await import('../src/lib/graph.ts');
   const graph=createWorldGraph();
@@ -51,9 +51,9 @@ test('bandits, patrols and freight losses remain radio; regional warnings are pr
   ].map(report=>({...report,day:3,availableAt:3}));
   const entries=reports.map(report=>({day:3,kind:'radio',cityId:from,report,detail:''}));
   const items=notebookItems(world,entries,from);
-  assert.deepEqual(items.map(item=>item.kind),['text','text','text','text',...Array(5).fill('radio'),'text']);
+  assert.deepEqual(items.map(item=>item.kind),['radio','radio','text','text',...Array(5).fill('radio'),'text']);
   assert.deepEqual(items.slice(0,2).map(item=>item.key),['report:regionstarted','report:regionended']);
-  assert.ok(items.slice(0,2).every(item=>item.regional.recording));
+  assert.ok(items.slice(0,2).every(item=>item.regional===true));
   assert.deepEqual(items.slice(4,9).map(item=>item.key),[...roads.slice(0,4).map(report=>'report:'+report.id),'report:loss']);
 });
 
@@ -93,7 +93,7 @@ test('bundled voice bank covers every road, direction, incident variant, good an
   assert.ok(radioDayWords('9007199254740991').every(part=>RADIO_VOICE_BANK[part]?.[1]>0));
   const mp3=await stat(new URL('../public/assets/notebook/radio-voice-neural-v2.mp3',import.meta.url));
   assert.ok(mp3.size>100_000);
-  for (const asset of ['radio-war-v4.mp3','radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
+  for (const asset of ['radio-war-v4.mp3','radio-regional-sectors.mp3','radio-static.mp3','pencil-writing.mp3','map-pencil.mp3','map-eraser.mp3']) {
     assert.ok((await stat(new URL('../public/assets/notebook/'+asset,import.meta.url))).size>1000,asset);
   }
 });

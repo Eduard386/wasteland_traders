@@ -12,7 +12,6 @@ function Item({unit,change}:{unit:RugUnit;change?:'appearing'|'disappearing'}) {
   const style={left:`${unit.x}%`,top:`${unit.y}%`,width:`${unit.width}%`} as CSSProperties;
   return <span className={`rug-item${change?` ${change}`:''}`} style={style} aria-hidden="true" data-unit={unit.key}>
     <img src={asset(unit.good)} alt="" draggable={false}/>
-    {change&&<span className="rug-particles">{Array.from({length:9},(_,i)=><i key={i} style={{'--i':i,'--a':`${i*40+14}deg`,'--r':`${20+i%3*6}px`} as CSSProperties}/>)}</span>}
   </span>;
 }
 

@@ -148,11 +148,7 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
                 : item.kind === 'delivery'
                   ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} acceptanceLocked={acceptanceLocked} onDelivered={onDelivered}
                     paymentText={paymentVisible && payment?.key === item.key ? paymentText : PAYMENT_RECEIVED} />
-                  : <li className={`journal-note${item.regional?' regional-alert':''}`} key={item.key}>{item.text}
-                    {item.regional?.recording&&item.text===item.regional.fullText&&<button type="button" className="regional-replay" disabled={!radio.canPlay}
-                      aria-label={radio.active===item.key?'Stop regional report':'Replay regional report'}
-                      onClick={()=>radio.toggle(item.key,item.regional!.fullText)}>{radio.active===item.key?'■':'▶'}</button>}
-                  </li>)}
+                  : <li className="journal-note" key={item.key}>{item.text}</li>)}
             </ul>
           </article>
         </div>

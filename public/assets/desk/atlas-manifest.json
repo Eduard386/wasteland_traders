@@ -4,6 +4,7 @@
   "substrate": "d465a5feec493f7dff5de76b37931376810b98b75660270809cc908bcb9003b2",
   "assets": {
     "atlas-desktop.webp": "94aa9e91596598e7028d82680b694de53e7acba2180b3347a08bc04618112fa1",
-    "atlas-phone.webp": "22a69e6a1c32d330fd241080666155c952cc20c1189c6e98bff03f16cc0cde44"
+    "atlas-phone.webp": "22a69e6a1c32d330fd241080666155c952cc20c1189c6e98bff03f16cc0cde44",
+    "atlas-book.webp": "607f3b5b9da6618eb809766202b742ae65e9b6d2b8bc00c2b083dddd5d5839d5"
   }
 }
