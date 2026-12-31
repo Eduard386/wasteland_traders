@@ -9,11 +9,16 @@ const RETENTION_DAYS = 14;
 export function publishRadio(world: World): World {
   const circuit = !!world.war?.influence;
   const active = new Set((world.events ?? []).filter(e => e.startsAt <= world.tick && (e.endsAt === null || e.endsAt >= world.tick)).map(e => `${e.id}:started`));
-  const reports = new Map((world.radioReports ?? []).filter(r => circuit ? (r.day === world.tick || (r.kind==='freight_loss'&&r.day>=world.tick-RETENTION_DAYS)) : r.day >= world.tick - RETENTION_DAYS || active.has(r.id)).map(r => [r.id, r]));
+  const reports = new Map((world.radioReports ?? []).filter(r => circuit ? ((r.day === world.tick && !['patrol','bandits','region'].includes(r.kind)) || (r.kind==='freight_loss'&&r.day>=world.tick-RETENTION_DAYS)) : r.day >= world.tick - RETENTION_DAYS || active.has(r.id)).map(r => [r.id, r]));
   for (const event of world.events ?? []) {
     for (const change of ['started', 'ended'] as const) {
       if (circuit && change === 'started' && !(event.startsAt <= world.tick && (event.endsAt === null || world.tick < event.endsAt))) continue;
       if (circuit && change === 'ended' && event.endsAt !== world.tick) continue;
+      if(circuit&&change==='ended'&&(event.kind==='patrol'||event.kind==='bandits'||event.kind==='region')&&
+        (world.events??[]).some(other=>other.id!==event.id&&other.kind===event.kind&&other.startsAt<=world.tick&&
+          (other.endsAt===null||world.tick<other.endsAt)&&
+          (event.kind==='region'&&other.kind==='region'?other.region===event.region&&other.effect===event.effect:
+            'from' in event&&'from' in other&&((event.from===other.from&&event.to===other.to)||(event.from===other.to&&event.to===other.from)))))continue;
       const day = circuit ? world.tick : change === 'started' ? event.startsAt : event.endsAt;
       if (day === null || day > world.tick || (day < world.tick - RETENTION_DAYS && !active.has(`${event.id}:${change}`))) continue;
       const id = circuit ? `${event.id}:${change}:${world.tick}` : `${event.id}:${change}`;
@@ -23,7 +28,20 @@ export function publishRadio(world: World): World {
         ? {...cityCrisisReport(event, change), ...timing}
         : event.kind==='region' ? {...timing,kind:'region',change,region:event.region,effect:event.effect}
         : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind==='bandits'?{gangId:event.gangId}:{}), ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}), ...(event.kind==='washout'&&event.blockade?{blockade:true as const}:{}) };
-      reports.set(id, report);
+      if(circuit&&(report.kind==='patrol'||report.kind==='bandits'||report.kind==='region')){
+        // The actual event is always represented. A second independent
+        // rumor may contradict it, but never invent an unchallenged threat.
+        const rng=createRNG(world.seed,world.tick,`radio:road-rumor:${event.id}`);
+        const claims:RadioReport[]=[report];
+        if(rng.bool(.15)){
+          claims.push({...report,change:report.change==='started'?'ended':'started'});
+          if(rng.bool(.5))claims.reverse();
+        }
+        claims.forEach((claim,index)=>{
+          const claimId=`${event.id}:rumor:${world.tick}:${index}`;
+          reports.set(claimId,{...claim,id:claimId});
+        });
+      }else reports.set(id, report);
     }
   }
   for (const capture of world.war?.captures ?? []) {

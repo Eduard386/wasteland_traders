@@ -278,15 +278,35 @@ test('active patrol reports are current and consistent with the real departure r
   const {world,player}=game(64);
   const road=world.roads.find(r=>r.from===player.cityId);
   const patrol={id:'live-patrol',kind:'patrol',from:road.from,to:road.to,startsAt:2,endsAt:5,routine:true};
-  const active=publishRadio({...world,tick:4,events:[patrol],radioReports:[]});
+  let active;
+  for(let seed=0;seed<100&&!active;seed++){
+    const candidate=publishRadio({...world,seed,tick:4,events:[patrol],radioReports:[]});
+    if(candidate.radioReports.filter(r=>r.kind==='patrol').length===1)active=candidate;
+  }
+  assert.ok(active);
   let traveler=receiveJournalRadio(active,{...player,journal:[],reports:[]});
   assert.ok(traveler.journal.some(n=>n.report?.kind==='patrol'&&n.report.day===4&&n.report.change==='started'));
   assert.equal(estimatedRoadRisk(traveler,road),roadRisk(active,road));
-  const ended=publishRadio({...active,tick:5});
+  let ended;
+  for(let seed=0;seed<100&&!ended;seed++){
+    const candidate=publishRadio({...active,seed,tick:5});
+    if(candidate.radioReports.filter(r=>r.kind==='patrol').length===1)ended=candidate;
+  }
+  assert.ok(ended);
   traveler=receiveJournalRadio(ended,traveler);
   assert.ok(traveler.journal.some(n=>n.report?.kind==='patrol'&&n.report.change==='ended'));
   assert.ok(!traveler.journal.some(n=>n.report?.kind==='patrol'&&n.report.change==='started'));
   assert.equal(estimatedRoadRisk(traveler,road),roadRisk(ended,road));
+  let disputed;
+  for(let seed=0;seed<100&&!disputed;seed++){
+    const candidate=publishRadio({...world,seed,tick:4,events:[patrol],radioReports:[]});
+    if(candidate.radioReports.filter(r=>r.kind==='patrol').length===2)disputed=candidate;
+  }
+  assert.ok(disputed);
+  const dueling=receiveJournalRadio(disputed,{...player,journal:[],reports:[]});
+  assert.deepEqual(new Set(dueling.journal.filter(n=>n.report?.kind==='patrol').map(n=>n.report.change)),new Set(['started','ended']));
+  assert.equal(estimatedRoadRisk(dueling,road),road.risk);
+  assert.ok(roadRisk(disputed,road)<road.risk);
 });
 
 test('caravan unloads, swaps for real return cargo, and leaves cheap surplus for the player',async()=>{

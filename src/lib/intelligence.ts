@@ -128,6 +128,10 @@ export function latestThreatReport(player: Player, road: Pick<Road, 'from' | 'to
 
 export function estimatedRoadRisk(player: Player, road: Road): number {
   const report = latestThreatReport(player, road);
+  // A disputed road report is not reliable evidence for a discounted risk.
+  // The simulation still resolves against the single true road state.
+  if(report&&'change' in report&&(player.reports??[]).some(r=>
+    (r.kind==='patrol'||r.kind==='bandits')&&r.kind===report.kind&&sameRoad(r,road)&&r.day===report.day&&r.change!==report.change))return road.risk;
   if (report?.kind === 'patrol' && report.change === 'started') return patrolledRisk(road.risk);
   return report?.kind === 'bandits' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
 }
