@@ -165,3 +165,14 @@ body {
   text-shadow: 0 1px 3px #17130f, 0 0 8px #17130f;
 }
 .survival-warning { color: #f4c29b; font-weight: 600; }
+
+/* The departure desk stays mounted until arrival is committed. Cover
+   that scene transition with the same persistent black layer. */
+.journey-fade {
+  position: fixed; inset: 0; z-index: 100; display:grid; place-items:center;
+  background:#080706; opacity:0; pointer-events:none;
+  transition:opacity .85s ease-in-out;
+}
+.journey-fade--dark { opacity:1; }
+.journey-fade span { color:#c9bb9c; font:italic 16px Georgia,serif; letter-spacing:.035em; }
+@media (prefers-reduced-motion:reduce) { .journey-fade { transition-duration: .15s; } }

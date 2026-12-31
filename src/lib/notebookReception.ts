@@ -33,7 +33,15 @@ export function receiveNotebook(world: World, player: Player): Player {
     next=addJournal(next,{day:world.tick,cityId:next.cityId,kind:'memory',title:'',detail});
   }
   if(world.war&&!world.war.winner){
-    for(const offer of postedContracts(world,next)){
+    const posted=postedContracts(world,next);
+    if(world.war.influence){
+      const ids=new Set(posted.map(o=>o.id));
+      // A saved game can contain yesterday's old city-first board. Replace
+      // only today's unaccepted postings, never accepted or resolved jobs.
+      next={...next,journal:(next.journal??[]).filter(n=>n.day!==world.tick||!n.delivery||
+        n.delivery.acceptedAt!==undefined||n.delivery.resolution||ids.has(n.delivery.offer.id))};
+    }
+    for(const offer of posted){
       next=recordDelivery(world,next,offer);
       if(world.tick===0&&offer.id===world.opening?.offerId)next={...next,journal:next.journal?.map(e=>e.day===0&&e.delivery?.offer.id===offer.id?{...e,immediate:true}:e)};
     }

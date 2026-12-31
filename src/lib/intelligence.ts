@@ -1,4 +1,4 @@
-import { roadInRegion, travelDays } from './regions.ts';
+import { travelDays } from './regions.ts';
 // Received observations only. No live distant world events are queried.
 import type { CaravanSighting, Player, RadioReport, Road, World } from './types.ts';
 import { sameFaction } from './war.ts';
@@ -15,7 +15,7 @@ export function inRadioRange(world: World, cityId: string, report: RadioReport):
     const outgoing = world.roads.filter(r=>r.from===cityId);
     const next = (id:string)=>outgoing.some(r=>r.to===id);
     if(report.kind==='capture'||report.kind==='washout')return false;
-    if(report.kind==='region')return report.effect==='dust-storm'&&outgoing.some(r=>roadInRegion(world,r,report.region));
+    if(report.kind==='region')return report.effect==='dust-storm'&&!!report.route&&outgoing.some(r=>r.from===report.route?.from&&r.to===report.route.to);
     if(report.kind==='caravan'){
       const road=outgoing.find(r=>r.to===report.to);
       return !!road&&sightingArrival(world,report)<=world.tick+travelDays(world,road);
@@ -70,7 +70,7 @@ export function receiveReports(world: World, player: Player): Player {
   if (world.war?.influence) {
     // Keep only today's reports, plus unresolved freight sightings needed to
     // inform the trader of a real loss during a multi-day journey.
-    const retained=(player.reports??[]).filter(r=>r.day===world.tick ||
+    const retained=(player.reports??[]).filter(r=>r.day===world.tick&&(r.kind!=='region'||r.route?.from===player.cityId) ||
       r.kind==='caravan'&&world.tick-r.day<=14 &&
       !(player.reports??[]).some(loss=>loss.kind==='freight_loss'&&loss.id.startsWith(`loss:${r.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`)));
     return {...player,reports:[...new Map([...retained,...localReports(world,player.cityId)].map(r=>[r.id,r])).values()].slice(-MAX_RECEIVED)};

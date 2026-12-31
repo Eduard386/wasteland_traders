@@ -19,6 +19,10 @@ function App() {
   const {world,initializeGame,trip,dismissEncounter}=state;
   const [requestSpeaking,setRequestSpeaking]=useState(false);
   useEffect(()=>{if(!world.cities.length)initializeGame();},[world.cities.length,initializeGame]);
+  // Warm the actual arrival image while the screen is dark, including a
+  // possible return to the departure city after an encounter.
+  const arrivalCity=trip?state.player.cityId:null;
+  useEffect(()=>{if(arrivalCity){const image=new Image();image.src=getAssetPath(cityScenePath(arrivalCity));}},[arrivalCity]);
   if(!world.cities.length)return <div>Loading...</div>;
   const phase=gamePhase(state);
   const visible=deskView(world,state.player,trip);
@@ -32,6 +36,7 @@ function App() {
       </section></div>
       <MarketOffers requestSpeaking={requestSpeaking}/>
       <SurvivalNotices player={state.player} traveling={!!trip} departureNoticeId={trip?.departureNoticeId}/>
+      <div className={`journey-fade${trip?' journey-fade--dark':''}`} aria-hidden="true">{trip&&<span>Travelling…</span>}</div>
     </main>
     {phase==='briefing'&&<BriefingDialog world={world} player={state.player} onBegin={state.beginCampaign}/>}
     {encounter&&<RoadEncounterDialog guarded={encounter.guarded} gangId={encounter.gangId} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter}/>}

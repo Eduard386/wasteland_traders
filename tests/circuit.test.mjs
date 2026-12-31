@@ -165,6 +165,7 @@ test('reports are scoped to outgoing roads, next cities, dust, and useful incomi
   const tick=5,base={...world,tick,events:[]};
   const record=(id,extra)=>({id,day:tick,availableAt:tick,...extra});
   const region=REGION_IDS.find(r=>outgoing.some(e=>roadInRegion(base,e,r)));
+  const stormRoad=outgoing.find(e=>roadInRegion(base,e,region));
   const wrongRegion=REGION_IDS.find(r=>!outgoing.some(e=>roadInRegion(base,e,r)));
   const source=world.roads.find(r=>r.to===road.to&&r.from!==player.cityId)?.from;
   const eta=tick+travelDays(base,road);
@@ -176,9 +177,9 @@ test('reports are scoped to outgoing roads, next cities, dust, and useful incomi
     record('sighting:safe:5:'+source+':'+road.to,{kind:'caravan',from:source,to:road.to,good:'medicine',expectedArrival:eta}),
     record('sighting:late:5:'+source+':'+road.to,{kind:'caravan',from:source,to:road.to,good:'fuel',expectedArrival:eta+1}),
     record('sighting:wrong:5:'+prior.from+':'+prior.to,{kind:'caravan',from:prior.from,to:prior.to,good:'ammo',expectedArrival:eta}),
-    record('right-dust',{kind:'region',region,effect:'dust-storm',change:'started'}),
-    record('obsolete-effect',{kind:'region',region,effect:'needlefly',change:'started'}),
-    ...(wrongRegion?[record('remote-dust',{kind:'region',region:wrongRegion,effect:'dust-storm',change:'started'})]:[])
+    record('right-dust',{kind:'region',region,effect:'dust-storm',change:'started',route:{from:stormRoad.from,to:stormRoad.to}}),
+    record('obsolete-effect',{kind:'region',region,effect:'needlefly',change:'started',route:{from:stormRoad.from,to:stormRoad.to}}),
+    ...(wrongRegion?[record('remote-dust',{kind:'region',region:wrongRegion,effect:'dust-storm',change:'started',route:{from:prior.from,to:prior.to}})]:[])
   ];
   const fixture={...base,radioReports:reports};
   const allowed=localReports(fixture,player.cityId).map(r=>r.id);
@@ -220,7 +221,7 @@ test('six commodities have a complete new voice cue for each merchant, the playe
     assert.ok(speech);assert.ok(newsSpeechDuration(speech)>1);
   }
 });
-test('every directed route has recorded patrol and bandit reports and every region has dust start/end',async()=>{
+test('every directed route has recorded patrol, bandit and route-specific dust start/end',async()=>{
   const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
   const {reportDescription}=await import('../src/lib/newsText.ts');
   const {REGION_IDS}=await import('../src/lib/regions.ts');
@@ -233,9 +234,14 @@ test('every directed route has recorded patrol and bandit reports and every regi
     assert.equal(parts.length,3);
     for(const part of parts)assert.ok(existsSync(new URL('../public/assets/'+NEWS_CLIPS[part][0],import.meta.url)));
   }
-  for(const region of REGION_IDS)for(const change of ['started','ended']){
-    const report={kind:'region',region,effect:'dust-storm',change,day:0};
-    assert.equal(radioVoiceParts(reportDescription(world,report).detail).length,1);
+  for(const road of world.roads)for(const change of ['started','ended']){
+    const report={kind:'region',region:REGION_IDS[0],effect:'dust-storm',change,day:0,route:{from:road.from,to:road.to}};
+    const text=reportDescription(world,report).detail;
+    const destination=world.cities.find(c=>c.id===road.to).name;
+    assert.ok(text.startsWith(`Road to ${destination}.`));
+    const parts=radioVoiceParts(text);
+    assert.deepEqual(parts,[`road-${road.to}`,`dust-road-${change==='started'?'start':'end'}`]);
+    for(const part of parts)assert.ok(existsSync(new URL('../public/assets/'+NEWS_CLIPS[part][0],import.meta.url)));
   }
 });
 
@@ -355,4 +361,101 @@ test('retired introductory relief quest and audio are absent; regular later deli
   assert.ok(!clean.player.journal.some(n=>n.delivery?.offer.id===old.id));
   assert.equal(clean.world.cityStates[player.cityId].stock.scrap,Math.min(WAREHOUSE_CAPACITY,state.stock.scrap+2));
   assert.equal(existsSync(new URL('../public/assets/contracts/home-relief-delivered-v2.mp3',import.meta.url)),false);
+});
+
+test('storm radio names only immediate affected roads, and overlapping storms never give a lone false clearance',async()=>{
+  const {localReports}=await import('../src/lib/intelligence.ts');
+  const {REGION_IDS,REGIONS,roadInRegion,activeRegionEffects}=await import('../src/lib/regions.ts');
+  const {reportDescription}=await import('../src/lib/newsText.ts');
+  const {world,player}=game(25);
+  const from='salt_flats',tick=5;
+  const outgoing=world.roads.filter(r=>r.from===from);
+  const road=outgoing.find(r=>REGION_IDS.filter(id=>roadInRegion(world,r,id)).length>=2);
+  assert.ok(road);
+  const [a,b]=REGION_IDS.filter(id=>roadInRegion(world,road,id));
+  const region=(id,endsAt)=>({id:'test-'+id,kind:'region',effect:'dust-storm',region:id,startsAt:2,endsAt});
+  // One region cleared, the second is still affecting this road.
+  const base={...world,tick,radioReports:[],events:[region(a,5),region(b,7)]};
+  for(let seed=0;seed<20;seed++){
+    const published=publishRadio({...base,seed});
+    const reports=localReports(published,from).filter(r=>r.kind==='region');
+    assert.ok(reports.length>0);
+    const target=reports.filter(r=>r.route.to===road.to);
+    assert.ok(target.some(r=>r.change==='started'));
+    assert.ok(target.length<=2);
+    for(const r of reports){
+      assert.equal(r.route.from,from);
+      assert.ok(outgoing.some(x=>x.to===r.route.to));
+      const t=reportDescription(published,r).detail;
+      assert.ok(t.includes('Road to '+world.cities.find(c=>c.id===r.route.to).name));
+      assert.ok(Object.values(REGIONS).every(area=>!t.includes(area.name)));
+      const group=reports.filter(x=>x.route.to===r.route.to);
+      const truth=activeRegionEffects(published,r.route).length?'started':'ended';
+      assert.ok(group.some(x=>x.change===truth));
+      if(group.length===1)assert.equal(r.change,truth);
+    }
+    const received=receiveJournalRadio(published,{...player,cityId:from,reports:[],journal:[]});
+    const radio=notebookItems(published,notebookPages(published,received)[0].entries,from).filter(i=>i.regional);
+    assert.equal(radio.length,reports.length);
+    assert.ok(radio.every(i=>i.kind==='radio'));
+  }
+});
+
+test('Ashkar advertises one real delivery per reachable city and keeps accepted orders',async()=>{
+  const {postedContracts}=await import('../src/lib/contracts.ts');
+  const {receiveNotebook}=await import('../src/lib/notebookReception.ts');
+  const {world,player}=game(17);
+  const from='salt_flats',tick=3;
+  const destinations=[...world.roads.filter(r=>r.from===from).map(r=>r.to),from];
+  const offers=destinations.flatMap(cityId=>['north','south','civic'].map(issuer=>({id:`board:${cityId}:${issuer}`,cityId,faction:issuer==='south'?'south':'north',good:'medicine',quantity:2,rewardGood:'fuel',rewardQuantity:2,offeredAt:tick,expiresAt:7,strategic:false,...(issuer==='civic'?{civic:'Clinic'}:{})})));
+  const states=Object.fromEntries(Object.entries(world.cityStates).map(([id,s])=>[id,{...s,stock:{...s.stock,fuel:12}}]));
+  const base={...world,tick,cityStates:states,radioReports:[],war:{...world.war,offers}};
+  const local=offers.filter(o=>o.cityId===from);
+  const entries=local.map(offer=>({day:tick,cityId:from,kind:'delivery',title:'',detail:'',delivery:{offer}}));
+  const trader={...player,cityId:from,reports:[],contracts:[],journal:entries};
+  const posted=postedContracts(base,trader);
+  assert.deepEqual(new Set(posted.map(o=>o.cityId)),new Set(destinations));
+  assert.equal(posted.length,3);
+  assert.deepEqual(new Set(posted.map(o=>o.civic?'civic':o.faction)),new Set(['north','south','civic']));
+  const received=receiveNotebook(base,trader);
+  const shown=notebookPages(base,received)[0].entries.filter(n=>n.delivery&&!n.delivery.resolution);
+  assert.deepEqual(new Set(shown.map(n=>n.delivery.offer.cityId)),new Set(destinations));
+  assert.equal(shown.length,3);
+  const previouslyAccepted={...local[0],acceptedAt:tick-1,dueAt:tick+5};
+  const carried=receiveNotebook(base,{...trader,contracts:[previouslyAccepted]});
+  assert.ok(carried.journal.some(n=>n.delivery?.offer.id===previouslyAccepted.id&&n.delivery.acceptedAt===tick-1));
+  assert.ok(notebookPages(base,carried)[0].entries.some(n=>n.delivery?.offer.id===previouslyAccepted.id));
+});
+
+test('barter offers vary physical quantities without inventing goods or violating actual valuation',async()=>{
+  const {quoteBasket}=await import('../src/lib/markets.ts');
+  const sum=basket=>Object.values(basket).reduce((a,b)=>a+b,0);
+  let total=0,more=0,equal=0,less=0;
+  for(let seed=0;seed<16;seed++){
+    const {world,player}=game(seed);
+    const city=world.cityStates[player.cityId];
+    let offers=[];
+    for(let i=0;i<30;i++){
+      const o=proposeBazaarOffer(world,player,offers,i);
+      if(!o)break;
+      assert.ok(quoteBasket(city,o.give,'sell')>=quoteBasket(city,o.take,'buy'));
+      assert.ok(settleFirmBarter(world,player,o.give,o.take));
+      const delta=sum(o.take)-sum(o.give);total++;
+      if(delta>0)more++;else if(delta===0)equal++;else less++;
+      offers.push({...o,status:'declined'});
+    }
+  }
+  assert.equal(total,480);
+  assert.ok(more/total>.30&&equal/total>.20&&less/total<.40,{more,equal,less});
+});
+
+test('travel fades a persistent screen layer, with reduced-motion support',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const css=readFileSync(new URL('../src/App.css',import.meta.url),'utf8');
+  const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+  assert.match(css,/\.journey-fade\s*\{[^}]*opacity:0[^}]*transition:opacity \.85s ease-in-out/s);
+  assert.match(css,/\.journey-fade--dark\s*\{ opacity:1; \}/);
+  assert.match(css,/prefers-reduced-motion:reduce[^}]*journey-fade/);
+  assert.match(app,/trip\?' journey-fade--dark':''/);
+  assert.match(app,/const image=new Image\(\)/);
 });

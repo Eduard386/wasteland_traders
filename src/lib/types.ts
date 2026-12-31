@@ -305,7 +305,7 @@ export interface MarketRumor extends RadioObservation {
   rumorVoice?: 0 | 1; // independent source, not a reliability indicator
 }
 export type RadioReport =
-  | (RadioObservation & {kind:'region'; change:'started'|'ended'; region:import('./regions.ts').RegionId; effect:import('./regions.ts').RegionEffect})
+  | (RadioObservation & {kind:'region'; change:'started'|'ended'; region:import('./regions.ts').RegionId; effect:import('./regions.ts').RegionEffect; route?:Pick<Road,'from'|'to'>})
   | (RadioObservation & { kind: 'breakdown'; change: 'started' | 'ended'; cityId: string; good: GoodId; partsRequired: number })
   | (RadioObservation & { kind: 'epidemic'; change: 'started' | 'ended'; cityId: string; sourceCityId?: string })
   | (RadioObservation & { kind: 'fire'; change: 'started' | 'ended'; cityId: string; goods: GoodId[] })

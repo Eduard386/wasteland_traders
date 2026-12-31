@@ -2,6 +2,7 @@
 import type { RadioReport, World } from './types.ts';
 import { createRNG } from './random.ts';
 import { cityCrisisReport } from './localNews.ts';
+import { activeRegionEffects, roadInRegion } from './regions.ts';
 const RETENTION_DAYS = 14;
 // Reports are emitted by the real simulation and available on the observation
 // day. An ending is only reported after it has happened. Active event starts
@@ -11,6 +12,7 @@ export function publishRadio(world: World): World {
   const active = new Set((world.events ?? []).filter(e => e.startsAt <= world.tick && (e.endsAt === null || e.endsAt >= world.tick)).map(e => `${e.id}:started`));
   const reports = new Map((world.radioReports ?? []).filter(r => circuit ? ((r.day === world.tick && !['patrol','bandits','region'].includes(r.kind)) || (r.kind==='freight_loss'&&r.day>=world.tick-RETENTION_DAYS)) : r.day >= world.tick - RETENTION_DAYS || active.has(r.id)).map(r => [r.id, r]));
   for (const event of world.events ?? []) {
+    if(circuit&&event.kind==='region')continue; // report actual affected routes below
     for (const change of ['started', 'ended'] as const) {
       if (circuit && change === 'started' && !(event.startsAt <= world.tick && (event.endsAt === null || world.tick < event.endsAt))) continue;
       if (circuit && change === 'ended' && event.endsAt !== world.tick) continue;
@@ -28,7 +30,7 @@ export function publishRadio(world: World): World {
         ? {...cityCrisisReport(event, change), ...timing}
         : event.kind==='region' ? {...timing,kind:'region',change,region:event.region,effect:event.effect}
         : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind==='bandits'?{gangId:event.gangId}:{}), ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}), ...(event.kind==='washout'&&event.blockade?{blockade:true as const}:{}) };
-      if(circuit&&(report.kind==='patrol'||report.kind==='bandits'||report.kind==='region')){
+      if(circuit&&(report.kind==='patrol'||report.kind==='bandits')){
         // The actual event is always represented. A second independent
         // rumor may contradict it, but never invent an unchallenged threat.
         const rng=createRNG(world.seed,world.tick,`radio:road-rumor:${event.id}`);
@@ -43,6 +45,27 @@ export function publishRadio(world: World): World {
         });
       }else reports.set(id, report);
     }
+  }
+  // Geography remains part of simulation, but the radio is route-specific.
+  // Aggregate overlapping storms so clearing one region cannot announce a
+  // cleared road while another storm still affects that road.
+  if(circuit)for(const road of world.roads){
+    const active=activeRegionEffects(world,road);
+    const ended=(world.events??[]).filter(e=>e.kind==='region'&&e.effect==='dust-storm'&&e.endsAt===world.tick&&roadInRegion(world,road,e.region));
+    const event=active[0]??ended[0];
+    if(!event||event.kind!=='region')continue;
+    const change=active.length?'started':'ended';
+    const claims:('started'|'ended')[]=[change];
+    const rng=createRNG(world.seed,world.tick,`radio:dust-road:${road.from}:${road.to}`);
+    if(rng.bool(.15)){
+      claims.push(change==='started'?'ended':'started');
+      if(rng.bool(.5))claims.reverse();
+    }
+    claims.forEach((claim,index)=>{
+      const id=`dust-road:${road.from}:${road.to}:${world.tick}:${index}`;
+      reports.set(id,{id,day:world.tick,availableAt:world.tick,kind:'region',region:event.region,effect:'dust-storm',
+        change:claim,route:{from:road.from,to:road.to}});
+    });
   }
   for (const capture of world.war?.captures ?? []) {
     if (capture.day > world.tick || capture.day < world.tick-RETENTION_DAYS) continue;

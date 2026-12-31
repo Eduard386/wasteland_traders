@@ -25,6 +25,8 @@ export function regionalDispatch(region:RegionId,effect:RegionEffect,change:'sta
     case 'sporefall': return start?`Sporefall over ${n}. Settlements urgently need medicine.`:`Sporefall has ended over ${n}.`;
   }
 }
+// Circuit radio names the actual destination rather than an invisible map area.
+export const dustRoadDispatch=(destination:string,change:'started'|'ended')=>`Road to ${destination}. ${change==='started'?'Dust storm underway. Expect twice the usual travel time.':'The dust storm has cleared. Travel times are back to normal.'}`;
 export const regionalDispatchKey=(region:RegionId,effect:RegionEffect,change:'started'|'ended')=>`${effect==='dust-storm'?'dust':effect}-${region}-${change==='started'?'start':'end'}`;
 // Graph geometry is immutable within a campaign. Cache per graph-array
 // identity (not on tick or seed), including custom simulation fixtures.

@@ -108,13 +108,18 @@ export function availableContracts(world:World,player:Player):ContractOffer[]{
 export function postedContracts(world:World,player:Player):ContractOffer[]{
   const offers=availableContracts(world,player);
   if(isCircuit(world)){
-    const slots:ContractOffer[]=[];
-    for(const issuer of ['north','south','civic'] as const){
-      const matching=offers.filter(o=>!slots.includes(o)&&(o.civic?issuer==='civic':o.faction===issuer));
-      const offer=matching.find(o=>isHomeRequest(world,o))??matching[0];
-      if(offer)slots.push(offer);
-    }
-    return slots;
+    // Advertise one real request per reachable destination, including the
+    // current town, rather than using one slot per issuer all in this town.
+    const destinations=[...world.roads.filter(r=>r.from===player.cityId).map(r=>r.to),player.cityId];
+    const groups=destinations.map(id=>offers.filter(o=>o.cityId===id)).filter(g=>g.length);
+    let combinations:ContractOffer[][]=[[]];
+    for(const group of groups)combinations=combinations.flatMap(slots=>group.map(offer=>[...slots,offer]));
+    const issuer=(offer:ContractOffer)=>offer.civic?'civic':offer.faction;
+    const score=(slots:ContractOffer[])=>new Set(slots.map(issuer)).size*4+
+      Number(slots.some(o=>!o.civic&&o.faction==='north'))+Number(slots.some(o=>!o.civic&&o.faction==='south'));
+    const best=Math.max(...combinations.map(score));
+    const rng=createRNG(world.seed,world.tick,`contract-board:${player.cityId}`);
+    return rng.choice(combinations.filter(slots=>score(slots)===best));
   }
   const direct=world.cities.find(city=>city.id===player.cityId)?.neighbors??[];
   const distant=offers.find(offer=>offer.cityId!==player.cityId&&!direct.includes(offer.cityId));

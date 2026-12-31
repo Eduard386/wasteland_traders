@@ -42,6 +42,7 @@ export const offerBasket = (o: BazaarOffer): { give: Inventory; take: Inventory 
 const entries = (basket: Inventory) => GOOD_IDS.filter(g=>(basket[g]??0)>0).map(g=>[g,basket[g]!] as const);
 const size = (basket: Inventory) => entries(basket).length;
 const quantity = (basket:Inventory) => entries(basket).reduce((a,[,n])=>a+n,0);
+const quantityDirection=(c:Pick<BazaarOffer,'give'|'take'>)=>Math.sign(quantity(c.take)-quantity(c.give));
 const basketKey = (basket:Inventory) => entries(basket).map(([g,n])=>`${g}:${n}`).join('+');
 export const offerKey = (o: Pick<BazaarOffer,'give'|'take'>) => {
   const a=basketKey(o.give),b=basketKey(o.take);
@@ -187,10 +188,27 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const rations=targetGoods.filter(g=>g==='water');
   const urgent=rations.filter(g=>(g==='water'||g==='food')&&needsProvision(player,g));
   // Make survival offers possible even if the player requested another good.
+  const circuit=!!world.war?.influence;
+  // Select a variety of physical quantities, not a discount or free value.
+  // Larger incoming baskets must still be fully funded at real stock prices.
+  const draw=circuit?rng.next():0;
+  const direction=draw<.43?1:draw<.75?0:-1;
+  const matching=(goods:GoodId[])=>goods.filter(g=>candidates.some(c=>c.take[g]&&quantityDirection(c)===direction&&c.value/c.budget>=.85));
+  const varied=circuit?matching(targetGoods):[];
+  const uncoveredVaried=varied.filter(g=>uncovered.includes(g));
+  const preferredTargets=uncoveredVaried.length?uncoveredVaried:varied.length?varied:uncovered.length?uncovered:targetGoods;
   const target=requested&&targetGoods.includes(requested)&&rng.bool(.72)?requested:
     urgent.length?rng.choice(urgent):
-      rng.choice(uncovered.length?uncovered:targetGoods);
-  const targetPool=candidates.filter(c=>c.take[target]);
+      rng.choice(preferredTargets);
+  let targetPool=candidates.filter(c=>c.take[target]);
+  if(circuit){
+    const strongest=Math.max(...targetPool.map(c=>c.value/c.budget));
+    // Retain expensive but necessary goods; avoid artificially poor bids
+    // just to hit a unit-count target.
+    const fair=targetPool.filter(c=>c.value/c.budget>=Math.min(.85,strongest));
+    const varied=fair.filter(c=>quantityDirection(c)===direction);
+    targetPool=varied.length?varied:fair;
+  }
   const actors=MERCHANTS.map((m,i)=>({m,i,spent:offers.filter(o=>o.speaker===i).length})).filter(a=>!offers.some(o=>liveOffer(o)&&o.speaker===a.i));
   if(!actors.length)return null;
   // A returning player sees the same six merchants. Spread first bids across
@@ -208,10 +226,10 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const persona=actor.m;
   // Personality prices and preferences are independent of audio, which only
   // chooses a complete recording from otherwise admissible alternatives.
-  const goal=Math.min(1,persona.generosity+(world.war?.influence?.[player.cityId]!==undefined?.12:0)+(rng.next()-.5)*.16);
+  const goal=Math.min(1,Math.max(circuit?.91:0,persona.generosity+(circuit?.12:0)+(rng.next()-.5)*.16));
   let pool=shape;
   const minDistance=Math.min(...pool.map(c=>Math.abs(c.value/c.budget-goal)));
-  pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+.16);
+  pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+(circuit?.075:.16));
   const favors=pool.filter(c=>persona.preferred.some(g=>c.give[g]));
   if(favors.length&&rng.bool(.65))pool=favors;
   const larger=pool.filter(c=>quantity(c.give)>=3||quantity(c.take)>=3);

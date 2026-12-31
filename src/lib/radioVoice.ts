@@ -1,10 +1,16 @@
 import {GANGS,type GangId} from './gangs.ts';
-import {REGION_IDS,regionalDispatch,regionalDispatchKey} from './regions.ts';
+import {REGION_IDS,regionalDispatch,regionalDispatchKey,dustRoadDispatch} from './regions.ts';
 import {NEWS_CLIPS} from './newsSpeechBank.ts';
 import {createCircuitGraph} from './graph.ts';
 const graph=createCircuitGraph();
 export function radioVoiceParts(text:string):string[]{
   const body=text.replace(/^Report from Day \d+: /,'');
+  for(const city of graph.cities)for(const change of ['started','ended'] as const){
+    if(body===dustRoadDispatch(city.name,change)){
+      const parts=[`road-${city.id}`,`dust-road-${change==='started'?'start':'end'}`];
+      return parts.every(p=>NEWS_CLIPS[p])?parts:[];
+    }
+  }
   for(const id of REGION_IDS)for(const change of ['started','ended'] as const){
     if(body===regionalDispatch(id,'dust-storm',change)){const key=regionalDispatchKey(id,'dust-storm',change);return NEWS_CLIPS[key]?[key]:[];}
   }

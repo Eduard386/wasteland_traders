@@ -1,4 +1,4 @@
-import { REGIONS, REGION_EFFECT_LABELS, regionalDispatch } from './regions.ts';
+import { REGIONS, REGION_EFFECT_LABELS, regionalDispatch, dustRoadDispatch } from './regions.ts';
 import { gangName } from './gangs.ts';
 // Presentation is a pure function of historical observations and city names.
 import { captureSentence } from './war.ts';
@@ -66,6 +66,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
     ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `A warehouse fire in ${name(r.cityId)} is destroying ${r.goods.map(g => GOODS[g]).join(' and ')}. Supplies are urgently needed; exports of affected goods have stopped.` }
     : { title: `Fire extinguished · ${name(r.cityId)}`, detail: `The warehouse fire in ${name(r.cityId)} is out. Lost supplies still need to be replaced.` };
   if (r.kind==='region') {
+    if(r.effect==='dust-storm'&&r.route){const destination=cityName(world,r.route.to);return {title:`Dust storm · Road to ${destination}`,detail:dustRoadDispatch(destination,r.change)};}
     const area=REGIONS[r.region].name;
     return {title:`${REGION_EFFECT_LABELS[r.effect]}${r.change==='ended'?' ended':''} · ${area}`,detail:regionalDispatch(r.region,r.effect,r.change)};
   }

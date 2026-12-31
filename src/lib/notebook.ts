@@ -64,7 +64,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
     seen.add(report.id);
     const text=entry.localObservation ? entry.detail : journalReportText(world, report, entry.day);
     if(report.kind==='region'){
-      if(world.war?.influence&&report.effect!=='dust-storm')return;
+      if(world.war?.influence&&(report.effect!=='dust-storm'||!report.route))return;
       // Regional bulletins are intercepted radio, never written transcripts.
       items.push({key:`report:${report.id}`,kind:'radio',text,regional:true});
       return;
