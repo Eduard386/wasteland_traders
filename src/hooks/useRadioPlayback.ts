@@ -1,10 +1,7 @@
 import { speechAsset } from '../lib/speechAssets';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { radioVoiceParts } from '../lib/radioVoice';
-import { RADIO_CARGO_BANK } from '../lib/radioCargoBank';
-import { RADIO_WAR_BANK } from '../lib/radioWarBank';
-import { RADIO_VOICE_BANK } from '../lib/radioVoiceBank';
-import { RADIO_REGIONAL_BANK } from '../lib/radioRegionalBank';
+import { NEWS_CLIPS } from '../lib/newsSpeechBank';
 
 export interface RadioPlayback {
   available: boolean;
@@ -98,14 +95,11 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     stop();
     setFailed(null);
     const parts = radioVoiceParts(text);
-    const clips = parts.map(part => RADIO_CARGO_BANK[part]
-      ? {clip:RADIO_CARGO_BANK[part],bank:'radio-cargo-v2.mp3'}
-      : RADIO_VOICE_BANK[part]
-      ? {clip:RADIO_VOICE_BANK[part],bank:'radio-voice-neural-v2.mp3'}
-      : RADIO_WAR_BANK[part]
-        ? {clip:RADIO_WAR_BANK[part],bank:'radio-war-v4.mp3'}
-        : {clip:RADIO_REGIONAL_BANK[part],bank:'radio-regional-sectors.mp3'});
-    if (!clips.length || clips.some(c => !c.clip)) { setFailed(key); return; }
+    if(!parts.length||parts.some(part=>!NEWS_CLIPS[part])){setFailed(key);return;}
+    const clips=parts.map(part=>{
+      const [asset,offset,duration]=NEWS_CLIPS[part];
+      return {clip:[offset,duration] as const,bank:asset.replace('notebook/','')};
+    });
 
     let context: AudioContext;
     try { context = new AudioContext(); }
@@ -144,7 +138,7 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
           const rate=1; // All speech is mastered at natural pace.
           source.playbackRate.value=rate;
           source.start(when, offset, duration);
-          when += duration + (bank==='radio-voice-neural-v2.mp3' ? .035 : .20);
+          when += duration + .20;
         }
         const closing = radioStatic(context, staticAudio, starts, when);
         closing.onended = () => finish();

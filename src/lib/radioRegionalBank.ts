@@ -1,2 +1,0 @@
-// Refined complete speech clips: measured offsets and durations, seconds.
-export const RADIO_REGIONAL_BANK: Readonly<Record<string, readonly [number, number]>> = {"sector-flint":[0.0,1.799083],"sector-salt":[1.899083,2.04475],"sector-serev":[4.043833,2.326333],"sector-cinder":[6.470167,2.290042],"sector-pale":[8.860208,2.290792],"needlefly-start":[11.251,2.667542],"needlefly-end":[14.018542,3.114667],"sunstatic-start":[17.233208,2.709333],"sunstatic-end":[20.042542,3.119]};

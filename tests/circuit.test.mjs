@@ -115,7 +115,7 @@ test('a known caravan loss is delivered to Notes after choosing the other branch
   const next=receiveJournalRadio({...world,tick:1,events:[],radioReports:[report]}, {...player,cityId:other.to,journal:[{day:0,kind:'radio',title:'',detail:'',cityId:from,report:sighting}],reports:[sighting]});
   assert.ok(next.journal.some(e=>e.report?.id===report.id));
 });
-test('the actual app renders two route cards, both influences and floating barter, no old atlas or Trade tab',async()=>{
+test('the actual app renders two road tabs, a selected road and current-city influence, floating barter',async()=>{
   const {createServer}=await import('vite');
   const {renderToStaticMarkup}=await import('react-dom/server');
   const {createElement}=await import('react');
@@ -128,7 +128,9 @@ test('the actual app renders two route cards, both influences and floating barte
     assert.ok(get().nextBazaarOffer());get().revealBazaarOffer(get().bazaarOffers[0].id);
     Object.assign(useGameStore.getInitialState(),get());
     const html=renderToStaticMarkup(createElement(App));
-    assert.equal((html.match(/class="route-card"/g)??[]).length,2);
+    assert.equal((html.match(/class="route-card"/g)??[]).length,1);
+    assert.equal((html.match(/id="road-tab-\d"/g)??[]).length,2);
+    assert.match(html,/Road to /);
     assert.match(html,/House Vareth \d+%/);
     assert.match(html,/The Union \d+%/);
     assert.match(html,/Wait 1 day/);
@@ -136,4 +138,101 @@ test('the actual app renders two route cards, both influences and floating barte
     assert.match(html,/Decline/);
     assert.doesNotMatch(html,/class="world-map"|>Trade<\/button>/);
   }finally{await vite.close();}
+});
+
+test('only the current city and two immediate branches offer new deliveries',()=>{
+  const {world,player}=game(59);
+  const targets=new Set([player.cityId,...world.roads.filter(r=>r.from===player.cityId).map(r=>r.to)]);
+  const offers=world.cities.map((city,i)=>({id:'range-'+i,cityId:city.id,faction:'north',good:'medicine',quantity:1,rewardGood:'fuel',rewardQuantity:1,offeredAt:0,expiresAt:100,strategic:false}));
+  const scenario={...world,war:{...world.war,offers},cityStates:Object.fromEntries(Object.entries(world.cityStates).map(([id,s])=>[id,{...s,stock:{...s.stock,fuel:12}}]))};
+  const available=availableContracts(scenario,player);
+  assert.deepEqual(new Set(available.map(o=>o.cityId)),targets);
+  const distant=offers.find(o=>!targets.has(o.cityId));
+  const withOld={...player,journal:[{day:world.tick,kind:'delivery',title:'',detail:'',delivery:{offer:distant}}]};
+  assert.ok(!notebookPages(scenario,withOld)[0].entries.some(e=>e.delivery?.offer.id===distant.id));
+  const accepted={...withOld,contracts:[{...distant,acceptedAt:world.tick,dueAt:world.tick+6}]};
+  assert.ok(notebookPages(scenario,accepted)[0].entries.some(e=>e.delivery?.offer.id===distant.id&&e.delivery.acceptedAt===world.tick));
+});
+
+test('reports are scoped to outgoing roads, next cities, dust, and useful incoming freight ETA',async()=>{
+  const {localReports}=await import('../src/lib/intelligence.ts');
+  const {travelDays,REGION_IDS,roadInRegion}=await import('../src/lib/regions.ts');
+  const {world,player}=game(86);
+  const outgoing=world.roads.filter(r=>r.from===player.cityId),road=outgoing[0],prior=world.roads.find(r=>r.to===player.cityId);
+  const remote=world.cities.find(c=>c.id!==player.cityId&&!outgoing.some(r=>r.to===c.id));
+  const tick=5,base={...world,tick,events:[]};
+  const record=(id,extra)=>({id,day:tick,availableAt:tick,...extra});
+  const region=REGION_IDS.find(r=>outgoing.some(e=>roadInRegion(base,e,r)));
+  const wrongRegion=REGION_IDS.find(r=>!outgoing.some(e=>roadInRegion(base,e,r)));
+  const source=world.roads.find(r=>r.to===road.to&&r.from!==player.cityId)?.from;
+  const eta=tick+travelDays(base,road);
+  const reports=[
+    record('market-next',{kind:'market',cityId:road.to,good:'fuel',condition:'scarce'}),
+    record('market-remote',{kind:'market',cityId:remote.id,good:'medicine',condition:'abundant'}),
+    record('incoming-patrol',{kind:'patrol',from:prior.from,to:prior.to,change:'started',routine:true}),
+    record('outgoing-patrol',{kind:'patrol',from:road.from,to:road.to,change:'started',routine:true}),
+    record('sighting:safe:5:'+source+':'+road.to,{kind:'caravan',from:source,to:road.to,good:'medicine',expectedArrival:eta}),
+    record('sighting:late:5:'+source+':'+road.to,{kind:'caravan',from:source,to:road.to,good:'fuel',expectedArrival:eta+1}),
+    record('sighting:wrong:5:'+prior.from+':'+prior.to,{kind:'caravan',from:prior.from,to:prior.to,good:'ammo',expectedArrival:eta}),
+    record('right-dust',{kind:'region',region,effect:'dust-storm',change:'started'}),
+    record('obsolete-effect',{kind:'region',region,effect:'needlefly',change:'started'}),
+    ...(wrongRegion?[record('remote-dust',{kind:'region',region:wrongRegion,effect:'dust-storm',change:'started'})]:[])
+  ];
+  const fixture={...base,radioReports:reports};
+  const allowed=localReports(fixture,player.cityId).map(r=>r.id);
+  assert.deepEqual(allowed,['market-next','outgoing-patrol',reports[4].id,'right-dust']);
+  const received=receiveJournalRadio(fixture,{...player,journal:[],reports:[]});
+  assert.ok(received.journal.some(n=>n.report?.id==='right-dust'));
+  const old={...received,journal:[...received.journal,{day:tick,kind:'radio',title:'',detail:'',report:reports[1]}]};
+  const visible=notebookPages(fixture,old)[0].entries;
+  assert.ok(!visible.some(e=>e.report?.id==='market-remote'));
+  assert.ok(!visible.some(e=>e.report?.id==='incoming-patrol'));
+});
+
+test('caravan ETA published from actual remaining travel days, known robbery suppresses misleading sighting',async()=>{
+  const {localReports}=await import('../src/lib/intelligence.ts');
+  let {world,player}=game(97);
+  const road=world.roads.find(r=>r.from===player.cityId);
+  const other=world.roads.find(r=>r.to===road.to&&r.from!==player.cityId);
+  world={...world,tick:10,events:[],radioReports:[],caravans:[{id:'eta',origin:other.from,destination:road.to,cityId:other.from,good:'medicine',quantity:5,leg:{to:road.to,length:1,remaining:1,departedAt:10}}]};
+  for(let seed=0;seed<100;seed++){const result=publishRadio({...world,seed});if(result.radioReports.some(r=>r.kind==='caravan')){world=result;break;}}
+  const sighting=world.radioReports.find(r=>r.kind==='caravan');assert.ok(sighting);assert.equal(sighting.expectedArrival,11);
+  assert.ok(localReports(world,player.cityId).some(r=>r.id===sighting.id));
+  const loss={id:`loss:eta:10:${other.from}:${road.to}`,kind:'freight_loss',day:10,availableAt:10,from:other.from,to:road.to,good:'medicine'};
+  assert.ok(!localReports({...world,radioReports:[...world.radioReports,loss]},player.cityId).some(r=>r.id===sighting.id));
+});
+
+test('six commodities have a complete new voice cue for each merchant, the player and every market/freight condition',async()=>{
+  const {NEWS_CLIPS}=await import('../src/lib/newsSpeechBank.ts');
+  const {TRADE_VOICE_BANK}=await import('../src/lib/tradeVoiceBank.ts');
+  const {newsSpeech,newsSpeechDuration}=await import('../src/lib/newsSpeech.ts');
+  const {existsSync}=await import('node:fs');
+  for(const good of GOOD_IDS){
+    for(const actor of [...Array.from({length:6},(_,i)=>`merchant-${i}`),'player']){
+      const clip=TRADE_VOICE_BANK[actor][good];assert.ok(clip);assert.ok(clip[2]>0);assert.ok(existsSync(new URL('../public/assets/'+clip[0],import.meta.url)));
+    }
+    for(const key of ['scarce','abundant','normal','recovered','cargo','loss','fire-good','breakdown-started','breakdown-ended']){
+      const clip=NEWS_CLIPS[`${key}-${good}`];assert.ok(clip);assert.ok(existsSync(new URL('../public/assets/'+clip[0],import.meta.url)));
+    }
+    const speech=newsSpeech({kind:'market',day:1,cityId:'rust_town',good,condition:'scarce'});
+    assert.ok(speech);assert.ok(newsSpeechDuration(speech)>1);
+  }
+});
+test('every directed route has recorded patrol and bandit reports and every region has dust start/end',async()=>{
+  const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
+  const {reportDescription}=await import('../src/lib/newsText.ts');
+  const {REGION_IDS}=await import('../src/lib/regions.ts');
+  const {NEWS_CLIPS}=await import('../src/lib/newsSpeechBank.ts');
+  const {existsSync}=await import('node:fs');
+  const {world}=game(101);
+  for(const r of world.roads)for(const kind of ['patrol','bandits'])for(const change of ['started','ended']){
+    const report={kind,change,from:r.from,to:r.to,day:0,routine:true,gangId:'flint'};
+    const parts=radioVoiceParts(reportDescription(world,report).detail);
+    assert.equal(parts.length,3);
+    for(const part of parts)assert.ok(existsSync(new URL('../public/assets/'+NEWS_CLIPS[part][0],import.meta.url)));
+  }
+  for(const region of REGION_IDS)for(const change of ['started','ended']){
+    const report={kind:'region',region,effect:'dust-storm',change,day:0};
+    assert.equal(radioVoiceParts(reportDescription(world,report).detail).length,1);
+  }
 });

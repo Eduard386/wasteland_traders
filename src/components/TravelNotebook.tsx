@@ -1,4 +1,5 @@
 import DeliveryNote from './DeliveryNote';
+import Influence from './FactionInfluence';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Player, World } from '../lib/types';
 import { cityName } from '../lib/newsText';
@@ -142,6 +143,7 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
           <article key={page.day} className="journal-day" aria-label={`${dayLabel(page.day)}${page.cityId ? `. ${cityName(world, page.cityId)}` : ''}`}>
             <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
             {landmark && <p className="journal-landmark">{landmark}</p>}
+            {index===0&&page.cityId&&<Influence world={world} cityId={page.cityId}/>}
             <ul className="journal-notes" key={page.day}>
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />

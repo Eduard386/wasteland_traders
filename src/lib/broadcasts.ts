@@ -38,7 +38,7 @@ export function publishRadio(world: World): World {
     const id = `sighting:${caravan.id}:${world.tick}:${caravan.cityId}:${leg.to}`;
     if (reports.has(id) || !createRNG(world.seed, world.tick, `radio:${id}`).bool(.85)) continue;
     reports.set(id, { id, day: world.tick, availableAt: world.tick, kind: 'caravan',
-      from: caravan.cityId, to: leg.to, good: caravan.good });
+      from: caravan.cityId, to: leg.to, good: caravan.good, expectedArrival: world.tick + leg.remaining });
   }
   for (const loss of world.freightLosses ?? []) {
     const id = `loss:${loss.caravanId}:${loss.tick}:${loss.from}:${loss.to}`;

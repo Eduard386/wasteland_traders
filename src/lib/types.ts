@@ -315,6 +315,7 @@ export type RadioReport =
   | (RadioObservation & { kind: 'freight_loss'; from: string; to: string; good: GoodId; gangId?: import('./gangs.ts').GangId });
 export interface CaravanSighting extends RadioObservation {
   kind: 'caravan';
+  expectedArrival?: number; // published estimate, not a promise
   from: string;
   to: string;
   good: GoodId;

@@ -73,7 +73,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   const road = `${name(r.from)} — ${name(r.to)}`;
   const between = `between ${name(r.from)} and ${name(r.to)}`;
   if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,
-    detail: `A caravan carrying ${GOODS[r.good]} was spotted travelling from ${name(r.from)} to ${name(r.to)}.` };
+    detail: `A caravan carrying ${GOODS[r.good]} is bound for ${name(r.to)} from ${name(r.from)}.${r.expectedArrival!==undefined?` Expected by ${dayLabel(r.expectedArrival)}.`:''}` };
   if (r.kind === 'patrol') return r.change === 'started'
     ? { title: `Patrol secured the road · ${road}`, detail: `${r.routine ? 'A patrol is securing' : 'A patrol drove off the gang and is securing'} the road ${between}.` }
     : { title: `Patrol has withdrawn · ${road}`, detail: `The patrol has withdrawn from the road ${between}. Their protection is no longer available.` };

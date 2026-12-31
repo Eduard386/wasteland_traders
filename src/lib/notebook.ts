@@ -4,6 +4,7 @@ import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type
 import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
 import { canEnter, FACTION_NAMES, relation, factionOf } from './war.ts';
+import { inRadioRange, localReports } from './intelligence.ts';
 import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 import { radioVoiceParts } from './radioVoice.ts';
@@ -57,17 +58,18 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       return;
     }
     if (!report || report.day > entry.day ||
-        (report.day !== entry.day && !isRoadThreat(report) && !isCityCrisisReport(report) && report.kind!=='freight_loss')) return;
+        (report.day !== entry.day && !world.war?.influence && !isRoadThreat(report) && !isCityCrisisReport(report) && report.kind!=='freight_loss')) return;
     if (report.kind === 'market' && report.cityId === (entry.cityId ?? home)) return;
     if (seen.has(report.id)) return;
     seen.add(report.id);
     const text=entry.localObservation ? entry.detail : journalReportText(world, report, entry.day);
     if(report.kind==='region'){
+      if(world.war?.influence&&report.effect!=='dust-storm')return;
       // Regional bulletins are intercepted radio, never written transcripts.
       items.push({key:`report:${report.id}`,kind:'radio',text,regional:true});
       return;
     }
-    if(world.war?.influence&&report.kind==='freight_loss'){items.push({key:`report:${report.id}`,kind:'text',text,prewritten:true});return;}
+    if(world.war?.influence&&report.kind==='freight_loss'){items.push({key:`report:${report.id}`,kind:'text',text,speech:newsSpeech(report)});return;}
     const radioHasRecording=radioVoiceParts(text).length>0;
     items.push({
       key: `report:${report.id}`,
@@ -93,10 +95,10 @@ export function notebookPageDay(entry: JournalEntry): number {
   return entry.day;
 }
 
-export function journalDays(entries: readonly JournalEntry[]) {
+export function journalDays(entries: readonly JournalEntry[], receptionDay=false) {
   const days = new Map<number, JournalEntry[]>();
   for (const entry of entries) {
-    const day = notebookPageDay(entry);
+    const day = receptionDay?entry.day:notebookPageDay(entry);
     const group = days.get(day) ?? [];
     group.push(entry);
     days.set(day, group);
@@ -114,14 +116,25 @@ export type NotebookPage =
 // Always begin on today's page, even on a day with no news.
 // Skip days with no notes, including empty transit days. A previously heard
 // late broadcast may create an archive page without an invented city visit.
-export function notebookPages(world: Pick<World, 'tick'|'war'>, player: Player): NotebookPage[] {
+export function notebookPages(world: World, player: Player): NotebookPage[] {
   // During the trip animation, the visible world is still at departure.
   // Filter by actual reception time before relocating late broadcasts.
   const received={...player,journal:(player.journal??[]).filter(entry=>entry.day<=world.tick)};
   const records=syncDailyDeliveries(world,received).journal??[];
-  const days=journalDays(records.filter(entry=>!entry.delivery||world.war?.influence||
+  const relevant = world.war?.influence ? new Set(localReports(world,player.cityId).map(r=>r.id)) : undefined;
+  const filtered=records.filter(entry=>{
+    if(!relevant||entry.day!==world.tick)return true;
+    if(entry.delivery&&entry.delivery.acceptedAt===undefined&&!entry.delivery.resolution)return entry.delivery.offer.cityId===player.cityId||world.roads.some(r=>r.from===player.cityId&&r.to===entry.delivery!.offer.cityId);
+    if(entry.report){
+      if(entry.report.kind==='freight_loss')return inRadioRange(world,player.cityId,entry.report)||records.some(n=>n.report?.kind==='caravan'&&entry.report!.id.startsWith(`loss:${n.report.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`));
+      if(entry.localObservation)return true;
+      return relevant.has(entry.report.id);
+    }
+    return true;
+  });
+  const days=journalDays(filtered.filter(entry=>!entry.delivery||world.war?.influence||
     (relation(player,entry.delivery.offer.faction)!=='hostile'&&canEnter(world,player,entry.delivery.offer.cityId)&&
-      (entry.day!==world.tick||entry.delivery.acceptedAt!==undefined||!world.war||entry.delivery.offer.faction===factionOf(world,player.cityId)))));
+      (entry.day!==world.tick||entry.delivery.acceptedAt!==undefined||!world.war||entry.delivery.offer.faction===factionOf(world,player.cityId)))),!!world.war?.influence);
   if (days[0]?.day !== world.tick) {
     days.unshift({ day: world.tick, cityId: player.cityId, entries: [] });
   } else {

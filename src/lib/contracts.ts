@@ -1,5 +1,4 @@
 import { satisfyNeeds, survivalFailure } from './survival.ts';
-import { regionalDemand } from './regions.ts';
 import { changeReputation } from './reputation.ts';
 import { accountCivicStock, recordPlayerSupply } from './civicAid.ts';
 import { isHomeRequest } from './opening.ts';
@@ -17,8 +16,7 @@ const name=(world:World,id:string)=>world.cities.find(c=>c.id===id)?.name??id;
 const note=(world:World,player:Player,detail:string)=>addJournal(player,{day:world.tick,kind:'contract',title:'',detail});
 const urgentNeed=(world:World,cityId:string,good:GoodId)=>{
   const s=world.cityStates[cityId];
-  const regional=regionalDemand(world,cityId);
-  const extra=good==='scrap'?(s.repairParts??0)+regional.scrap*3:good==='water'?s.fireWater??0:good==='medicine'?(s.clinicDemand??0)*3+regional.medicine*3:0;
+  const extra=good==='scrap'?(s.repairParts??0):good==='water'?s.fireWater??0:good==='medicine'?(s.clinicDemand??0)*3:0;
   return Math.max(0,4*dailyDemand(cityId,good)+extra+(isFront(world,cityId)&&['ammo','fuel'].includes(good)?3:0)-s.stock[good]);
 };
 export function refreshContracts(world:World):World {
@@ -99,7 +97,7 @@ export function deliveryReach(world: World, player: Player): Map<string, number>
 export function availableContracts(world:World,player:Player):ContractOffer[]{
   if(!world.war||world.war.winner||!canEnter(world,player,player.cityId))return [];
   const reachable=deliveryReach(world,player);
-  if(isCircuit(world))return world.war.offers.filter(o=>(o.cityId===player.cityId||reachable.has(o.cityId))&&o.expiresAt>=world.tick&&!player.contracts?.some(c=>c.cityId===o.cityId&&c.faction===o.faction&&c.civic===o.civic)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2).sort((a,b)=>Number(b.cityId===player.cityId)-Number(a.cityId===player.cityId)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
+  if(isCircuit(world))return world.war.offers.filter(o=>(o.cityId===player.cityId||world.roads.some(r=>r.from===player.cityId&&r.to===o.cityId))&&o.expiresAt>=world.tick&&!player.contracts?.some(c=>c.cityId===o.cityId&&c.faction===o.faction&&c.civic===o.civic)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2).sort((a,b)=>Number(b.cityId===player.cityId)-Number(a.cityId===player.cityId)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
   return world.war.offers.filter(o=>(reachable.has(o.cityId)||isHomeRequest(world,o)&&o.cityId===player.cityId)&&o.expiresAt>=world.tick&&
     factionOf(world,player.cityId)===o.faction&&factionOf(world,o.cityId)===o.faction&&canEnter(world,player,o.cityId)&&
     !player.contracts?.some(c=>c.cityId===o.cityId)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2)

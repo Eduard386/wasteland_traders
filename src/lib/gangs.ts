@@ -1,6 +1,6 @@
 // Five independent bands of the Serev Basin. Their names and territories
 // belong to the setting, not either of the two warring factions.
-import { createWorldGraph } from './graph.ts';
+import { createCircuitGraph } from './graph.ts';
 import { portraitPoint, roadPoints } from './mapGeometry.ts';
 import type { Road } from './types.ts';
 
@@ -12,7 +12,7 @@ export const GANGS = {
   fangs: { name: 'The Dry Fangs', x: .34, y: .12 },
 } as const;
 export type GangId = keyof typeof GANGS;
-const graph = createWorldGraph();
+const graph = createCircuitGraph();
 const ids = Object.keys(GANGS) as GangId[];
 
 // Geography, not the player's actions or random UI rendering, determines

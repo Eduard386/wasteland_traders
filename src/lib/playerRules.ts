@@ -123,7 +123,6 @@ export function journey(world: World, player: Player, target: string, guarded = 
   const latest = observed !== result.player ? observed.reports?.at(-1) : undefined;
   const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
   const detail = [
-    result.glasswindPartsSpent ? 'Used Components ×1 to repair glasswind damage.' : '',
     failed ? `The road to ${cityName(world, target)} was ${result.blockedBy==='blockade'?'blocked':'washed out'}. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; fuel${guarded ? ' and escort payment' : ''} were spent.` : '',
     result.denied ? `Entry denied in ${cityName(world,target)}. Returned to ${cityName(world,player.cityId)}.` : '',
     result.ambushed ? guarded

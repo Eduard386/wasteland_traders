@@ -3,8 +3,6 @@ import { GOOD_IDS, WAREHOUSE_CAPACITY, quoteBasket, quoteItem, stockOf } from '.
 import { canExchangeStock, canTrade } from './playerRules.ts';
 import { createRNG } from './random.ts';
 import { canEnter } from './war.ts';
-import { BAZAAR_SPEECH_BANK } from './bazaarSpeechBank.ts';
-import { COMPOUND_SPEECH_BANK } from './bazaarCompoundSpeechBank.ts';
 import { GOODS, type CityState, type GoodId, type Inventory, type Player, type World } from './types.ts';
 
 export const MAX_LIVE_OFFERS = 5;
@@ -39,7 +37,6 @@ export const MERCHANTS: readonly MerchantProfile[] = [
   {preferred:['ammo','fuel'],limit:4,generosity:.70,compound:.18,bulk:.65},
   {preferred:['medicine','water'],limit:6,generosity:.96,compound:.50,bulk:.25},
 ] as const;
-export const MAX_DAILY_OFFERS = 30; // legacy notebook constant; circuit has no quota
 export const liveOffer = (o: BazaarOffer) => o.status === 'active' || o.status === 'announcing';
 export const offerBasket = (o: BazaarOffer): { give: Inventory; take: Inventory } => ({give:o.give,take:o.take});
 const entries = (basket: Inventory) => GOOD_IDS.filter(g=>(basket[g]??0)>0).map(g=>[g,basket[g]!] as const);
@@ -49,13 +46,6 @@ const basketKey = (basket:Inventory) => entries(basket).map(([g,n])=>`${g}:${n}`
 export const offerKey = (o: Pick<BazaarOffer,'give'|'take'>) => {
   const a=basketKey(o.give),b=basketKey(o.take);
   return size(o.give)===1&&size(o.take)===1?`${a}:${b}`:`${a}>${b}`;
-};
-export const offerRecording = (o:BazaarOffer) => {
-  if(['water','food','ammo'].some(g=>o.give[g as GoodId]||o.take[g as GoodId]))return undefined;
-  const key=offerKey(o);
-  const compound=COMPOUND_SPEECH_BANK[`${o.speaker}|${key}`];
-  const single=BAZAAR_SPEECH_BANK[key];
-  return compound??(single?.[0]===o.speaker?single:undefined);
 };
 const list = (values:string[]) => values.length<=1?values.join(''):values.length===2?values.join(' and '):`${values.slice(0,-1).join(', ')}, and ${values.at(-1)}`;
 const textBasket = (basket:Inventory) => list(entries(basket).map(([g,n])=>`x${n} ${GOODS[g]}`));
@@ -214,18 +204,12 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const initialActor=rng.choice(available);
   const wantMixed=rng.bool(initialActor.m.compound);
   const shape=wantMixed&&mixed.length?mixed:!wantMixed&&simple.length?simple:targetPool;
-  const recordingFor=(c:Candidate,i:number)=>offerRecording({...c,id:'',day:world.tick,cityId:player.cityId,speaker:i,status:'announcing'});
-  const recordedFor=(a:typeof available[number],pool:Candidate[])=>pool.some(c=>recordingFor(c,a.i)&&Math.abs(c.value/c.budget-a.m.generosity)<=.28);
-  const shapeActors=available.filter(a=>recordedFor(a,shape));
-  const voicedActors=shapeActors.length?shapeActors:available.filter(a=>recordedFor(a,targetPool));
-  const voiceShape=shapeActors.length?shape:targetPool;
-  const useVoiced=!world.war?.influence&&voicedActors.length>0;
-  const actor=useVoiced?rng.choice(voicedActors):initialActor;
+  const actor=initialActor;
   const persona=actor.m;
   // Personality prices and preferences are independent of audio, which only
   // chooses a complete recording from otherwise admissible alternatives.
   const goal=Math.min(1,persona.generosity+(world.war?.influence?.[player.cityId]!==undefined?.12:0)+(rng.next()-.5)*.16);
-  let pool=useVoiced?voiceShape.filter(c=>recordingFor(c,actor.i)&&Math.abs(c.value/c.budget-persona.generosity)<=.28):shape;
+  let pool=shape;
   const minDistance=Math.min(...pool.map(c=>Math.abs(c.value/c.budget-goal)));
   pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+.16);
   const favors=pool.filter(c=>persona.preferred.some(g=>c.give[g]));

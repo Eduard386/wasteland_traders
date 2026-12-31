@@ -1,4 +1,4 @@
-import { travelDays, needleflyBlocked, glasswindWear } from './regions.ts';
+import { travelDays } from './regions.ts';
 import { gangForRoad, type GangId } from './gangs.ts';
 import { settleRoadServices } from './roadServices.ts';
 import { rememberArrival } from './legacy.ts';
@@ -14,7 +14,7 @@ import { getAllPrices, inventoryValue, guardCost } from './values.ts';
 import { advanceNeeds, survivalFailure, suppliesNeeded } from './survival.ts';
 import { GOODS, type GoodId, type Inventory, type Player, type Road, type World } from './types.ts';
 
-export const rationCount = (inv: Inventory) => (inv.water ?? 0) + (inv.food ?? 0);
+export const rationCount = (inv: Inventory) => (inv.water ?? 0);
 
 // Fuel pays for distance; delays increase the time spent, not distance.
 export const travelFuelCost = (road: Pick<Road, 'length'>) => road.length;
@@ -35,18 +35,16 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   const road = world.war?.influence?forwardRoad(player.cityId,target,world.roads):getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market || world.war?.winner || !canEnter(world,player,target)) return null;
-  if(needleflyBlocked(world,road))return null;
   const cargo = departureInventory(player, road);
-  const provisions = suppliesNeeded(player, travelDays(world, road, player.inv));
+  const provisions = suppliesNeeded(player, travelDays(world, road));
   if (cargo) for (const good of ['water'] as const) {
     cargo[good] = Math.max(0, (cargo[good] ?? 0) - (provisions[good] ?? 0));
     if (!cargo[good]) delete cargo[good];
   }
-  if(cargo&&glasswindWear(world,road)&&(cargo.scrap??0)>0){cargo.scrap!--;if(!cargo.scrap)delete cargo.scrap;}
   if (!cargo) return null;
   const risk = estimatedRoadRisk(player, road);
   const cargoValue = inventoryValue(cargo, market);
-  const cost = guardCost(cargoValue, travelDays(world,road,player.inv), road.risk);
+  const cost = guardCost(cargoValue, travelDays(world,road), road.risk);
   if (cargoValue < cost) return null;
   const prices = getAllPrices(market);
   // Small integer barter fee: minimize overpayment, then avoid paying with
@@ -77,7 +75,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
 
 export interface TripResult {
   world: World; player: Player; stolenItems: Inventory; ambushed: boolean; duration: number;
-  returnedAfterAmbush: boolean; gangId?: GangId; blockedOn?: number; blockedBy?: 'blockade' | 'flood'; denied?: boolean; guardPayment: Inventory; glasswindPartsSpent?:number; fatalProgress?:number;
+  returnedAfterAmbush: boolean; gangId?: GangId; blockedOn?: number; blockedBy?: 'blockade' | 'flood'; denied?: boolean; guardPayment: Inventory; fatalProgress?:number;
 }
 
 // Risk is per attempt, not per day; every outcome advances the same scheduled
@@ -86,11 +84,8 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   const road = world.war?.influence?forwardRoad(player.cityId,target,world.roads):getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market || !world.cityStates[target] || world.war?.winner || !canEnter(world,player,target)) return null;
-  if(needleflyBlocked(world,road))return null;
   let inv = departureInventory(player, road);
   if (!inv) return null;
-  const glasswindPartsSpent=glasswindWear(world,road)&&(inv.scrap??0)>0?1:0;
-  if(glasswindPartsSpent){inv.scrap!--;if(!inv.scrap)delete inv.scrap;}
   let guardPayment: Inventory = {};
   if (guarded) {
     const quote = quoteGuards(world, player, target);
@@ -110,11 +105,11 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   let nextWorld = recordTraffic(world, road, inventoryValue(inv, market));
   let blockedOn: number | undefined;
   let blockedBy: TripResult['blockedBy'];
-  const scheduledDuration=travelDays(world,road,player.inv);
+  const scheduledDuration=travelDays(world,road);
   let travelingPlayer: Player = {...player, inv};
   let duration = 0;
   for (let day = 0; day < scheduledDuration; day++) {
-    const obstruction=activeWashout(nextWorld,road);
+    const obstruction=world.war?.influence?undefined:activeWashout(nextWorld,road);
     if (blockedOn === undefined && obstruction){blockedOn=nextWorld.tick;blockedBy=obstruction.blockade?'blockade':'flood';}
     nextWorld = advanceWorld(nextWorld);
     duration++;
@@ -124,7 +119,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   inv = travelingPlayer.inv;
   if (survivalFailure(travelingPlayer)) return {
     world: nextWorld, player: travelingPlayer, stolenItems: {}, ambushed: false,
-    duration, returnedAfterAmbush: false, guardPayment, fatalProgress:Math.min(.96,duration/scheduledDuration), ...(glasswindPartsSpent?{glasswindPartsSpent}:{})
+    duration, returnedAfterAmbush: false, guardPayment, fatalProgress:Math.min(.96,duration/scheduledDuration)
   };
   const ambushed = blockedOn === undefined && roll.bool(guarded ? guardedRisk(risk) : risk);
   const returnedAfterAmbush = ambushed && !guarded &&
@@ -164,6 +159,6 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     world: settled.world,
     player: rememberArrival(settled.world,{ ...settled.player, cityId: destination }),
     ...(denied?{denied:true}:{}),
-    stolenItems, ambushed, duration, ...(ambushed?{gangId:activeRaid(world,road)?.gangId??gangForRoad(road)}:{}), returnedAfterAmbush, blockedOn, blockedBy, guardPayment, ...(glasswindPartsSpent?{glasswindPartsSpent}:{}),
+    stolenItems, ambushed, duration, ...(ambushed?{gangId:activeRaid(world,road)?.gangId??gangForRoad(road)}:{}), returnedAfterAmbush, blockedOn, blockedBy, guardPayment,
   };
 }

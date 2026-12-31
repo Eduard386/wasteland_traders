@@ -1,5 +1,12 @@
 # Roadmap
 
+## Next decisions — forward circuit
+
+- [ ] Seventh trade good: deferred. Keep the existing six; decide the new good, its sources/sinks, art, voice lines and economic balance together before adding it.
+- [ ] Long-term objective and character progression: intentionally undecided; no forced victory or experience system yet.
+- [x] Scope local intelligence and fresh delivery offers to the current city and two outgoing routes; publish convoy ETA and report relevant losses.
+- [x] Split Routes into two handwritten road tabs; retain only Dust storm as the regional effect.
+
 One tabletop, one economic simulation. Prioritize meaningful decisions under
 uncertainty rather than additional screens or cosmetic complexity.
 

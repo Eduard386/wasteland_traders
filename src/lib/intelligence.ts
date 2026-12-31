@@ -1,4 +1,4 @@
-import { radioInterference } from './regions.ts';
+import { roadInRegion, travelDays } from './regions.ts';
 // Received observations only. No live distant world events are queried.
 import type { CaravanSighting, Player, RadioReport, Road, World } from './types.ts';
 import { sameFaction } from './war.ts';
@@ -11,6 +11,20 @@ export function touchesCity(road: Pick<Road, 'from' | 'to'>, cityId: string): bo
 }
 
 export function inRadioRange(world: World, cityId: string, report: RadioReport): boolean {
+  if (world.war?.influence) {
+    const outgoing = world.roads.filter(r=>r.from===cityId);
+    const next = (id:string)=>outgoing.some(r=>r.to===id);
+    if(report.kind==='capture'||report.kind==='washout')return false;
+    if(report.kind==='region')return report.effect==='dust-storm'&&outgoing.some(r=>roadInRegion(world,r,report.region));
+    if(report.kind==='caravan'){
+      const road=outgoing.find(r=>r.to===report.to);
+      return !!road&&sightingArrival(world,report)<=world.tick+travelDays(world,road);
+    }
+    if(report.kind==='freight_loss')return report.to===cityId||next(report.to);
+    if('from' in report)return outgoing.some(r=>sameRoad(r,report));
+    if(report.kind==='market')return next(report.cityId);
+    return report.cityId===cityId||next(report.cityId);
+  }
   if (report.kind === 'capture') return true;
   // Regional broadcasts cover the basin; route and market intelligence stays local.
   if (report.kind==='region')return true;
@@ -19,26 +33,28 @@ export function inRadioRange(world: World, cityId: string, report: RadioReport):
   return report.cityId === cityId || !!getRoad(cityId, report.cityId, world.roads);
 }
 
+export function sightingArrival(world: Pick<World,'roads'>, report:CaravanSighting):number {
+  const road=getRoad(report.from,report.to,world.roads);
+  return report.expectedArrival??(report.day+(road?.length??Infinity));
+}
 function freshSighting(world: Pick<World, 'tick' | 'roads'>, report: CaravanSighting): boolean {
   const road = getRoad(report.from, report.to, world.roads);
-  return !!road && report.day <= world.tick && world.tick < report.day + road.length;
+  return !!road && report.day <= world.tick && world.tick < sightingArrival(world,report);
 }
 
 // Only player-held observations and public topology/time: never actual cargo,
 // current position, cargo counts, losses or delays.
-export function knownCaravans(world: Pick<World, 'tick' | 'roads'>, player: Player): CaravanSighting[] {
+export function knownCaravans(world: World, player: Player): CaravanSighting[] {
   return (player.reports ?? []).filter((r): r is CaravanSighting =>
-    r.kind === 'caravan' && touchesCity(r, player.cityId) && freshSighting(world, r));
+    r.kind === 'caravan' && inRadioRange(world,player.cityId,r) && freshSighting(world, r));
 }
 
 // Eligible broadcasts are independent of what the player has heard before.
 export function localReports(world: World, cityId: string): RadioReport[] {
   const broadcasts = (world.radioReports ?? []).filter(r => r.day <= world.tick && r.availableAt <= world.tick);
   const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
-  const interference=radioInterference(world,cityId);
   return broadcasts.filter(r => inRadioRange(world, cityId, r) &&
-    (!interference||(r.kind==='region'&&r.effect==='sunstatic')||('cityId' in r&&r.cityId===cityId&&r.kind!=='capture')) &&
-    (r.kind !== 'caravan' || freshSighting(world, r)) && (r.kind !== 'market' || latestMarket.has(r.id)));
+    (r.kind !== 'caravan' || (freshSighting(world, r) && !broadcasts.some(loss=>loss.kind==='freight_loss' && loss.id.startsWith(`loss:${r.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`)))) && (r.kind !== 'market' || latestMarket.has(r.id)));
 }
 
 export function unreadReports(world: World, player: Player): RadioReport[] {

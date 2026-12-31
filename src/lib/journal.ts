@@ -1,5 +1,4 @@
 // Journal records immutable local observations and dated received news.
-import { cityInRegion, radioInterference } from './regions.ts';
 import type { ContractOffer, DeliveryRecord, JournalEntry, Player, RadioReport, World } from './types.ts';
 import { latestThreatReport, lastWashoutReport, localReports, receiveReports } from './intelligence.ts';
 import { sameFaction } from './war.ts';
@@ -83,12 +82,12 @@ export function receiveJournalRadio(world: World, player: Player): Player {
   const local = localReports(world, player.cityId);
   const journalReports = (player.journal ?? []).flatMap(entry => entry.report ? [entry.report] : []);
   const recorded = new Set(journalReports.map(report => report.id));
-  const bulletin = local.filter(report => report.day === world.tick && (report.kind!=='region'||!recorded.has(report.id)));
+  const bulletin = local.filter(report => (report.day === world.tick || (world.war?.influence && (report.kind==='market'||report.kind==='caravan'||report.kind==='freight_loss'))) && !recorded.has(report.id));
   for(const report of local)if(report.kind==='capture'&&report.day<world.tick&&!recorded.has(report.id))bulletin.push(report);
   const localPlayer = { ...player, reports: local };
   const journalPlayer = { ...player, reports: journalReports };
   for (const road of world.roads) {
-    if (road.from !== player.cityId && road.to !== player.cityId) continue;
+    if (road.from !== player.cityId && (world.war?.influence||road.to !== player.cityId)) continue;
     for (const latest of [latestThreatReport(localPlayer, road), lastWashoutReport(localPlayer, road)]) {
       if (!latest || (latest.kind !== 'bandits' && latest.kind !== 'patrol' && latest.kind !== 'washout') ||
           latest.day >= world.tick || recorded.has(latest.id)) continue;
@@ -103,19 +102,12 @@ export function receiveJournalRadio(world: World, player: Player): Player {
     if(current?.id!==report.id)continue;
     if(report.change==='started'||recorded.has(report.id.replace(/:ended$/,':started')))bulletin.push(report);
   }
-  if(world.war?.influence&&!radioInterference(world,player.cityId)){
+  if(world.war?.influence){
     for(const report of world.radioReports??[]){
       if(report.kind!=='freight_loss'||report.availableAt>world.tick||recorded.has(report.id)||bulletin.includes(report))continue;
       const caravanId=report.id.match(/^loss:(.*):\d+:[^:]+:[^:]+$/)?.[1];
       if(local.includes(report)||caravanId&&journalReports.some(r=>r.kind==='caravan'&&r.id.startsWith(`sighting:${caravanId}:`)))bulletin.push(report);
     }
-  }
-  // When reception returns, catch up on delayed freight-loss dispatches.
-  // Keep the original observation date, rather than promising current danger.
-  const cleared=(world.events??[]).filter(e=>e.kind==='region'&&e.effect==='sunstatic'&&e.endsAt===world.tick&&cityInRegion(world,e.region,player.cityId));
-  if(cleared.length){
-    const since=Math.min(...cleared.map(e=>e.startsAt));
-    for(const report of local)if(report.kind==='freight_loss'&&report.day>=since&&report.day<world.tick&&!recorded.has(report.id))bulletin.push(report);
   }
   // Catch up on a nearby ongoing crisis only once, from the available
   // broadcasts, and label its original date. Never announce a superseded start.

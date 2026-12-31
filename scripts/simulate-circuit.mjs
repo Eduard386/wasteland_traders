@@ -4,7 +4,6 @@ import {estimatedRoadRisk} from '../src/lib/intelligence.ts';
 import {knownMarketRumors} from '../src/lib/marketRumors.ts';
 import {proposeBazaarOffer} from '../src/lib/bazaar.ts';
 import {createRNG} from '../src/lib/random.ts';
-import {needleflyBlocked} from '../src/lib/regions.ts';
 import {advanceWorld} from '../src/lib/worldEvents.ts';
 import {postedContracts,acceptContract,deliverContract} from '../src/lib/contracts.ts';
 import {GOOD_IDS} from '../src/lib/markets.ts';
@@ -24,7 +23,7 @@ function run(seed,style){
     const routes=world.roads.filter(r=>r.from===player.cityId);
     const rng=createRNG(seed,world.tick,'strategy:'+style);
     const risk=r=>style==='cautious'?estimatedRoadRisk(player,r):r.risk;
-    const open=routes.filter(r=>!needleflyBlocked(world,r));
+    const open=routes;
     const order=style==='random'?rng.choice(open.length?open:routes):[...(open.length?open:routes)].sort((a,b)=>a.length-b.length+5*(risk(a)-risk(b))
       -(knownMarketRumors(world,player,a.to).some(o=>o.good==='fuel'&&o.condition==='abundant')?1:0)+(knownMarketRumors(world,player,b.to).some(o=>o.good==='fuel'&&o.condition==='abundant')?1:0))[0];
     // Simulate actual merchant quotes (not unlimited omniscient purchases).
@@ -45,7 +44,7 @@ function run(seed,style){
       const accepted=acceptContract(world,player,offer.id);if(!accepted)continue;
       const delivered=deliverContract(accepted.world,accepted.player,offer.id);if(delivered)({world,player}=delivered);
     }
-    const candidate=[order,...routes.filter(r=>r!==order)].find(r=>!needleflyBlocked(world,r)&&value(player.inv,'fuel')>=travelFuelCost(r));
+    const candidate=[order,...routes.filter(r=>r!==order)].find(r=>value(player.inv,'fuel')>=travelFuelCost(r));
     const guard=candidate&&quoteGuards(world,player,candidate.to);
     const travel=candidate?journey(world,player,candidate.to,style==='cautious'&&risk(candidate)>.26&&!!guard):null;
     if(travel){if(travel.ambushed)robbed++;if(travel.player.cityId!==player.cityId)moves++;if((travel.player.giftDays?.[travel.player.cityId]??-1)>(player.giftDays?.[travel.player.cityId]??-1))gifts++;({world,player}=travel);}

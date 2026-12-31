@@ -27,7 +27,7 @@ function loadBank(file:string) {
   }
   return request;
 }
-const files=['home-contacts','settlement-soundscape','desert-world-cues','union-hospitality','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set([...Object.values(CULTURE_DIALOGUE_BANK),...Object.values(FACTION_RENEWAL_BANK)].map(range=>range[0]))];
+const files=['home-mae-v2','home-len-v2','settlement-soundscape','desert-world-cues','union-hospitality','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set([...Object.values(CULTURE_DIALOGUE_BANK),...Object.values(FACTION_RENEWAL_BANK)].map(range=>range[0]))];
 // Separate buses for ambience, voices and effects. A foreground voice changes
 // gains gently; ongoing background conversations and effects finish naturally.
 export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number,dialoguePaused=false,environment:readonly AmbientLayer[]=[]) {

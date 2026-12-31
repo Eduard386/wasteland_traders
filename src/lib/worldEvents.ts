@@ -1,4 +1,4 @@
-import { createDustStorm, createRegionEvent, needleflyBlocked, regionalDemand } from './regions.ts';
+import { createDustStorm } from './regions.ts';
 import { gangForRoad } from './gangs.ts';
 import { tideProductionLoss } from './pilotWorld.ts';
 import { advanceRoadServices } from './roadServices.ts';
@@ -17,7 +17,7 @@ import { activePatrol, activeRaid, MAX_PATROLS } from './roadThreat.ts';
 import { publishMarketRumors } from './marketRumors.ts';
 import { publishRadio } from './broadcasts.ts';
 import { advanceFreight } from './freight.ts';
-import { dailyStockUpdate, droughtDamage, ensureEconomy, withStock } from './markets.ts';
+import { dailyStockUpdate, droughtDamage, ensureEconomy } from './markets.ts';
 import type { World, DroughtEvent, WashoutEvent, RaidEvent, PatrolEvent, Road } from './types.ts';
 
 export function activeDrought(world: World, cityId?: string): DroughtEvent | undefined {
@@ -60,7 +60,7 @@ export function endedWashout(world: World): WashoutEvent | undefined {
 }
 
 export function isRoadClosed(world: World, road: Pick<Road, 'from' | 'to'>): boolean {
-  return !!activeWashout(world, road)||needleflyBlocked(world,road);
+  return !world.war?.influence&&!!activeWashout(world, road);
 }
 
 function createRaid(world: World): RaidEvent | undefined {
@@ -113,7 +113,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
   const tick = world.tick + 1;
   let nextWorld = decayTraffic({ ...ensureEconomy(world), tick });
   // Keep ended events for one day so the player sees a closing report.
-  const events = (world.events ?? []).filter(event => event.endsAt === null || event.endsAt >= tick);
+  const events = (world.events ?? []).filter(event => (event.kind!=='region'||event.effect==='dust-storm')&&(event.endsAt === null || event.endsAt >= tick));
   nextWorld.events = events;
   if (!events.some(event => event.kind === 'drought') &&
       createRNG(world.seed, tick, 'event:spawn').bool(0.16)) {
@@ -126,13 +126,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
   }
   if (events.filter(event=>event.kind==='region'&&event.endsAt>tick).length<2) {
     const rng=createRNG(world.seed,tick,'event:spawn:regional');
-    // One shared cap and cadence; insect closures are deliberately uncommon.
-    if(rng.bool(.24)){
-      const effect=rng.choice(['dust-storm','dust-storm','dust-storm','needlefly','sunstatic','glasswind','sporefall'] as const);
-      if(effect!=='needlefly'||!events.some(e=>e.kind==='region'&&e.effect==='needlefly'&&e.endsAt>tick)){
-        const event=createRegionEvent(nextWorld,effect);if(event)events.push(event);
-      }
-    }
+    if(rng.bool(.24)){const storm=createDustStorm(nextWorld);if(storm)events.push(storm);}
   }
   if(!nextWorld.war?.influence)nextWorld=advanceRoadServices(nextWorld);
   nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
@@ -140,13 +134,6 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
   nextWorld=accountCivicStock(nextWorld,advanceEpidemics(nextWorld),'clinic');
   const daily={...nextWorld,cityStates:Object.fromEntries(Object.entries(nextWorld.cityStates).map(([cityId,state])=>[cityId,dailyStockUpdate(state,tick,!!activeDrought(nextWorld,cityId),activeBreakdown(nextWorld,cityId)?.good,activeEpidemic(nextWorld,cityId)?.severity,options.hollowTide===false?undefined:tideProductionLoss(nextWorld,cityId))]))};
   nextWorld=accountCivicStock(nextWorld,daily,'relief');
-  // Supplies are physically consumed, not just relabeled as scarce.
-  const regionalStock=Object.fromEntries(Object.entries(nextWorld.cityStates).map(([id,state])=>{
-    const need=regionalDemand(nextWorld,id);
-    if(!need.medicine&&!need.scrap)return [id,state];
-    return [id,withStock(state,{...state.stock,medicine:Math.max(0,state.stock.medicine-need.medicine),scrap:Math.max(0,state.stock.scrap-need.scrap)})];
-  }));
-  nextWorld=accountCivicStock(nextWorld,{...nextWorld,cityStates:regionalStock},'relief');
   if (options.harvest !== false && !nextWorld.war?.influence) nextWorld=accountCivicStock(nextWorld,advanceHarvest(nextWorld));
   if(!nextWorld.war?.influence){
     nextWorld=accountCivicStock(nextWorld,advanceFactionEconomy(nextWorld));
