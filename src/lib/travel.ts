@@ -44,7 +44,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   if (!cargo) return null;
   const risk = estimatedRoadRisk(player, road);
   const cargoValue = inventoryValue(cargo, market);
-  const cost = guardCost(cargoValue, travelDays(world,road), road.risk);
+  const cost = guardCost(cargoValue, travelDays(world,road), road.risk,!!world.war?.influence);
   if (cargoValue < cost) return null;
   const prices = getAllPrices(market);
   // Small integer barter fee: minimize overpayment, then avoid paying with

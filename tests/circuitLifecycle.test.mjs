@@ -103,3 +103,20 @@ test('conflict in a patrol report cannot override a separate confirmed gang repo
   assert.equal(estimatedRoadRisk({...player,reports},road),raisedRaidRisk(road.risk));
   assert.equal(estimatedRoadRisk({...player,reports:[...reports,report('bandits','ended','d')]},road),road.risk);
 });
+
+test('escort price scales for large cargo without increasing the small-load rate',async()=>{
+  const {guardCost}=await import('../src/lib/values.ts');
+  const {quoteGuards}=await import('../src/lib/travel.ts');
+  assert.equal(guardCost(16,2,.2,true),guardCost(16,2,.2));
+  assert.ok(guardCost(180,2,.2,true)>guardCost(180,2,.2));
+  const {world,player}=newGame(32,true,false,true);
+  const road=world.roads.find(r=>r.from===player.cityId);
+  const loaded={...player,inv:{water:4,fuel:road.length,medicine:16,ammo:12,scrap:12,food:12}};
+  const quote=quoteGuards(world,loaded,road.to);
+  assert.ok(quote);
+  assert.equal(quote.items.fuel??0,0);
+  const result=journey(world,loaded,road.to,true);
+  assert.ok(result);
+  assert.deepEqual(result.guardPayment,quote.items);
+  assert.equal(result.stolenItems&&Object.keys(result.stolenItems).length,0);
+});

@@ -10,6 +10,8 @@ export function inventoryValue(inv: Inventory, city: CityState): number {
 export function getAllPrices(city: CityState): Record<GoodId, 1 | 2 | 4> {
   return Object.fromEntries(GOOD_IDS.map(good => [good, unitPrice(city, good)])) as Record<GoodId, 1 | 2 | 4>;
 }
-export function guardCost(routeValue: number, length: number, risk: number): number {
-  return Math.ceil(length * .12 + risk * .75 + routeValue * .015);
+export function guardCost(routeValue: number, length: number, risk: number, circuit = false): number {
+  // Rich loads require more escort capacity. Small cargo keeps the existing
+  // affordable rate; the old campaign formula remains readable for fixtures.
+  return Math.ceil(length * .12 + risk * .75 + routeValue * .015 + (circuit ? Math.max(0,routeValue-20)*.015 : 0));
 }

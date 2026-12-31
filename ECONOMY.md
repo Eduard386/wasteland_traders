@@ -21,3 +21,6 @@ Normal circuit requests ask for 3–6 units; payment is backed by city stock
 and reserved when accepted. Both factions and civic institutions can issue
 requests. Faction deliveries change local influence and personal reputation;
 civic deliveries do not change the balance of influence.
+
+Protection of particularly valuable loads incurs an additional scale-dependent
+fee; small loads retain the original rate. See [BALANCE.md](BALANCE.md).
