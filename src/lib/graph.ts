@@ -1,7 +1,6 @@
 import type { City, Road } from './types.ts';
 
-// Portrait atlas: irregular settlements on two sides of a north/south
-// frontier. The existing coordinate convention is rotated by portraitPoint.
+// Survey positions are still used by environmental events, not a map UI.
 const settlements: Omit<City, 'neighbors'>[] = [
   { id: 'rust_town', name: 'Vardesh', x: .255, y: .85 },
   { id: 'metal_hill', name: 'Drelan', x: .405, y: .64 },

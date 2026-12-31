@@ -9,7 +9,7 @@ import { notebookItems, notebookPages } from '../src/lib/notebook.ts';
 import { notebookTimeline, revealedNotes, isNotebookWriting, NEWS_INTERVAL_MS } from '../src/lib/notebookTimeline.ts';
 import { acceptContract, deliverContract } from '../src/lib/contracts.ts';
 
-const cityId='metal_hill', destination='rust_town';
+const cityId='metal_hill', destination='salt_flats';
 const offer={id:'delivery-1',cityId:destination,faction:'north',good:'fuel',quantity:3,rewardGood:'scrap',rewardQuantity:4,offeredAt:0,expiresAt:5,strategic:false};
 const other={...offer,id:'delivery-2',cityId:'iron_wells',faction:'south',good:'food',rewardGood:'water'};
 function scenario(seed=123){
@@ -39,7 +39,7 @@ test('receipt shuffles all three channels together, once, with deterministic sav
     const {world,player}=scenario(seed);
     const received=receiveNotebook(world,player);
     const items=itemsFor(world,received);
-    assert.equal(items.filter(i=>i.kind==='delivery').length,1);
+    assert.equal(items.filter(i=>i.kind==='delivery').length,2);
     assert.equal(items.filter(i=>i.kind==='radio').length,2);
     assert.equal(items.filter(i=>i.kind==='text').length,3);
     assert.equal(items.filter(i=>i.kind==='text'&&[expandedSettlement(cityId).observation,tideDispatchNotice(world,cityId)?.detail].includes(i.text)).length,1);
@@ -86,7 +86,7 @@ test('acceptance annotates the exact recorded request, never reorders, rewrites 
   const after=itemsFor(accepted.world,accepted.player);
   assert.deepEqual(signature(after),signature(before));
   assert.equal(after.find(i=>i.key==='delivery:'+offer.id).delivery.acceptedAt,0);
-  assert.equal(after.find(i=>i.key==='delivery:'+other.id),undefined);
+  assert.ok(after.find(i=>i.key==='delivery:'+other.id));
   assert.equal(accepted.player.journal.length,received.journal.length);
   assert.equal(accepted.world.cityStates[destination].stock.scrap,world.cityStates[destination].stock.scrap-offer.rewardQuantity);
   assert.equal(acceptContract(accepted.world,accepted.player,offer.id),null);
@@ -99,7 +99,8 @@ test('acceptance annotates the exact recorded request, never reorders, rewrites 
   const arrival=receiveNotebook(nextWorld,{...copy,cityId:destination});
   const dayOne=itemsFor(nextWorld,arrival);
   assert.equal(dayOne.find(i=>i.key==='delivery:'+offer.id).delivery.acceptedAt,0);
-  assert.deepEqual(signature(itemsFor(nextWorld,arrival,1)),signature(before));
+  assert.deepEqual(itemsFor(nextWorld,arrival,1).filter(i=>i.kind==='delivery').map(i=>i.key),before.filter(i=>i.kind==='delivery').map(i=>i.key));
+  assert.ok(itemsFor(nextWorld,arrival,1).every(i=>i.kind!=='radio'));
   const delivered=deliverContract(nextWorld,arrival,offer.id);
   assert.ok(delivered);
   for(const index of [0,1]){
@@ -114,7 +115,7 @@ test('all carried active deliveries are visible immediately and never consume re
   const {world,player}=scenario();
   const received=receiveNotebook(world,player);
   const first=acceptContract(world,received,offer.id);
-  const second=acceptContract(first.world,{...first.player,cityId:'salt_flats'},other.id);
+  const second=acceptContract(first.world,first.player,other.id);
   assert.ok(second);
   const nextWorld={...second.world,tick:2};
   const arrived=receiveNotebook(nextWorld,{...second.player,cityId:destination});
@@ -163,16 +164,15 @@ test('a missing or stale accepted snapshot is repaired from active contracts, an
 });
 
 
-test('current faction alone advertises new work; a previous accepted delivery travels across the border',()=>{
+test('both factions advertise work on outgoing routes; accepted orders travel with the player',()=>{
   const {world,player}=scenario();
   const received=receiveNotebook(world,player);
-  assert.deepEqual(itemsFor(world,received).filter(i=>i.kind==='delivery').map(i=>i.delivery.offer.id),[offer.id]);
-  assert.equal(acceptContract(world,received,other.id),null);
+  assert.deepEqual(new Set(itemsFor(world,received).filter(i=>i.kind==='delivery').map(i=>i.delivery.offer.id)),new Set([offer.id,other.id]));
   const accepted=acceptContract(world,received,offer.id);
   assert.ok(accepted);
   const moved=receiveNotebook({...accepted.world,tick:1},{...accepted.player,cityId:'salt_flats'});
   const items=itemsFor({...accepted.world,tick:1},moved).filter(i=>i.kind==='delivery');
   assert.ok(items.some(i=>i.delivery.offer.id===offer.id&&i.delivery.acceptedAt===0&&i.carried));
-  assert.ok(items.some(i=>i.delivery.offer.id===other.id&&i.delivery.acceptedAt===undefined));
-  assert.ok(acceptContract({...accepted.world,tick:1},moved,other.id));
+  assert.ok(!items.some(i=>i.delivery.offer.id===other.id));
+  assert.equal(acceptContract({...accepted.world,tick:1},moved,other.id),null);
 });

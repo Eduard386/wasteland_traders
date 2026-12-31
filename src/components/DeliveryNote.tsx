@@ -3,7 +3,6 @@ import { AmbienceContext } from '../context/ambience';
 import { useGameStore } from '../state/store';
 import { availableContracts, canDeliver, MAX_ACTIVE_CONTRACTS } from '../lib/contracts';
 import { isHomeRequest } from '../lib/opening';
-import { canEnter } from '../lib/war';
 import type { Player, World } from '../lib/types';
 import { deliveryText, type NotebookItem } from '../lib/notebook';
 
@@ -54,7 +53,7 @@ export default function DeliveryNote({item,world,player,locked,acceptanceLocked=
         index===1||index===2?<small key={index}>{line}</small>:<span key={index}>{line}</span>)}
       {complete&&!accepted&&!resolution&&unavailable&&<small>{unavailable}</small>}
       {complete&&status&&<small>{status}</small>}
-      {complete&&atDestination&&!deliverable&&<small>{!canEnter(world,player,offer.cityId)?'Entry denied.':(player.inv[offer.good]??0)<offer.quantity?'Not enough goods.':'Warehouse cannot receive the full delivery.'}</small>}
+      {complete&&atDestination&&!deliverable&&<small>{(player.inv[offer.good]??0)<offer.quantity?'Not enough goods.':'Warehouse cannot receive the full delivery.'}</small>}
     </article>
   </li>;
 }

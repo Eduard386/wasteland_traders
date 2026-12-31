@@ -12,7 +12,7 @@ const options={noTide:{hollowTide:false},production:{hollowTideLoading:false},lo
 const rows=()=>Object.fromEntries(targets.map(([id])=>[id,{samples:0,stock:0,scarce:0,importerSamples:0,importerScarce:0,newLoads:0,loadUnits:0,activeLoads:0,activeLoadUnits:0,arrivals:0}]));
 const result=Object.fromEntries(Object.keys(options).map(mode=>[mode,rows()]));
 for(let seed=0;seed<seeds;seed++){
-  const {world}=newGame(seed,false,true);
+  const {world}=newGame(seed,true);
   const sims=Object.fromEntries(Object.keys(options).map(mode=>[mode,structuredClone(world)]));
   for(let day=0;day<days;day++){
     if(Object.values(sims).some(w=>w.war?.winner))break;

@@ -1,5 +1,5 @@
 import GameDialog from './GameDialog';
-import { FACTION_NAMES } from '../lib/war';
+import { FACTION_NAMES } from '../lib/factions';
 import type { Player, World } from '../lib/types';
 
 export default function BriefingDialog({ onBegin, world, player }: { onBegin: () => void; world?: World; player?: Player }) {

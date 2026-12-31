@@ -1,5 +1,5 @@
 import type {World} from '../lib/types';
-import {influenceOf,FACTION_NAMES} from '../lib/war';
+import {influenceOf,FACTION_NAMES} from '../lib/factions';
 
 export default function Influence({world,cityId}:{world:World;cityId:string}){
   const share=influenceOf(world,cityId);

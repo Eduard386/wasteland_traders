@@ -30,12 +30,11 @@ body {
   flex-direction: column;
 }
 
-/* A single table with a map sheet, a journal resting on it, and barter
-   beside it. The left area of the sheet is intentionally free of roads. */
+/* The city scene and held trade notebook. */
 .game-desk {
   display: grid;
-  --table-columns: minmax(0, 64fr) minmax(340px, 36fr);
-  grid-template-columns: var(--table-columns);
+  --scene-columns: minmax(0, 64fr) minmax(340px, 36fr);
+  grid-template-columns: var(--scene-columns);
   width: 100%; height: 100dvh; overflow: hidden;
   position: relative; isolation: isolate;
   background: #3f3933;
@@ -47,40 +46,19 @@ body {
   min-width: 0; min-height: 0; position: relative; overflow: hidden;
   container-type: inline-size;
 }
-.map-pane { height: 100%; }
-/* Diffuse illumination from the upper left, throughout the whole desk.
-   Contact shadows are short and dense; thicker objects cast a slightly
-   longer, softer shadow. These tokens also drive the flying cards. */
-.game-desk {
-  --paper-shadow: drop-shadow(1px 1px .7px #251d15a6) drop-shadow(3px 5px 4px #20180e75);
-  --book-shadow: drop-shadow(1.4px 2px 1px #281e15b0) drop-shadow(5px 8px 5px #20180e85);
-  --card-contact: .5px .8px .6px #21180fa6, 1.5px 2.5px 2px #21180f73;
-  --card-border: #b8a58c;
-}
-.barter-pane {
-  z-index: 2;
-  align-self: stretch; margin: 3dvh 1.7vw 3dvh .6vw;
-  /* The barter area has no separate surface: the table is the backdrop. */
-  background: transparent; border: 0; box-shadow: none;
-}
-.barter-pane[inert] { opacity: .7; }
-.barter-pane.bazaar-mode { pointer-events: none; }
-@media (min-width: 981px) { .barter-pane { container-type: size; } }
-/* On narrower screens keep the same table and full map, with trade below. */
+.notebook-pane { height: 100%; }
+/* Narrow screens keep the notebook and cargo accessible. */
 @media (max-width: 980px) {
   .game-desk {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(700px, 100dvh) auto;
     height: auto; min-height: 100dvh; overflow: visible;
   }
-  .barter-pane { min-height: 560px; margin: 10px 12px 15px; }
 }
-/* The phone atlas is its own square print. The same notebook lies
-   above it, without obscuring its smaller map. */
+/* Mobile notebook layout. */
 @media (max-width: 620px) {
   .game-desk { display: flex; flex-direction: column; }
-  .planning-desk, .map-pane { height: auto; }
-  .barter-pane { margin: 6px 8px 12px; }
+  .planning-desk, .notebook-pane { height: auto; }
 }
 
 /* Кнопки */
@@ -115,45 +93,6 @@ body {
 
 @media (max-width: 768px) {
   .btn { padding: 10px 20px; font-size: 14px; }
-}
-
-/* A single physical surface behind every interactive object. */
-.table-surfaces { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
-.table-surface { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.25s ease; }
-.table-surface::after { content: ""; position: absolute; inset: 0; background: var(--desk-wear, none) center / cover no-repeat; opacity: var(--wear-opacity, .75); transform: rotate(var(--wear-turn, 0deg)) scaleX(var(--wear-flip, 1)); pointer-events: none; }
-.table-surface.underlay { opacity: 1; z-index: 0; transition: none; }
-.table-surface.active { opacity: 1; z-index: 1; }
-/* One continuous light field crosses the paper, cards and table. No extra
-   panel, lamp sprite or hit area. The night pool leaves the inventory usable. */
-.desk-lighting { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; isolation: isolate; }
-.desk-light, .desk-lamp { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease-in-out; pointer-events: none; }
-.desk-light.active, .desk-lamp.active { opacity: 1; }
-.desk-light-morning {
-  background: radial-gradient(ellipse at 12% 4%, #ffdeb14a 0%, #ffe3b719 40%, transparent 72%),
-    linear-gradient(120deg, #c9b8a010 15%, #51637d2c 70%, #2a354e4c 100%);
-}
-.desk-light-day { background: radial-gradient(ellipse at 18% 9%, #fff9dc18, transparent 65%), linear-gradient(155deg, transparent 48%, #2d291e16 100%); }
-.desk-light-evening {
-  background: radial-gradient(ellipse at 12% 8%, #ffc47c44 0%, #f1a25320 36%, transparent 66%),
-    linear-gradient(135deg, #ffb27414 7%, #3d35423a 65%, #24233b64 100%);
-}
-.desk-light-night {
-  background: radial-gradient(ellipse 54% 72% at 30% 35%, #1416280c 0%, #141a2920 37%, #1721367d 76%, #0a101da6 100%);
-}
-.desk-lamp {
-  background: radial-gradient(ellipse 40% 55% at 27% 31%, #ffdb9339 0%, #ffc97525 40%, #ffb7620c 70%, transparent 100%);
-  mix-blend-mode: screen;
-}
-@media (max-width: 980px) {
-  .desk-light-night { background: radial-gradient(ellipse 85% 46% at 46% 28%, #10182908 0%, #141a2928 45%, #141d3480 84%, #0a101d9e 100%); }
-  .desk-lamp { background: radial-gradient(ellipse 70% 33% at 44% 26%, #ffdb9340, #ffc97522 48%, transparent 100%); }
-}
-@media (prefers-reduced-motion: reduce) { .desk-light, .desk-lamp, .table-surface { transition: none; } }
-
-/* Reserve the right-hand physical tabletop for later scene work. On a
-   stacked display an unused manual panel must not add an empty screen. */
-@media (max-width:980px) {
-  .barter-pane.bazaar-mode { min-height:0; height:0; margin:0; width:100%; }
 }
 
 /* Diegetic, unobtrusive notifications instead of permanent status meters. */

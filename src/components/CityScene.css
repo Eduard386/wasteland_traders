@@ -26,18 +26,18 @@
 @media(prefers-reduced-motion:reduce){.rug-item{transition:none}.rug-item.appearing{animation:none}.rug-item.disappearing{animation:none;opacity:0}}
 
 /* Front view of a single photographed bound notebook and its left-hand
-   grip. Actual map and Notes/Trade controls are printed onto its blank
+   grip. Routes and News controls are printed onto its blank
    leaves. The whole prop tilts and scales together; no separate hard frame. */
 .city-scene.game-desk {
-  --table-columns:minmax(0,clamp(48%,calc(100% - 95dvh),52%)) minmax(0,1fr);
+  --scene-columns:minmax(0,clamp(48%,calc(100% - 95dvh),52%)) minmax(0,1fr);
   background-color:#786b55;background-size:cover;background-position:center top;
 }
 /* The transparent space outside the book must not eat cargo clicks. */
 .city-scene .planning-desk { z-index:1;pointer-events:none; }
-.city-scene .atlas-objects,.city-scene .map-footer,.city-scene .map-corner-controls { pointer-events:auto; }
-.city-scene .map-screen { --atlas-tilt:0deg;overflow:hidden;padding:1.5dvh 1.4vw 1.8dvh; }
-.city-scene .atlas-frame { overflow:visible; }
-.city-scene .atlas-objects {
+.city-scene .notebook-spread {pointer-events:auto;}
+.city-scene .notebook-screen {overflow:hidden;padding:1.5dvh 1.4vw 1.8dvh; }
+.city-scene .notebook-frame { overflow:visible; }
+.city-scene .notebook-spread {
   --book-bottom-clearance:max(2.6dvh,calc(13cqw - 55px + 2.6dvh));
   width:min(96%,calc((100cqh - var(--book-bottom-clearance) - 4dvh)*1.22));
   aspect-ratio:1.22;height:auto;
@@ -51,25 +51,15 @@
 .city-book-prop { filter:blur(.25px) saturate(.95) drop-shadow(4px 9px 8px #241a13a0); }
 .city-book-grip {
   z-index:11;filter:blur(.25px) saturate(.95);
-  /* Foreground thumb only. It occludes the printed map naturally. */
+  /* Foreground thumb only. It occludes the page naturally. */
   clip-path:polygon(27% 79.8%,31% 77.5%,36% 75%,42% 71.5%,46.8% 69.1%,48.5% 68.9%,50% 69.3%,50.9% 70.6%,51% 72.5%,50.5% 73.6%,48.4% 75.2%,45% 77%,41% 79.6%,37% 82%,28% 83%);
 }
-.city-scene .atlas-sheet {
-  left:8%;top:4.55%;width:40.3%;height:88.4%;transform:none;filter:none;background:none;
-}
-.city-scene .atlas-sheet::before {
-  content:"";position:absolute;inset:0;background:url('/assets/desk/atlas-book.webp') center/100% 100% no-repeat;
-  mix-blend-mode:multiply;pointer-events:none;
-}
-.city-scene .world-map { left:var(--atlas-phone-left);top:var(--atlas-phone-top);width:var(--atlas-phone-width);height:var(--atlas-phone-height);z-index:1; }
-.city-scene .atlas-objects > .field-desk {
+.city-scene .notebook-spread > .field-desk {
   top:4.55%;left:52%;width:40.5%;height:88.4%;border:0;filter:none;transform:none;z-index:7;
   padding:0 .8% 0;background:none;
 }
 .city-scene .field-desk .journal-layout { --line:clamp(20px,2.9cqw,29px);--margin:clamp(6px,.65vw,10px);--sheet-left:calc(var(--margin) + 4px);--sheet-right:3px; }
 .city-scene .journal-day-heading { font-size:clamp(21px,3cqw,31px); }
-.city-scene .map-footer { position:relative;z-index:12;margin-left:40%;width:min(48%,43dvh); }
-.city-scene .map-corner-controls { z-index:12; }
 
 /* Portrait/narrow screens keep the same scene, book and rug rather than
    returning to the retired table. A spread can be panned at phone widths. */
@@ -79,19 +69,17 @@
     height:auto;min-height:100dvh;overflow:visible;background-size:auto 100dvh;background-repeat:repeat-y;
   }
   .city-scene .planning-desk { grid-row:1;min-width:0; }
-  .city-scene .map-pane { height:auto; }
-  .city-scene .map-screen { min-height:680px;height:auto;overflow:visible;padding:24px 10px 12px; }
-  .city-scene .atlas-frame {
+  .city-scene .notebook-pane { height:auto; }
+  .city-scene .notebook-screen { min-height:680px;height:auto;overflow:visible;padding:24px 10px 12px; }
+  .city-scene .notebook-frame {
     display:block;container-type:inline-size;flex:none;overflow-x:auto;overflow-y:hidden;
     padding:28px 20px 125px;
   }
-  .city-scene .atlas-objects {
+  .city-scene .notebook-spread {
     display:block;position:relative;width:max(100%,620px);max-width:940px;height:auto;aspect-ratio:1.22;
     margin:0 auto;transform:rotate(-3.5deg);container-type:inline-size;
   }
-  .city-scene .atlas-sheet { position:absolute;aspect-ratio:auto; }
-  .city-scene .atlas-objects > .field-desk { position:absolute;aspect-ratio:auto; }
-  .city-scene .map-footer { margin:8px auto 0;width:min(96%,420px); }
+  .city-scene .notebook-spread > .field-desk { position:absolute;aspect-ratio:auto; }
   .city-scene .city-camera { position:relative;inset:auto;grid-row:2;aspect-ratio:1/1.05; }
   .city-scene .city-camera-plate { right:0;top:auto;bottom:0;transform:scale(1.026);width:180%;height:auto;aspect-ratio:1672/941; }
   .city-scene .city-camera-image { object-fit:fill; }
@@ -114,5 +102,5 @@
   76% { translate:.10vw .09dvh; rotate:.07deg; }
 }
 @media(prefers-reduced-motion:reduce){
-  .city-camera-plate,.city-scene .atlas-objects {animation:none;}
+  .city-camera-plate,.city-scene .notebook-spread {animation:none;}
 }

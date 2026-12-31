@@ -1,20 +1,17 @@
 import { arrivalGift } from './gifts.ts';
 import { gangName } from './gangs.ts';
-import { settleRoadServices } from './roadServices.ts';
 import { recordPlayerSupply } from './civicAid.ts';
 import { pilotCityIds } from './pilotWorld.ts';
-import { openingMarketEstimate } from './opening.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
-import { initialWar, initialInfluence, canEnter } from './war.ts';
+import { initialInfluence } from './factions.ts';
 import { removeIntroDelivery, settleContracts } from './contracts.ts';
-import { createWorldGraph, createCircuitGraph, getRoad } from './graph.ts';
+import { createCircuitGraph, forwardRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { initialCityState, stockOf, quoteBasket, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
 import { advanceWorld, initializeEvents } from './worldEvents.ts';
 import { resolveTrip } from './travel.ts';
 import { advanceNeeds, initialSurvival, satisfyNeeds, survivalFailure } from './survival.ts';
-import { rememberPassage } from './intelligence.ts';
-import { addJournal, recordReport } from './journal.ts';
+import { addJournal } from './journal.ts';
 import { receiveNotebook } from './notebookReception.ts';
 import { cityName } from './newsText.ts';
 import { GOODS, type Inventory, type GoodId, type Player, type World } from './types.ts';
@@ -22,33 +19,20 @@ import { GOODS, type Inventory, type GoodId, type Player, type World } from './t
 const manifest = (inv: Inventory): string =>
   Object.entries(inv).filter(([,count]) => count > 0).map(([good,count]) => `${GOODS[good as GoodId]} ×${count}`).join(', ') || 'nothing';
 
-export function newGame(seed: number, opening = true, startInPilot=false,circuit=false): { world: World; player: Player } {
-  opening = opening && !circuit;
-  const { cities, roads } = circuit?createCircuitGraph():createWorldGraph();
-  const cityStates = Object.fromEntries(cities.map(city => [city.id, {...initialCityState(city.id, seed, 0),...(circuit?{circuit:true as const}:{})}]));
+export function newGame(seed: number, startInPilot=false): { world: World; player: Player } {
+  const { cities, roads } = createCircuitGraph();
+  const cityStates = Object.fromEntries(cities.map(city => [city.id, {...initialCityState(city.id, seed, 0),circuit:true as const}]));
   const rng = createRNG(seed, 0, 'inventory');
-  const inv: Inventory = circuit?{water:4,food:4,fuel:6}:{water:3,food:2,fuel:5};
-  for (let i = 0; i < 2; i++) {
-    // Preserve the starting load and its barter value independently of
-    // the retired first-day delivery.
-    const good = (opening||circuit) && i===0 ? 'medicine' :
-      rng.choice(opening||circuit ? ['ammo', 'scrap'] as const : ['ammo', 'scrap', 'medicine'] as const);
-    const quantity = (opening||circuit) && i===0 ? 5 : rng.int(3, 4);
-    inv[good] = (inv[good] ?? 0) + quantity;
-  }
+  const inv: Inventory = {water:4,food:4,fuel:6,medicine:5};
+  const good=rng.choice(['ammo','scrap'] as const);
+  inv[good]=rng.int(3,4);
   const cityId = createRNG(seed, 0, 'starting-city').choice(startInPilot?cities.filter(c=>pilotCityIds.some(id=>id===c.id)):cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
-  const world = initializeEvents({ ...base, war: circuit?initialInfluence(base):initialWar(base) }, cityId, opening);
-  const initial:Player={cityId,...(opening?{homeCityId:cityId}:{}),inv,survival:initialSurvival(),reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
+  const world = initializeEvents({ ...base, war: initialInfluence(base) }, cityId);
+  const initial:Player={cityId,inv,survival:initialSurvival(),reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
     journal:[{day:0,cityId,kind:'start',title:'',detail:''}]};
-  if(world.opening){
-    const o=world.opening,estimate=openingMarketEstimate(world);
-    initial.journal!.push({day:0,cityId,kind:'memory',title:'',immediate:true,
-      detail:`${cityName(world,cityId)}. Home. Mae needs four medpacks for our clinic. Our stores are low. I have ${inv.medicine??0} packs. ${cityName(world,o.market)} is short of medpacks${estimate?`; four packs might fetch ${GOODS[estimate.good]} ×${estimate.quantity} there`:''}. Help at home, trade elsewhere, or keep my reserves?`});
-  }
   const clean=removeIntroDelivery(world,initial);
-  const player=receiveNotebook(clean.world,rememberArrival(clean.world,clean.player));
-  return { world:clean.world, player };
+  return {world:clean.world,player:receiveNotebook(clean.world,rememberArrival(clean.world,clean.player))};
 }
 
 // An empty rug is not an instant loss. A trader can wait for a market
@@ -61,7 +45,7 @@ export function isBankrupt(_world: World, player: Player): boolean {
 // possession, physical warehouse bounds and access separately from pricing.
 export function canExchangeStock(world: World, player: Player, give: Inventory, take: Inventory): boolean {
   const city = world.cityStates[player.cityId];
-  if (!city || world.war?.winner || survivalFailure(player) || !canEnter(world,player,player.cityId)) return false;
+  if (!city || survivalFailure(player)) return false;
   const stock = stockOf(city);
   const valid = (items: Inventory) => Object.entries(items).every(([good, count]) =>
     Object.hasOwn(GOODS, good) && Number.isSafeInteger(count) && count > 0);
@@ -99,11 +83,11 @@ export function barter(world: World, player: Player, give: Inventory, take: Inve
 }
 
 export function rest(world: World, player: Player) {
-  if(world.war?.winner || survivalFailure(player))return null;
+  if(survivalFailure(player))return null;
   const next = advanceWorld(world);
   const updated = advanceNeeds(player, next.tick);
   if (survivalFailure(updated)) return {world: next, player: updated};
-  const settled=settleContracts(next,settleRoadServices(next,updated));
+  const settled=settleContracts(next,updated);
   const gifted=Object.values(settled.player.inv).reduce((a,b)=>a+b,0)<=4?arrivalGift(settled.world,settled.player):settled;
   return { world: gifted.world, player: receiveNotebook(gifted.world, addJournal(gifted.player,
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
@@ -113,24 +97,15 @@ export function rest(world: World, player: Player) {
 // radio reception happens when the player arrives, not during transit.
 export function journey(world: World, player: Player, target: string, guarded = false) {
   const result = resolveTrip(world, player, target, guarded);
-  const road = getRoad(player.cityId, target, world.roads);
+  const road = forwardRoad(player.cityId, target, world.roads);
   if (!result || !road) return null;
   if (survivalFailure(result.player)) return result;
-  const failed = result.blockedOn !== undefined;
-  const observed = result.returnedAfterAmbush || result.denied ? result.player :
-    rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed, result.blockedBy==='blockade');
-  // A first-hand closure is recorded as a travel outcome, even if the
-  // observation day was in transit. A successful crossing updates stale intel.
-  const latest = observed !== result.player ? observed.reports?.at(-1) : undefined;
-  const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
   const detail = [
-    failed ? `The road to ${cityName(world, target)} was ${result.blockedBy==='blockade'?'blocked':'washed out'}. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; fuel${guarded ? ' and escort payment' : ''} were spent.` : '',
-    result.denied ? `Entry denied in ${cityName(world,target)}. Returned to ${cityName(world,player.cityId)}.` : '',
     result.ambushed ? guarded
-      ? `Ambushed; guards repelled ${gangName(road,result.gangId)}. No goods stolen. ${result.denied?'Returned to':'Arrived in'} ${cityName(world, result.player.cityId)}.`
+      ? `Ambushed; guards repelled ${gangName(road,result.gangId)}. No goods stolen. Arrived in ${cityName(world, result.player.cityId)}.`
       : `Ambushed by ${gangName(road,result.gangId)}; lost ${manifest(result.stolenItems)}. ${result.returnedAfterAmbush ? 'Returned to' : 'Arrived in'} ${cityName(world, result.player.cityId)}.`
       : '',
   ].filter(Boolean).join(' ');
-  const arrived={ ...result, player: addJournal(informed, { day: result.world.tick, kind: 'travel', title: '', detail, ...(failed && latest ? { report: latest } : {}) }) };
+  const arrived={ ...result, player: addJournal(result.player, { day: result.world.tick, kind: 'travel', title: '', detail }) };
   return result.player.cityId!==player.cityId ? {...arrived,...arrivalGift(arrived.world,arrived.player)} : arrived;
 }

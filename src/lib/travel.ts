@@ -1,15 +1,13 @@
 import { travelDays } from './regions.ts';
 import { gangForRoad, type GangId } from './gangs.ts';
-import { settleRoadServices } from './roadServices.ts';
 import { rememberArrival } from './legacy.ts';
-import { canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
-import { forwardRoad, getRoad } from './graph.ts';
+import { forwardRoad } from './graph.ts';
 import { estimatedRoadRisk } from './intelligence.ts';
 import { roadRisk, guardedRisk, activeRaid } from './roadThreat.ts';
 import { createRNG } from './random.ts';
 import { recordTraffic } from './roadActivity.ts';
-import { advanceWorld, activeWashout } from './worldEvents.ts';
+import { advanceWorld } from './worldEvents.ts';
 import { getAllPrices, inventoryValue, guardCost } from './values.ts';
 import { advanceNeeds, survivalFailure, suppliesNeeded } from './survival.ts';
 import { GOODS, type GoodId, type Inventory, type Player, type Road, type World } from './types.ts';
@@ -32,9 +30,9 @@ export interface GuardQuote { items: Inventory; value: number; risk: number; ung
 // Reading a report must neither raise the price nor reveal a hidden threat. Never charge
 // the rations reserved for the trip. The same quote is deducted on consent.
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
-  const road = world.war?.influence?forwardRoad(player.cityId,target,world.roads):getRoad(player.cityId, target, world.roads);
+  const road = forwardRoad(player.cityId,target,world.roads);
   const market = world.cityStates[player.cityId];
-  if (!road || !market || world.war?.winner || !canEnter(world,player,target)) return null;
+  if (!road || !market) return null;
   const cargo = departureInventory(player, road);
   const provisions = suppliesNeeded(player, travelDays(world, road));
   if (cargo) for (const good of ['water'] as const) {
@@ -75,15 +73,15 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
 
 export interface TripResult {
   world: World; player: Player; stolenItems: Inventory; ambushed: boolean; duration: number;
-  returnedAfterAmbush: boolean; gangId?: GangId; blockedOn?: number; blockedBy?: 'blockade' | 'flood'; denied?: boolean; guardPayment: Inventory; fatalProgress?:number;
+  returnedAfterAmbush: boolean; gangId?: GangId; guardPayment: Inventory; fatalProgress?:number;
 }
 
 // Risk is per attempt, not per day; every outcome advances the same scheduled
-// days. Escorts repel any attempted robbery, but cannot repair a blocked road.
+// days. Escorts repel an attempted robbery.
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
-  const road = world.war?.influence?forwardRoad(player.cityId,target,world.roads):getRoad(player.cityId, target, world.roads);
+  const road = forwardRoad(player.cityId,target,world.roads);
   const market = world.cityStates[player.cityId];
-  if (!road || !market || !world.cityStates[target] || world.war?.winner || !canEnter(world,player,target)) return null;
+  if (!road || !market || !world.cityStates[target]) return null;
   let inv = departureInventory(player, road);
   if (!inv) return null;
   let guardPayment: Inventory = {};
@@ -99,18 +97,12 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   const key = [road.from, road.to].sort().join(':');
   const risk = roadRisk(world, road);
   const roll = createRNG(world.seed, world.tick, `robbery:${key}`);
-  // Count traffic with the load leaving town (after provisions/escort payment).
-  // A washout is its own failed crossing, not a second event combined with
-  // an ambush that promises safe arrival or an even chance of turning back.
+  // Count traffic with the load leaving town (after escort payment).
   let nextWorld = recordTraffic(world, road, inventoryValue(inv, market));
-  let blockedOn: number | undefined;
-  let blockedBy: TripResult['blockedBy'];
   const scheduledDuration=travelDays(world,road);
   let travelingPlayer: Player = {...player, inv};
   let duration = 0;
   for (let day = 0; day < scheduledDuration; day++) {
-    const obstruction=world.war?.influence?undefined:activeWashout(nextWorld,road);
-    if (blockedOn === undefined && obstruction){blockedOn=nextWorld.tick;blockedBy=obstruction.blockade?'blockade':'flood';}
     nextWorld = advanceWorld(nextWorld);
     duration++;
     travelingPlayer = advanceNeeds(travelingPlayer, nextWorld.tick);
@@ -121,7 +113,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     world: nextWorld, player: travelingPlayer, stolenItems: {}, ambushed: false,
     duration, returnedAfterAmbush: false, guardPayment, fatalProgress:Math.min(.96,duration/scheduledDuration)
   };
-  const ambushed = blockedOn === undefined && roll.bool(guarded ? guardedRisk(risk) : risk);
+  const ambushed = roll.bool(guarded ? guardedRisk(risk) : risk);
   const returnedAfterAmbush = ambushed && !guarded &&
     createRNG(world.seed, world.tick, `ambush-return:${key}`).bool(.5);
   const stolenItems: Inventory = {};
@@ -150,15 +142,11 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
       if (!inv[good]) delete inv[good];
     }
   }
-  const provisional=blockedOn!==undefined||returnedAfterAmbush?player.cityId:target;
-  const settled=settleContracts(nextWorld,settleRoadServices(nextWorld,{...travelingPlayer,inv,cityId:provisional}));
-  const denied=provisional===target&&!canEnter(settled.world,settled.player,target);
-  const destination = denied ? player.cityId : provisional;
-  if(denied&&settled.player.journal)settled.player={...settled.player,journal:settled.player.journal.map((entry,i)=>i>=(player.journal?.length??0)&&entry.day===nextWorld.tick?{...entry,cityId:destination}:entry)};
+  const destination=returnedAfterAmbush?player.cityId:target;
+  const settled=settleContracts(nextWorld,{...travelingPlayer,inv,cityId:destination});
   return {
     world: settled.world,
     player: rememberArrival(settled.world,{ ...settled.player, cityId: destination }),
-    ...(denied?{denied:true}:{}),
-    stolenItems, ambushed, duration, ...(ambushed?{gangId:activeRaid(world,road)?.gangId??gangForRoad(road)}:{}), returnedAfterAmbush, blockedOn, blockedBy, guardPayment,
+    stolenItems, ambushed, duration, ...(ambushed?{gangId:activeRaid(world,road)?.gangId??gangForRoad(road)}:{}), returnedAfterAmbush, guardPayment,
   };
 }

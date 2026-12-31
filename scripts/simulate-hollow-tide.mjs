@@ -11,7 +11,7 @@ const targets=[['rust_town','scrap'],['iron_wells','water']];
 const stats=()=>Object.fromEntries(targets.map(([id])=>[id,{samples:0,stock:0,scarce:0,plentiful:0,empty:0,arrivedUnits:0,activeSamples:0,activeStock:0}]));
 const result={on:stats(),off:stats()};
 for(let seed=0;seed<seeds;seed++){
-  const {world}=newGame(seed,false,true);let on=world,off=structuredClone(world);
+  const {world}=newGame(seed,true);let on=world,off=structuredClone(world);
   for(let day=0;day<days;day++){
     if(on.war?.winner||off.war?.winner)break;
     on=advanceWorld(on,{hollowTideLoading:false});off=advanceWorld(off,{hollowTide:false});

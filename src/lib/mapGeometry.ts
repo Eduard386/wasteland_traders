@@ -1,13 +1,10 @@
 import type { City, Road } from './types.ts';
 
 export type Point = Pick<City, 'x' | 'y'>;
-export type RoadDrawing = { road: Road; id: string; points: Point[]; label: string };
-// The sheet reserves its left side for the notebook. Coordinates below
-// refer only to the uncovered graph area; topology remains unchanged.
+// Historical survey coordinates remain physical simulation data for storms and gangs.
 export const portraitPoint = (city: Point): Point => ({ x: 1 - city.y, y: city.x });
 
-// Surveyed-looking curves: the fixed control points are sampled once, then
-// exactly the same polyline is printed, hit-tested and travelled on screen.
+// Fixed road survey curves preserve existing regional memberships.
 // The survey controls are authored per connection: gentle, unequal bends,
 // avoiding other towns rather than adding a repeating sine-wave pattern.
 const surveyed: Record<string, [number,number][]> = {
@@ -54,28 +51,4 @@ export function roadPoints(from: Point, to: Point, road: Road): Point[] {
   }
   points[points.length-1]=to;
   return points;
-}
-export const roadPath = (points: Point[]) => points.map((p, i) => `${i ? 'L' : 'M'} ${(p.x*1000).toFixed(3)} ${(p.y*1000).toFixed(3)}`).join(' ');
-
-// Interpolate along the printed line in displayed pixels. Notes fan around
-// the arc-length midpoint instead of relying on a fixed vertex count.
-export function pointAlongRoad(points: readonly Point[], fraction: number): Point {
-  const lengths=points.slice(1).map((p,i)=>Math.hypot(p.x-points[i].x,p.y-points[i].y));
-  let remaining=lengths.reduce((sum,len)=>sum+len,0)*Math.max(0,Math.min(1,fraction));
-  for(let i=0;i<lengths.length;i++){
-    if(remaining<=lengths[i]){
-      const t=lengths[i]?remaining/lengths[i]:0;
-      return {x:points[i].x+(points[i+1].x-points[i].x)*t,y:points[i].y+(points[i+1].y-points[i].y)*t};
-    }
-    remaining-=lengths[i];
-  }
-  return points.at(-1)??{x:0,y:0};
-}
-
-// Distances are in displayed pixels, so touch and mouse targets have the
-// same forgiving radius irrespective of the canvas aspect ratio.
-export function segmentDistance(x: number, y: number, a: Point, b: Point): number {
-  const dx = b.x-a.x, dy = b.y-a.y;
-  const t = Math.max(0, Math.min(1, ((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
-  return Math.hypot(x-a.x-t*dx, y-a.y-t*dy);
 }

@@ -10,7 +10,6 @@ import {quoteGuards,travelFuelCost} from '../lib/travel';
 import {cityScenePath} from '../lib/cityScene';
 import {getAssetPath} from '../utils/assets';
 import {cleanRouteNotes,MAX_ROUTE_NOTES} from '../lib/routeNotes';
-import './MapScreen.css';
 import './Routes.css';
 
 function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
@@ -61,9 +60,9 @@ export default function Routes({journal,bookHand}:{journal:ReactNode;bookHand:Re
   const routes=world.roads.filter(r=>r.from===player.cityId);
   const [selected,setSelected]=useState(0);
   const road=routes[selected]??routes[0];
-  return <div className="map-screen routes-screen">
+  return <div className="notebook-screen routes-screen">
     <button className="route-sound" type="button" aria-label={sound.enabled?'Mute sound':'Enable sound'} onClick={sound.toggle}>{sound.enabled?'🔊':'🔇'}</button>
-    <div className="atlas-frame"><div className="atlas-objects">
+    <div className="notebook-frame"><div className="notebook-spread">
       {bookHand}
       <section className="routes-page" aria-label="Routes"><header><h2>Routes</h2></header>
       <div className="route-tabs" role="tablist" aria-label="Roads">{routes.map((r,i)=><button key={r.to} role="tab" type="button" id={`road-tab-${i}`} aria-selected={i===selected} aria-controls="road-panel" onClick={()=>{setSelected(i);sound.playEffect('page-turn');}}>Road to {world.cities.find(c=>c.id===r.to)?.name}</button>)}</div>

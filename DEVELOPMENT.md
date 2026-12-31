@@ -1,8 +1,8 @@
 # Development
 
 The production entry point is src/App.tsx. Zustand state and persisted campaign
-transactions live in src/state/store.ts. The store uses the directed circuit
-mode; some older pure engine modes are still exercised by historical tests.
+transactions live in src/state/store.ts. The store uses the directed circuit. Historical non-circuit physical-economic
+fixtures remain for regression coverage, not as alternate playable modes.
 
 - playerRules/travel/survival: physical transfers, trip resolution and supplies.
 - markets/bazaar/contracts/freight/worldEvents: finite stocks, quoted offers,
@@ -20,3 +20,9 @@ streams unless a separately tested migration or balancing decision is needed.
 Old territorial-campaign/harvest and pre-circuit strategy entry points were
 retired in favor of the four-strategy circuit benchmark. Shared historical
 test helpers are retained while they remain imported by regression tests.
+
+The retired territorial-war engine and atlas UI are removed. Save cleanup
+adapts older serialized fields without resetting live circuit saves. The
+serialized war key remains for compatibility and contains only faction
+influence and contract data. Retained audio reels use compacted cue offsets;
+assetInventory.test.mjs checks the complete distributed asset catalog.

@@ -3,7 +3,7 @@ import { isHomeRequest } from './opening.ts';
 import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type Player, type RadioReport, type World } from './types.ts';
 import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
-import { canEnter, FACTION_NAMES, relation, factionOf } from './war.ts';
+import { FACTION_NAMES } from './factions.ts';
 import { localReports } from './intelligence.ts';
 import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
@@ -133,9 +133,7 @@ export function notebookPages(world: World, player: Player): NotebookPage[] {
     }
     return true;
   });
-  const days=journalDays(filtered.filter(entry=>!entry.delivery||world.war?.influence||
-    (relation(player,entry.delivery.offer.faction)!=='hostile'&&canEnter(world,player,entry.delivery.offer.cityId)&&
-      (entry.day!==world.tick||entry.delivery.acceptedAt!==undefined||!world.war||entry.delivery.offer.faction===factionOf(world,player.cityId)))),!!world.war?.influence);
+  const days=journalDays(filtered,!!world.war?.influence);
   if (days[0]?.day !== world.tick) {
     days.unshift({ day: world.tick, cityId: player.cityId, entries: [] });
   } else {

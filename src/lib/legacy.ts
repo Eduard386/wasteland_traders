@@ -1,6 +1,6 @@
 import { addJournal } from './journal.ts';
-import { FACTION_NAMES, canEnter, relation, rival } from './war.ts';
-import { presentResidents, residentsOf } from './residents.ts';
+import { FACTION_NAMES, relation } from './factions.ts';
+import { presentResidents } from './residents.ts';
 import { GOODS, type CivicAid, type FactionId, type Keepsake, type Player, type PlayerLegacy, type World } from './types.ts';
 
 export const emptyLegacy=():PlayerLegacy=>({towns:{},keepsakes:[],delivered:{north:0,south:0},failed:{}});
@@ -40,27 +40,9 @@ export function recordFailureMemory(player:Player,cityId:string):Player {
   const legacy=legacyOf(player);
   return {...player,legacy:{...legacy,failed:{...legacy.failed,[cityId]:(legacy.failed[cityId]??0)+1}}};
 }
-// Only the issuing authority can take its own medal. A rival town never
-// confiscates it. A missed delivery alone is not evidence of enemy aid.
-export function medalRevocation(world:World,player:Player,cityId:string):Keepsake|undefined {
-  if(world.war?.influence)return undefined;
-  const faction=world.war?.owners[cityId];
-  if(!faction||!canEnter(world,player,cityId)||relation(player,faction)==='trusted')return;
-  const enemy=rival(faction);
-  return heldKeepsakes(player).find(a=>a.kind==='faction'&&a.faction===faction&&Math.max(
-    legacyOf(player).delivered[enemy]-(a.rivalDeliveriesAtIssue??0),
-    (world.warSupport?.[enemy]?.units??0)-(a.rivalBattleSuppliesAtIssue??0))>=8);
-}
-function loseDecorations(world:World,player:Player):Player {
-  const award=medalRevocation(world,player,player.cityId);
-  if(!award)return player;
-  const legacy=legacyOf(player);
-  return personalNote(world,{...player,legacy:{...legacy,keepsakes:legacy.keepsakes.map(a=>a.id===award.id?{...a,lostAt:world.tick,lossReason:'revoked'}:a)}},
-    `${cityName(world,player.cityId)}: ${FACTION_NAMES[award.faction]} took back my service medal after I supplied its enemies. They no longer trust me.`);
-}
 export function receiveRecognition(world:World,player:Player):Player {
   const owner=world.war?.owners[player.cityId];
-  if(!owner||!canEnter(world,player,player.cityId))return player;
+  if(!owner)return player;
   let next=player;
   const city=cityName(world,player.cityId);
   // Outside the opening letter, civic gifts are issued once per institution, never for flipping
@@ -73,8 +55,8 @@ export function receiveRecognition(world:World,player:Player):Player {
     const award:Keepsake={id,kind:aid.kind,cityId:aid.cityId,faction:aid.issuer,issuedAt:world.tick,reason,aidId:aid.id};
     next=issue(world,next,award,`${city} ${institution[aid.kind]} gave me a ${awardNames[aid.kind].toLowerCase()}. ${reason}. (${GOODS[aid.good]} ×${aid.used})`);
   }
-  for(const faction of (world.war?.influence?['north','south'] as const:[owner]))if(relation(next,faction)==='trusted'){
-    const award:Keepsake={id:`faction:${faction}`,kind:'faction',cityId:player.cityId,faction,issuedAt:world.tick,reason:'Recognized as a trusted ally',rivalDeliveriesAtIssue:legacyOf(next).delivered[rival(faction)],rivalBattleSuppliesAtIssue:world.warSupport?.[rival(faction)]?.units??0};
+  for(const faction of (['north','south'] as const))if(relation(next,faction)==='trusted'){
+    const award:Keepsake={id:`faction:${faction}`,kind:'faction',cityId:player.cityId,faction,issuedAt:world.tick,reason:'Recognized as a trusted ally'};
     next=issue(world,next,award,`${FACTION_NAMES[faction]} awarded me its service medal. It is not for sale.`);
   }
   return next;
@@ -82,44 +64,21 @@ export function receiveRecognition(world:World,player:Player):Player {
 // Calls at committed arrival only. Visiting the same city twice in one day
 // (possible in fixtures) never increments the count twice.
 export function rememberArrival(world:World,player:Player):Player {
-  if(!world.war||!canEnter(world,player,player.cityId))return player;
+  if(!world.war)return player;
   const faction=world.war.owners[player.cityId],city=player.cityId;
   const legacy=legacyOf(player),prior=legacy.towns[city],same=legacy.lastVisit?.cityId===city&&legacy.lastVisit.day===world.tick;
   if(same)return receiveRecognition(world,player);
   const residents=presentResidents(world,city),present=residents.map(r=>r.id);
   const absent=(prior?.knownResidents??[]).filter(id=>!present.includes(id));
-  const newlyAbsent=absent.filter(id=>!prior?.absentResidents.includes(id));
-  const returned=(prior?.absentResidents??[]).filter(id=>present.includes(id));
   const updated={...legacy,lastVisit:{cityId:city,day:world.tick},towns:{...legacy.towns,[city]:{
     visits:(prior?.visits??0)+1,firstDay:prior?.firstDay??world.tick,lastDay:world.tick,lastOwner:faction,
     knownResidents:[...new Set([...(prior?.knownResidents??[]),...present])],absentResidents:absent}}};
-  let next:Player={...player,legacy:updated};
-  for(const id of newlyAbsent){const resident=residentsOf(city,world).find(r=>r.id===id);if(resident)next=personalNote(world,next,`${resident.name}, the ${resident.role}, left ${cityName(world,city)} after it changed hands. I hope they're safe.`);}
-  for(const id of returned){const resident=residentsOf(city,world).find(r=>r.id===id);if(resident)next=personalNote(world,next,`${resident.name} has returned to ${cityName(world,city)}.`);}
-  return receiveRecognition(world,loseDecorations(world,next));
+  return receiveRecognition(world,{...player,legacy:updated});
 }
-// Waiting in an occupied city can also change its rulers. Local recognition
-// is allowed after every committed daily step; it cannot count another visit.
+// Local recognition is allowed after every daily step without a new visit.
 export function localLegacy(world:World,player:Player):Player {
-  if(!world.war||!canEnter(world,player,player.cityId)||!player.legacy)return player;
-  const prior=player.legacy.towns[player.cityId];
-  if(!world.war.influence&&prior&&prior.lastOwner!==world.war.owners[player.cityId])return rememberArrival(world,player);
-  return receiveRecognition(world,loseDecorations(world,player));
-}
-// A personal reflection follows a received capture report, not the hidden
-// ownership map. Never invent an injury or claim knowledge of absent people.
-export function rememberHomeNews(world:World,player:Player):Player {
-  if(!player.homeCityId)return player;
-  const legacy=legacyOf(player);
-  const seen=new Set(legacy.homeCaptureReports??[]);
-  let next=player;
-  for(const report of player.reports??[]){
-    if(report.kind!=='capture'||report.cityId!==player.homeCityId||seen.has(report.id))continue;
-    const again=seen.size>0;
-    seen.add(report.id);
-    next=personalNote(world,next,again?'Home has changed hands again. I should check on Mae and Len.':'Home. I need to find out whether Mae and Len are safe.');
-  }
-  return next===player?player:{...next,legacy:{...legacy,homeCaptureReports:[...seen]}};
+  if(!world.war||!player.legacy)return player;
+  return receiveRecognition(world,player);
 }
 export function campaignLegacy(world:World,player:Player):string[] {
   const legacy=legacyOf(player),lines:string[]=[];
@@ -127,16 +86,7 @@ export function campaignLegacy(world:World,player:Player):string[] {
   const towns=[...new Set(earned.map(a=>a.cityId))];
   if(towns.length)lines.push(`Your supplies directly helped ${towns.map(id=>cityName(world,id)).join(', ')} treat patients, resolve emergencies or replenish critical reserves.`);
   else lines.push('No verified civilian assistance was directly credited to your supplies.');
-  if(player.homeCityId){
-    const home=player.homeCityId,owner=world.war?.owners[home],town=legacy.towns[home];
-    const changes=world.war?.captures.filter(c=>c.cityId===home).length??0;
-    lines.push(`Your home, ${cityName(world,home)}, ${owner?`ended under ${FACTION_NAMES[owner]} control`:'survived'}${changes?` after changing hands ${changes} ${changes===1?'time':'times'}`:''}. ${canEnter(world,player,home)?'Its gates remained open to you.':'You could no longer return.'}`);
-    if(legacy.homeReliefDelivered)lines.push(`You delivered ${legacy.homeReliefDelivered} medpacks to your own clinic.`);
-    if(town?.absentResidents.includes('home-mae'))lines.push('Mae was last known to have left home. Her fate is unknown.');
-  }
   for(const faction of ['north','south'] as const){
-    const support=world.warSupport?.[faction];
-    if(support?.units)lines.push(`${FACTION_NAMES[faction]} used ${support.units} of your fuel cells or charge packs in ${support.battles} ${support.battles===1?'battle':'battles'}.`);
     if(legacy.delivered[faction])lines.push(`${legacy.delivered[faction]} contracted supply units delivered to ${FACTION_NAMES[faction]}.`);
     if(relation(player,faction)==='trusted')lines.push(`${FACTION_NAMES[faction]} trusted you as an ally.`);
     else if(relation(player,faction)==='hostile')lines.push(`${FACTION_NAMES[faction]} no longer trusted you.`);

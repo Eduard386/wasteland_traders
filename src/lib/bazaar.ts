@@ -2,7 +2,6 @@ import { needsProvision } from './survival.ts';
 import { GOOD_IDS, WAREHOUSE_CAPACITY, quoteBasket, quoteItem, stockOf } from './markets.ts';
 import { canExchangeStock, canTrade } from './playerRules.ts';
 import { createRNG } from './random.ts';
-import { canEnter } from './war.ts';
 import { GOODS, type CityState, type GoodId, type Inventory, type Player, type World } from './types.ts';
 
 export const MAX_LIVE_OFFERS = 5;
@@ -100,7 +99,7 @@ export function bazaarCandidates(world:World,player:Player):Candidate[] {
   const existing=candidateCache.get(world)?.get(player);
   if(existing)return existing;
   const city=world.cityStates[player.cityId];
-  if(!city||!canEnter(world,player,player.cityId)||world.war?.winner)return [];
+  if(!city)return [];
   const stock=stockOf(city);
   const caps=Object.fromEntries(GOOD_IDS.map(g=>[g,paymentCap(city,player,g)])) as Record<GoodId,number>;
   const pays:Inventory[]=[];

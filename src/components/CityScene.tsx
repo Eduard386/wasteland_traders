@@ -5,7 +5,6 @@ import { getAssetPath } from '../utils/assets';
 import { gamePhase, useGameStore } from '../state/store';
 import { AmbienceContext } from '../context/ambience';
 import { announcePlayerRequest, prepareBazaarVoice } from '../lib/bazaarVoice';
-import { canEnter } from '../lib/war';
 import './CityScene.css';
 
 const asset=(filename:string)=>getAssetPath(`city-scenes/vardesh/${filename}.webp`);
@@ -50,7 +49,7 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
   },[interactive,sound.enabled,onRequestSpeaking]);
   const inquiry=(good:GoodId)=>{
     const current=useGameStore.getState();
-    if(!interactive||gamePhase(current)!=='planning'||current.escortOpen||!canEnter(current.world,current.player,current.player.cityId))return;
+    if(!interactive||gamePhase(current)!=='planning'||current.escortOpen)return;
     const next=current.bazaarRequested===good?null:good;
     current.requestBazaarGood(next);
     cancelRequest.current?.();cancelRequest.current=null;

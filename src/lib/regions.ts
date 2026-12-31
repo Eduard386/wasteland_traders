@@ -1,5 +1,5 @@
 // Fixed geographic regions in the same portrait projection as the printed
-// atlas. Their pencil outline is also the physical radius used by simulation.
+// survey. The radius is physical simulation data.
 import { portraitPoint, roadPoints } from './mapGeometry.ts';
 import { createRNG } from './random.ts';
 import type { Road, World, RegionEvent } from './types.ts';
@@ -27,7 +27,6 @@ export function regionalDispatch(region:RegionId,effect:RegionEffect,change:'sta
 }
 // Circuit radio names the actual destination rather than an invisible map area.
 export const dustRoadDispatch=(destination:string,change:'started'|'ended')=>`Road to ${destination}. ${change==='started'?'Dust storm underway. Expect twice the usual travel time.':'The dust storm has cleared. Travel times are back to normal.'}`;
-export const regionalDispatchKey=(region:RegionId,effect:RegionEffect,change:'started'|'ended')=>`${effect==='dust-storm'?'dust':effect}-${region}-${change==='started'?'start':'end'}`;
 // Graph geometry is immutable within a campaign. Cache per graph-array
 // identity (not on tick or seed), including custom simulation fixtures.
 const geometryCache=new WeakMap<Road[],{cities:World['cities'];membership:Map<string,Set<RegionId>>}>();

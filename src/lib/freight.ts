@@ -2,7 +2,6 @@ import { travelDays } from './regions.ts';
 import { gangForRoad } from './gangs.ts';
 import { tideLoadingSuspended } from './pilotWorld.ts';
 import { factionPolicy, factionFreightPriority } from './factionEconomy.ts';
-import { sameFaction } from './war.ts';
 import { getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { activeEpidemic, transmitAtArrival } from './epidemic.ts';
@@ -39,7 +38,7 @@ export function freightOrders(world: World): FreightOrder[] {
 // is inferred from the local radio archive and ordinary road risk. Different
 // outfits can rationally choose different paths or make costly mistakes.
 function routeFinder(world: World, closed: RoadClosed) {
-  const ids=world.cities.map(city=>city.id).sort(), roads=world.roads.filter(road=>!closed(road)&&sameFaction(world,road.from,road.to));
+  const ids=world.cities.map(city=>city.id).sort(), roads=world.roads.filter(road=>!closed(road));
   const cache=new Map<string,Map<string,Route>>();
   return (from:string,to:string,style:FreightStyle):Route|undefined=>{
     const key=`${from}:${style}`;
@@ -151,7 +150,6 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
     return {id:`${caravan.id}:return`,origin:caravan.origin,destination:caravan.origin,cityId:city,
       good:pick.good,quantity:pick.quantity,returning:true,escorted:caravan.escorted,leg:legFor(city,path.first)};
   }
-  const politicalRoute=world.war&&!world.war.influence?routeFinder(world,()=>false):undefined;
   // Snapshot from the preceding freight step is intentionally stale, even
   // when a player has since supplied the destination.
   const orders=world.freightOrders?.orders??freightOrders(world);
@@ -161,14 +159,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
     if(original.leg)caravan.leg={...original.leg};else delete caravan.leg;
     const owner=outfits[caravan.origin]??(outfits[caravan.origin]=emptyOutfit());
     const style=freightStyle(world.seed,caravan.origin);
-    // A newly hostile border stops a convoy before the next crossing. Its
-    // real cargo stays on the accessible side and is redirected locally.
-    if(world.war&&!world.war.influence){
-      if(caravan.leg&&!sameFaction(world,caravan.cityId,caravan.leg.to))delete caravan.leg;
-      if(caravan.cityId!==caravan.destination&&(!sameFaction(world,caravan.cityId,caravan.destination)||!politicalRoute!(caravan.cityId,caravan.destination,style))){
-        caravan.destination=caravan.cityId;delete caravan.leg;owner.failedContracts++;
-      }
-    }
+
     if(caravan.leg){
       if(caravanDelayed(world,caravan,closed)){caravans.push(caravan);continue;}
       if(caravan.leg.remaining===caravan.leg.length){

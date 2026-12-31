@@ -1,11 +1,7 @@
 import { createDustStorm } from './regions.ts';
 import { gangForRoad } from './gangs.ts';
 import { tideProductionLoss } from './pilotWorld.ts';
-import { advanceRoadServices } from './roadServices.ts';
 import { accountCivicStock } from './civicAid.ts';
-import { openingSituation } from './opening.ts';
-import { advanceFactionEconomy } from './factionEconomy.ts';
-import { advanceWar, sameFaction } from './war.ts';
 import { refreshContracts } from './contracts.ts';
 import { createRNG } from './random.ts';
 import { activityKey, decayTraffic, raidPressure, raidRouteWeight, raidSpawnChance, weightedChoice } from './roadActivity.ts';
@@ -82,7 +78,7 @@ const patrolCount = (world: World) =>
   (world.events ?? []).filter(e => e.kind === 'patrol' && e.startsAt <= world.tick && e.endsAt > world.tick).length;
 
 function createRoutinePatrol(world: World, startingCityId?: string): PatrolEvent | undefined {
-  const eligible = world.roads.filter(road => sameFaction(world, road.from, road.to) && !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
+  const eligible = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
   const local = startingCityId ? eligible.filter(r => r.from === startingCityId || r.to === startingCityId) : [];
   const rng = createRNG(world.seed, world.tick, 'event:patrol:routine');
   const road = weightedChoice(rng, local.length ? local : eligible, r => 1 + Math.sqrt(raidPressure(world, r)));
@@ -93,7 +89,7 @@ function createRoutinePatrol(world: World, startingCityId?: string): PatrolEvent
 }
 
 // A fresh game has local road intelligence as well as reports about other towns.
-export function initializeEvents(world: World, startingCityId?: string, opening = false): World {
+export function initializeEvents(world: World, startingCityId?: string): World {
   const drought = createDrought(world, startingCityId);
   const storm = createDustStorm(world);
   const initial = ensureEconomy(world);
@@ -104,12 +100,10 @@ export function initializeEvents(world: World, startingCityId?: string, opening 
   };
   const patrol = createRoutinePatrol(started, startingCityId);
   if (patrol) started.events!.push(patrol);
-  const ready=opening&&startingCityId?openingSituation(started,startingCityId,road=>isRoadClosed(started,road)):started;
-  return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(ready, road => isRoadClosed(ready, road)))));
+  return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(started, road => isRoadClosed(started, road)))));
 }
 
 export function advanceWorld(world: World, options: { harvest?: boolean; hollowTide?: boolean; hollowTideLoading?: boolean } = {}): World {
-  if (world.war?.winner) return world;
   const tick = world.tick + 1;
   let nextWorld = decayTraffic({ ...ensureEconomy(world), tick });
   // Keep ended events for one day so the player sees a closing report.
@@ -128,32 +122,19 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
     const rng=createRNG(world.seed,tick,'event:spawn:regional');
     if(rng.bool(.24)){const storm=createDustStorm(nextWorld);if(storm)events.push(storm);}
   }
-  if(!nextWorld.war?.influence)nextWorld=advanceRoadServices(nextWorld);
   nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
   nextWorld=accountCivicStock(nextWorld,advanceIndustry(nextWorld),'workshop');
   nextWorld=accountCivicStock(nextWorld,advanceEpidemics(nextWorld),'clinic');
   const daily={...nextWorld,cityStates:Object.fromEntries(Object.entries(nextWorld.cityStates).map(([cityId,state])=>[cityId,dailyStockUpdate(state,tick,!!activeDrought(nextWorld,cityId),activeBreakdown(nextWorld,cityId)?.good,activeEpidemic(nextWorld,cityId)?.severity,options.hollowTide===false?undefined:tideProductionLoss(nextWorld,cityId))]))};
   nextWorld=accountCivicStock(nextWorld,daily,'relief');
   if (options.harvest !== false && !nextWorld.war?.influence) nextWorld=accountCivicStock(nextWorld,advanceHarvest(nextWorld));
-  if(!nextWorld.war?.influence){
-    nextWorld=accountCivicStock(nextWorld,advanceFactionEconomy(nextWorld));
-    nextWorld=accountCivicStock(nextWorld,advanceWar(nextWorld,road=>isRoadClosed(nextWorld,road)),'battle');
-  }
   const roadEvents = [...(nextWorld.events ?? [])];
   nextWorld.events = roadEvents;
-  // The frontier can change today. Withdraw existing patrols immediately
-  // and let the normal end-of-event radio report announce their departure.
-  for (const [index, event] of roadEvents.entries()) {
-    if (event.kind === 'patrol' && event.endsAt > tick &&
-        !sameFaction(nextWorld, event.from, event.to)) {
-      roadEvents[index] = { ...event, endsAt: tick };
-    }
-  }
   // A patrol victory is a real, temporary favorable cause after a raid.
   // The reduction applies to NPCs and players before any broadcast is heard.
   for (const raid of roadEvents.filter((e): e is RaidEvent => e.kind === 'bandits' && e.endsAt === tick)) {
     const rng = createRNG(world.seed, tick, `event:patrol:${raid.id}`);
-    if (sameFaction(nextWorld, raid.from, raid.to) && patrolCount(nextWorld) < MAX_PATROLS && !isRoadClosed(nextWorld, raid) && !activePatrol(nextWorld, raid) && !activeRaid(nextWorld, raid) && rng.bool(.9)) {
+    if (patrolCount(nextWorld) < MAX_PATROLS && !isRoadClosed(nextWorld, raid) && !activePatrol(nextWorld, raid) && !activeRaid(nextWorld, raid) && rng.bool(.9)) {
       roadEvents.push({ kind: 'patrol', id: `patrol:${raid.id}`,
         from: raid.from, to: raid.to, startsAt: tick, endsAt: tick + rng.int(4, 8) });
     }

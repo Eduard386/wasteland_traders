@@ -1,7 +1,7 @@
 import { REGIONS, REGION_EFFECT_LABELS, regionalDispatch, dustRoadDispatch } from './regions.ts';
 import { gangName } from './gangs.ts';
 // Presentation is a pure function of historical observations and city names.
-import { captureSentence } from './war.ts';
+import { captureSentence } from './factions.ts';
 import { GOODS, type GoodId, type MarketRumor, type RadioReport, type World } from './types.ts';
 import { marketRumorLabel } from './marketRumors.ts';
 import { dayLabel } from './reportDates.ts';

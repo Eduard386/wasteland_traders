@@ -1,5 +1,5 @@
 import {createRNG} from './random.ts';
-import {FACTIONS, FACTION_NAMES, influenceOf, isCircuit} from './war.ts';
+import {FACTIONS, FACTION_NAMES, influenceOf, isCircuit} from './factions.ts';
 import {GOOD_IDS, withStock} from './markets.ts';
 import {satisfyNeeds, needsProvision} from './survival.ts';
 import {addJournal} from './journal.ts';

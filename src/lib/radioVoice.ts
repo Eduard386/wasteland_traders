@@ -1,10 +1,9 @@
 import {GANGS,type GangId} from './gangs.ts';
-import {REGION_IDS,regionalDispatch,regionalDispatchKey,dustRoadDispatch} from './regions.ts';
-import {NEWS_CLIPS} from './newsSpeechBank.ts';
+import {dustRoadDispatch} from './regions.ts';
 import {RADIO_CLIPS} from './radioVoiceBank.ts';
 import {createCircuitGraph} from './graph.ts';
 const graph=createCircuitGraph();
-export const radioClip=(key:string)=>RADIO_CLIPS[key]??NEWS_CLIPS[key];
+export const radioClip=(key:string)=>RADIO_CLIPS[key];
 export function radioVoiceParts(text:string):string[]{
   const body=text.replace(/^Report from Day \d+: /,'');
   for(const city of graph.cities)for(const change of ['started','ended'] as const){
@@ -12,9 +11,6 @@ export function radioVoiceParts(text:string):string[]{
       const parts=[`radio-destination-${city.id}`,`radio-dust-${change==='started'?'start':'end'}`];
       return parts.every(radioClip)?parts:[];
     }
-  }
-  for(const id of REGION_IDS)for(const change of ['started','ended'] as const){
-    if(body===regionalDispatch(id,'dust-storm',change)){const key=regionalDispatchKey(id,'dust-storm',change);return NEWS_CLIPS[key]?[key]:[];}
   }
   const split=body.indexOf(' between ');if(split<0)return [];
   const prefix=body.slice(0,split),tail=body.slice(split+9);

@@ -42,7 +42,10 @@ fixtures; don't remove it without a replacement test or a migration.
   stocks would require allocation, persistence and replenishment rules;
   revisit only if they demonstrably add a trade decision.
 
-Remaining maintenance: audit legacy engine and save adapters before
-removing them; verify asset references against the complete deployed tree;
-listen to radio/ambience in actual play. No new mechanics for these deferred
-items until their dependencies are understood.
+Final legacy cleanup: removed the territorial war engine, atlas UI, retired
+road services and obsolete runtime media; compacted retained recorded audio
+reels without changing the active cues. Save cleanup preserves influence,
+contracts and the current journey; historical survey geometry remains for
+physical route events. The asset inventory regression checks the whole public
+distribution. Human listening and playtesting remain useful; objectives,
+progression and a seventh commodity remain deferred.

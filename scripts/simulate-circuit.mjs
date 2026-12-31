@@ -23,7 +23,7 @@ function perceivedDays(world,player,road){
   return road.length*(reports.some(r=>r.change==='started')&&!reports.some(r=>r.change==='ended')?2:1);
 }
 function run(seed,style){
-  let {world,player}=newGame(seed,true,false,true),moves=0,waits=0,robbed=0,escorted=0,trades=0,deliveries=0,accepted=0;
+  let {world,player}=newGame(seed),moves=0,waits=0,robbed=0,escorted=0,trades=0,deliveries=0,accepted=0;
   const careful=style==='cautious'||style==='informed';
   const informed=style==='informed';
   while(world.tick<horizon&&!isBankrupt(world,player)){
@@ -108,7 +108,7 @@ for(const style of styles){
 }
 let delivered=0,robbed=0,empty=0,total=0;
 for(let seed=0;seed<seeds;seed++){
-  let {world}=newGame(seed,true,false,true);
+  let {world}=newGame(seed);
   for(let d=0;d<horizon;d++){
     world=advanceWorld(world);
     delivered+=world.deliveries.reduce((a,x)=>a+x.quantity,0);

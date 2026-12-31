@@ -1,7 +1,6 @@
 // Journal records immutable local observations and dated received news.
 import type { ContractOffer, DeliveryRecord, JournalEntry, Player, RadioReport, World } from './types.ts';
 import { latestThreatReport, lastWashoutReport, localReports, receiveReports } from './intelligence.ts';
-import { sameFaction } from './war.ts';
 import { journalReportText } from './newsText.ts';
 import { isCityCrisisReport, localCityNews } from './localNews.ts';
 export function addJournal(player: Player, entry: JournalEntry): Player {
@@ -64,7 +63,7 @@ export function markDeliveryResolved(world:World,player:Player,id:string,kind:No
 export function recordReport(world: World, player: Player, report: RadioReport): Player {
   // The market in the settlement where the trader stands is visible directly.
   // Keep received intelligence in player.reports, but do not duplicate it here.
-  if (report.kind === 'market' && (report.cityId === player.cityId||!sameFaction(world,player.cityId,report.cityId))) return player;
+  if (report.kind === 'market' && (report.cityId === player.cityId)) return player;
   // The only deliberate roadblocks are paid by the trader: the contractor's
   // handwritten receipt announces the start, not a duplicate flood radio clip.
   if(report.kind==='washout'&&report.blockade&&report.change==='started')return player;

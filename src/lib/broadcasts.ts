@@ -70,11 +70,6 @@ export function publishRadio(world: World): World {
         change:claim,route:{from:road.from,to:road.to}});
     });
   }
-  for (const capture of world.war?.captures ?? []) {
-    if (capture.day > world.tick || capture.day < world.tick-RETENTION_DAYS) continue;
-    const id=`capture:${capture.day}:${capture.cityId}`;
-    reports.set(id,{id,day:capture.day,availableAt:capture.day,kind:'capture',cityId:capture.cityId,faction:capture.to});
-  }
   // Departure observations are deliberately incomplete. On one fixed roll per
   // final leg, a local watcher announces the delivery direction and type, never the quantity.
   // Transit legs would suggest a supply increase in the wrong market.

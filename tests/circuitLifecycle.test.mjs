@@ -41,7 +41,7 @@ test('current store persists a settled trip and never charges again on reload',a
 
 test('physical market transaction cannot mint goods, overfill stock or accept negative quantities',()=>{
   for(let seed=0;seed<20;seed++){
-    const {world,player}=newGame(seed,true,false,true);
+    const {world,player}=newGame(seed);
     const city=world.cityStates[player.cityId];
     const give=GOOD_IDS.find(g=>(player.inv[g]??0)>0&&city.stock[g]<WAREHOUSE_CAPACITY);
     const take=GOOD_IDS.find(g=>g!==give&&g!=='water'&&city.stock[g]>0);
@@ -57,7 +57,7 @@ test('physical market transaction cannot mint goods, overfill stock or accept ne
 });
 
 test('a forward journey can complete six stages and returns to the starting pair',()=>{
-  let {world,player}=newGame(19,true,false,true);
+  let {world,player}=newGame(19);
   const starting=world.cities.find(c=>c.id===player.cityId);
   const predecessor=world.roads.find(r=>r.to===starting.id);
   const pair=world.cities.find(c=>c.id===predecessor.from).neighbors;
@@ -78,7 +78,7 @@ test('overlapping patrols publish one route truth, not duplicate or premature cl
   const {publishRadio}=await import('../src/lib/broadcasts.ts');
   const {localReports,estimatedRoadRisk}=await import('../src/lib/intelligence.ts');
   const {roadRisk}=await import('../src/lib/roadThreat.ts');
-  const {world,player}=newGame(12,true,false,true);
+  const {world,player}=newGame(12);
   const road=world.roads.find(r=>r.from===player.cityId);
   const event=(id,endsAt)=>({id,kind:'patrol',from:road.from,to:road.to,startsAt:2,endsAt,routine:true});
   for(let seed=0;seed<40;seed++){
@@ -96,7 +96,7 @@ test('overlapping patrols publish one route truth, not duplicate or premature cl
 test('conflict in a patrol report cannot override a separate confirmed gang report',async()=>{
   const {estimatedRoadRisk}=await import('../src/lib/intelligence.ts');
   const {raisedRaidRisk}=await import('../src/lib/roadThreat.ts');
-  const {world,player}=newGame(22,true,false,true);
+  const {world,player}=newGame(22);
   const road=world.roads.find(r=>r.from===player.cityId);
   const report=(kind,change,id)=>({id,kind,change,from:road.from,to:road.to,day:4,availableAt:4});
   const reports=[report('patrol','started','a'),report('patrol','ended','b'),report('bandits','started','c')];
@@ -109,7 +109,7 @@ test('escort price scales for large cargo without increasing the small-load rate
   const {quoteGuards}=await import('../src/lib/travel.ts');
   assert.equal(guardCost(16,2,.2,true),guardCost(16,2,.2));
   assert.ok(guardCost(180,2,.2,true)>guardCost(180,2,.2));
-  const {world,player}=newGame(32,true,false,true);
+  const {world,player}=newGame(32);
   const road=world.roads.find(r=>r.from===player.cityId);
   const loaded={...player,inv:{water:4,fuel:road.length,medicine:16,ammo:12,scrap:12,food:12}};
   const quote=quoteGuards(world,loaded,road.to);
@@ -123,11 +123,11 @@ test('escort price scales for large cargo without increasing the small-load rate
 
 test('faction procurement has distinct priorities, without exclusive goods, stock or entry',async()=>{
   const {CIRCUIT_REQUEST_PREFERENCES}=await import('../src/lib/contracts.ts');
-  const {canEnter}=await import('../src/lib/war.ts');
+  const {availableContracts}=await import('../src/lib/contracts.ts');
   const counts={north:[0,0],south:[0,0]};
   const observed={north:new Set(),south:new Set()};
   for(let seed=0;seed<60;seed++){
-    const {world,player}=newGame(seed,true,false,true);
+    const {world,player}=newGame(seed);
     for(const offer of world.war.offers){
       if(offer.civic)continue;
       const {faction,good,cityId}=offer;
@@ -137,7 +137,7 @@ test('faction procurement has distinct priorities, without exclusive goods, stoc
       const stock=world.cityStates[cityId].stock;
       assert.ok(stock[offer.rewardGood]>=offer.rewardQuantity+4);
       assert.ok(stock[good]+offer.quantity<=WAREHOUSE_CAPACITY);
-      assert.ok(canEnter(world,{...player,reputation:{north:-100,south:-100}},cityId));
+      assert.deepEqual(availableContracts(world,{...player,cityId,reputation:{north:-100,south:-100}}),availableContracts(world,{...player,cityId}));
     }
   }
   for(const faction of ['north','south']){
@@ -148,10 +148,31 @@ test('faction procurement has distinct priorities, without exclusive goods, stoc
 
 test('market news uses the current commodity name without redundant Supplies of Supplies',async()=>{
   const {marketReportDetail}=await import('../src/lib/newsText.ts');
-  const {world}=newGame(2,true,false,true);
+  const {world}=newGame(2);
   for(const condition of ['scarce','abundant','adequate'])for(const previous of ['scarce','abundant']){
     const text=marketReportDetail(world,{kind:'market',cityId:world.cities[0].id,good:'water',day:2,condition,previous});
     assert.match(text,/Supplies/);
     assert.doesNotMatch(text,/Supplies of Supplies|Supplies supplies/i);
   }
+});
+
+test('old v25 save fields are stripped without resetting live inventory, contract escrow, influence or a committed trip',async()=>{
+  const {cleanCircuitWorld,cleanCircuitPlayer,cleanCircuitTrip}=await import('../src/lib/saveCleanup.ts');
+  const {world,player}=newGame(42);
+  const retired={...world,war:{...world.war,captures:[],nextAttack:'north',nextBattleAt:99,winner:'south'},warSupplyTags:{},roadOrders:[],factionExpenses:[],warSupport:{}};
+  const saved=JSON.parse(JSON.stringify(retired));
+  const cleaned=cleanCircuitWorld(saved);
+  assert.deepEqual(cleaned.war,world.war);
+  assert.deepEqual(cleaned.cityStates,world.cityStates);
+  assert.deepEqual(cleaned.caravans,world.caravans);
+  assert.ok(!('warSupplyTags' in cleaned)&&!('roadOrders' in cleaned)&&!('factionExpenses' in cleaned));
+  const cleanedPlayer=cleanCircuitPlayer({...player,roadOrderReceipts:['obsolete']});
+  assert.deepEqual(cleanedPlayer.inv,player.inv);
+  assert.deepEqual(cleanedPlayer.contracts,player.contracts);
+  assert.deepEqual(cleanedPlayer.legacy,player.legacy);
+  const trip={from:player.cityId,to:world.roads.find(r=>r.from===player.cityId).to,departedAt:0,duration:2,departureWorld:saved,departureInventory:player.inv,departureReports:player.reports};
+  const restored=cleanCircuitTrip(trip);
+  assert.equal(restored.to,trip.to);
+  assert.deepEqual(restored.departureInventory,trip.departureInventory);
+  assert.deepEqual(restored.departureWorld.war,world.war);
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCircuitGraph,CITY_PAIRS,forwardRoad} from '../src/lib/graph.ts';
 import {newGame,journey,rest,settleFirmBarter} from '../src/lib/playerRules.ts';
-import {influenceOf,canEnter,shiftInfluence} from '../src/lib/war.ts';
+import {influenceOf,shiftInfluence} from '../src/lib/factions.ts';
 import {availableContracts,acceptContract,deliverContract} from '../src/lib/contracts.ts';
 import {advanceWorld} from '../src/lib/worldEvents.ts';
 import {advanceFreight} from '../src/lib/freight.ts';
@@ -13,7 +13,7 @@ import {proposeBazaarOffer,offerKey,liveOffer} from '../src/lib/bazaar.ts';
 import {advanceNeeds,satisfyNeeds} from '../src/lib/survival.ts';
 import {arrivalGift} from '../src/lib/gifts.ts';
 import {GOOD_IDS,WAREHOUSE_CAPACITY} from '../src/lib/markets.ts';
-const game=seed=>newGame(seed,true,false,true);
+const game=seed=>newGame(seed);
 test('six pairs form a closed directed ring: two choices, no backtracking, 24 roads',()=>{
   const {cities,roads}=createCircuitGraph();
   assert.equal(cities.length,12); assert.equal(roads.length,24);
@@ -31,8 +31,8 @@ test('initial influence 40–60, conserves 100%, no battle or exile over 66 days
     for(const city of world.cities){const share=influenceOf(world,city.id);assert.ok(share.north>=40&&share.north<=60);assert.equal(share.north+share.south,100);}
     const initial={...world.war.influence};
     for(let day=0;day<66;day++)world=advanceWorld(world);
-    assert.deepEqual(world.war.influence,initial);assert.equal(world.war.captures.length,0);assert.equal(world.war.winner,undefined);
-    assert.ok(canEnter(world,{...player,reputation:{north:-100,south:-100}},player.cityId));
+    assert.deepEqual(world.war.influence,initial);assert.equal(world.war.captures,undefined);assert.equal(world.war.winner,undefined);assert.equal(world.war.nextBattleAt,undefined);
+    assert.deepEqual(availableContracts(world,{...player,reputation:{north:-100,south:-100}}),availableContracts(world,player));
     for(const state of Object.values(world.cityStates))for(const good of GOOD_IDS)assert.ok(state.stock[good]>=0&&state.stock[good]<=WAREHOUSE_CAPACITY);
   }
 });
@@ -51,7 +51,7 @@ test('faction contracts both visible, delivery alters only local influence; civi
     assert.equal(influenceOf(world,city).north,before.north+(offer.civic?0:offer.faction==='north'?2:-2));
     if(offer.civic)assert.deepEqual(player.reputation,rep);else assert.equal(player.reputation[offer.faction],rep[offer.faction]+12);
   }
-  assert.ok(canEnter(shiftInfluence(world,city,'south',80),player,city));
+  assert.deepEqual(availableContracts(shiftInfluence(world,city,'south',80),player),availableContracts(world,player));
 });
 test('supplies consumed automatically; textiles never eaten; overdue receipt consumes exactly one',()=>{
   let player={cityId:'a',inv:{water:1,food:7}};

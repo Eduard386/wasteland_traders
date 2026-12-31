@@ -55,7 +55,6 @@ export interface Player {
   completedContracts?: number;
   failedContracts?: number;
   legacy?: PlayerLegacy;
-  roadOrderReceipts?: string[]; // settled, once-only contractor messages and consequences
 
 }
 
@@ -83,7 +82,6 @@ export interface PlayerLegacy {
   homeCaptureReports?: string[];
 }
 export interface OpeningSituation { clinic: string; market: string; offerId: string; quantity: number; rewardGood: GoodId; rewardQuantity: number }
-export interface WarSupport { units: number; battles: number }
 
 interface EventTiming {
   id: string;
@@ -210,12 +208,6 @@ export interface FreightLoss {
 }
 
 export type FactionId = 'north' | 'south';
-export interface Capture {
-  day: number;
-  cityId: string;
-  from: FactionId;
-  to: FactionId;
-}
 export interface ContractOffer {
   id: string;
   cityId: string;
@@ -233,33 +225,10 @@ export interface ActiveContract extends ContractOffer {
   acceptedAt: number;
   dueAt: number;
 }
-export interface FactionExpense { cityId:string; faction:FactionId; good:GoodId; quantity:number; day:number; reason:"requisition"|"emergency" }
-export interface WarState {
+export interface FactionState {
   owners: Record<string, FactionId>;
   influence?: Record<string, number>; // House Vareth share; Union has the remainder
-  nextAttack: FactionId;
-  nextBattleAt: number;
-  captures: Capture[];
   offers: ContractOffer[];
-  winner?: FactionId;
-  lastBattle?: { day: number; attacker: FactionId; source: string; target: string; captured: boolean; spent: { cityId: string; goods: Inventory }[] };
-}
-
-// Мир демо
-export type RoadServiceKind = 'patrol' | 'raid';
-export interface RoadServiceOrder {
-  id: string;
-  kind: RoadServiceKind;
-  from: string;
-  to: string;
-  commissionedAt: number;
-  origin: string;
-  cost: Inventory;
-  status: 'pending' | 'active' | 'completed' | 'failed';
-  resolvedAt?: number;
-  endsAt?: number;
-  eventId?: string;
-  exposedTo?: FactionId[];
 }
 
 // Мир демо
@@ -276,14 +245,10 @@ export interface World {
   deliveries?: FreightDelivery[]; // accepted at warehouses during current day
   freightOutfits?: Record<string, FreightOutfit>;
   freightOrders?: { day: number; orders: FreightOrder[] };
-  factionExpenses?: FactionExpense[]; // actual local military/logistics overhead for the day
-  roadOrders?: RoadServiceOrder[]; // paid, physical service commitments
   freightExpenses?: FreightExpense[]; // actual resources spent this day
-  war?: WarState;
+  war?: FactionState; // persisted key retained for v25 saves
   opening?: OpeningSituation;
   civicAid?: CivicAid[];
-  warSupplyTags?: Record<string, Inventory>;
-  warSupport?: Record<FactionId, WarSupport>;
   roadActivity?: Record<string, { trips: number; cargoValue: number }>; // recent physical movements
 }
 

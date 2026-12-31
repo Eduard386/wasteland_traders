@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { awardIssuer, awardNames, heldKeepsakes } from '../lib/legacy';
 import type { Keepsake, Player, World } from '../lib/types';
-import { FACTION_NAMES,relation } from '../lib/war';
+import { FACTION_NAMES,relation } from '../lib/factions';
 import { getAssetPath } from '../utils/assets';
 import './RewardsNotebook.css';
 

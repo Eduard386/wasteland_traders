@@ -8,7 +8,6 @@
   border: solid transparent;
   border-width: calc(115 * var(--book-scale)) calc(33 * var(--book-scale))
     calc(80 * var(--book-scale)) calc(33 * var(--book-scale));
-  border-image: url('/assets/desk/field-notebook.webp') 115 33 80 33 fill stretch;
   transform: rotate(var(--notebook-tilt));
   transform-origin: center;
   filter: var(--book-shadow, drop-shadow(4px 7px 5px #241b1575));

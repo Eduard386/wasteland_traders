@@ -31,7 +31,7 @@ function App() {
   return <div className="app"><AmbientAudio>
     <main className="game-desk city-scene" style={{backgroundImage:`url("${getAssetPath(cityScenePath(visible.player.cityId))}")`}} key={world.seed} inert={phase==='bankrupt'||phase==='encounter'||phase==='briefing'}>
       <CityScene cityId={visible.player.cityId} cityName={cityName} inventory={visible.player.inv} interactive={phase==='planning'&&!state.escortOpen} onRequestSpeaking={setRequestSpeaking}/>
-      <div className="planning-desk"><section className="game-scene map-pane" aria-label="Travel notebook">
+      <div className="planning-desk"><section className="game-scene notebook-pane" aria-label="Travel notebook">
         <Routes journal={<FieldDesk key={trip?.departedAt??world.tick}/>} bookHand={<BookHand/>}/>
       </section></div>
       <MarketOffers requestSpeaking={requestSpeaking}/>

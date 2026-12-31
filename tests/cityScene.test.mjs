@@ -56,10 +56,9 @@ test('rug changes are opacity-only, and the bound page and hand share the notebo
   assert.match(css,/@keyframes rug-disappear \{ from\{opacity:1\} to\{opacity:0\} \}/);
   assert.doesNotMatch(css+scene,/rug-particles|rug-spark|--particle-color/);
   assert.match(css,/transform:rotate\(-3\.5deg\)/);
-  assert.match(css,/atlas-book\.webp/);
+  assert.doesNotMatch(css,/atlas-book\.webp/);
   assert.match(css,/\.city-book-grip[\s\S]*clip-path:polygon/);
   assert.match(scene,/bound-notebook/);
-  assert.match(css,/mix-blend-mode:multiply/);
   assert.match(css,/shared-rug.*object-fit:fill/);
   assert.match(scene,/RUG_PLACEMENT\.width/);
   assert.match(css,/ghost img[^}]*opacity:[.]74/);
@@ -94,8 +93,8 @@ test('the city, rug and cargo share one camera sway and the held notebook moves 
   const css=await readFile(new URL('../src/components/CityScene.css',import.meta.url),'utf8');
   const scene=await readFile(new URL('../src/components/CityScene.tsx',import.meta.url),'utf8');
   assert.match(css,/city-camera-plate[^}]*animation:standing-sway 11\.7s/);
-  assert.match(css,/atlas-objects[^}]*animation:book-sway 7\.9s/);
-  assert.match(css,/prefers-reduced-motion:reduce[\s\S]*?city-camera-plate,\.city-scene \.atlas-objects \{animation:none/);
+  assert.match(css,/notebook-spread[^}]*animation:book-sway 7\.9s/);
+  assert.match(css,/prefers-reduced-motion:reduce[\s\S]*?city-camera-plate,\.city-scene \.notebook-spread \{animation:none/);
   assert.ok(scene.indexOf('className="city-camera-plate"')<scene.indexOf('className="rug-inventory"'));
   assert.match(css,/scale\(1\.026\)/);
 });
@@ -136,7 +135,7 @@ test('the enlarged notebook lets cargo outside its physical edge remain clickabl
   const css=await readFile(new URL('../src/components/CityScene.css',import.meta.url),'utf8');
   assert.match(css,/clamp\(48%,calc\(100% - 95dvh\),52%\)/);
   assert.match(css,/\.city-scene \.planning-desk \{[^}]*pointer-events:none/);
-  assert.match(css,/\.city-scene \.atlas-objects,\.city-scene \.map-footer,\.city-scene \.map-corner-controls \{ pointer-events:auto/);
+  assert.match(css,/\.city-scene \.notebook-spread \{\s*pointer-events:auto/);
 });
 
 test('the transverse rug occupies only the near foreground and fixed cargo sits within it',()=>{

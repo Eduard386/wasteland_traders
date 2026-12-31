@@ -2,7 +2,6 @@
 // remain the existing simulation's single source of truth.
 import { createRNG } from './random.ts';
 import { GOODS, type GoodId, type World } from './types.ts';
-import { sameFaction } from './war.ts';
 
 export const WORLD_NAME='The Serev Basin';
 export const PILOT_SETTLEMENTS={
@@ -65,7 +64,7 @@ export function pilotNote(world:Pick<World,'seed'|'tick'>,cityId:string):{key:st
 export function tideDispatchNotice(world:World,cityId:string):{key:string;detail:string}|undefined{
   const {phase,cycle}=tideState(world);
   if(phase!=='warning'&&phase!=='active')return;
-  const source=pilotCityIds.find(id=>id!==cityId&&sameFaction(world,id,cityId)&&world.roads.some(r=>
+  const source=pilotCityIds.find(id=>id!==cityId&&world.roads.some(r=>
     (r.from===id&&r.to===cityId)||(r.to===id&&r.from===cityId)));
   if(!source)return;
   const name=world.cities.find(c=>c.id===source)?.name;

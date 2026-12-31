@@ -1,3 +1,43 @@
+/* Notebook layout and route-note menu. */
+.notebook-screen {
+  position: relative; isolation: isolate;
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  padding: 1.5dvh 1.2% 2dvh;
+  color: #363b37; overflow: hidden;
+}
+/* Fit the held spread into its viewport. */
+.notebook-frame {
+  position: relative; flex: 1; min-height: 0; min-width: 0;
+  overflow: clip; container-type: size;
+  display: grid; place-items: center;
+}
+.notebook-spread {
+  position: relative;
+  width: min(calc((100cqw - 18px) / 1.13), calc((100cqh - 16px) / 1.035));
+  aspect-ratio: 1;
+  transform: translateX(4%);
+  container-type: inline-size;
+}
+.notebook-spread > .field-desk {
+  position: absolute; z-index: 10; top: 8%; left: -8%;
+  height: 84%; width: calc(84% * 760 / 1110);
+  /* The actual photograph's spiral, corners and page block scale together. */
+  --book-scale: calc(57.5135cqw / 760);
+}
+.road-note-menu {
+  position: fixed; z-index: 10000; width: 196px; max-height: calc(100vh - 16px); overflow-y: auto; padding: 5px 7px;
+  color: #332c23; background: #e9dec0; border: 1px solid #8d8066; border-radius: 3px;
+  box-shadow: 2px 5px 10px #21170f70; font: 14px/1.25 system-ui, sans-serif;
+}
+.road-note-menu p { font-size: 12px; padding: 4px 7px 6px; color: #665443; border-bottom: 1px solid #a5967955; }
+.road-note-menu button { display: flex; justify-content: space-between; align-items: center; width: 100%;
+  text-align: left; padding: 7px; min-height: 31px; border: 0; border-radius: 2px; background: transparent;
+  color: inherit; font: inherit; cursor: pointer; }
+.road-note-menu button:hover, .road-note-menu button:focus-visible { outline: none; background: #ad936b36; }
+.road-note-menu button[aria-pressed="true"] { font-weight: 650; }
+[data-faction="north"] { --faction-ink: #163d85; }
+[data-faction="south"] { --faction-ink: #245b21; }
+
 .routes-page{position:absolute;left:8%;top:4.55%;width:40.3%;height:88.4%;z-index:7;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0 2%;color:#40392e;font-family:'Caveat','Segoe Print',cursive}
 .routes-page header{text-align:center;flex:none;font-size:clamp(12px,2cqw,20px);line-height:1.04}
 .routes-page h2{font-size:clamp(22px,3.8cqw,36px);font-weight:600;line-height:1.1}
