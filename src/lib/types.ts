@@ -172,6 +172,8 @@ export interface Caravan {
   cityId: string; // last settlement reached, or start of current leg
   escorted?: boolean;
   waitingDays?: number; // days queued at a full destination
+  returning?: true; // return cargo does not initiate a second exchange
+  deliveryCredit?: number; // internal barter value of partially unloaded outbound cargo
   leg?: { to: string; length: number; remaining: number; exposure?: number; departedAt?: number };
 }
 
@@ -300,6 +302,7 @@ export interface MarketRumor extends RadioObservation {
   good: GoodId;
   condition: MarketCondition;
   previous?: MarketCondition;
+  rumorVoice?: 0 | 1; // independent source, not a reliability indicator
 }
 export type RadioReport =
   | (RadioObservation & {kind:'region'; change:'started'|'ended'; region:import('./regions.ts').RegionId; effect:import('./regions.ts').RegionEffect})

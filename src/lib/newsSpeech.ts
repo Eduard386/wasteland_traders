@@ -8,7 +8,8 @@ export function newsSpeech(report:RadioReport,_castIndex=report.day):NewsSpeech|
   let parts:string[];
   if(report.kind==='market'){
     const condition=report.condition==='scarce'?'scarce':report.condition==='abundant'?'abundant':report.previous==='scarce'?'recovered':'normal';
-    parts=[`city-${report.cityId}`,`${condition}-${report.good}`];
+    const alternate=report.rumorVoice===1&&(condition==='scarce'||condition==='abundant')?'rumor2-':'';
+    parts=[`${alternate}city-${report.cityId}`,`${alternate}${condition}-${report.good}`];
   }else if(report.kind==='caravan'){
     parts=[`destination-${report.to}`,`cargo-${report.good}`];
   }else if(report.kind==='freight_loss'){

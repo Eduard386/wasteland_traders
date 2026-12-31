@@ -80,6 +80,27 @@ export function recordReport(world: World, player: Player, report: RadioReport):
 // Never invent a current status or reprint an old, superseded start.
 export function receiveJournalRadio(world: World, player: Player): Player {
   const local = localReports(world, player.cityId);
+  if(world.war?.influence){
+    const heard=[...(player.reports??[]),...(player.journal??[]).flatMap(n=>n.report?[n.report]:[])];
+    const knownLosses=(world.radioReports??[]).filter(report=>{
+      if(report.kind!=='freight_loss'||report.availableAt>world.tick||report.day>world.tick||heard.some(r=>r.id===report.id))return false;
+      const id=report.id.match(/^loss:(.*):\d+:[^:]+:[^:]+$/)?.[1];
+      return !!id&&heard.some(r=>r.kind==='caravan'&&r.id.startsWith(`sighting:${id}:`));
+    });
+    const losses=[...new Map([...local.filter(r=>r.kind==='freight_loss'),...knownLosses].map(r=>[r.id,r])).values()];
+    let next=receiveReports(world,{...player,journal:(player.journal??[]).filter(n=>n.kind!=='radio'||n.day===world.tick&&
+      (n.report?.kind==='freight_loss'||n.localObservation||local.some(r=>r.id===n.report?.id&&r.day===n.report.day)))});
+    // Once a loss has been heard, forget the outstanding sighting. Keep the
+    // loss only for today's journal, including reports received on arrival.
+    const lostIds=losses.map(r=>r.id.match(/^loss:(.*):\d+:[^:]+:[^:]+$/)?.[1]);
+    next={...next,reports:[...(next.reports??[]).filter(r=>r.kind!=='caravan'||!lostIds.some(id=>r.id.startsWith(`sighting:${id}:`))),...losses.filter(r=>!(next.reports??[]).some(p=>p.id===r.id))]};
+    for(const report of [...local.filter(r=>r.kind!=='freight_loss'&&(!isCityCrisisReport(r)||r.cityId!==player.cityId)),...losses])next=recordReport(world,next,report);
+    for(const {report,detail} of localCityNews(world,player.cityId)){
+      if(!(next.journal??[]).some(n=>n.day===world.tick&&n.report?.id===report.id))
+        next=addJournal(next,{day:world.tick,kind:'radio',title:'',detail,report,localObservation:true});
+    }
+    return next;
+  }
   const journalReports = (player.journal ?? []).flatMap(entry => entry.report ? [entry.report] : []);
   const recorded = new Set(journalReports.map(report => report.id));
   const bulletin = local.filter(report => (report.day === world.tick || (world.war?.influence && (report.kind==='market'||report.kind==='caravan'||report.kind==='freight_loss'))) && !recorded.has(report.id));

@@ -38,7 +38,7 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
       {menu&&!locked&&<RouteAnnotationMenu anchor={menu} notes={notes} onToggle={edit} onClose={()=>setMenu(null)}/>}
     </div>
     {confirm&&quote&&!locked?<div className="route-escort">Escort: {Object.entries(quote.items).map(([g,n])=>`${GOODS[g as keyof typeof GOODS]} ×${n}`).join(', ')}<div className="route-actions"><button onClick={()=>setConfirm(false)}>Cancel</button><button onClick={()=>depart(true)}>Agree &amp; travel</button></div></div>:
-      <div className="route-actions"><button disabled={!canTravel||!quote} onClick={()=>setConfirm(true)}>Hire guards</button><button disabled={!canTravel} onClick={()=>depart(false)}>Travel</button></div>}
+      <div className="route-actions"><button disabled={!canTravel||!quote} onClick={()=>setConfirm(true)}>Hire guards</button><button disabled={!canTravel} onClick={()=>depart(false)}>Travel alone</button></div>}
   </article>;
 }
 export default function Routes({journal,bookHand}:{journal:ReactNode;bookHand:ReactNode}){

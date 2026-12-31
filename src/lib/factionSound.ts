@@ -64,12 +64,6 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
   if(town){
     const present=presentResidents(world,cityId);
     const residents=present.filter(p=>!p.id.startsWith('home-'));
-    if(cityId===player.homeCityId&&world.opening){
-      if(day===0&&!player.legacy?.homeReliefDelivered)events.unshift(pair(`home-opening:${cityId}`,['home-mae-intro','home-len-intro'],true,.92));
-      else if(capture&&present.some(p=>p.id==='home-len')&&!present.some(p=>p.id==='home-mae')){
-        events.unshift(pair(`home-occupied:${capture.day}`,['home-len-worry'],true,.76));
-      }
-    }
     const local:Dialogue[]=[];
     const pilot=pilotSettlement(cityId);
     if(pilot){
@@ -101,7 +95,7 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
     }
     events.unshift(...local);
   }
-  if(world.war?.influence)return {circuit:true,faction,standing,cityId,day,events:events.filter(e=>e.id.startsWith('hospitality:')||e.id.startsWith('resident-thanks:')||e.id.startsWith('home-opening:')),strained};
+  if(world.war?.influence)return {circuit:true,faction,standing,cityId,day,events:events.filter(e=>e.id.startsWith('hospitality:')||e.id.startsWith('resident-thanks:')),strained};
   return {faction,standing,cityId,day,occupation,events,strained};
 }
 export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={

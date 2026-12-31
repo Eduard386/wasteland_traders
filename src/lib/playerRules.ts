@@ -6,7 +6,7 @@ import { pilotCityIds } from './pilotWorld.ts';
 import { openingMarketEstimate } from './opening.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
 import { initialWar, initialInfluence, canEnter } from './war.ts';
-import { settleContracts } from './contracts.ts';
+import { removeIntroDelivery, settleContracts } from './contracts.ts';
 import { createWorldGraph, createCircuitGraph, getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { initialCityState, stockOf, quoteBasket, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
@@ -23,17 +23,17 @@ const manifest = (inv: Inventory): string =>
   Object.entries(inv).filter(([,count]) => count > 0).map(([good,count]) => `${GOODS[good as GoodId]} ×${count}`).join(', ') || 'nothing';
 
 export function newGame(seed: number, opening = true, startInPilot=false,circuit=false): { world: World; player: Player } {
+  opening = opening && !circuit;
   const { cities, roads } = circuit?createCircuitGraph():createWorldGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, {...initialCityState(city.id, seed, 0),...(circuit?{circuit:true as const}:{})}]));
   const rng = createRNG(seed, 0, 'inventory');
   const inv: Inventory = circuit?{water:4,food:4,fuel:6}:{water:3,food:2,fuel:5};
   for (let i = 0; i < 2; i++) {
-    // Five packs can cover either the hometown clinic's four-pack request
-    // or a five-pack delivery elsewhere, but not both. The second cargo
-    // draw must not silently give the player another batch of medicine.
-    const good = opening && i===0 ? 'medicine' :
-      rng.choice(opening ? ['ammo', 'scrap'] as const : ['ammo', 'scrap', 'medicine'] as const);
-    const quantity = opening && i===0 ? 5 : rng.int(3, 4);
+    // Preserve the starting load and its barter value independently of
+    // the retired first-day delivery.
+    const good = (opening||circuit) && i===0 ? 'medicine' :
+      rng.choice(opening||circuit ? ['ammo', 'scrap'] as const : ['ammo', 'scrap', 'medicine'] as const);
+    const quantity = (opening||circuit) && i===0 ? 5 : rng.int(3, 4);
     inv[good] = (inv[good] ?? 0) + quantity;
   }
   const cityId = createRNG(seed, 0, 'starting-city').choice(startInPilot?cities.filter(c=>pilotCityIds.some(id=>id===c.id)):cities).id;
@@ -46,8 +46,9 @@ export function newGame(seed: number, opening = true, startInPilot=false,circuit
     initial.journal!.push({day:0,cityId,kind:'memory',title:'',immediate:true,
       detail:`${cityName(world,cityId)}. Home. Mae needs four medpacks for our clinic. Our stores are low. I have ${inv.medicine??0} packs. ${cityName(world,o.market)} is short of medpacks${estimate?`; four packs might fetch ${GOODS[estimate.good]} ×${estimate.quantity} there`:''}. Help at home, trade elsewhere, or keep my reserves?`});
   }
-  const player=receiveNotebook(world,rememberArrival(world,initial));
-  return { world, player };
+  const clean=removeIntroDelivery(world,initial);
+  const player=receiveNotebook(clean.world,rememberArrival(clean.world,clean.player));
+  return { world:clean.world, player };
 }
 
 // An empty rug is not an instant loss. A trader can wait for a market

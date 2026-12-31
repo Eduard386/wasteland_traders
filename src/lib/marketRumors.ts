@@ -38,8 +38,8 @@ export function freshMarketRumor(day: number, rumor: MarketRumor): boolean {
 // A later received recovery replaces the old warning; expired rumors stay
 // in the archive but are not fresh observations.
 export function knownMarketRumors(world: Pick<World,'tick'>, player: Player, cityId: string): MarketRumor[] {
-  return latestMarketRumors(player.reports ?? [])
-    .filter(r => r.cityId === cityId && freshMarketRumor(world.tick, r));
+  return (player.reports ?? []).filter((r): r is MarketRumor =>
+    r.kind === "market" && r.cityId === cityId && r.day === world.tick && r.availableAt <= world.tick);
 }
 
 export function marketRumorLabel(r: MarketRumor): string {
@@ -55,6 +55,37 @@ export function marketRumorLabel(r: MarketRumor): string {
 // newsworthy, include one of each rather than letting plentiful goods crowd
 // out shortages. Never add a second report merely as a reminder.
 export function publishMarketRumors(world: World): World {
+  if (world.war?.influence) {
+    const reports = (world.radioReports ?? []).filter(r => r.kind !== 'market' || r.day === world.tick);
+    const additions: MarketRumor[] = [];
+    for (const city of world.cities) {
+      if (reports.some(r => r.kind === 'market' && r.cityId === city.id && r.day === world.tick)) continue;
+      const rng = createRNG(world.seed, world.tick, `radio:market-circuit:${city.id}`);
+      if (!rng.bool(.85)) continue;
+      const state = world.cityStates[city.id];
+      const candidates = GOOD_IDS.map(good => ({good, condition: marketCondition(state, good)}))
+        .filter(c => c.condition !== 'adequate');
+      if (!candidates.length) continue;
+      const first = rng.choice(candidates);
+      const opposite = candidates.filter(c => c.condition !== first.condition);
+      const selected = opposite.length && rng.bool(.65) ? [first, rng.choice(opposite)] : [first];
+      for (const {good, condition} of selected) {
+        const claims: MarketCondition[] = [condition];
+        // A conflicting source is plausible, but an unchallenged report
+        // describes the actual stock on the day it was published.
+        if (rng.bool(.28)) {
+          claims.push(condition === 'scarce' ? 'abundant' : 'scarce');
+          if (rng.bool(.5)) claims.reverse();
+        }
+        const voice = rng.int(0,2);
+        claims.forEach((claim,index) => additions.push({
+          id: `market:${world.tick}:${city.id}:${good}:${index}`, kind:'market', cityId:city.id,
+          good, condition:claim, day:world.tick, availableAt:world.tick, rumorVoice: (voice+index)%2===0?0:1,
+        }));
+      }
+    }
+    return {...world, radioReports:[...reports,...additions]};
+  }
   const reports = world.radioReports ?? [];
   const previous = latestMarketRumors(reports);
   const additions: MarketRumor[] = [];

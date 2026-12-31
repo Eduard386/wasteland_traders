@@ -112,6 +112,45 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
   const caravans: Caravan[] = [],deliveries: FreightDelivery[] = [];
   const freightLosses: FreightLoss[] = (world.freightLosses ?? []).filter(loss=>loss.tick>=world.tick-2);
   const route=routeFinder(world,closed);
+  const returnPurchases=new Map<string,number>();
+  // A convoy can barter its delivery for a small return load. Its payment
+  // is the real stock received by the town, not an invented currency.
+  function buyReturnCargo(caravan:Caravan,style:FreightStyle):Caravan|undefined{
+    if(!world.war?.influence||caravan.returning||caravan.origin===caravan.cityId||!caravan.deliveryCredit)return;
+    const city=caravan.cityId,path=route(city,caravan.origin,style);
+    if(!path)return;
+    const state=cityStates[city],stock=stockOf(state);
+    const fuel=Math.ceil(path.distance/2), water=Math.ceil(path.days/3);
+    if(stock.fuel-fuel<5*dailyDemand(city,'fuel')+2||stock.water-water<7*dailyDemand(city,'water')+2)return;
+    const provisionCost=quoteItem(state,'fuel',fuel,'buy')+quoteItem(state,'water',water,'buy');
+    const budget=caravan.deliveryCredit-provisionCost;
+    if(budget<=0)return;
+    const afterProvisions=withStock(state,{...stock,fuel:stock.fuel-fuel,water:stock.water-water});
+    const proposals=GOOD_IDS.flatMap(good=>{
+      if(good===caravan.good||dailyProduction(city,good)<=dailyDemand(city,good))return [];
+      const available=afterProvisions.stock[good];
+      // All arriving outfits share a daily purchase allowance; leave at
+      // least three cheap units for local traders and the player.
+      const cap=Math.min(3-(returnPurchases.get(city)??0),Math.floor(available/5),MAX_CARGO);
+      let quantity=0;
+      for(let n=1;n<=cap;n++){
+        if(available<n+3||quoteItem(afterProvisions,good,n+3,'buy')!==n+3||quoteItem(afterProvisions,good,n,'buy')>budget)break;
+        quantity=n;
+      }
+      if(!quantity)return [];
+      const demand=dailyDemand(caravan.origin,good);
+      const score=quoteItem(cityStates[caravan.origin],good,1,'buy')+Math.max(0,8*demand-cityStates[caravan.origin].stock[good])/demand;
+      return [{good,quantity,score}];
+    }).sort((a,b)=>b.score-a.score||b.quantity-a.quantity);
+    const pick=proposals[0];if(!pick)return;
+    expense(city,'fuel',fuel,'fuel');
+    expense(city,'water',water,'provisions');
+    const updated=cityStates[city], current=stockOf(updated);
+    cityStates[city]=withStock(updated,{...current,[pick.good]:current[pick.good]-pick.quantity});
+    returnPurchases.set(city,(returnPurchases.get(city)??0)+pick.quantity);
+    return {id:`${caravan.id}:return`,origin:caravan.origin,destination:caravan.origin,cityId:city,
+      good:pick.good,quantity:pick.quantity,returning:true,escorted:caravan.escorted,leg:legFor(city,path.first)};
+  }
   const politicalRoute=world.war&&!world.war.influence?routeFinder(world,()=>false):undefined;
   // Snapshot from the preceding freight step is intentionally stale, even
   // when a player has since supplied the destination.
@@ -162,6 +201,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
       const state=cityStates[caravan.destination],stock=stockOf(state);
       const quantity=Math.min(caravan.quantity,WAREHOUSE_CAPACITY-stock[caravan.good]);
       if(quantity>0){
+        if(world.war?.influence&&!caravan.returning)caravan.deliveryCredit=(caravan.deliveryCredit??0)+quoteItem(state,caravan.good,quantity,'sell');
         cityStates[caravan.destination]=withStock(state,{...stock,[caravan.good]:stock[caravan.good]+quantity});
         deliveries.push({caravanId:caravan.id,cityId:caravan.destination,good:caravan.good,quantity});
         caravan.quantity-=quantity;owner.delivered+=quantity;
@@ -182,6 +222,9 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
           }
         }
         caravans.push(caravan);
+      }else{
+        const back=buyReturnCargo(caravan,style);
+        if(back)caravans.push(back);
       }
     }else{
       const next=route(caravan.cityId,caravan.destination,style);

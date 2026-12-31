@@ -97,7 +97,7 @@ export function deliveryReach(world: World, player: Player): Map<string, number>
 export function availableContracts(world:World,player:Player):ContractOffer[]{
   if(!world.war||world.war.winner||!canEnter(world,player,player.cityId))return [];
   const reachable=deliveryReach(world,player);
-  if(isCircuit(world))return world.war.offers.filter(o=>(o.cityId===player.cityId||world.roads.some(r=>r.from===player.cityId&&r.to===o.cityId))&&o.expiresAt>=world.tick&&!player.contracts?.some(c=>c.cityId===o.cityId&&c.faction===o.faction&&c.civic===o.civic)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2).sort((a,b)=>Number(b.cityId===player.cityId)-Number(a.cityId===player.cityId)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
+  if(isCircuit(world))return world.war.offers.filter(o=>!(world.tick===0&&o.offeredAt===0&&o.civic==='Relief office'&&o.cityId===player.cityId)&&(o.cityId===player.cityId||world.roads.some(r=>r.from===player.cityId&&r.to===o.cityId))&&o.expiresAt>=world.tick&&!player.contracts?.some(c=>c.cityId===o.cityId&&c.faction===o.faction&&c.civic===o.civic)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2).sort((a,b)=>Number(b.cityId===player.cityId)-Number(a.cityId===player.cityId)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
   return world.war.offers.filter(o=>(reachable.has(o.cityId)||isHomeRequest(world,o)&&o.cityId===player.cityId)&&o.expiresAt>=world.tick&&
     factionOf(world,player.cityId)===o.faction&&factionOf(world,o.cityId)===o.faction&&canEnter(world,player,o.cityId)&&
     !player.contracts?.some(c=>c.cityId===o.cityId)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2)
@@ -178,6 +178,22 @@ function release(world:World,contract:ActiveContract){
   // unused reward beyond capacity is discarded; never create extra stock.
   const n=Math.min(contract.rewardQuantity,WAREHOUSE_CAPACITY-state.stock[contract.rewardGood]);
   return {...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.rewardGood]:state.stock[contract.rewardGood]+n})}};
+}
+// Migrate the retired introductory delivery without affecting ordinary city
+// requests, existing rewards, reputation, or the player's cargo.
+export function removeIntroDelivery(world:World,player:Player):{world:World;player:Player}{
+  if(!isCircuit(world))return {world,player};
+  const start=player.homeCityId??player.journal?.find(n=>n.kind==='start')?.cityId??(world.tick===0?player.cityId:undefined);
+  const retired=(offer:ContractOffer)=>offer.id===world.opening?.offerId||
+    (offer.offeredAt===0&&offer.cityId===start&&offer.civic==='Relief office');
+  let next=world;
+  for(const contract of player.contracts??[])if(retired(contract))next=release(next,contract);
+  const war=next.war!;
+  const clean={...next,war:{...war,offers:war.offers.filter(o=>!retired(o))}};
+  delete clean.opening;
+  return {world:clean,player:{...player,contracts:player.contracts?.filter(c=>!retired(c)),
+    journal:player.journal?.filter(n=>!(n.delivery&&retired(n.delivery.offer))&&
+      !(n.day===0&&n.kind==='memory'&&n.detail.includes('Mae needs four medpacks')))}};
 }
 function fail(world:World,player:Player,contract:ActiveContract,captured:boolean){
   const updated=note(world,markDeliveryResolved(world,{...player,contracts:player.contracts!.filter(c=>c.id!==contract.id),

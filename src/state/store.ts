@@ -1,6 +1,6 @@
 import { restoreHomeLetter } from '../lib/legacy.ts';
 import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
-import { acceptContract, deliverContract } from '../lib/contracts.ts';
+import { acceptContract, deliverContract, removeIntroDelivery } from '../lib/contracts.ts';
 import { isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -9,6 +9,7 @@ import { markNotebookArrival, notebookTimeline } from '../lib/notebookTimeline.t
 import { notebookItems, notebookPages } from '../lib/notebook.ts';
 import { receiveNotebook } from '../lib/notebookReception.ts';
 import { syncDailyDeliveries } from '../lib/journal.ts';
+import { publishRadio } from '../lib/broadcasts.ts';
 import { newGame, isBankrupt, rest, settleFirmBarter, journey } from '../lib/playerRules.ts';
 import { getRoad } from '../lib/graph.ts';
 import { GOOD_IDS } from '../lib/markets.ts';
@@ -239,12 +240,13 @@ export const useGameStore = create<GameState>()(
         const arrivals=saved.notebookArrivals??{};
         const day=saved.world.tick;
         const paused=typeof saved.notesPausedAt==='number'&&arrivals[day]!==undefined;
-        const world={...saved.world,events:saved.world.events?.filter(e=>e.kind!=='region'||e.effect==='dust-storm')};
-        const restored=restoreHomeLetter(world,saved.trip?saved.player:receiveNotebook(world,syncDailyDeliveries(world,saved.player)));
+        const clean=removeIntroDelivery({...saved.world,events:saved.world.events?.filter(e=>e.kind!=='region'||e.effect==='dust-storm')},saved.player);
+        const world=clean.world.war?.influence?publishRadio(clean.world):clean.world;
+        const restored=restoreHomeLetter(world,saved.trip?clean.player:receiveNotebook(world,syncDailyDeliveries(world,clean.player)));
         const player={...restored,routeAnnotations:Object.fromEntries(Object.entries(restored.routeAnnotations??{}).map(([id,notes])=>[id,notes.filter(n=>!['Needlefly swarm','Sunstatic','Glasswind','Sporefall'].includes(n))]))};
         return { ...current,
           notebookRewardsOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
-          bazaarOffers:saved.trip?[]:refreshOffers(saved.world,saved.player,saved.bazaarOffers??[]),
+          bazaarOffers:saved.trip?[]:refreshOffers(world,player,saved.bazaarOffers??[]),
           bazaarSequence:saved.bazaarSequence??0,
           bazaarRequested:saved.trip?null:saved.bazaarRequested??null,bazaarQuiet:!saved.trip&&!!saved.bazaarQuiet,
           world, player, trip: saved.trip ?? null,

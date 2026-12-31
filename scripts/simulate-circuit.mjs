@@ -1,6 +1,7 @@
 import {newGame,journey,rest,settleFirmBarter,isBankrupt} from '../src/lib/playerRules.ts';
 import {quoteGuards,travelFuelCost} from '../src/lib/travel.ts';
 import {estimatedRoadRisk} from '../src/lib/intelligence.ts';
+import {receiveNotebook} from '../src/lib/notebookReception.ts';
 import {knownMarketRumors} from '../src/lib/marketRumors.ts';
 import {proposeBazaarOffer} from '../src/lib/bazaar.ts';
 import {createRNG} from '../src/lib/random.ts';
@@ -10,6 +11,7 @@ import {GOOD_IDS} from '../src/lib/markets.ts';
 const seeds=Number(process.argv[2]??30),horizon=66;
 const value=(inv,g)=>inv[g]??0;
 const amount=inv=>Object.values(inv).reduce((a,b)=>a+b,0);
+const unchallenged=(world,player,city)=>{const rumors=knownMarketRumors(world,player,city);return rumors.filter(r=>!rumors.some(x=>x.good===r.good&&x.condition!==r.condition));};
 function run(seed,style){
   let {world,player}=newGame(seed,true,false,true),moves=0,waits=0,robbed=0,gifts=0;
   while(world.tick<horizon&&!isBankrupt(world,player)){
@@ -25,9 +27,9 @@ function run(seed,style){
     const risk=r=>style==='cautious'?estimatedRoadRisk(player,r):r.risk;
     const open=routes;
     const order=style==='random'?rng.choice(open.length?open:routes):[...(open.length?open:routes)].sort((a,b)=>a.length-b.length+5*(risk(a)-risk(b))
-      -(knownMarketRumors(world,player,a.to).some(o=>o.good==='fuel'&&o.condition==='abundant')?1:0)+(knownMarketRumors(world,player,b.to).some(o=>o.good==='fuel'&&o.condition==='abundant')?1:0))[0];
+      -(unchallenged(world,player,a.to).some(o=>o.good==='fuel'&&o.condition==='abundant')?1:0)+(unchallenged(world,player,b.to).some(o=>o.good==='fuel'&&o.condition==='abundant')?1:0))[0];
     // Simulate actual merchant quotes (not unlimited omniscient purchases).
-    const rumors=knownMarketRumors(world,player,order.to);
+    const rumors=unchallenged(world,player,order.to);
     const opportunities=style==='cautious'?postedContracts(world,player).filter(o=>o.cityId===player.cityId||o.cityId===order.to):[];
     const priority=inv=>Math.min(value(inv,'fuel'),order.length+2)*3.2+Math.min(value(inv,'water'),2)*4+amount(inv)*1.0+(style==='cautious'?rumors.filter(o=>o.condition==='scarce'&&!['fuel','water'].includes(o.good)).reduce((n,r)=>n+Math.min(5,value(inv,r.good))*1.8,0)+opportunities.reduce((n,o)=>n+Math.min(o.quantity,value(inv,o.good))*1.4,0):0);
     let offers=[];
@@ -47,7 +49,7 @@ function run(seed,style){
     const candidate=[order,...routes.filter(r=>r!==order)].find(r=>value(player.inv,'fuel')>=travelFuelCost(r));
     const guard=candidate&&quoteGuards(world,player,candidate.to);
     const travel=candidate?journey(world,player,candidate.to,style==='cautious'&&risk(candidate)>.26&&!!guard):null;
-    if(travel){if(travel.ambushed)robbed++;if(travel.player.cityId!==player.cityId)moves++;if((travel.player.giftDays?.[travel.player.cityId]??-1)>(player.giftDays?.[travel.player.cityId]??-1))gifts++;({world,player}=travel);}
+    if(travel){if(travel.ambushed)robbed++;if(travel.player.cityId!==player.cityId)moves++;if((travel.player.giftDays?.[travel.player.cityId]??-1)>(player.giftDays?.[travel.player.cityId]??-1))gifts++;({world,player}=travel);if(!isBankrupt(world,player))player=receiveNotebook(world,player);}
     else {const next=rest(world,player);if(!next)break;({world,player}=next);waits++;}
   }
   return {survived:!isBankrupt(world,player)&&world.tick>=horizon,moves,waits,robbed,gifts,day:world.tick};

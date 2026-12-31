@@ -103,7 +103,7 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
     const startsAt = Date.now();
     setPayment({ key, day: page.day, startsAt });
     setNow(startsAt);
-    sound.playEffect(key===`delivery:${world.opening?.offerId}`?'home-relief-delivered':'contract-delivered');
+    sound.playEffect('contract-delivered');
   };
 
   useEffect(() => {

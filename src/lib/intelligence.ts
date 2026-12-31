@@ -52,6 +52,10 @@ export function knownCaravans(world: World, player: Player): CaravanSighting[] {
 // Eligible broadcasts are independent of what the player has heard before.
 export function localReports(world: World, cityId: string): RadioReport[] {
   const broadcasts = (world.radioReports ?? []).filter(r => r.day <= world.tick && r.availableAt <= world.tick);
+  if (world.war?.influence) {
+    return broadcasts.filter(r=>r.day===world.tick && inRadioRange(world,cityId,r) &&
+      (r.kind!=='caravan'||(freshSighting(world,r)&&!broadcasts.some(loss=>loss.kind==='freight_loss'&&loss.id.startsWith(`loss:${r.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`)))));
+  }
   const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
   return broadcasts.filter(r => inRadioRange(world, cityId, r) &&
     (r.kind !== 'caravan' || (freshSighting(world, r) && !broadcasts.some(loss=>loss.kind==='freight_loss' && loss.id.startsWith(`loss:${r.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`)))) && (r.kind !== 'market' || latestMarket.has(r.id)));
@@ -63,6 +67,14 @@ export function unreadReports(world: World, player: Player): RadioReport[] {
 }
 
 export function receiveReports(world: World, player: Player): Player {
+  if (world.war?.influence) {
+    // Keep only today's reports, plus unresolved freight sightings needed to
+    // inform the trader of a real loss during a multi-day journey.
+    const retained=(player.reports??[]).filter(r=>r.day===world.tick ||
+      r.kind==='caravan'&&world.tick-r.day<=14 &&
+      !(player.reports??[]).some(loss=>loss.kind==='freight_loss'&&loss.id.startsWith(`loss:${r.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`)));
+    return {...player,reports:[...new Map([...retained,...localReports(world,player.cityId)].map(r=>[r.id,r])).values()].slice(-MAX_RECEIVED)};
+  }
   const unread = unreadReports(world, player);
   if (!unread.length) return player;
   return { ...player, reports: [...(player.reports ?? []), ...unread].slice(-MAX_RECEIVED) };

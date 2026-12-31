@@ -7,17 +7,20 @@ const RETENTION_DAYS = 14;
 // day. An ending is only reported after it has happened. Active event starts
 // stay available even during a long-running crisis.
 export function publishRadio(world: World): World {
+  const circuit = !!world.war?.influence;
   const active = new Set((world.events ?? []).filter(e => e.startsAt <= world.tick && (e.endsAt === null || e.endsAt >= world.tick)).map(e => `${e.id}:started`));
-  const reports = new Map((world.radioReports ?? []).filter(r => r.day >= world.tick - RETENTION_DAYS || active.has(r.id)).map(r => [r.id, r]));
+  const reports = new Map((world.radioReports ?? []).filter(r => circuit ? (r.day === world.tick || (r.kind==='freight_loss'&&r.day>=world.tick-RETENTION_DAYS)) : r.day >= world.tick - RETENTION_DAYS || active.has(r.id)).map(r => [r.id, r]));
   for (const event of world.events ?? []) {
     for (const change of ['started', 'ended'] as const) {
-      const day = change === 'started' ? event.startsAt : event.endsAt;
+      if (circuit && change === 'started' && !(event.startsAt <= world.tick && (event.endsAt === null || world.tick < event.endsAt))) continue;
+      if (circuit && change === 'ended' && event.endsAt !== world.tick) continue;
+      const day = circuit ? world.tick : change === 'started' ? event.startsAt : event.endsAt;
       if (day === null || day > world.tick || (day < world.tick - RETENTION_DAYS && !active.has(`${event.id}:${change}`))) continue;
-      const id = `${event.id}:${change}`;
+      const id = circuit ? `${event.id}:${change}:${world.tick}` : `${event.id}:${change}`;
       if (reports.has(id)) continue;
       const timing = { id, day, availableAt: day };
       const report: RadioReport = 'cityId' in event
-        ? cityCrisisReport(event, change)
+        ? {...cityCrisisReport(event, change), ...timing}
         : event.kind==='region' ? {...timing,kind:'region',change,region:event.region,effect:event.effect}
         : { ...timing, kind: event.kind, change, from: event.from, to: event.to, ...(event.kind==='bandits'?{gangId:event.gangId}:{}), ...(event.kind === 'patrol' && event.routine ? { routine: true as const } : {}), ...(event.kind==='washout'&&event.blockade?{blockade:true as const}:{}) };
       reports.set(id, report);
@@ -34,9 +37,9 @@ export function publishRadio(world: World): World {
   // Same-day reception keeps even one-day roads useful; no live tracking.
   for (const caravan of world.caravans ?? []) {
     const leg = caravan.leg;
-    if (!leg || leg.departedAt !== world.tick || leg.to !== caravan.destination) continue;
-    const id = `sighting:${caravan.id}:${world.tick}:${caravan.cityId}:${leg.to}`;
-    if (reports.has(id) || !createRNG(world.seed, world.tick, `radio:${id}`).bool(.85)) continue;
+    if (!leg || leg.to !== caravan.destination || leg.departedAt === undefined || (!circuit && leg.departedAt !== world.tick)) continue;
+    const id = `sighting:${caravan.id}:${leg.departedAt}:${caravan.cityId}:${leg.to}`;
+    if ((!circuit && reports.has(id)) || !createRNG(world.seed, leg.departedAt, `radio:${id}`).bool(.85)) continue;
     reports.set(id, { id, day: world.tick, availableAt: world.tick, kind: 'caravan',
       from: caravan.cityId, to: leg.to, good: caravan.good, expectedArrival: world.tick + leg.remaining });
   }

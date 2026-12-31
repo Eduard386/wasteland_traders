@@ -31,7 +31,7 @@ export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) 
   return (
     <aside className="field-desk" aria-label="Travel journal">
       <div className="notebook-tabs" role="tablist" aria-label="Notebook sections">
-        <button type="button" role="tab" id="notes-tab" aria-controls="notes-sheet" aria-selected={tab==='notes'} onClick={()=>toggleTab('notes')}>Notes</button>
+        <button type="button" role="tab" id="notes-tab" aria-controls="notes-sheet" aria-selected={tab==='notes'} onClick={()=>toggleTab('notes')}>News</button>
         <button type="button" role="tab" id="rewards-tab" aria-controls="rewards-sheet" aria-selected={rewardsOpen} onClick={()=>toggleTab('rewards')}>Rewards</button>
       </div>
       <TravelNotebook hidden={rewardsOpen} pausedAt={state.notesPausedAt} world={world} player={player} pageIndex={pageIndex}

@@ -10,7 +10,7 @@ export function journalReportText(world: World, report: RadioReport, receptionDa
   const detail = reportDescription(world, report).detail;
   // A conquest is a dated fact, not a promise that the city still belongs
   // to the same side when the recording is replayed from an old page.
-  return report.kind === 'capture' || report.day < receptionDay
+  return !world.war?.influence && (report.kind === 'capture' || report.day < receptionDay)
     ? `Report from ${dayLabel(report.day)}: ${detail}` : detail;
 }
 // Render the observation, not the live warehouse state. Rotate phrases by
@@ -72,8 +72,8 @@ export function reportDescription(world: World, r: RadioReport): { title: string
   if (r.kind === 'capture') return { title: `Town captured · ${name(r.cityId)}`, detail: captureSentence(r.faction, name(r.cityId)) };
   const road = `${name(r.from)} — ${name(r.to)}`;
   const between = `between ${name(r.from)} and ${name(r.to)}`;
-  if (r.kind === 'caravan') return { title: `Caravan sighted · ${name(r.from)} → ${name(r.to)}`,
-    detail: `A caravan carrying ${GOODS[r.good]} is bound for ${name(r.to)} from ${name(r.from)}.${r.expectedArrival!==undefined?` Expected by ${dayLabel(r.expectedArrival)}.`:''}` };
+  if (r.kind === 'caravan') return { title: `Caravan bound for ${name(r.to)}`,
+    detail: `A caravan carrying ${GOODS[r.good]} is bound for ${name(r.to)}.` };
   if (r.kind === 'patrol') return r.change === 'started'
     ? { title: `Patrol secured the road · ${road}`, detail: `${r.routine ? 'A patrol is securing' : 'A patrol drove off the gang and is securing'} the road ${between}.` }
     : { title: `Patrol has withdrawn · ${road}`, detail: `The patrol has withdrawn from the road ${between}. Their protection is no longer available.` };

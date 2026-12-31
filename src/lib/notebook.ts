@@ -4,7 +4,7 @@ import { GOODS, type ContractOffer, type DeliveryRecord, type JournalEntry, type
 import { cityName, journalReportText } from './newsText.ts';
 import { isCityCrisisReport } from './localNews.ts';
 import { canEnter, FACTION_NAMES, relation, factionOf } from './war.ts';
-import { inRadioRange, localReports } from './intelligence.ts';
+import { localReports } from './intelligence.ts';
 import { syncDailyDeliveries } from './journal.ts';
 import { newsSpeech, type NewsSpeech } from './newsSpeech.ts';
 import { radioVoiceParts } from './radioVoice.ts';
@@ -123,12 +123,13 @@ export function notebookPages(world: World, player: Player): NotebookPage[] {
   const records=syncDailyDeliveries(world,received).journal??[];
   const relevant = world.war?.influence ? new Set(localReports(world,player.cityId).map(r=>r.id)) : undefined;
   const filtered=records.filter(entry=>{
-    if(!relevant||entry.day!==world.tick)return true;
+    if(!relevant)return true;
+    if(entry.day!==world.tick)return entry.kind!=='radio';
     if(entry.delivery&&entry.delivery.acceptedAt===undefined&&!entry.delivery.resolution)return entry.delivery.offer.cityId===player.cityId||world.roads.some(r=>r.from===player.cityId&&r.to===entry.delivery!.offer.cityId);
     if(entry.report){
-      if(entry.report.kind==='freight_loss')return inRadioRange(world,player.cityId,entry.report)||records.some(n=>n.report?.kind==='caravan'&&entry.report!.id.startsWith(`loss:${n.report.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`));
+      if(entry.report.kind==='freight_loss')return true;
       if(entry.localObservation)return true;
-      return relevant.has(entry.report.id);
+      return entry.report.day===world.tick&&relevant.has(entry.report.id);
     }
     return true;
   });

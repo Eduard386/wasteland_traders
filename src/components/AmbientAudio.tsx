@@ -24,7 +24,6 @@ export default function AmbientAudio({ children, manualMarketOpen=false }: { chi
     // These confirmations contain speech or important acoustic feedback;
     // ordinary card clicks should never cut off a conversation.
     if(effect.startsWith('merchant-deal-'))suppressDialogue(4000);
-    else if(effect==='home-relief-delivered')suppressDialogue(6500);
     else if(effect.startsWith('contract-'))suppressDialogue(4800);
     else if(effect.startsWith('ambush-'))suppressDialogue(11500);
     else if(effect.startsWith('engine-'))suppressDialogue(6500);

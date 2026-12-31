@@ -6,7 +6,6 @@ import { HOSPITALITY_BANK } from '../lib/hospitalityBank';
 import { SETTLEMENT_AUDIO_BANK } from '../lib/settlementAudioBank';
 import { FACTION_AUDIO_BANK } from '../lib/factionAudioBank';
 import { FACTION_RENEWAL_BANK } from '../lib/factionRenewalBank';
-import { HOME_AUDIO_BANK } from '../lib/homeAudioBank';
 import { CULTURE_DIALOGUE_BANK } from '../lib/cultureDialogueBank';
 import { PILOT_DIALOGUE_BANK } from '../lib/pilotDialogueBank';
 import { pilotSettlement } from '../lib/pilotWorld';
@@ -27,7 +26,7 @@ function loadBank(file:string) {
   }
   return request;
 }
-const files=['home-mae-v2','home-len-v2','settlement-soundscape','desert-world-cues','union-hospitality','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set([...Object.values(CULTURE_DIALOGUE_BANK),...Object.values(FACTION_RENEWAL_BANK)].map(range=>range[0]))];
+const files=['settlement-soundscape','desert-world-cues','union-hospitality','faction-north-m','faction-north-f','faction-south-m','faction-south-f','faction-north-bed','faction-south-bed',...new Set([...Object.values(CULTURE_DIALOGUE_BANK),...Object.values(FACTION_RENEWAL_BANK)].map(range=>range[0]))];
 // Separate buses for ambience, voices and effects. A foreground voice changes
 // gains gently; ongoing background conversations and effects finish naturally.
 export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,front:boolean,factionContext?:FactionSoundContext,seed?:number,dialoguePaused=false,environment:readonly AmbientLayer[]=[]) {
@@ -224,7 +223,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   const playDialogue=useCallback((scene:Dialogue)=>{
     const ranges=scene.clips.map(id=>{
       const hospitality=HOSPITALITY_BANK[id];if(hospitality)return ['union-hospitality',hospitality[0],hospitality[1]] as const;
-      const resident=FACTION_RENEWAL_BANK[id]??CULTURE_DIALOGUE_BANK[id]??PILOT_DIALOGUE_BANK[id]??HOME_AUDIO_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
+      const resident=FACTION_RENEWAL_BANK[id]??CULTURE_DIALOGUE_BANK[id]??PILOT_DIALOGUE_BANK[id]??RESIDENT_AUDIO_BANK[id];if(resident)return resident;
       const faction=FACTION_AUDIO_BANK[id];return faction?[`faction-${faction[0]}`,faction[1],faction[2]] as const:undefined;
     });
     if(ranges.some(range=>!range||!banks.current.has(range[0])))return 0;
@@ -280,7 +279,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
           const scene=chooseFactionDialogue(local,heard.current,recent.current,Math.random);
           if(scene){
             const duration=playDialogue(scene);
-            if(!duration&&(scene.id.startsWith('home-opening:')||scene.id.startsWith('hospitality:'))&&openingRetries++<12){schedule(350);return;}
+            if(!duration&&scene.id.startsWith('hospitality:')&&openingRetries++<12){schedule(350);return;}
             if(duration){
               const epoch=dialogueEpoch.current;
               // Interrupted conversations are not marked as heard; retry later.
@@ -302,7 +301,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         if(!play(scene)){schedule(1500);return;}
         first=false;previous=scene.clip;conversationNext=!!local;
         schedule(settlementDelay(front,false,Math.random())+soundSceneDuration(scene)*1000);
-      },after??(faction?(latest.current?.events.some(e=>e.id.startsWith('home-opening:')&&!heard.current.has(e.id))?250:1300+Math.random()*1700):settlementDelay(front,first,Math.random())));
+      },after??(faction?(1300+Math.random()*1700):settlementDelay(front,first,Math.random())));
     };
     const visibility=()=>{clearTimeout(timer);clearTimeout(insectTimer);clearTimeout(flybyTimer);clearTimeout(droidTimer);clearTimeout(frontTimer);clearTimeout(markTimer);stop();if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();scheduleDroid();}};
     if(!document.hidden){schedule();firstFrontier();scheduleInsect();scheduleFlyby();scheduleDroid();}
