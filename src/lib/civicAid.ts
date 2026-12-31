@@ -15,7 +15,7 @@ function aidKind(event:ReturnType<typeof crisis>):CivicKind {
 const initialAid = (world:World,cityId:string,good:GoodId):CivicAid|undefined => {
   const event=crisis(world,cityId,good);
   if(event)return {id:event.id,cityId,good,kind:aidKind(event),eventId:event.id,startedAt:world.tick,tagged:0,used:0,status:'pending'};
-  if((good==='food'||good==='water')&&world.cityStates[cityId].stock[good]<=dailyDemand(cityId,good)){
+  if((good==='water'||(!world.war?.influence&&good==='food'))&&world.cityStates[cityId].stock[good]<=dailyDemand(cityId,good)){
     return {id:`relief:${world.tick}:${cityId}:${good}`,cityId,good,kind:'relief',startedAt:world.tick,tagged:0,used:0,status:'pending'};
   }
 };

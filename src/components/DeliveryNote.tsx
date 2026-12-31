@@ -47,7 +47,7 @@ export default function DeliveryNote({item,world,player,locked,acceptanceLocked=
     : atDestination
       ? <Acceptance text="Deliver" accepted={false} disabled={locked||!deliverable} onAccept={deliver}/>
       : <Acceptance text="Accept delivery" accepted={accepted} disabled={!canAccept} onAccept={accept}/>;
-  return <li className="journal-note journal-delivery" data-delivery-id={offer.id} data-faction={isHomeRequest(world,offer)?undefined:offer.faction}>
+  return <li className="journal-note journal-delivery" data-delivery-id={offer.id} data-faction={offer.civic||isHomeRequest(world,offer)?undefined:offer.faction}>
     <article className="contract-slip">
       <h4 className="delivery-heading">{heading.slice(0,headingStart.length)}{namePart&&<strong>{namePart.endsWith(')')?namePart.slice(0,-1):namePart}</strong>}{namePart.endsWith(')')&&')'}</h4>
       {lines.map((line,index)=>index===acceptanceIndex?

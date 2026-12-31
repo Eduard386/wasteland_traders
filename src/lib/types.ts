@@ -2,10 +2,10 @@
 export type GoodId = "water" | "food" | "fuel" | "ammo" | "scrap" | "medicine";
 
 export const GOODS: Record<GoodId, string> = {
-  water: "Water",
-  food: "Rations",
+  water: "Supplies",
+  food: "Textiles",
   fuel: "Fuel Cells",
-  ammo: "Charge Packs",
+  ammo: "Ammo",
   scrap: "Components",
   medicine: "Medpacks",
 };
@@ -29,6 +29,7 @@ export interface CityState {
   cityId: string;
   updatedAtTick: number;
   stock: Stock;
+  circuit?: true; // travel economy uses cheaper provisions at healthy stock levels
   repairParts?: number; // outstanding one-off scrap demand, derived from active breakdown
   clinicDemand?: number; // additional medicine units needed per day during an outbreak
   fireWater?: number; // outstanding water needed to contain a warehouse fire
@@ -44,6 +45,8 @@ export interface Player {
   cityId: string;
   homeCityId?: string; // fixed at the beginning, never changes with conquest
   inv: Inventory;
+  routeAnnotations?: Record<string, string[]>;
+  giftDays?: Record<string, number>;
   survival?: import("./survival.ts").Survival;
   reports?: RadioReport[]; // intercepted, dated observations
   journal?: JournalEntry[];
@@ -222,6 +225,7 @@ export interface ContractOffer {
   offeredAt: number;
   expiresAt: number;
   strategic: boolean;
+  civic?: "Clinic" | "Workshop" | "Relief office";
 }
 export interface ActiveContract extends ContractOffer {
   acceptedAt: number;
@@ -230,6 +234,7 @@ export interface ActiveContract extends ContractOffer {
 export interface FactionExpense { cityId:string; faction:FactionId; good:GoodId; quantity:number; day:number; reason:"requisition"|"emergency" }
 export interface WarState {
   owners: Record<string, FactionId>;
+  influence?: Record<string, number>; // House Vareth share; Union has the remainder
   nextAttack: FactionId;
   nextBattleAt: number;
   captures: Capture[];

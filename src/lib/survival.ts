@@ -1,10 +1,10 @@
 import type { Inventory, Player } from './types.ts';
 
 // Abstract game days, not physiological measurements.
-export const PROVISIONS = ['water', 'food'] as const;
-export type Provision = typeof PROVISIONS[number];
-export const NEED_INTERVAL = { water: 3, food: 4 } as const;
-const FATAL_AFTER = { water: 5, food: 7 } as const;
+export const PROVISIONS = ['water'] as const;
+export type Provision = 'water' | 'food'; // food remains a legacy save key, never consumed in circuit
+export const NEED_INTERVAL = { water: 4, food: 4 } as const;
+const FATAL_AFTER = { water: 7, food: 7 } as const;
 export type SurvivalNotice = { id: number; day: number; good: Provision; kind: 'consumed' | 'missing' };
 export type Survival = {
   days: Record<Provision, number>;
@@ -14,7 +14,7 @@ export type Survival = {
 export const initialSurvival = (): Survival => ({ days: { water: 0, food: 0 }, notices: [] });
 export const survivalOf = (player: Player) => player.survival ?? initialSurvival();
 export const survivalFailure = (player: Player) => player.survival?.cause;
-export const needsProvision = (player: Player, good: Provision) => survivalOf(player).days[good] >= NEED_INTERVAL[good];
+export const needsProvision = (player: Player, good: Provision) => good==='water' && survivalOf(player).days[good] >= NEED_INTERVAL[good];
 
 function updateNeeds(player: Player, tick: number, advance: boolean): Player {
   const previous = survivalOf(player);

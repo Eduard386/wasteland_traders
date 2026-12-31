@@ -13,6 +13,7 @@ export const FACTION_POLICY: Readonly<Record<FactionId,FactionPolicy>> = {
   south: {reserveDays:8,escortRiskScale:1.05,routeRiskScale:.90,contractMultipliers:[.55,.70,.85,1,1.20,1.35]},
 };
 export function factionPolicy(world: Pick<World,'war'>, cityId: string): FactionPolicy {
+  if(world.war?.influence)return independent;
   const owner=world.war?.owners[cityId];
   return owner?FACTION_POLICY[owner]:independent;
 }
@@ -25,6 +26,7 @@ export function localCrisis(world: World, cityId:string) {
 // Freight responds to ownership now, not to the settlement's initial allegiance.
 // House Vareth dispatchers prioritize military supply; Union towns prioritize crises.
 export function factionFreightPriority(world: World, destination:string, good:GoodId) {
+  if(world.war?.influence)return localCrisis(world,destination)?1.2:1;
   const faction=world.war?.owners[destination];
   if(faction==='north'&&factionFront(world,destination)&&(good==='fuel'||good==='ammo'))return 1.25;
   if(faction==='south'&&localCrisis(world,destination))return 1.20;

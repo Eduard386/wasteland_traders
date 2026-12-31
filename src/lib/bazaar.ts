@@ -39,7 +39,7 @@ export const MERCHANTS: readonly MerchantProfile[] = [
   {preferred:['ammo','fuel'],limit:4,generosity:.70,compound:.18,bulk:.65},
   {preferred:['medicine','water'],limit:6,generosity:.96,compound:.50,bulk:.25},
 ] as const;
-export const MAX_DAILY_OFFERS = MERCHANTS.reduce((n,m)=>n+m.limit,0);
+export const MAX_DAILY_OFFERS = 30; // legacy notebook constant; circuit has no quota
 export const liveOffer = (o: BazaarOffer) => o.status === 'active' || o.status === 'announcing';
 export const offerBasket = (o: BazaarOffer): { give: Inventory; take: Inventory } => ({give:o.give,take:o.take});
 const entries = (basket: Inventory) => GOOD_IDS.filter(g=>(basket[g]??0)>0).map(g=>[g,basket[g]!] as const);
@@ -51,6 +51,7 @@ export const offerKey = (o: Pick<BazaarOffer,'give'|'take'>) => {
   return size(o.give)===1&&size(o.take)===1?`${a}:${b}`:`${a}>${b}`;
 };
 export const offerRecording = (o:BazaarOffer) => {
+  if(['water','food','ammo'].some(g=>o.give[g as GoodId]||o.take[g as GoodId]))return undefined;
   const key=offerKey(o);
   const compound=COMPOUND_SPEECH_BANK[`${o.speaker}|${key}`];
   const single=BAZAAR_SPEECH_BANK[key];
@@ -68,8 +69,8 @@ export function merchantName(cityId:string,speaker:number):string {
 }
 function spokenGood(good: GoodId, count: number): string {
   const units: Record<GoodId, [string,string]> = {
-    water: ['water flask','water flasks'], food: ['ration bundle','ration bundles'],
-    fuel: ['fuel cell','fuel cells'], ammo: ['charge pack','charge packs'],
+    water: ['supply bundle','supply bundles'], food: ['textile roll','textile rolls'],
+    fuel: ['fuel cell','fuel cells'], ammo: ['ammo pack','ammo packs'],
     medicine: ['medpack','medpacks'], scrap: ['component kit','component kits'],
   };
   return `${count} ${units[good][count === 1 ? 0 : 1]}`;
@@ -185,23 +186,22 @@ export function bazaarCandidates(world:World,player:Player):Candidate[] {
 }
 
 export function proposeBazaarOffer(world: World, player: Player, offers: readonly BazaarOffer[], sequence: number, requested:GoodId|null=null): BazaarOffer | null {
-  if(sequence>=MAX_DAILY_OFFERS||offers.length>=MAX_DAILY_OFFERS||
-      offers.filter(liveOffer).length>=MAX_LIVE_OFFERS||offers.some(o=>o.status==='announcing'))return null;
-  const used=new Set(offers.map(offerKey));
+  if(offers.filter(liveOffer).length>=MAX_LIVE_OFFERS||offers.some(o=>o.status==='announcing'))return null;
+  const used=new Set(offers.filter(liveOffer).concat(offers.filter(o=>o.status==='declined').slice(-15)).map(offerKey));
   const candidates=bazaarCandidates(world,player).filter(c=>!used.has(c.key));
   if(!candidates.length)return null;
   const rng=createRNG(world.seed,world.tick,`bazaar:${player.cityId}:${sequence}`);
   const targetGoods=GOOD_IDS.filter(g=>candidates.some(c=>c.take[g]));
   const covered=new Set(offers.flatMap(o=>entries(o.take).map(([g])=>g)));
   const uncovered=targetGoods.filter(g=>!covered.has(g));
-  const rations=targetGoods.filter(g=>g==='food'||g==='water');
+  const rations=targetGoods.filter(g=>g==='water');
   const urgent=rations.filter(g=>(g==='water'||g==='food')&&needsProvision(player,g));
   // Make survival offers possible even if the player requested another good.
   const target=requested&&targetGoods.includes(requested)&&rng.bool(.72)?requested:
     urgent.length?rng.choice(urgent):
       rng.choice(uncovered.length?uncovered:targetGoods);
   const targetPool=candidates.filter(c=>c.take[target]);
-  const actors=MERCHANTS.map((m,i)=>({m,i,spent:offers.filter(o=>o.speaker===i).length})).filter(a=>a.spent<a.m.limit);
+  const actors=MERCHANTS.map((m,i)=>({m,i,spent:offers.filter(o=>o.speaker===i).length})).filter(a=>!offers.some(o=>liveOffer(o)&&o.speaker===a.i));
   if(!actors.length)return null;
   // A returning player sees the same six merchants. Spread first bids across
   // the actual people before spending their remaining attention.
@@ -219,12 +219,12 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const shapeActors=available.filter(a=>recordedFor(a,shape));
   const voicedActors=shapeActors.length?shapeActors:available.filter(a=>recordedFor(a,targetPool));
   const voiceShape=shapeActors.length?shape:targetPool;
-  const useVoiced=voicedActors.length>0;
+  const useVoiced=!world.war?.influence&&voicedActors.length>0;
   const actor=useVoiced?rng.choice(voicedActors):initialActor;
   const persona=actor.m;
   // Personality prices and preferences are independent of audio, which only
   // chooses a complete recording from otherwise admissible alternatives.
-  const goal=persona.generosity+(rng.next()-.5)*.16;
+  const goal=Math.min(1,persona.generosity+(world.war?.influence?.[player.cityId]!==undefined?.12:0)+(rng.next()-.5)*.16);
   let pool=useVoiced?voiceShape.filter(c=>recordingFor(c,actor.i)&&Math.abs(c.value/c.budget-persona.generosity)<=.28):shape;
   const minDistance=Math.min(...pool.map(c=>Math.abs(c.value/c.budget-goal)));
   pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+.16);

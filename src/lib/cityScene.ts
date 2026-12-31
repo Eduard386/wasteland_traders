@@ -13,7 +13,7 @@ export const rugPerspective=(groundY:number)=>.94+.12*Math.max(0,Math.min(1,(gro
 // roasted beetles and repair kits have approximately the same longest axis.
 type Bay={x:number;y:number;width:number;depth:number;size:number;span:number;stepX:number;stepY:number;columns:2|3};
 export const BAYS: Record<GoodId,Bay> = {
-  water:   {x:60.7,y:87.1,width:12.5,depth:5.5,size:8.8,span:.64,stepX:.47,stepY:.58,columns:3},
+  water:   {x:60.7,y:87.1,width:12.5,depth:5.5,size:7.7,span:.9,stepX:.66,stepY:.58,columns:2},
   food:    {x:74.0,y:87.1,width:13.7,depth:5.1,size:7.6,span:1.08,stepX:.74,stepY:.65,columns:2},
   fuel:    {x:87.2,y:87.1,width:12.4,depth:5.5,size:8.8,span:.63,stepX:.48,stepY:.58,columns:3},
   medicine:{x:60.2,y:97.3,width:14.7,depth:5.9,size:6.35,span:.91,stepX:.71,stepY:.80,columns:3},
@@ -27,8 +27,8 @@ export const BAYS: Record<GoodId,Bay> = {
 type ArtBox={left:number;top:number;width:number;height:number;scale:number};
 const art=(x:number,y:number,w:number,h:number,scale=1):ArtBox=>({left:x/336*100,top:y/336*100,width:w/336*100,height:h/336*100,scale});
 export const RUG_ART:Record<GoodId,readonly ArtBox[]>={
-  water:[art(65,30,206,302),art(76,30,183,302),art(78,30,179,302)],
-  food:[art(17,118,302,214,1.18),art(27,30,281,302),art(17,162,302,170,1.19)],
+  water:[art(34,42,284,287),art(21,34,295,296),art(17,42,285,293)],
+  food:[art(24,67,294,257),art(18,74,300,255),art(28,53,291,265)],
   fuel:[art(69,30,198,302),art(66,30,203,302),art(85,30,166,302)],
   medicine:[art(17,142,302,190),art(17,147,302,185),art(17,124,302,208)],
   ammo:[art(17,115,302,217,1.23),art(19,30,297,302),art(17,130,302,202,1.23)],

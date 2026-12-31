@@ -14,3 +14,5 @@
 .reward-inspection p { margin:0; }
 .reward-inspection small { font-size:.85em; }
 .reward-close { float:right; color:#4b3a2c; background:transparent; border:0; font:600 23px/1 'Caveat',cursive; padding:0 5px; cursor:pointer; }
+
+.personal-reputation{font:clamp(14px,2.4cqw,23px)/1.2 Caveat,cursive;color:#4b3a2c;margin:4px 12px 8px}

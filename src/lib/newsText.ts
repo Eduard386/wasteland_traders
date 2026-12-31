@@ -20,7 +20,7 @@ export function marketReportDetail(world: World, report: MarketRumor, goods: rea
   const names = [...new Set(goods)].map(good => GOODS[good]);
   const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(names);
   const plural = names.length > 1;
-  const verb = (plural || goods.some(good=>good!=='water')) ? 'are' : 'is';
+  const verb = 'are';
   const variant = report.day % 3;
   if (report.condition === 'scarce') return [
     `${list} ${verb} scarce in ${city}.`,
@@ -63,7 +63,7 @@ export function reportDescription(world: World, r: RadioReport): { title: string
     detail: marketReportDetail(world, r),
   };
   if (r.kind === 'fire') return r.change === 'started'
-    ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `A warehouse fire in ${name(r.cityId)} is destroying ${r.goods.map(g => GOODS[g]).join(' and ')}. Water is urgently needed; exports of affected goods have stopped.` }
+    ? { title: `Warehouse fire · ${name(r.cityId)}`, detail: `A warehouse fire in ${name(r.cityId)} is destroying ${r.goods.map(g => GOODS[g]).join(' and ')}. Supplies are urgently needed; exports of affected goods have stopped.` }
     : { title: `Fire extinguished · ${name(r.cityId)}`, detail: `The warehouse fire in ${name(r.cityId)} is out. Lost supplies still need to be replaced.` };
   if (r.kind==='region') {
     const area=REGIONS[r.region].name;

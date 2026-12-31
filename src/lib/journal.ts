@@ -1,5 +1,5 @@
 // Journal records immutable local observations and dated received news.
-import { cityInRegion } from './regions.ts';
+import { cityInRegion, radioInterference } from './regions.ts';
 import type { ContractOffer, DeliveryRecord, JournalEntry, Player, RadioReport, World } from './types.ts';
 import { latestThreatReport, lastWashoutReport, localReports, receiveReports } from './intelligence.ts';
 import { sameFaction } from './war.ts';
@@ -25,8 +25,8 @@ export function recordDelivery(world: Pick<World,'tick'>, player: Player, offer:
     return {...player,journal:player.journal!.map(entry=>entry===existing?{...entry,delivery:{...prior,
       ...(acceptedAt!==undefined?{acceptedAt}:{}),...(resolution?{resolution}:{})}}:entry)};
   }
-  const {id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic}=offer;
-  const snapshot={id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic};
+  const {id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic,civic}=offer;
+  const snapshot={id,cityId,faction,good,quantity,rewardGood,rewardQuantity,offeredAt,expiresAt,strategic,...(civic?{civic}:{})};
   return addJournal(player,{day:world.tick,kind:'delivery',title:'',detail:'',
     delivery:{offer:snapshot,...(acceptedAt!==undefined?{acceptedAt,copied:true as const}:{}),...(resolution?{resolution}:{})}});
 }
@@ -102,6 +102,13 @@ export function receiveJournalRadio(world: World, player: Player): Player {
     const current=local.filter(r=>r.kind==='region'&&r.region===report.region&&r.effect===report.effect).sort((a,b)=>b.day-a.day)[0];
     if(current?.id!==report.id)continue;
     if(report.change==='started'||recorded.has(report.id.replace(/:ended$/,':started')))bulletin.push(report);
+  }
+  if(world.war?.influence&&!radioInterference(world,player.cityId)){
+    for(const report of world.radioReports??[]){
+      if(report.kind!=='freight_loss'||report.availableAt>world.tick||recorded.has(report.id)||bulletin.includes(report))continue;
+      const caravanId=report.id.match(/^loss:(.*):\d+:[^:]+:[^:]+$/)?.[1];
+      if(local.includes(report)||caravanId&&journalReports.some(r=>r.kind==='caravan'&&r.id.startsWith(`sighting:${caravanId}:`)))bulletin.push(report);
+    }
   }
   // When reception returns, catch up on delayed freight-loss dispatches.
   // Keep the original observation date, rather than promising current danger.

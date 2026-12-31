@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { awardIssuer, awardNames, heldKeepsakes } from '../lib/legacy';
 import type { Keepsake, Player, World } from '../lib/types';
+import { FACTION_NAMES,relation } from '../lib/war';
 import { getAssetPath } from '../utils/assets';
 import './RewardsNotebook.css';
 
@@ -15,6 +16,7 @@ export default function RewardsNotebook({open,world,player}:{open:boolean;world:
   const inspected=awards.find(award=>award.id===selected);
   return <div className="journal-layout rewards-layout" role="tabpanel" id="rewards-sheet" aria-labelledby="rewards-tab" hidden={!open}>
     <section className="field-entries rewards-paper" aria-label="Your rewards" tabIndex={0}>
+      {world.war?.influence&&<div className="personal-reputation">{(['north','south'] as const).map(f=><p key={f}>{FACTION_NAMES[f]}: {player.reputation?.[f]??0} · {relation(player,f)}</p>)}</div>}
       <div className="rewards-cluster">
         {awards.map(award=><button type="button" className="reward-item" key={award.id} data-reward-id={award.id} data-reward-kind={imageFor(award)}
           aria-label={`${awardNames[award.kind]} — ${awardIssuer(world,award)}`}

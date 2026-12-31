@@ -51,7 +51,7 @@ export function announceBazaarOffer(offer: BazaarOffer, enabled: boolean, finish
   const fallback=()=>{
     if(cancelled||completed)return;
     clearTimeout(timeout);
-    if(!enabled||typeof Audio==='undefined'){
+    if(!enabled||typeof Audio==='undefined'||['water','food','ammo'].includes(offerCueGood(offer))){
       timeout=setTimeout(finish,350);return;
     }
     try {
@@ -97,7 +97,7 @@ export function announcePlayerRequest(good: import('./types.ts').GoodId, enabled
     if(cancelled||done)return;
     done=true;clearTimeout(timeout);finished();
   };
-  if(!enabled||typeof Audio==='undefined'){timeout=setTimeout(finish,0);}
+  if(!enabled||typeof Audio==='undefined'||['water','food','ammo'].includes(good)){timeout=setTimeout(finish,0);}
   else {
     // Use an existing complete, correctly named question from the committed
     // cast, rather than playing obsolete commodity names or synthetic splices.

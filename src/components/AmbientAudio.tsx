@@ -17,9 +17,9 @@ export default function AmbientAudio({ children, manualMarketOpen=false }: { chi
   });
   const { prepareEffects, stopEffects, playEffect:playImmediateEffect, audioElements } = useGameEffects(enabled);
   const { layers } = ambienceScene(world, player.cityId, inSettlement);
-  const atMarket=state.notebookTradeOpen||manualMarketOpen;
+  const atMarket=inSettlement||manualMarketOpen;
   if(inSettlement && atMarket) layers.push({track:"bazaar-bed",gain:.30});
-  const {setForegroundVoice,setNotebookWriting,suppressDialogue} = useSettlementAudio(enabled,inSettlement,player.cityId,isFront(world,player.cityId),factionSoundContext(world,player),world.seed,atMarket,layers);
+  const {setForegroundVoice,setNotebookWriting,suppressDialogue} = useSettlementAudio(enabled,inSettlement,player.cityId,isFront(world,player.cityId),factionSoundContext(world,player),world.seed,false,layers);
   const playEffect=useCallback((effect:GameEffect)=>{
     // These confirmations contain speech or important acoustic feedback;
     // ordinary card clicks should never cut off a conversation.

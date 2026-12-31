@@ -115,7 +115,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
   useEffect(()=>{environmentRef.current=environment;prepareRef.current();syncEnvironment();},[environmentKey,syncEnvironment]); // eslint-disable-line react-hooks/exhaustive-deps
   const syncBed=useCallback(()=>{
     const ctx=context.current,destination=bedBus.current,owner=latest.current?.faction;
-    if(!ctx||!destination||!enabled||!activeRef.current||document.hidden||!owner){stopBed();return;}
+    if(!ctx||!destination||!enabled||!activeRef.current||document.hidden||!owner||latest.current?.circuit){stopBed();return;}
     const file=`faction-${owner}-bed`,buffer=banks.current.get(file);
     if(bed.current?.file===file)return;
     stopBed();
@@ -296,7 +296,7 @@ export function useSettlementAudio(enabled:boolean,active:boolean,cityId:string,
         }
         // A normal town need not cough or cry every few seconds. Leave room
         // for the wind, machinery and merchant voices; frontier cues stay frequent.
-        const patrol=housePatrolScene(local?.faction,!!local?.occupation,front,Math.random);
+        const patrol=local?.circuit?undefined:housePatrolScene(local?.faction,!!local?.occupation,front,Math.random);
         if(!patrol&&!front&&Math.random()<.35){first=false;conversationNext=!!local;schedule(settlementDelay(false,false,Math.random())+6000);return;}
         const scene=patrol??settlementScene(front,first,Math.random,previous,cityId,local?.faction);
         if(!play(scene)){schedule(1500);return;}

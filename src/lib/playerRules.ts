@@ -1,12 +1,13 @@
+import { arrivalGift } from './gifts.ts';
 import { gangName } from './gangs.ts';
 import { settleRoadServices } from './roadServices.ts';
 import { recordPlayerSupply } from './civicAid.ts';
 import { pilotCityIds } from './pilotWorld.ts';
 import { openingMarketEstimate } from './opening.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
-import { initialWar, canEnter } from './war.ts';
+import { initialWar, initialInfluence, canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
-import { createWorldGraph, getRoad } from './graph.ts';
+import { createWorldGraph, createCircuitGraph, getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { initialCityState, stockOf, quoteBasket, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
 import { advanceWorld, initializeEvents } from './worldEvents.ts';
@@ -21,11 +22,11 @@ import { GOODS, type Inventory, type GoodId, type Player, type World } from './t
 const manifest = (inv: Inventory): string =>
   Object.entries(inv).filter(([,count]) => count > 0).map(([good,count]) => `${GOODS[good as GoodId]} ×${count}`).join(', ') || 'nothing';
 
-export function newGame(seed: number, opening = true, startInPilot=false): { world: World; player: Player } {
-  const { cities, roads } = createWorldGraph();
-  const cityStates = Object.fromEntries(cities.map(city => [city.id, initialCityState(city.id, seed, 0)]));
+export function newGame(seed: number, opening = true, startInPilot=false,circuit=false): { world: World; player: Player } {
+  const { cities, roads } = circuit?createCircuitGraph():createWorldGraph();
+  const cityStates = Object.fromEntries(cities.map(city => [city.id, {...initialCityState(city.id, seed, 0),...(circuit?{circuit:true as const}:{})}]));
   const rng = createRNG(seed, 0, 'inventory');
-  const inv: Inventory = { water: 2, food: 2, fuel: 5 };
+  const inv: Inventory = circuit?{water:4,food:4,fuel:6}:{water:3,food:2,fuel:5};
   for (let i = 0; i < 2; i++) {
     // Five packs can cover either the hometown clinic's four-pack request
     // or a five-pack delivery elsewhere, but not both. The second cargo
@@ -37,7 +38,7 @@ export function newGame(seed: number, opening = true, startInPilot=false): { wor
   }
   const cityId = createRNG(seed, 0, 'starting-city').choice(startInPilot?cities.filter(c=>pilotCityIds.some(id=>id===c.id)):cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
-  const world = initializeEvents({ ...base, war: initialWar(base) }, cityId, opening);
+  const world = initializeEvents({ ...base, war: circuit?initialInfluence(base):initialWar(base) }, cityId, opening);
   const initial:Player={cityId,...(opening?{homeCityId:cityId}:{}),inv,survival:initialSurvival(),reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
     journal:[{day:0,cityId,kind:'start',title:'',detail:''}]};
   if(world.opening){
@@ -102,7 +103,8 @@ export function rest(world: World, player: Player) {
   const updated = advanceNeeds(player, next.tick);
   if (survivalFailure(updated)) return {world: next, player: updated};
   const settled=settleContracts(next,settleRoadServices(next,updated));
-  return { world: settled.world, player: receiveNotebook(settled.world, addJournal(settled.player,
+  const gifted=Object.values(settled.player.inv).reduce((a,b)=>a+b,0)<=4?arrivalGift(settled.world,settled.player):settled;
+  return { world: gifted.world, player: receiveNotebook(gifted.world, addJournal(gifted.player,
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
 }
 
@@ -129,5 +131,6 @@ export function journey(world: World, player: Player, target: string, guarded = 
       : `Ambushed by ${gangName(road,result.gangId)}; lost ${manifest(result.stolenItems)}. ${result.returnedAfterAmbush ? 'Returned to' : 'Arrived in'} ${cityName(world, result.player.cityId)}.`
       : '',
   ].filter(Boolean).join(' ');
-  return { ...result, player: addJournal(informed, { day: result.world.tick, kind: 'travel', title: '', detail, ...(failed && latest ? { report: latest } : {}) }) };
+  const arrived={ ...result, player: addJournal(informed, { day: result.world.tick, kind: 'travel', title: '', detail, ...(failed && latest ? { report: latest } : {}) }) };
+  return result.player.cityId!==player.cityId ? {...arrived,...arrivalGift(arrived.world,arrived.player)} : arrived;
 }

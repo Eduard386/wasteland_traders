@@ -15,7 +15,7 @@ import { commissionRoadService } from '../lib/roadServices.ts';
 import { getRoad } from '../lib/graph.ts';
 import { GOOD_IDS } from '../lib/markets.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
-import { offerAvailable,offerBasket,proposeBazaarOffer,refreshOffers,MAX_DAILY_OFFERS,MAX_LIVE_OFFERS,liveOffer,TRADE_CONFIRMATION_MS,type BazaarOffer } from '../lib/bazaar.ts';
+import { offerAvailable,offerBasket,proposeBazaarOffer,refreshOffers,MAX_LIVE_OFFERS,liveOffer,TRADE_CONFIRMATION_MS,type BazaarOffer } from '../lib/bazaar.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
 export type GamePhase = 'briefing' | 'planning' | 'travelling' | 'encounter' | 'bankrupt' | 'finished' | 'exiled';
@@ -41,6 +41,7 @@ interface GameState extends SavedGame {
   notebookRewardsOpen: boolean;
   tradeConfirmedUntil: number;
   bazaarConfirmation: number;
+  toggleRouteAnnotation: (target:string, note:string) => void;
   setNotebookTrade: (open: boolean) => void;
   setNotebookRewards: (open: boolean) => void;
   requestBazaarGood: (good: GoodId | null) => void;
@@ -98,10 +99,10 @@ function completedNotesArrival(world:World,player:Player,arrivals:Record<number,
 const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
 const sceneDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('scene')==='demo';
 // Isolated, repeatable visual trial. Never load or overwrite a real campaign.
-export const SAVE_KEY = `wasteland-traders-save-v24${sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
+export const SAVE_KEY = `wasteland-traders-save-v25-circuit${sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
 function initialCampaign(seed?:number){
-  if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),true,pilotMode);
-  const game=newGame(2);
+  if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),true,pilotMode,true);
+  const game=newGame(2,true,false,true);
   return {...game,player:{...game.player,inv:{water:4,food:3,medicine:5,fuel:3,ammo:2,scrap:2}}};
 }
 export const useGameStore = create<GameState>()(
@@ -118,6 +119,11 @@ export const useGameStore = create<GameState>()(
         const state = get();
         if (gamePhase(state) !== 'briefing') return;
         set({ introPending: false, notebookArrivals: { [state.world.tick]: Date.now() } });
+      },
+      toggleRouteAnnotation:(target,note)=>{
+        const s=get();if(!canPlan(s)||!s.world.cities.find(c=>c.id===s.player.cityId)?.neighbors.includes(target))return;
+        const key=`${s.player.cityId}:${target}`,notes=s.player.routeAnnotations?.[key]??[];
+        set({player:{...s.player,routeAnnotations:{...s.player.routeAnnotations,[key]:notes.includes(note)?notes.filter(n=>n!==note):[...notes,note]}}});
       },
       setNotebookTrade: (open) => {
         const state=get();
@@ -140,27 +146,27 @@ export const useGameStore = create<GameState>()(
       },
       requestBazaarGood: (good) => {
         const state=get();
-        if(!state.notebookTradeOpen||!canBarter(state)||(good!==null&&!GOOD_IDS.includes(good)))return;
+        if(!canBarter(state)||(good!==null&&!GOOD_IDS.includes(good)))return;
         set({bazaarRequested:good,bazaarQuiet:false});
       },
       nextBazaarOffer: () => {
         const state=get();
-        if(!state.notebookTradeOpen||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
+        if(!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
         const refreshed=refreshOffers(state.world,state.player,state.bazaarOffers);
         // A full board or a pending announcement is not exhausted demand.
         const busy=refreshed.filter(liveOffer).length>=MAX_LIVE_OFFERS||refreshed.some(o=>o.status==='announcing');
-        if(busy||state.bazaarSequence>=MAX_DAILY_OFFERS)return false;
+        if(busy)return false;
         const next=proposeBazaarOffer(state.world,state.player,refreshed,state.bazaarSequence,state.bazaarRequested);
         if(!next){
           set({bazaarOffers:refreshed,bazaarQuiet:true});
           return false;
         }
-        set({bazaarOffers:[...refreshed,next],bazaarSequence:state.bazaarSequence+1,bazaarQuiet:false});
+        set({bazaarOffers:[...refreshed.filter(liveOffer),...refreshed.filter(o=>!liveOffer(o)).slice(-30),next],bazaarSequence:state.bazaarSequence+1,bazaarQuiet:false});
         return true;
       },
       revealBazaarOffer: (id) => {
         const state=get();
-        if(!state.notebookTradeOpen||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return;
+        if(!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return;
         const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='announcing');
         if(!row)return;
         set({bazaarOffers:state.bazaarOffers.map(o=>o===row?{...o,
@@ -168,7 +174,7 @@ export const useGameStore = create<GameState>()(
       },
       declineBazaarOffer: (id) => {
         const state=get();
-        if(!state.notebookTradeOpen||!canBarter(state))return false;
+        if(!canBarter(state))return false;
         const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='active');
         if(!row)return false;
         set({bazaarOffers:state.bazaarOffers.map(o=>o===row?{...o,status:'declined'}:o)});
@@ -176,7 +182,7 @@ export const useGameStore = create<GameState>()(
       },
       dealBazaarOffer: (id) => {
         const state=get();
-        if(!state.notebookTradeOpen||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
+        if(!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
         const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='active');
         if(!row)return false;
         if(!offerAvailable(state.world,state.player,row)){
@@ -199,7 +205,7 @@ export const useGameStore = create<GameState>()(
         return true;
       },
       fundRoadService: (kind, from, to) => {
-        const state=get(); if(!canBarter(state))return false;
+        const state=get(); if(!canBarter(state)||state.world.war?.influence)return false;
         const next=commissionRoadService(state.world,state.player,{from,to},kind);
         if(!next)return false; set({...next,bazaarQuiet:false,bazaarOffers:refreshOffers(next.world,next.player,state.bazaarOffers)}); return true;
       },

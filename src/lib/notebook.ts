@@ -18,7 +18,7 @@ export type NotebookItem = {
 
 export function deliveryText(world: World, offer: ContractOffer): string {
   return [
-    isHomeRequest(world,offer)?`Delivery (${cityName(world,offer.cityId)} · Home clinic)`:`Delivery (${cityName(world,offer.cityId)} · ${FACTION_NAMES[offer.faction]})`,
+    isHomeRequest(world,offer)?`Delivery (${cityName(world,offer.cityId)} · Home clinic)`:`Delivery (${cityName(world,offer.cityId)} · ${offer.civic??FACTION_NAMES[offer.faction]})`,
     `${GOODS[offer.good]} ×${offer.quantity} needed. Payment: ${GOODS[offer.rewardGood]} ×${offer.rewardQuantity}.`,
     'Six days to deliver.',
     ...(offer.strategic?['Frontline supply; rival will strongly object.']:[]),
@@ -67,6 +67,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
       items.push({key:`report:${report.id}`,kind:'radio',text,regional:true});
       return;
     }
+    if(world.war?.influence&&report.kind==='freight_loss'){items.push({key:`report:${report.id}`,kind:'text',text,prewritten:true});return;}
     const radioHasRecording=radioVoiceParts(text).length>0;
     items.push({
       key: `report:${report.id}`,
@@ -86,7 +87,7 @@ export function notebookItems(world: World, entries: readonly JournalEntry[], ho
 export function notebookPageDay(entry: JournalEntry): number {
   const report = entry.report;
   if (entry.kind === 'radio' && report && !entry.localObservation &&
-      report.kind!=='region' && report.day < entry.day && (isRoadThreat(report) || isCityCrisisReport(report) || report.kind==='freight_loss')) {
+      report.kind!=='region' && report.kind!=='freight_loss' && report.day < entry.day && (isRoadThreat(report) || isCityCrisisReport(report))) {
     return report.day;
   }
   return entry.day;
@@ -118,7 +119,7 @@ export function notebookPages(world: Pick<World, 'tick'|'war'>, player: Player):
   // Filter by actual reception time before relocating late broadcasts.
   const received={...player,journal:(player.journal??[]).filter(entry=>entry.day<=world.tick)};
   const records=syncDailyDeliveries(world,received).journal??[];
-  const days=journalDays(records.filter(entry=>!entry.delivery||
+  const days=journalDays(records.filter(entry=>!entry.delivery||world.war?.influence||
     (relation(player,entry.delivery.offer.faction)!=='hostile'&&canEnter(world,player,entry.delivery.offer.cityId)&&
       (entry.day!==world.tick||entry.delivery.acceptedAt!==undefined||!world.war||entry.delivery.offer.faction===factionOf(world,player.cityId)))));
   if (days[0]?.day !== world.tick) {

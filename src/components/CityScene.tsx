@@ -44,17 +44,13 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
   const cancelRequest=useRef<(()=>void)|null>(null);
   useEffect(()=>()=>{cancelRequest.current?.();onRequestSpeaking?.(false);},[onRequestSpeaking]);
   useEffect(()=>{
-    if(!interactive||!sound.enabled||!state.notebookTradeOpen){
+    if(!interactive||!sound.enabled){
       cancelRequest.current?.();cancelRequest.current=null;onRequestSpeaking?.(false);
     }
-  },[interactive,sound.enabled,state.notebookTradeOpen,onRequestSpeaking]);
+  },[interactive,sound.enabled,onRequestSpeaking]);
   const inquiry=(good:GoodId)=>{
     const current=useGameStore.getState();
     if(!interactive||gamePhase(current)!=='planning'||current.escortOpen||!canEnter(current.world,current.player,current.player.cityId))return;
-    if(!current.notebookTradeOpen){
-      if(sound.enabled)prepareBazaarVoice();
-      sound.playEffect('page-turn');current.setNotebookTrade(true);
-    }
     const next=current.bazaarRequested===good?null:good;
     current.requestBazaarGood(next);
     cancelRequest.current?.();cancelRequest.current=null;

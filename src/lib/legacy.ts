@@ -43,6 +43,7 @@ export function recordFailureMemory(player:Player,cityId:string):Player {
 // Only the issuing authority can take its own medal. A rival town never
 // confiscates it. A missed delivery alone is not evidence of enemy aid.
 export function medalRevocation(world:World,player:Player,cityId:string):Keepsake|undefined {
+  if(world.war?.influence)return undefined;
   const faction=world.war?.owners[cityId];
   if(!faction||!canEnter(world,player,cityId)||relation(player,faction)==='trusted')return;
   const enemy=rival(faction);
@@ -58,8 +59,8 @@ function loseDecorations(world:World,player:Player):Player {
     `${cityName(world,player.cityId)}: ${FACTION_NAMES[award.faction]} took back my service medal after I supplied its enemies. They no longer trust me.`);
 }
 export function receiveRecognition(world:World,player:Player):Player {
-  const faction=world.war?.owners[player.cityId];
-  if(!faction||!canEnter(world,player,player.cityId))return player;
+  const owner=world.war?.owners[player.cityId];
+  if(!owner||!canEnter(world,player,player.cityId))return player;
   let next=player;
   const city=cityName(world,player.cityId);
   // Outside the opening letter, civic gifts are issued once per institution, never for flipping
@@ -72,9 +73,9 @@ export function receiveRecognition(world:World,player:Player):Player {
     const award:Keepsake={id,kind:aid.kind,cityId:aid.cityId,faction:aid.issuer,issuedAt:world.tick,reason,aidId:aid.id};
     next=issue(world,next,award,`${city} ${institution[aid.kind]} gave me a ${awardNames[aid.kind].toLowerCase()}. ${reason}. (${GOODS[aid.good]} ×${aid.used})`);
   }
-  if(relation(next,faction)==='trusted'){
+  for(const faction of (world.war?.influence?['north','south'] as const:[owner]))if(relation(next,faction)==='trusted'){
     const award:Keepsake={id:`faction:${faction}`,kind:'faction',cityId:player.cityId,faction,issuedAt:world.tick,reason:'Recognized as a trusted ally',rivalDeliveriesAtIssue:legacyOf(next).delivered[rival(faction)],rivalBattleSuppliesAtIssue:world.warSupport?.[rival(faction)]?.units??0};
-    next=issue(world,next,award,`${FACTION_NAMES[faction]} awarded me its service medal. They may take it back in their own towns if I help their enemy. It is not for sale.`);
+    next=issue(world,next,award,`${FACTION_NAMES[faction]} awarded me its service medal. It is not for sale.`);
   }
   return next;
 }
@@ -102,7 +103,7 @@ export function rememberArrival(world:World,player:Player):Player {
 export function localLegacy(world:World,player:Player):Player {
   if(!world.war||!canEnter(world,player,player.cityId)||!player.legacy)return player;
   const prior=player.legacy.towns[player.cityId];
-  if(prior&&prior.lastOwner!==world.war.owners[player.cityId])return rememberArrival(world,player);
+  if(!world.war.influence&&prior&&prior.lastOwner!==world.war.owners[player.cityId])return rememberArrival(world,player);
   return receiveRecognition(world,loseDecorations(world,player));
 }
 // A personal reflection follows a received capture report, not the hidden
@@ -138,7 +139,7 @@ export function campaignLegacy(world:World,player:Player):string[] {
     if(support?.units)lines.push(`${FACTION_NAMES[faction]} used ${support.units} of your fuel cells or charge packs in ${support.battles} ${support.battles===1?'battle':'battles'}.`);
     if(legacy.delivered[faction])lines.push(`${legacy.delivered[faction]} contracted supply units delivered to ${FACTION_NAMES[faction]}.`);
     if(relation(player,faction)==='trusted')lines.push(`${FACTION_NAMES[faction]} trusted you as an ally.`);
-    else if(relation(player,faction)==='hostile')lines.push(`${FACTION_NAMES[faction]} closed its gates to you.`);
+    else if(relation(player,faction)==='hostile')lines.push(`${FACTION_NAMES[faction]} no longer trusted you.`);
   }
   const visited=Object.keys(legacy.towns).length,absent=Object.values(legacy.towns).flatMap(t=>t.absentResidents);
   if(visited)lines.push(`You visited ${visited} of 12 settlements. ${new Set(absent).size? `${new Set(absent).size} familiar residents were last known to have left their towns.` : 'You made your own way through the basin.'}`);

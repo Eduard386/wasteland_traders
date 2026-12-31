@@ -4,7 +4,7 @@ import { settleRoadServices } from './roadServices.ts';
 import { rememberArrival } from './legacy.ts';
 import { canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
-import { getRoad } from './graph.ts';
+import { forwardRoad, getRoad } from './graph.ts';
 import { estimatedRoadRisk } from './intelligence.ts';
 import { roadRisk, guardedRisk, activeRaid } from './roadThreat.ts';
 import { createRNG } from './random.ts';
@@ -32,13 +32,13 @@ export interface GuardQuote { items: Inventory; value: number; risk: number; ung
 // Reading a report must neither raise the price nor reveal a hidden threat. Never charge
 // the rations reserved for the trip. The same quote is deducted on consent.
 export function quoteGuards(world: World, player: Player, target: string): GuardQuote | null {
-  const road = getRoad(player.cityId, target, world.roads);
+  const road = world.war?.influence?forwardRoad(player.cityId,target,world.roads):getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market || world.war?.winner || !canEnter(world,player,target)) return null;
   if(needleflyBlocked(world,road))return null;
   const cargo = departureInventory(player, road);
   const provisions = suppliesNeeded(player, travelDays(world, road, player.inv));
-  if (cargo) for (const good of ['water', 'food'] as const) {
+  if (cargo) for (const good of ['water'] as const) {
     cargo[good] = Math.max(0, (cargo[good] ?? 0) - (provisions[good] ?? 0));
     if (!cargo[good]) delete cargo[good];
   }
@@ -60,7 +60,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
       for (const [value, tender] of [...tenders].sort((a,b)=>b[0]-a[0])) {
         const next = value + price;
         if (next > cost + 3) continue;
-        const provisionUnits = tender.provisionUnits + Number(good === 'food' || good === 'water' || good === 'fuel');
+        const provisionUnits = tender.provisionUnits + Number(good === 'water' || good === 'fuel');
         const units = tender.units + 1;
         const existing = tenders.get(next);
         if (existing && (existing.provisionUnits < provisionUnits ||
@@ -83,7 +83,7 @@ export interface TripResult {
 // Risk is per attempt, not per day; every outcome advances the same scheduled
 // days. Escorts repel any attempted robbery, but cannot repair a blocked road.
 export function resolveTrip(world: World, player: Player, target: string, guarded = false): TripResult | null {
-  const road = getRoad(player.cityId, target, world.roads);
+  const road = world.war?.influence?forwardRoad(player.cityId,target,world.roads):getRoad(player.cityId, target, world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market || !world.cityStates[target] || world.war?.winner || !canEnter(world,player,target)) return null;
   if(needleflyBlocked(world,road))return null;

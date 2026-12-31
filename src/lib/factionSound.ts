@@ -12,6 +12,7 @@ import type { FactionId, Player, World } from './types.ts';
 export type LocalStanding='hostile'|'suspect'|'neutral'|'friendly'|'trusted';
 export type Dialogue = { id:string; clips:readonly string[]; priority:boolean; volume:number };
 export interface FactionSoundContext {
+  circuit?:boolean;
   faction:FactionId; standing:LocalStanding; cityId:string; day:number;
   occupation?:{from:FactionId;to:FactionId;day:number};
   events:readonly Dialogue[];
@@ -100,6 +101,7 @@ export function factionSoundContext(world:World,player:Player):FactionSoundConte
     }
     events.unshift(...local);
   }
+  if(world.war?.influence)return {circuit:true,faction,standing,cityId,day,events:events.filter(e=>e.id.startsWith('hospitality:')||e.id.startsWith('resident-thanks:')||e.id.startsWith('home-opening:')),strained};
   return {faction,standing,cityId,day,occupation,events,strained};
 }
 export const CIVIL_DIALOGUES:Readonly<Record<FactionId,readonly Dialogue[]>>={
@@ -134,6 +136,11 @@ export function standingDialogue(ctx:FactionSoundContext):Dialogue {
 // One contextual clip per event/visit; ordinary overheard disagreements rotate
 // and do not masquerade as journal entries or influence the simulated economy.
 export function chooseFactionDialogue(ctx:FactionSoundContext,heard:ReadonlySet<string>,recent:readonly string[],random:()=>number):Dialogue|undefined {
+  if(ctx.circuit){
+    const event=ctx.events.find(e=>!heard.has(e.id));if(event)return event;
+    const options=[...CIVIL_DIALOGUES.north,...CIVIL_DIALOGUES.south].filter(d=>['vareth-credit','vareth-oath','north-family','union-inheritance','union-technology','south-workshop','south-council','south-family'].includes(d.id)&&!recent.includes(d.id));
+    return options[Math.floor(random()*options.length)];
+  }
   const greeting=standingDialogue(ctx);
   if(ctx.standing==='hostile'&&!heard.has(greeting.id))return greeting;
   const occupation=ctx.events.find(e=>e.id.startsWith('occupation:')&&!heard.has(e.id));if(occupation)return occupation;

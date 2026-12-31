@@ -17,7 +17,7 @@ export const PILOT_SETTLEMENTS={
     recovery:'The hoists can load freight again. Component reserves and dispatch orders will take time to recover.',
   },
   iron_wells:{
-    landmark:'Water station and communal cisterns around the ancient monolith; guards need charge packs',
+    landmark:'Water station and communal cisterns around the ancient monolith; guards need ammo',
     good:'water' as GoodId,
     sound:'monolith' as const,
     circuit:'well' as const,

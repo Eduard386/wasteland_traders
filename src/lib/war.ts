@@ -12,23 +12,38 @@ export const initialWar = (world: Pick<World,'cities'|'seed'>): WarState => ({
   owners: Object.fromEntries(world.cities.map(c => [c.id, NORTH.has(c.id) ? 'north' : 'south'])),
   nextAttack: 'north', nextBattleAt: 4, captures: [], offers: [],
 });
+export const isCircuit = (world: Pick<World,'war'>) => !!world.war?.influence;
+export function initialInfluence(world:Pick<World,'cities'|'seed'>):WarState {
+  const influence=Object.fromEntries(world.cities.map(c=>[c.id,createRNG(world.seed,0,`influence:${c.id}`).int(40,61)]));
+  return {...initialWar(world),influence,owners:Object.fromEntries(world.cities.map(c=>[c.id,influence[c.id]>=50?'north':'south']))};
+}
+export const influenceOf=(world:Pick<World,'war'>,city:string)=>{
+  const north=world.war?.influence?.[city]??50;
+  return {north,south:100-north};
+};
+export function shiftInfluence(world:World,city:string,faction:FactionId,amount:number):World {
+  if(!world.war?.influence)return world;
+  const north=Math.max(0,Math.min(100,influenceOf(world,city).north+(faction==='north'?amount:-amount)));
+  return {...world,war:{...world.war,influence:{...world.war.influence,[city]:north},owners:{...world.war.owners,[city]:north>=50?'north':'south'}}};
+}
 export const factionOf = (world: Pick<World,'war'>, cityId: string): FactionId | undefined => world.war?.owners[cityId];
 export const relation = (player: Player, faction: FactionId): 'trusted'|'neutral'|'hostile' => {
   const value = player.reputation?.[faction] ?? 0;
   return value >= 30 ? 'trusted' : value <= -30 ? 'hostile' : 'neutral';
 };
 export const canEnter = (world: Pick<World,'war'>, player: Player, cityId: string) => {
+  if(isCircuit(world))return true;
   const faction = factionOf(world, cityId);
   return !faction || relation(player,faction) !== 'hostile';
 };
 // Road annotations and paid jobs require contacts on both accessible ends.
 export const canUseRoad = (world: Pick<World,'war'>, player: Player, road: Pick<Road,'from'|'to'>) =>
   canEnter(world,player,road.from) && canEnter(world,player,road.to);
-export const sameFaction = (world: Pick<World,'war'>, a: string, b: string) => !world.war || factionOf(world,a) === factionOf(world,b);
+export const sameFaction = (world: Pick<World,'war'>, a: string, b: string) => isCircuit(world) || !world.war || factionOf(world,a) === factionOf(world,b);
 export const ownsCount = (world: Pick<World,'war'>, faction: FactionId) => Object.values(world.war?.owners ?? {}).filter(f => f === faction).length;
 export const isExiled = (world: World, player: Player) => !!world.war &&
   !canEnter(world,player,player.cityId) && !world.cities.find(c=>c.id===player.cityId)?.neighbors.some(id=>canEnter(world,player,id));
-export const isFront = (world: World, cityId: string) => !!world.war &&
+export const isFront = (world: World, cityId: string) => !isCircuit(world) && !!world.war &&
   !!world.cities.find(c=>c.id===cityId)?.neighbors.some(other=>!sameFaction(world,cityId,other));
 
 // Readiness is physical, bounded by stocks above subsistence (not abstract levels).
@@ -75,7 +90,7 @@ function spend(world: World, ring: string[], budget: Inventory) {
 // victories. At most one adjacent settlement changes hands on a battle day.
 export function advanceWar(world: World, closed: (road: World['roads'][number])=>boolean): World {
   const war=world.war;
-  if(!war||war.winner||world.tick<war.nextBattleAt)return world;
+  if(!war||war.influence||war.winner||world.tick<war.nextBattleAt)return world;
   const attacker=war.nextAttack;
   const rng=createRNG(world.seed,world.tick,'war:battle');
   const next: WarState={...war,nextAttack:rival(attacker),nextBattleAt:world.tick+2};

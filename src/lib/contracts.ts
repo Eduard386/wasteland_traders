@@ -8,7 +8,7 @@ import { factionPolicy } from './factionEconomy.ts';
 import { dailyDemand, dailyProduction, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
 import { addJournal, markDeliveryAccepted, markDeliveryResolved } from './journal.ts';
-import { canEnter, FACTION_NAMES, factionOf, isFront, relation, rival } from './war.ts';
+import { canEnter, FACTION_NAMES, factionOf, isFront, relation, rival, isCircuit, shiftInfluence } from './war.ts';
 import { GOODS, type ActiveContract, type ContractOffer, type GoodId, type Player, type World } from './types.ts';
 
 export const MAX_ACTIVE_CONTRACTS=2;
@@ -24,7 +24,25 @@ const urgentNeed=(world:World,cityId:string,good:GoodId)=>{
 export function refreshContracts(world:World):World {
   const war=world.war;
   if(!war||war.winner)return world;
-  const offers=war.offers.filter(o=>o.expiresAt>=world.tick&&factionOf(world,o.cityId)===o.faction);
+  const offers=war.offers.filter(o=>o.expiresAt>=world.tick&&(isCircuit(world)||factionOf(world,o.cityId)===o.faction));
+  if(isCircuit(world)){
+    for(const city of world.cities){
+      const stock=world.cityStates[city.id].stock;
+      const rng=createRNG(world.seed,world.tick,`circuit-orders:${city.id}`);
+      for(const issuer of ['north','south','civic'] as const){
+        if(offers.some(o=>o.cityId===city.id&&(o.civic?issuer==='civic':o.faction===issuer)))continue;
+        const needs=GOOD_IDS.filter(g=>urgentNeed(world,city.id,g)>=1||stock[g]<=5*dailyDemand(city.id,g)||world.tick===0).sort((a,b)=>urgentNeed(world,city.id,b)-urgentNeed(world,city.id,a));
+        if(!needs.length||!rng.bool(.85))continue;
+        const good=rng.choice(needs.slice(0,3)),quantity=Math.min(4,Math.max(1,urgentNeed(world,city.id,good)+1));
+        const rewards=GOOD_IDS.filter(g=>g!==good&&stock[g]>=8).sort((a,b)=>stock[b]-stock[a]);
+        if(!rewards.length)continue;
+        const rewardGood=rewards[0],rewardQuantity=Math.min(stock[rewardGood]-4,Math.max(2,Math.round(quantity*rng.choice([1.5,1.75,2]))));
+        const civic=issuer==='civic'?(good==='medicine'?'Clinic':good==='scrap'?'Workshop':'Relief office'):undefined;
+        offers.push({id:`circuit:${world.tick}:${city.id}:${issuer}`,cityId:city.id,faction:issuer==='civic'?'north':issuer,good,quantity,rewardGood,rewardQuantity,offeredAt:world.tick,expiresAt:world.tick+4,strategic:false,...(civic?{civic}: {})});
+      }
+    }
+    return {...world,war:{...war,offers}};
+  }
   const occupied=new Set(offers.map(o=>o.cityId));
   for(const city of world.cities){
     if(occupied.has(city.id))continue;
@@ -67,7 +85,7 @@ export function deliveryReach(world: World, player: Player): Map<string, number>
     const [id, days] = next;
     visited.add(id);
     for (const road of world.roads) {
-      const destination = road.from === id ? road.to : road.to === id ? road.from : undefined;
+      const destination = road.from === id ? road.to : !isCircuit(world)&&road.to === id ? road.from : undefined;
       if (!destination || !canEnter(world, player, destination)) continue;
       const cost = days + road.length;
       if (cost <= CONTRACT_TRAVEL_BUDGET && cost < (distance.get(destination) ?? Infinity)) distance.set(destination, cost);
@@ -81,6 +99,7 @@ export function deliveryReach(world: World, player: Player): Map<string, number>
 export function availableContracts(world:World,player:Player):ContractOffer[]{
   if(!world.war||world.war.winner||!canEnter(world,player,player.cityId))return [];
   const reachable=deliveryReach(world,player);
+  if(isCircuit(world))return world.war.offers.filter(o=>(o.cityId===player.cityId||reachable.has(o.cityId))&&o.expiresAt>=world.tick&&!player.contracts?.some(c=>c.cityId===o.cityId&&c.faction===o.faction&&c.civic===o.civic)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2).sort((a,b)=>Number(b.cityId===player.cityId)-Number(a.cityId===player.cityId)||a.expiresAt-b.expiresAt||a.id.localeCompare(b.id));
   return world.war.offers.filter(o=>(reachable.has(o.cityId)||isHomeRequest(world,o)&&o.cityId===player.cityId)&&o.expiresAt>=world.tick&&
     factionOf(world,player.cityId)===o.faction&&factionOf(world,o.cityId)===o.faction&&canEnter(world,player,o.cityId)&&
     !player.contracts?.some(c=>c.cityId===o.cityId)&&world.cityStates[o.cityId].stock[o.rewardGood]>=o.rewardQuantity+2)
@@ -90,6 +109,15 @@ export function availableContracts(world:World,player:Player):ContractOffer[]{
 // for a genuine multi-leg route when one is available.
 export function postedContracts(world:World,player:Player):ContractOffer[]{
   const offers=availableContracts(world,player);
+  if(isCircuit(world)){
+    const slots:ContractOffer[]=[];
+    for(const issuer of ['north','south','civic'] as const){
+      const matching=offers.filter(o=>!slots.includes(o)&&(o.civic?issuer==='civic':o.faction===issuer));
+      const offer=matching.find(o=>isHomeRequest(world,o))??matching[0];
+      if(offer)slots.push(offer);
+    }
+    return slots;
+  }
   const direct=world.cities.find(city=>city.id===player.cityId)?.neighbors??[];
   const distant=offers.find(offer=>offer.cityId!==player.cityId&&!direct.includes(offer.cityId));
   const opening=world.tick===0?offers.find(o=>o.id===world.opening?.offerId):undefined;
@@ -112,7 +140,7 @@ export function acceptContract(world:World,player:Player,id:string){
 }
 export function canDeliver(world:World,player:Player,contract:ActiveContract){
   return !world.war?.winner&&!survivalFailure(player)&&world.tick<=contract.dueAt&&contract.cityId===player.cityId&&
-    canEnter(world,player,player.cityId)&&factionOf(world,contract.cityId)===contract.faction&&
+    canEnter(world,player,player.cityId)&&(isCircuit(world)||factionOf(world,contract.cityId)===contract.faction)&&
     (player.inv[contract.good]??0)>=contract.quantity&&world.cityStates[contract.cityId].stock[contract.good]+contract.quantity<=WAREHOUSE_CAPACITY;
 }
 export function deliverContract(world:World,player:Player,id:string){
@@ -131,6 +159,12 @@ export function deliverContract(world:World,player:Player,id:string){
     const legacy=legacyOf(updated);
     updated={...updated,legacy:{...legacy,homeReliefDelivered:contract.quantity}};
     return {world:recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{}),player:issueHomeLetter(next,updated,contract.cityId,contract.faction,contract.quantity)};
+  }
+  if(isCircuit(world)){
+    const supplied=recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{});
+    if(contract.civic)return {world:supplied,player:updated};
+    updated=recordDeliveryMemory(changeReputation(world,updated,contract.faction,12),contract.faction,contract.quantity);
+    return {world:shiftInfluence(supplied,contract.cityId,contract.faction,Math.max(2,contract.quantity)),player:receiveRecognition(supplied,updated)};
   }
   updated=changeReputation(world,updated,contract.faction,contract.strategic?15:12);
   // All contracted supplies strengthen a side, although military goods on
@@ -152,13 +186,15 @@ function fail(world:World,player:Player,contract:ActiveContract,captured:boolean
     failedContracts:(player.failedContracts??0)+Number(!captured)},contract.id,captured?'voided':'failed'),captured?
     `The contract in ${name(world,contract.cityId)} was voided after the town changed hands. No blame attached.`:
     isHomeRequest(world,contract)?'The clinic request expired without delivery. Its payment was returned to the warehouse.':
+    contract.civic ? `The ${contract.civic} request in ${name(world,contract.cityId)} expired. Its payment was returned to the warehouse.` :
     `Failed to deliver ${GOODS[contract.good]} to ${name(world,contract.cityId)}. ${FACTION_NAMES[contract.faction]} has lost confidence in you.`);
-  return {world:release(world,contract),player:captured||isHomeRequest(world,contract)?updated:recordFailureMemory(changeReputation(world,updated,contract.faction,-failurePenalty),contract.cityId)};
+  return {world:release(world,contract),player:captured||contract.civic||isHomeRequest(world,contract)?updated:recordFailureMemory(changeReputation(world,updated,contract.faction,-failurePenalty),contract.cityId)};
 }
 // Closing gates voids the already accepted orders immediately, releases their
 // physical payment once, and never secretly penalizes an impossible delivery.
 export function cancelHostileContracts(world:World,player:Player):{world:World;player:Player}{
   let result={world,player};
+  if(isCircuit(world))return result;
   for(const c of player.contracts??[]){
     if(relation(result.player,c.faction)!=='hostile'&&canEnter(result.world,result.player,c.cityId))continue;
     const next=markDeliveryResolved(result.world,{...result.player,contracts:result.player.contracts!.filter(order=>order.id!==c.id)},c.id,'voided');

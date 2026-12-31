@@ -23,7 +23,7 @@ const harvestConstraints: Record<HarvestConstraint, string> = {
   drought: 'Drought prevents the extra harvest.',
   fire: 'The burning food warehouse cannot safely accept extra crops.',
   labour: 'Not enough healthy workers for the full harvest.',
-  water: 'Water reserves are too low; more Water is needed.',
+  water: 'Water reserves are too low; more Supplies are needed.',
   storage: 'Warehouse space limits the extra harvest.',
 };
 
@@ -56,7 +56,7 @@ export function localCityNews(world: World, cityId: string): { report: CityCrisi
       case 'fire': {
         const destroyed = event.goods.map(g => `${GOODS[g]} ×${event.destroyed[g] ?? 0}`).join(', ');
         detail = ended ? `The warehouse fire is out. Supplies lost: ${destroyed}. Stocks need to be rebuilt.`
-          : `A warehouse is burning. Supplies lost so far: ${destroyed}. Fire crews still need Water ×${event.remainingWater}; exports of affected goods have stopped.`;
+          : `A warehouse is burning. Supplies lost so far: ${destroyed}. Fire crews still need Supplies ×${event.remainingWater}; exports of affected goods have stopped.`;
         break;
       }
       case 'harvest': {

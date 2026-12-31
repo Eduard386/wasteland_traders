@@ -35,6 +35,7 @@ function response(report:RadioReport, voice:NewsVoice, castIndex:number) {
 }
 
 export function newsSpeech(report: RadioReport, castIndex = report.day): NewsSpeech | undefined {
+  if('good' in report&&['water','food','ammo'].includes(report.good)||report.kind==='fire'&&report.goods.some(g=>['water','food','ammo'].includes(g)))return undefined;
   let parts: string[];
   if (report.kind === 'market') {
     const condition = report.condition === 'scarce' ? 'scarce' : report.condition === 'abundant' ? 'abundant' : report.previous === 'scarce' ? 'recovered' : 'normal';

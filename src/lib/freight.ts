@@ -112,7 +112,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
   const caravans: Caravan[] = [],deliveries: FreightDelivery[] = [];
   const freightLosses: FreightLoss[] = (world.freightLosses ?? []).filter(loss=>loss.tick>=world.tick-2);
   const route=routeFinder(world,closed);
-  const politicalRoute=world.war?routeFinder(world,()=>false):undefined;
+  const politicalRoute=world.war&&!world.war.influence?routeFinder(world,()=>false):undefined;
   // Snapshot from the preceding freight step is intentionally stale, even
   // when a player has since supplied the destination.
   const orders=world.freightOrders?.orders??freightOrders(world);
@@ -124,7 +124,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
     const style=freightStyle(world.seed,caravan.origin);
     // A newly hostile border stops a convoy before the next crossing. Its
     // real cargo stays on the accessible side and is redirected locally.
-    if(world.war){
+    if(world.war&&!world.war.influence){
       if(caravan.leg&&!sameFaction(world,caravan.cityId,caravan.leg.to))delete caravan.leg;
       if(caravan.cityId!==caravan.destination&&(!sameFaction(world,caravan.cityId,caravan.destination)||!politicalRoute!(caravan.cityId,caravan.destination,style))){
         caravan.destination=caravan.cityId;delete caravan.leg;owner.failedContracts++;
@@ -140,7 +140,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
           const rng=createRNG(world.seed,world.tick,`freight:ambush:${caravan.id}:${caravan.cityId}:${caravan.leg.to}`);
           const risk=caravan.escorted===false?roadRisk(world,road)*.85:freightRisk(roadRisk(world,road));
           if(rng.bool(risk)){
-            const quantity=rng.int(Math.ceil(caravan.quantity/2),caravan.quantity+1);
+            const quantity=world.war?.influence?caravan.quantity:rng.int(Math.ceil(caravan.quantity/2),caravan.quantity+1);
             freightLosses.push({caravanId:caravan.id,from:caravan.cityId,to:caravan.leg.to,destination:caravan.destination,
               good:caravan.good,quantity,tick:world.tick,gangId:gangForRoad(road)});
             caravan.quantity-=quantity;owner.lost+=quantity;
@@ -222,7 +222,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
         const path=route(origin,destination,style);if(!path)continue;
         // Physical convoy supplies: fuel by distance, separate food and
         // water by travel time at the abstract NPC logistics scale.
-        const fuel=Math.ceil(path.distance/2), water=Math.ceil(path.days/4), food=Math.ceil(path.days/5);
+        const fuel=Math.ceil(path.distance/2), water=Math.ceil(path.days/(world.war?.influence?3:4)), food=world.war?.influence?0:Math.ceil(path.days/5);
         const freeFuel=Math.max(0,sourceStock.fuel-2*dailyDemand(origin,'fuel'));
         const freeFood=Math.max(0,sourceStock.food-2*dailyDemand(origin,'food'));
         const freeWater=Math.max(0,sourceStock.water-2*dailyDemand(origin,'water')-(source.fireWater??0));

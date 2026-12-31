@@ -10,7 +10,7 @@ export const isHomeRequest=(world:Pick<World,'opening'>,offer:Pick<ContractOffer
 export function openingSituation(world:World,start:string,closed:(road:Road)=>boolean):World {
   if(!world.war)return world;
   const rng=createRNG(world.seed,0,'opening-choice');
-  const routes=world.roads.filter(r=>(r.from===start||r.to===start)&&sameFaction(world,r.from,r.to)&&!closed(r)).map(r=>({id:r.from===start?r.to:r.from,days:r.length,tie:rng.next()}))
+  const routes=world.roads.filter(r=>(r.from===start||!world.war?.influence&&r.to===start)&&sameFaction(world,r.from,r.to)&&!closed(r)).map(r=>({id:r.from===start?r.to:r.from,days:r.length,tie:rng.next()}))
     .sort((a,b)=>a.days-b.days||a.tie-b.tie);
   if(!routes.length)return world;
   // Prefer a short, open road and a settlement that imports medicine.
@@ -23,7 +23,7 @@ export function openingSituation(world:World,start:string,closed:(road:Road)=>bo
   if(!rewardGood||!commercialGood||clinicState.stock[rewardGood]<4)return world;
   const event:EpidemicEvent={id:`epidemic:0:${start}`,kind:'epidemic',cityId:start,startsAt:0,endsAt:null,severity:2,treatedToday:0};
   const quantity=4,rewardQuantity=2,offerId=`opening:${start}:medicine`;
-  const offer:ContractOffer={id:offerId,cityId:start,faction:world.war.owners[start],good:'medicine',quantity,rewardGood,rewardQuantity,offeredAt:0,expiresAt:4,strategic:false};
+  const offer:ContractOffer={id:offerId,cityId:start,faction:world.war.owners[start],good:'medicine',quantity,rewardGood,rewardQuantity,offeredAt:0,expiresAt:4,strategic:false,...(world.war?.influence?{civic:'Clinic' as const}:{})};
   // Home has depleted its exchangeable reserves during the outbreak.
   // Another settlement still has a genuine export surplus. Set only
   // initial physical inventories, never special prices or forced trades.

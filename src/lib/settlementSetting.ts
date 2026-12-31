@@ -3,7 +3,7 @@
 export const EXPANDED_SETTLEMENTS={
   dusty_oasis:{
     landmark:"Moisture farms and sheltered arid crop terraces; irrigation pumps need components",
-    observation:"At the end of a shift, the grower sets aside a cup of water for a passing traveler. The custom survives even among families settled here for generations. Failed pumps threaten both crops and drinking water.",
+    observation:"At the end of a shift, the grower sets aside a cup of water for a passing traveler. The custom survives even among families settled here for genesupplies. Failed pumps threaten both crops and drinking water.",
     track:'fungus-farm', droughtSensitive:true, mechanical:true,
   },
   ash_depot:{
@@ -12,7 +12,7 @@ export const EXPANDED_SETTLEMENTS={
     track:'solar-distillery', droughtSensitive:false, mechanical:true,
   },
   metal_hill:{
-    landmark:"Foundry and droid parts workshops; rations come from outside",
+    landmark:"Foundry and droid parts workshops; supplies come from outside",
     observation:"Apprentices hand tools to their masters handle first, an old custom of the traveling clans. A repair droid works beside the casting bench. The foundry cannot feed its own shifts.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },
@@ -22,13 +22,13 @@ export const EXPANDED_SETTLEMENTS={
     track:'oasis', droughtSensitive:true, mechanical:true,
   },
   salt_flats:{
-    landmark:"Fuel cell works and shaded charge pack shops; drinking water is hauled in",
+    landmark:"Fuel cell works and shaded ammo shops; drinking water is hauled in",
     observation:"Salt dust gets into every unprotected fitting. Before a caravan departs, its driver ties a plain cord to the cargo strap for the return journey. The workers' drinking water comes from elsewhere.",
     track:'wind', droughtSensitive:false, mechanical:true,
   },
   cinder_crossing:{
-    landmark:"Freight yard, charge pack workshops and a field clinic; rations arrive by convoy",
-    observation:"Freight agreements are made before two witnesses, even when the cargo is logged by a droid. Families of missing drivers wait at the yard. Both the workshops and the clinic rely on imported rations.",
+    landmark:"Freight yard, ammo workshops and a field clinic; supplies arrive by convoy",
+    observation:"Freight agreements are made before two witnesses, even when the cargo is logged by a droid. Families of missing drivers wait at the yard. Both the workshops and the clinic rely on imported supplies.",
     track:'oasis', droughtSensitive:false, mechanical:true,
   },
   dunham:{
@@ -38,7 +38,7 @@ export const EXPANDED_SETTLEMENTS={
   },
   marlow:{
     landmark:"Cartridge works and a public cistern; production needs imported water",
-    observation:"In the shift shelter a seat is left empty for those who did not return. No one explains the custom to outsiders. The charge pack workers cannot run without water from other towns.",
+    observation:"In the shift shelter a seat is left empty for those who did not return. No one explains the custom to outsiders. The ammo workers cannot run without water from other towns.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },
   brookfield:{
@@ -47,8 +47,8 @@ export const EXPANDED_SETTLEMENTS={
     track:'oasis', droughtSensitive:true, mechanical:true,
   },
   garrison:{
-    landmark:"Droid repair yards and a prosthetic clinic; rations are imported",
-    observation:"When a driver fails to return, the yard keeps his cargo aside for his kin. Technicians reuse worn prosthetic fittings when they can. Both the workshops and the clinic depend on rations brought across the basin.",
+    landmark:"Droid repair yards and a prosthetic clinic; supplies are imported",
+    observation:"When a driver fails to return, the yard keeps his cargo aside for his kin. Technicians reuse worn prosthetic fittings when they can. Both the workshops and the clinic depend on supplies brought across the basin.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },
 } as const;

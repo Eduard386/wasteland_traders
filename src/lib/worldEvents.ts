@@ -134,7 +134,7 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
       }
     }
   }
-  nextWorld=advanceRoadServices(nextWorld);
+  if(!nextWorld.war?.influence)nextWorld=advanceRoadServices(nextWorld);
   nextWorld=accountCivicStock(nextWorld,advanceFires(nextWorld),'fire');
   nextWorld=accountCivicStock(nextWorld,advanceIndustry(nextWorld),'workshop');
   nextWorld=accountCivicStock(nextWorld,advanceEpidemics(nextWorld),'clinic');
@@ -147,9 +147,11 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
     return [id,withStock(state,{...state.stock,medicine:Math.max(0,state.stock.medicine-need.medicine),scrap:Math.max(0,state.stock.scrap-need.scrap)})];
   }));
   nextWorld=accountCivicStock(nextWorld,{...nextWorld,cityStates:regionalStock},'relief');
-  if (options.harvest !== false) nextWorld=accountCivicStock(nextWorld,advanceHarvest(nextWorld));
-  nextWorld=accountCivicStock(nextWorld,advanceFactionEconomy(nextWorld));
-  nextWorld=accountCivicStock(nextWorld,advanceWar(nextWorld,road=>isRoadClosed(nextWorld,road)),'battle');
+  if (options.harvest !== false && !nextWorld.war?.influence) nextWorld=accountCivicStock(nextWorld,advanceHarvest(nextWorld));
+  if(!nextWorld.war?.influence){
+    nextWorld=accountCivicStock(nextWorld,advanceFactionEconomy(nextWorld));
+    nextWorld=accountCivicStock(nextWorld,advanceWar(nextWorld,road=>isRoadClosed(nextWorld,road)),'battle');
+  }
   const roadEvents = [...(nextWorld.events ?? [])];
   nextWorld.events = roadEvents;
   // The frontier can change today. Withdraw existing patrols immediately

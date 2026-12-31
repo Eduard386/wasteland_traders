@@ -19,23 +19,18 @@ export default function SurvivalNotices({player, traveling, departureNoticeId}: 
     seen.current = fresh.at(-1)!.id;
     const consumed = fresh.filter(event => event.kind === 'consumed');
     // Separate audio lanes keep both sounds and town ambience uninterrupted.
-    if (consumed.some(event => event.good === 'water')) sound.playEffect('drink-water');
-    if (consumed.some(event => event.good === 'food')) sound.playEffect('eat-ration');
+    if (consumed.some(event => event.good === 'water')) { sound.playEffect('drink-water'); sound.playEffect('eat-ration'); }
     setRecent(consumed);
     clearTimeout(clearTimer.current);
     clearTimer.current = setTimeout(() => setRecent([]), 5400);
   }, [events, traveling, sound]);
   useEffect(() => () => clearTimeout(clearTimer.current), []);
   if (traveling) return null;
-  const thirsty = needsProvision(player, 'water');
-  const hungry = needsProvision(player, 'food');
-  const drank = recent.filter(event => event.good === 'water').length;
-  const ate = recent.filter(event => event.good === 'food').length;
-  if (!drank && !ate && !thirsty && !hungry) return null;
+  const hungry = needsProvision(player, 'water');
+  const ate = recent.filter(event => event.good === 'water').length;
+  if (!ate && !hungry) return null;
   return <aside className="survival-notices" role="status" aria-live="polite">
-    {!!drank && <div>Drank water{drank>1?` ×${drank}`:''}.</div>}
-    {thirsty && <div className="survival-warning">Thirsty — no water left.</div>}
-    {!!ate && <div>Ate a ration{ate>1?` ×${ate}`:''}.</div>}
-    {hungry && <div className="survival-warning">Hungry — no rations left.</div>}
+    {!!ate && <div>Used Supplies{ate>1?` ×${ate}`:''}.</div>}
+    {hungry && <div className="survival-warning">No supplies left — hungry and thirsty.</div>}
   </aside>;
 }
