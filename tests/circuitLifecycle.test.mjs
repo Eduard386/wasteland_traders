@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newGame, journey, isBankrupt, settleFirmBarter} from '../src/lib/playerRules.ts';
+import {GOOD_IDS, WAREHOUSE_CAPACITY} from '../src/lib/markets.ts';
+import {travelFuelCost} from '../src/lib/travel.ts';
+
+test('current store persists a settled trip and never charges again on reload',async()=>{
+  const storage=new Map();
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
+  const {useGameStore,gamePhase,SAVE_KEY}=await import('../src/state/store.ts');
+  const get=()=>useGameStore.getState();
+  get().initializeGame(29);get().beginCampaign();
+  const before=get();
+  const road=before.world.roads.find(r=>r.from===before.player.cityId);
+  const prior=before.world.roads.find(r=>r.to===before.player.cityId);
+  assert.equal(get().startTravel(prior.from),false);
+  assert.equal(get().startTravel(road.to),true);
+  const committed=get();
+  assert.ok(committed.world.tick>before.world.tick);
+  assert.ok((committed.player.inv.fuel??0)<=before.player.inv.fuel-travelFuelCost(road)+1);
+  const saved=JSON.parse(storage.get(SAVE_KEY));
+  assert.deepEqual(saved.state.trip,JSON.parse(JSON.stringify(committed.trip)));
+  assert.equal(get().doTick(),false);
+  assert.equal(get().nextBazaarOffer(),false);
+  // Rehydrate from actual persisted JSON, with committed outcome unchanged.
+  await useGameStore.persist.rehydrate();
+  assert.deepEqual(get().player.inv,committed.player.inv);
+  assert.equal(get().world.tick,committed.world.tick);
+  if(get().trip.encounter){
+    assert.equal(get().completeTravel(),false);
+    get().pauseEncounter();assert.equal(gamePhase(get()),'encounter');
+    get().dismissEncounter();
+  }
+  assert.equal(get().completeTravel(),true);
+  assert.equal(get().completeTravel(),false);
+  assert.equal(get().world.tick,committed.world.tick);
+  assert.equal(gamePhase(get()),'planning');
+  assert.equal(get().doTick(),true);
+  assert.equal(get().world.tick,committed.world.tick+1);
+});
+
+test('physical market transaction cannot mint goods, overfill stock or accept negative quantities',()=>{
+  for(let seed=0;seed<20;seed++){
+    const {world,player}=newGame(seed,true,false,true);
+    const city=world.cityStates[player.cityId];
+    const give=GOOD_IDS.find(g=>(player.inv[g]??0)>0&&city.stock[g]<WAREHOUSE_CAPACITY);
+    const take=GOOD_IDS.find(g=>g!==give&&g!=='water'&&city.stock[g]>0);
+    assert.ok(give&&take);
+    const next=settleFirmBarter(world,player,{[give]:1},{[take]:1});
+    assert.ok(next);
+    for(const g of GOOD_IDS){
+      assert.equal((next.player.inv[g]??0)+next.world.cityStates[player.cityId].stock[g],(player.inv[g]??0)+city.stock[g]);
+    }
+    assert.equal(settleFirmBarter(world,player,{[give]:-1},{[take]:1}),null);
+    assert.equal(settleFirmBarter(world,player,{[give]:1},{[take]:city.stock[take]+1}),null);
+  }
+});
+
+test('a forward journey can complete six stages and returns to the starting pair',()=>{
+  let {world,player}=newGame(19,true,false,true);
+  const starting=world.cities.find(c=>c.id===player.cityId);
+  const predecessor=world.roads.find(r=>r.to===starting.id);
+  const pair=world.cities.find(c=>c.id===predecessor.from).neighbors;
+  for(let step=0;step<6;step++){
+    const road=world.roads.find(r=>r.from===player.cityId);
+    // Test topology/travel independent of market strategy and random loss.
+    player={...player,inv:{water:12,food:8,fuel:12,ammo:8,scrap:8,medicine:8}};
+    const result=journey(world,player,road.to,true);
+    assert.ok(result);
+    assert.equal(result.player.cityId,road.to);
+    assert.equal(isBankrupt(result.world,result.player),false);
+    ({world,player}=result);
+  }
+  assert.ok(pair.includes(player.cityId));
+});
