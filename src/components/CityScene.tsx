@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GOODS, type GoodId, type Inventory } from '../lib/types';
-import { cityScenePath, cargoSpritePath, rugGhosts, rugArt, rugUnits, rugDrawOrder, rugChange, type RugUnit } from '../lib/cityScene';
+import { cityScenePath, cargoSpritePath, rugGhosts, rugArt, rugUnits, rugDrawOrder, rugChange, RUG_PLACEMENT, type RugUnit } from '../lib/cityScene';
 import { getAssetPath } from '../utils/assets';
 import { gamePhase, useGameStore } from '../state/store';
 import { AmbienceContext } from '../context/ambience';
@@ -90,7 +90,7 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
   return <div className="city-camera" aria-label={`${cityName} courtyard and your cargo`}>
     <div className="city-camera-plate">
       <img className="city-camera-image" src={getAssetPath(cityScenePath(cityId))} alt={`${cityName}, viewed from a standing trader's rug`} draggable={false}/>
-      <img className="shared-rug" src={asset('rug')} alt="" aria-hidden="true" draggable={false}/>
+      <img className="shared-rug" src={asset('rug-crosswise')} style={{left:`${RUG_PLACEMENT.left}%`,top:`${RUG_PLACEMENT.top}%`,width:`${RUG_PLACEMENT.width}%`,height:`${RUG_PLACEMENT.height}%`}} alt="" aria-hidden="true" draggable={false}/>
       <div className="rug-inventory" aria-label="Your goods">
         {[...units.map(unit=>({unit,removed:false})),...change.removed.map(unit=>({unit,removed:true}))]
           .sort((a,b)=>rugDrawOrder(a.unit,b.unit)).map(({unit,removed})=>removed

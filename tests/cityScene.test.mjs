@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stat, readFile } from 'node:fs/promises';
-import { rugUnits, rugGhosts, rugTargets, cityScenePath, CITY_SCENE_IDS, rugChange, cargoSpritePath, rugArt, BAYS } from '../src/lib/cityScene.ts';
+import { rugUnits, rugGhosts, rugTargets, cityScenePath, CITY_SCENE_IDS, rugChange, cargoSpritePath, rugArt, BAYS, RUG_PLACEMENT, rugPerspective } from '../src/lib/cityScene.ts';
 import { newGame } from '../src/lib/playerRules.ts';
 
 test('rug placement has one physical sprite per unit at normal carrying levels, with stable positions and no zero-stock sprites',()=>{
@@ -21,7 +21,7 @@ test('large stocks render every unit without quantity badges and shrink their fo
   const units=rugUnits(inv);
   assert.equal(units.length,1024);
   assert.equal(units.filter(i=>i.good==='water').length,1000);
-  assert.ok(units.every(i=>i.x>=50&&i.x<=95&&i.y>=60&&i.y<100));
+  assert.ok(units.every(i=>i.x>=50&&i.x<=96&&i.y>=RUG_PLACEMENT.top&&i.y<100));
   assert.ok(units.find(i=>i.good==='water').width<rugUnits({water:1})[0].width);
 });
 test('normal goods form dense, touching groups at a larger common physical size; side views are optically calibrated',()=>{
@@ -50,7 +50,7 @@ test('all changes use stable unit identities including a zero-stock ghost and ar
 });
 test('the preview seed begins in Vardesh and every generated asset is bundled',async()=>{
   assert.equal(newGame(2).player.cityId,'rust_town');
-  for(const name of ['courtyard-v3','bound-notebook','rug']){
+  for(const name of ['courtyard-v3','bound-notebook','rug-crosswise']){
     assert.ok((await stat(new URL(`../public/assets/city-scenes/vardesh/${name}.webp`,import.meta.url))).size>1000,name);
   }
 });
@@ -74,7 +74,8 @@ test('rug changes are opacity-only, and the bound page and hand share the notebo
   assert.match(css,/\.city-book-grip[\s\S]*clip-path:polygon/);
   assert.match(scene,/bound-notebook/);
   assert.match(css,/mix-blend-mode:multiply/);
-  assert.match(css,/shared-rug.*width:50%;height:34%;object-fit:fill/);
+  assert.match(css,/shared-rug.*object-fit:fill/);
+  assert.match(scene,/RUG_PLACEMENT\.width/);
   assert.match(css,/ghost img[^}]*opacity:[.]74/);
   assert.doesNotMatch(css,/rug-inquiry[[][^}]*::after/);
   assert.match(scene,/rugArt[(]unit[)]/);
@@ -150,4 +151,42 @@ test('the enlarged notebook lets cargo outside its physical edge remain clickabl
   assert.match(css,/clamp\(48%,calc\(100% - 95dvh\),52%\)/);
   assert.match(css,/\.city-scene \.planning-desk \{[^}]*pointer-events:none/);
   assert.match(css,/\.city-scene \.atlas-objects,\.city-scene \.map-footer,\.city-scene \.map-corner-controls \{ pointer-events:auto/);
+});
+
+test('the transverse rug occupies only the near foreground and normal cargo is physically larger',()=>{
+  const r=RUG_PLACEMENT;
+  assert.ok(r.top>=75&&r.height<=24&&r.width/r.height>=2);
+  assert.ok(r.width*r.height<50*34*.7,'at least 30 percent less screen area');
+  const oldSizes={water:7.3,food:7.3,fuel:7.4,medicine:8.1,ammo:8,scrap:8.1};
+  for(const good of Object.keys(oldSizes)){
+    const one=rugUnits({[good]:1})[0];
+    assert.ok(one.size>=oldSizes[good]*1.15);
+    assert.ok(one.groundY>=r.top&&one.groundY<=r.top+r.height);
+  }
+  for(const count of [1,3,6,12,50,100]){
+    for(const good of Object.keys(BAYS)){
+      const items=rugUnits({[good]:count});
+      assert.equal(items.length,count);
+      for(const item of items) {
+        const t=(item.groundY-r.top)/r.height;
+        // A conservative 85% far-edge width, widening toward the viewer.
+        const inset=(1-t)*r.width*.075;
+        assert.ok(item.groundX>=r.left+inset&&item.groundX<=r.left+r.width-inset,good);
+        assert.ok(item.groundY>r.top&&item.groundY<r.top+r.height,good);
+      }
+    }
+  }
+});
+
+test('camera perspective makes near units larger without shrinking the upper layers of a stack',()=>{
+  assert.ok(rugPerspective(97)>rugPerspective(82)*1.07);
+  const water=rugUnits({water:8});
+  const normalized=i=>i.width/(i.size*rugArt(i).scale);
+  const far=water[0],near=water.at(-1);
+  assert.ok(far.groundY<near.groundY);
+  assert.ok(normalized(far)<normalized(near));
+  for(const good of ['medicine','ammo','scrap']){
+    const group=rugUnits({[good]:3}).filter(i=>i.groundY===rugUnits({[good]:3})[0].groundY&&i.groundX===rugUnits({[good]:3})[0].groundX);
+    for(const unit of group)assert.ok(Math.abs(normalized(unit)-normalized(group[0]))<1e-9);
+  }
 });

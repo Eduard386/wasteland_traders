@@ -1,15 +1,21 @@
 import { type GoodId, type Inventory } from './types.ts';
 
-// Shared camera-space calibration. The smaller rug fills only the right foreground.
-// y is the ground contact, never the center of the image; standing vessels can
-// overlap slightly in depth while flat goods form closely spaced low piles.
+// The long side crosses the trader's feet, the shallow side faces the city.
+// Camera-space percentages: only the foreground is occupied; the far edge
+// leaves open ground between the textile and the buildings.
+export const RUG_PLACEMENT={left:50.5,top:76.2,width:46.5,height:22.7} as const;
+// Same physical object, slightly different angular size at different depths.
+// A stack uses the base's ground contact for all its layers.
+export const rugPerspective=(groundY:number)=>.94+.12*Math.max(0,Math.min(1,(groundY-RUG_PLACEMENT.top)/RUG_PLACEMENT.height));
+// y is the actual ground contact. Both rows are near the viewer; the front
+// row has a slightly larger physical scale, consistent with perspective.
 export const BAYS: Record<GoodId,{x:number;y:number;width:number;depth:number;size:number;span:number;stepX:number;stepY:number}> = {
-  water:   {x:60.2,y:81.2,width:10.8,depth:6.3,size:7.3,span:.64,stepX:.50,stepY:.78},
-  food:    {x:72.1,y:81.2,width:11.6,depth:6.1,size:7.3,span:1.16,stepX:.86,stepY:1.10},
-  fuel:    {x:84.5,y:81.2,width:10.8,depth:6.3,size:7.4,span:.63,stepX:.50,stepY:.78},
-  medicine:{x:58.35,y:95.6,width:13.2,depth:8.6,size:8.1,span:.91,stepX:.83,stepY:1.02},
-  ammo:    {x:72.1,y:95.6,width:13.6,depth:8.6,size:8.0,span:1.12,stepX:.88,stepY:1.45},
-  scrap:   {x:86.6,y:95.6,width:13.1,depth:8.6,size:8.1,span:.91,stepX:.83,stepY:1.05},
+  water:   {x:60.7,y:87.1,width:12.5,depth:5.5,size:8.8,span:.64,stepX:.47,stepY:.58},
+  food:    {x:74.0,y:87.1,width:13.7,depth:5.1,size:8.7,span:1.16,stepX:.74,stepY:.65},
+  fuel:    {x:87.2,y:87.1,width:12.4,depth:5.5,size:8.8,span:.63,stepX:.48,stepY:.58},
+  medicine:{x:60.2,y:97.3,width:14.7,depth:5.9,size:9.5,span:.91,stepX:.71,stepY:.80},
+  ammo:    {x:74.1,y:97.3,width:14.5,depth:5.9,size:9.8,span:1.12,stepX:.79,stepY:.95},
+  scrap:   {x:87.9,y:97.3,width:14.4,depth:5.9,size:9.6,span:.91,stepX:.74,stepY:.82},
 };
 
 // Visible-alpha bounding boxes in the 336px sprite canvas, and optical scale.
@@ -62,7 +68,7 @@ function pile(good:GoodId,count:number):RugUnit[] {
   for(let candidate=1;candidate<=groups.length;candidate++){
     const rows=Math.ceil(groups.length/candidate);
     const byWidth=bay.width/(bay.span+(candidate-1)*bay.stepX+maxLayer*slide);
-    const byDepth=rows===1&&maxLayer===0?Infinity:bay.depth/((rows-1)*bay.stepY+maxLayer*lift);
+    const byDepth=rows===1&&maxLayer===0?Infinity:bay.depth/((rows-1)*bay.stepY+maxLayer*lift*rugPerspective(bay.y));
     const fit=Math.min(bay.size,byWidth,byDepth);
     const score=fit*(flat?1+Math.min(3,candidate-1)*.075:1);
     if(score>best+.0001){cols=candidate;size=fit;best=score;}
@@ -74,15 +80,16 @@ function pile(good:GoodId,count:number):RugUnit[] {
     const jitterX=groups.length>1?(((site*7)%5)-2)*stepX*.025:0;
     const jitterY=groups.length>1?(((site*3)%5)-2)*stepY*.035:0;
     const groundX=bay.x+(col-(rowCount-1)/2)*stepX+jitterX;
-    const minY=bay.y-bay.depth+(group.count-1)*size*lift;
+    const minY=bay.y-bay.depth+(group.count-1)*size*lift*rugPerspective(bay.y);
     const groundY=Math.max(minY,Math.min(bay.y,bay.y-(rows-1-row)*stepY+jitterY));
     const direction=(site+goodIndex)%2===0?1:-1;
+    const perspective=rugPerspective(groundY);
     return Array.from({length:group.count},(_,layer)=>{
       const i=group.first+layer,variant=i%3;
       const angle=((i*53+goodIndex*47)%13)-6;
       return {key:`${good}:${i}`,good,groundX,groundY,layer,
-        x:groundX+direction*layer*size*slide,y:groundY-layer*size*lift,
-        size,width:size*RUG_ART[good][variant].scale,angle,variant};
+        x:groundX+direction*layer*size*slide*perspective,y:groundY-layer*size*lift*perspective,
+        size,width:size*RUG_ART[good][variant].scale*perspective,angle,variant};
     });
   });
 }

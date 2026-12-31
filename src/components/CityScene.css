@@ -3,7 +3,7 @@
 .city-camera-plate { position:absolute;right:0;top:50%;transform:translateY(-50%) scale(1.026);width:max(100%,177.683dvh);height:max(100%,56.280vw);transform-origin:50% 60%;animation:standing-sway 11.7s ease-in-out infinite; }
 .city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;filter:contrast(1.025); }
 /* A standalone portable textile, composited over every city plate. */
-.shared-rug {position:absolute;left:47%;top:65%;width:50%;height:34%;object-fit:fill;user-select:none;filter:drop-shadow(1px 3px 3px #211a115e);}
+.shared-rug {position:absolute;object-fit:fill;user-select:none;filter:drop-shadow(1px 3px 3px #211a115e);}
 .rug-inventory { position:absolute;inset:0; }
 .rug-item { position:absolute;display:block;transform:translate(-50%,-98%) rotate(var(--item-angle,0deg));transform-origin:50% 98%;transition:left .35s ease,top .35s ease,width .35s ease;aspect-ratio:1;pointer-events:none; }
 .rug-item::before { content:"";position:absolute;left:12%;bottom:0%;width:82%;height:10%;background:radial-gradient(ellipse, #17130b94 0%, #17130b65 35%, transparent 72%);border-radius:50%;filter:blur(1px);transform:translateX(4%); }
