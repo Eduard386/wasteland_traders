@@ -144,3 +144,10 @@ test('large flat cargo inventories keep every distinct unit and never grow stack
     assert.ok(units.every(unit=>unit.layer<=2&&unit.y>=BAYS[good].y-BAYS[good].depth&&unit.y<100));
   }
 });
+
+test('the enlarged notebook lets cargo outside its physical edge remain clickable',async()=>{
+  const css=await readFile(new URL('../src/components/CityScene.css',import.meta.url),'utf8');
+  assert.match(css,/clamp\(48%,calc\(100% - 95dvh\),52%\)/);
+  assert.match(css,/\.city-scene \.planning-desk \{[^}]*pointer-events:none/);
+  assert.match(css,/\.city-scene \.atlas-objects,\.city-scene \.map-footer,\.city-scene \.map-corner-controls \{ pointer-events:auto/);
+});

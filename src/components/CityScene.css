@@ -32,11 +32,13 @@
   --table-columns:minmax(0,clamp(48%,calc(100% - 95dvh),52%)) minmax(0,1fr);
   background-color:#786b55;background-size:cover;background-position:center top;
 }
-.city-scene .planning-desk { z-index:1; }
+/* The transparent space outside the book must not eat cargo clicks. */
+.city-scene .planning-desk { z-index:1;pointer-events:none; }
+.city-scene .atlas-objects,.city-scene .map-footer,.city-scene .map-corner-controls { pointer-events:auto; }
 .city-scene .map-screen { --atlas-tilt:0deg;overflow:hidden;padding:1.5dvh 1.4vw 1.8dvh; }
 .city-scene .atlas-frame { overflow:visible; }
 .city-scene .atlas-objects {
-  --book-bottom-clearance:max(0px,calc(13cqw - 55px));
+  --book-bottom-clearance:max(2.6dvh,calc(13cqw - 55px + 2.6dvh));
   width:min(96%,calc((100cqh - var(--book-bottom-clearance) - 4dvh)*1.22));
   aspect-ratio:1.22;height:auto;
   align-self:end;margin-bottom:var(--book-bottom-clearance);
@@ -66,7 +68,7 @@
 }
 .city-scene .field-desk .journal-layout { --line:clamp(20px,2.9cqw,29px);--margin:clamp(6px,.65vw,10px);--sheet-left:calc(var(--margin) + 4px);--sheet-right:3px; }
 .city-scene .journal-day-heading { font-size:clamp(21px,3cqw,31px); }
-.city-scene .map-footer { position:relative;z-index:12; }
+.city-scene .map-footer { position:relative;z-index:12;margin-left:40%;width:min(48%,43dvh); }
 .city-scene .map-corner-controls { z-index:12; }
 
 /* Portrait/narrow screens keep the same scene, book and rug rather than

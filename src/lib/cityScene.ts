@@ -4,10 +4,10 @@ import { type GoodId, type Inventory } from './types.ts';
 // y is the ground contact, never the center of the image; standing vessels can
 // overlap slightly in depth while flat goods form closely spaced low piles.
 export const BAYS: Record<GoodId,{x:number;y:number;width:number;depth:number;size:number;span:number;stepX:number;stepY:number}> = {
-  water:   {x:59.7,y:81.2,width:10.8,depth:6.3,size:7.3,span:.64,stepX:.50,stepY:.78},
+  water:   {x:60.2,y:81.2,width:10.8,depth:6.3,size:7.3,span:.64,stepX:.50,stepY:.78},
   food:    {x:72.1,y:81.2,width:11.6,depth:6.1,size:7.3,span:1.16,stepX:.86,stepY:1.10},
   fuel:    {x:84.5,y:81.2,width:10.8,depth:6.3,size:7.4,span:.63,stepX:.50,stepY:.78},
-  medicine:{x:57.7,y:95.6,width:13.2,depth:8.6,size:8.1,span:.91,stepX:.83,stepY:1.02},
+  medicine:{x:58.35,y:95.6,width:13.2,depth:8.6,size:8.1,span:.91,stepX:.83,stepY:1.02},
   ammo:    {x:72.1,y:95.6,width:13.6,depth:8.6,size:8.0,span:1.12,stepX:.88,stepY:1.45},
   scrap:   {x:86.6,y:95.6,width:13.1,depth:8.6,size:8.1,span:.91,stepX:.83,stepY:1.05},
 };
