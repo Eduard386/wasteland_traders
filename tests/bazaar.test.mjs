@@ -405,7 +405,9 @@ test('mixed deals are atomic, keep spoken terms, and invalidate only quotes that
   for(const g of GOOD_IDS)assert.equal((player.inv[g]??0)+stock[g],(state().player.inv[g]??0)+state().world.cityStates[id].stock[g]);
 });
 
-test('merchant attention and names are stable and finite, even after repeated decline and reload',async()=>{
+test('30 daily offers across six merchants, stable and finite after repeated decline and reload',async()=>{
+  assert.equal(MAX_DAILY_OFFERS,30);
+  assert.equal(MAX_LIVE_OFFERS,5);
   setup(22);
   const before=state();
   state().requestBazaarGood('medicine');

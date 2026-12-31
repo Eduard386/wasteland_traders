@@ -32,12 +32,12 @@ interface MerchantProfile {
 // These actor indices refer to the established six AI voices. Their
 // commercial personality is independent from the availability of recordings.
 export const MERCHANTS: readonly MerchantProfile[] = [
-  {preferred:['fuel','scrap'],limit:2,generosity:.82,compound:.25,bulk:.42},
-  {preferred:['water','food'],limit:3,generosity:.99,compound:.38,bulk:.17},
-  {preferred:['food','ammo'],limit:2,generosity:.90,compound:.43,bulk:.70},
-  {preferred:['medicine','scrap'],limit:2,generosity:.86,compound:.65,bulk:.40},
-  {preferred:['ammo','fuel'],limit:2,generosity:.70,compound:.18,bulk:.65},
-  {preferred:['medicine','water'],limit:3,generosity:.96,compound:.50,bulk:.25},
+  {preferred:['fuel','scrap'],limit:4,generosity:.82,compound:.25,bulk:.42},
+  {preferred:['water','food'],limit:6,generosity:.99,compound:.38,bulk:.17},
+  {preferred:['food','ammo'],limit:5,generosity:.90,compound:.43,bulk:.70},
+  {preferred:['medicine','scrap'],limit:5,generosity:.86,compound:.65,bulk:.40},
+  {preferred:['ammo','fuel'],limit:4,generosity:.70,compound:.18,bulk:.65},
+  {preferred:['medicine','water'],limit:6,generosity:.96,compound:.50,bulk:.25},
 ] as const;
 export const MAX_DAILY_OFFERS = MERCHANTS.reduce((n,m)=>n+m.limit,0);
 export const liveOffer = (o: BazaarOffer) => o.status === 'active' || o.status === 'announcing';
