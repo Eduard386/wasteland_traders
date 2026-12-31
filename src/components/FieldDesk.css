@@ -123,6 +123,11 @@
 }
 .contract-slip strong { color:var(--faction-ink,#705734); font-weight:600; }
 .contract-slip small { color:#6d513a; font:inherit; font-size:.87em; line-height:var(--line); }
+.journal-delivery--completed .contract-slip :is(h4,span,small,strong) {
+  text-decoration:line-through; text-decoration-color:#765b468f;
+  text-decoration-thickness:1.5px;
+}
+.journal-delivery--completed .contract-slip { opacity:.75; }
 .contract-accept {
   display:flex; align-items:center; align-self:flex-start; gap:9px;
   min-height:var(--line); color:#443522; cursor:pointer; font:inherit;

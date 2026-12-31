@@ -9,6 +9,7 @@ import {REGION_IDS,REGIONS,roadInRegion} from '../lib/regions';
 import {quoteGuards,travelFuelCost} from '../lib/travel';
 import {cityScenePath} from '../lib/cityScene';
 import {getAssetPath} from '../utils/assets';
+import {cleanRouteNotes,MAX_ROUTE_NOTES} from '../lib/routeNotes';
 import './MapScreen.css';
 import './Routes.css';
 
@@ -18,10 +19,11 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
   const [menu,setMenu]=useState<DOMRect|null>(null);
   const [confirm,setConfirm]=useState(false);
   const city=world.cities.find(c=>c.id===road.to)!;
-  const notes=(state.player.routeAnnotations?.[`${road.from}:${road.to}`]??[]).filter(n=>!['Needlefly swarm','Sunstatic','Glasswind','Sporefall'].includes(n));
+  const notes=cleanRouteNotes(state.player.routeAnnotations?.[`${road.from}:${road.to}`]);
+  const notesFull=notes.length>=MAX_ROUTE_NOTES;
   const quote=quoteGuards(world,state.player,road.to);
   const canTravel=!locked&&(state.player.inv.fuel??0)>=travelFuelCost(road);
-  const edit=(note:string)=>{state.toggleRouteAnnotation(road.to,note);sound.playEffect(notes.includes(note)?'map-eraser':'map-pencil');setMenu(null);};
+  const edit=(note:string)=>{if(!notes.includes(note)&&notesFull)return;state.toggleRouteAnnotation(road.to,note);sound.playEffect(notes.includes(note)?'map-eraser':'map-pencil');setMenu(null);};
   const depart=(guarded:boolean)=>{
     state.setEscortOpen(guarded);
     if(state.startTravel(road.to,guarded)){sound.playEffect('engine-start');setConfirm(false);}
@@ -34,8 +36,8 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
     <Influence world={world} cityId={city.id}/>
     <div className="route-notes" aria-label={`Your notes for ${city.name}`}>
       <ul className="route-handwritten-notes">{notes.map(n=><li key={n}><button type="button" className="route-note" disabled={locked} onClick={()=>edit(n)} title="Erase note">{n}</button></li>)}</ul>
-      <button className="route-add-note" type="button" aria-haspopup="dialog" aria-expanded={!!menu} disabled={locked} onClick={e=>setMenu(menu?null:e.currentTarget.getBoundingClientRect())}>Add note…</button>
-      {menu&&!locked&&<RouteAnnotationMenu anchor={menu} notes={notes} onToggle={edit} onClose={()=>setMenu(null)}/>}
+      {!notesFull&&<button className="route-add-note" type="button" aria-haspopup="dialog" aria-expanded={!!menu} disabled={locked} onClick={e=>setMenu(menu?null:e.currentTarget.getBoundingClientRect())}>Add note…</button>}
+      {menu&&!locked&&!notesFull&&<RouteAnnotationMenu anchor={menu} notes={notes} onToggle={edit} onClose={()=>setMenu(null)}/>}
     </div>
     {confirm&&quote&&!locked?<div className="route-escort">Escort: {Object.entries(quote.items).map(([g,n])=>`${GOODS[g as keyof typeof GOODS]} ×${n}`).join(', ')}<div className="route-actions"><button onClick={()=>setConfirm(false)}>Cancel</button><button onClick={()=>depart(true)}>Agree &amp; travel</button></div></div>:
       <div className="route-actions"><button disabled={!canTravel||!quote} onClick={()=>setConfirm(true)}>Hire guards</button><button disabled={!canTravel} onClick={()=>depart(false)}>Travel alone</button></div>}

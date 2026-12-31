@@ -1,7 +1,6 @@
 import { speechAsset } from '../lib/speechAssets';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { radioVoiceParts } from '../lib/radioVoice';
-import { NEWS_CLIPS } from '../lib/newsSpeechBank';
+import { radioClip, radioVoiceParts } from '../lib/radioVoice';
 
 export interface RadioPlayback {
   available: boolean;
@@ -25,48 +24,49 @@ function loadRecording(name: string) {
   return recording;
 }
 
-// The recorded receiver noise has a real opening squelch, steady interference
-// and closure. Loop only the quiet center, never the opening/closing clicks.
-function radioStatic(context: AudioContext, buffer: AudioBuffer, starts: number, ends: number) {
+// The receiver stem is independently mastered: .64s opening, nine seconds
+// of steady interference and a two-second closing burst. Keep it audible
+// beneath the words and their pauses, not just at the two ends.
+function radioStatic(context: AudioContext, buffer: AudioBuffer, starts: number, ends: number, output: AudioNode) {
   const slice = (when: number, offset: number, duration: number, volume: number) => {
     const source = context.createBufferSource();
     source.buffer = buffer;
     const gain = context.createGain();
     gain.gain.value = volume;
-    source.connect(gain).connect(context.destination);
+    source.connect(gain).connect(output);
     source.start(when, offset, duration);
     return source;
   };
-  slice(starts, 0, .52, .7);
+  slice(starts, 0, .64, 1);
   const noise = context.createBufferSource();
   noise.buffer = buffer;
   noise.loop = true;
-  noise.loopStart = .55;
-  noise.loopEnd = 9.0;
+  noise.loopStart = .76;
+  noise.loopEnd = 9.76;
   const gain = context.createGain();
-  gain.gain.setValueAtTime(0, starts+.35);
-  gain.gain.linearRampToValueAtTime(10, starts+.52);
-  gain.gain.setValueAtTime(10, Math.max(starts+.52, ends-.08));
+  gain.gain.setValueAtTime(0, starts+.43);
+  gain.gain.linearRampToValueAtTime(.85, starts+.63);
+  gain.gain.setValueAtTime(.85, Math.max(starts+.63, ends-.08));
   gain.gain.linearRampToValueAtTime(0, ends);
-  noise.connect(gain).connect(context.destination);
-  noise.start(starts+.35, .55);
+  noise.connect(gain).connect(output);
+  noise.start(starts+.43, .76);
   noise.stop(ends);
-  return slice(ends, 9.05, buffer.duration-9.05, .7);
+  return slice(ends, 9.88, Math.min(2,buffer.duration-9.88), 1.3);
 }
 
-function voiceChannel(context: AudioContext) {
+function voiceChannel(context: AudioContext,output:AudioNode) {
   const high = context.createBiquadFilter();
   high.type = 'highpass';
-  high.frequency.value = 320;
+  high.frequency.value = 260;
   const low = context.createBiquadFilter();
   low.type = 'lowpass';
-  low.frequency.value = 3100;
+  low.frequency.value = 3800;
   const compressor = context.createDynamicsCompressor();
-  compressor.threshold.value = -23;
-  compressor.ratio.value = 3;
+  compressor.threshold.value = -18;
+  compressor.ratio.value = 2.5;
   compressor.attack.value = .004;
   compressor.release.value = .08;
-  high.connect(low).connect(compressor).connect(context.destination);
+  high.connect(low).connect(compressor).connect(output);
   return high;
 }
 
@@ -95,9 +95,9 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     stop();
     setFailed(null);
     const parts = radioVoiceParts(text);
-    if(!parts.length||parts.some(part=>!NEWS_CLIPS[part])){setFailed(key);return;}
+    if(!parts.length||parts.some(part=>!radioClip(part))){setFailed(key);return;}
     const clips=parts.map(part=>{
-      const [asset,offset,duration]=NEWS_CLIPS[part];
+      const [asset,offset,duration]=radioClip(part);
       return {clip:[offset,duration] as const,bank:asset.replace('notebook/','')};
     });
 
@@ -122,15 +122,18 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
       try {
         await context.resume();
         const banks=[...new Set(clips.map(clip=>clip.bank))];
-        const [staticBytes,...recordings]=await Promise.all([loadRecording('radio-static.mp3'),...banks.map(loadRecording)]);
+        const [staticBytes,...recordings]=await Promise.all([loadRecording('v4-radio-receiver.mp3'),...banks.map(loadRecording)]);
         if (current.current !== session) return;
         const [staticAudio,...decoded]=await Promise.all([staticBytes,...recordings].map(bytes=>context.decodeAudioData(bytes.slice(0))));
         const audio=new Map(banks.map((bank,index)=>[bank,decoded[index]]));
         if (current.current !== session) return;
         clearTimeout(timeout);
         const starts = context.currentTime + .06;
-        let when = starts + .42;
-        const channel = voiceChannel(context);
+        let when = starts + .66;
+        const mix=context.createDynamicsCompressor();
+        mix.threshold.value=-5;mix.knee.value=0;mix.ratio.value=12;mix.attack.value=.003;mix.release.value=.09;
+        mix.connect(context.destination);
+        const channel = voiceChannel(context,mix);
         for (const {clip:[offset,duration],bank} of clips) {
           const source = context.createBufferSource();
           source.buffer = audio.get(bank)!;
@@ -138,11 +141,11 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
           const rate=1; // All speech is mastered at natural pace.
           source.playbackRate.value=rate;
           source.start(when, offset, duration);
-          when += duration + .20;
+          when += duration + .14;
         }
-        const closing = radioStatic(context, staticAudio, starts, when);
+        const closing = radioStatic(context, staticAudio, starts, when,mix);
         closing.onended = () => finish();
-        timeout = setTimeout(() => finish(true), (when - context.currentTime + 2) * 1000);
+        timeout = setTimeout(() => finish(true), (when - context.currentTime + 3) * 1000);
       } catch { finish(true); }
     })();
   }, [canPlay, stop]);

@@ -4,7 +4,6 @@ import { newsSpeechDuration } from './newsSpeech.ts';
 
 export const NEWS_INTERVAL_MS = 10_000;
 export const LETTER_MS = 36;
-export const PAYMENT_RECEIVED = 'Payment received.';
 const pauseAfter = (char: string) => /[.!?]/.test(char) ? 280 : /[,;:—]/.test(char) ? 150 : 0;
 
 export type ScheduledNote = NotebookItem & {
@@ -15,7 +14,7 @@ export type ScheduledNote = NotebookItem & {
   speechEndsAt?:number;
 }
 
-// Use one handwriting clock for ordinary notes and immediate annotations.
+// Use one handwriting clock for incoming notebook notes.
 export function scheduleNotebookNote(item: NotebookItem, startsAt: number): ScheduledNote {
   const lettersAt: number[] = [];
   let cursor = startsAt;

@@ -106,6 +106,14 @@ test('store no longer requires Trade tab; persistence keeps route annotations',a
   get().toggleRouteAnnotation(target,'Shortage: Supplies');
   assert.ok(get().player.routeAnnotations[`${get().player.cityId}:${target}`].includes('Shortage: Supplies'));
   get().toggleRouteAnnotation(target,'Shortage: Supplies');assert.equal(get().player.routeAnnotations[`${get().player.cityId}:${target}`].length,0);
+  const other=get().world.roads.filter(r=>r.from===get().player.cityId)[1].to;
+  const notes=['Patrol','Bandits','Dust storm','Shortage: Supplies','Surplus: Ammo','Caravan: Fuel Cells','Surplus: Medpacks'];
+  for(const note of notes)get().toggleRouteAnnotation(target,note);
+  assert.deepEqual(get().player.routeAnnotations[`${get().player.cityId}:${target}`],notes.slice(0,6));
+  get().toggleRouteAnnotation(other,notes[6]);
+  assert.deepEqual(get().player.routeAnnotations[`${get().player.cityId}:${other}`],[notes[6]]);
+  get().toggleRouteAnnotation(target,notes[0]);get().toggleRouteAnnotation(target,notes[6]);
+  assert.deepEqual(get().player.routeAnnotations[`${get().player.cityId}:${target}`],notes.slice(1));
 });
 test('a known caravan loss is delivered to Notes after choosing the other branch',()=>{
   const {world,player}=game(41);
@@ -139,7 +147,63 @@ test('the actual app renders two road tabs, a selected road and current-city inf
     assert.match(html,/class="market-offer"/);
     assert.match(html,/Decline/);
     assert.doesNotMatch(html,/class="world-map"|>Trade<\/button>/);
+    const target=get().world.roads.find(r=>r.from===get().player.cityId).to;
+    for(const note of ['Patrol','Bandits','Dust storm','Shortage: Supplies','Surplus: Ammo','Caravan: Fuel Cells','Surplus: Medpacks'])get().toggleRouteAnnotation(target,note);
+    Object.assign(useGameStore.getInitialState(),get());
+    const full=renderToStaticMarkup(createElement(App));
+    assert.equal((full.match(/class="route-note"/g)??[]).length,6);
+    assert.doesNotMatch(full,/Add note…/);
+    assert.match(full,/>Hire guards<\/button>/);
+    assert.match(full,/>Travel alone<\/button>/);
+    assert.match(full,/>Wait 1 day<\/button>/);
+    // Render a real settled contract on this same page, not a mock CSS label.
+    const city=get().player.cityId;
+    const {world,player}=get();
+    const offer={id:'completed-fixture',cityId:city,faction:'north',good:'medicine',quantity:4,rewardGood:'fuel',rewardQuantity:6,offeredAt:world.tick,expiresAt:world.tick+4,strategic:false};
+    const prepared={...world,war:{...world.war,offers:[offer]},cityStates:{...world.cityStates,[city]:{...world.cityStates[city],stock:{...world.cityStates[city].stock,medicine:0,fuel:12}}}};
+    const accepted=acceptContract(prepared,{...player,inv:{...player.inv,medicine:4}},offer.id);
+    assert.ok(accepted);
+    const delivered=deliverContract(accepted.world,accepted.player,offer.id);
+    assert.ok(delivered);
+    useGameStore.setState({...delivered,notebookArrivals:{[world.tick]:0}});
+    Object.assign(useGameStore.getInitialState(),get());
+    const finished=renderToStaticMarkup(createElement(App));
+    assert.match(finished,/journal-delivery--completed/);
+    assert.doesNotMatch(finished,/Payment received/);
   }finally{await vite.close();}
+});
+
+test('new circuit contracts request meaningful cargo, with real escrow and warehouse capacity',async()=>{
+  const {refreshContracts,MIN_CIRCUIT_DELIVERY,MAX_CIRCUIT_DELIVERY}=await import('../src/lib/contracts.ts');
+  let total=0,sum=0,large=0;
+  for(let seed=0;seed<100;seed++){
+    const {world}=game(seed);
+    for(const offer of world.war.offers){
+      const stock=world.cityStates[offer.cityId].stock;
+      assert.ok(offer.quantity>=MIN_CIRCUIT_DELIVERY&&offer.quantity<=MAX_CIRCUIT_DELIVERY);
+      assert.ok(stock[offer.good]+offer.quantity<=24);
+      assert.ok(stock[offer.rewardGood]-4>=offer.rewardQuantity);
+      assert.ok(offer.rewardQuantity>=Math.ceil(offer.quantity*1.5));
+      total++;sum+=offer.quantity;if(offer.quantity>=5)large++;
+    }
+    const old={...world.war.offers[0],id:'circuit:legacy-small',quantity:1,rewardQuantity:2};
+    const revised=refreshContracts({...world,war:{...world.war,offers:[old]}});
+    assert.ok(!revised.war.offers.some(o=>o.quantity<MIN_CIRCUIT_DELIVERY));
+  }
+  assert.ok(total>2000&&sum/total>3.5&&large>100);
+});
+
+test('all city notebook headings use current trade terminology and the route page has no scrolling',async()=>{
+  const {SETTLEMENTS}=await import('../src/lib/ambience.ts');
+  const {readFileSync}=await import('node:fs');
+  assert.equal(Object.keys(SETTLEMENTS).length,12);
+  for(const {landmark} of Object.values(SETTLEMENTS)){
+    assert.doesNotMatch(landmark,/\b(?:imported water|drinking water is hauled|cartridge works|imported food|spare parts|medicine is imported|fuel runs)\b/i);
+  }
+  const styles=readFileSync(new URL('../src/components/Routes.css',import.meta.url),'utf8');
+  assert.match(styles,/\.routes-page\{[^}]*overflow:hidden/);
+  assert.match(styles,/\.route-cards\{[^}]*overflow:hidden/);
+  assert.match(styles,/\.route-actions\{[^}]*flex:none/);
 });
 
 test('only the current city and two immediate branches offer new deliveries',()=>{
@@ -222,17 +286,18 @@ test('six commodities have a complete new voice cue for each merchant, the playe
   }
 });
 test('every directed route has recorded patrol, bandit and route-specific dust start/end',async()=>{
-  const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
+  const {radioVoiceParts,radioClip}=await import('../src/lib/radioVoice.ts');
   const {reportDescription}=await import('../src/lib/newsText.ts');
   const {REGION_IDS}=await import('../src/lib/regions.ts');
-  const {NEWS_CLIPS}=await import('../src/lib/newsSpeechBank.ts');
+  const {GANGS}=await import('../src/lib/gangs.ts');
   const {existsSync}=await import('node:fs');
   const {world}=game(101);
-  for(const r of world.roads)for(const kind of ['patrol','bandits'])for(const change of ['started','ended']){
-    const report={kind,change,from:r.from,to:r.to,day:0,routine:true,gangId:'flint'};
+  for(const r of world.roads)for(const kind of ['patrol','bandits'])for(const change of ['started','ended'])for(const gangId of Object.keys(GANGS)){
+    const report={kind,change,from:r.from,to:r.to,day:0,routine:true,gangId};
     const parts=radioVoiceParts(reportDescription(world,report).detail);
-    assert.equal(parts.length,3);
-    for(const part of parts)assert.ok(existsSync(new URL('../public/assets/'+NEWS_CLIPS[part][0],import.meta.url)));
+    assert.equal(parts.length,2);
+    assert.equal(parts[0],`radio-destination-${r.to}`);
+    for(const part of parts)assert.ok(existsSync(new URL('../public/assets/'+radioClip(part)[0],import.meta.url)));
   }
   for(const road of world.roads)for(const change of ['started','ended']){
     const report={kind:'region',region:REGION_IDS[0],effect:'dust-storm',change,day:0,route:{from:road.from,to:road.to}};
@@ -240,9 +305,10 @@ test('every directed route has recorded patrol, bandit and route-specific dust s
     const destination=world.cities.find(c=>c.id===road.to).name;
     assert.ok(text.startsWith(`Road to ${destination}.`));
     const parts=radioVoiceParts(text);
-    assert.deepEqual(parts,[`road-${road.to}`,`dust-road-${change==='started'?'start':'end'}`]);
-    for(const part of parts)assert.ok(existsSync(new URL('../public/assets/'+NEWS_CLIPS[part][0],import.meta.url)));
+    assert.deepEqual(parts,[`radio-destination-${road.to}`,`radio-dust-${change==='started'?'start':'end'}`]);
+    for(const part of parts)assert.ok(existsSync(new URL('../public/assets/'+radioClip(part)[0],import.meta.url)));
   }
+  assert.ok(existsSync(new URL('../public/assets/notebook/v4-radio-receiver.mp3',import.meta.url)));
 });
 
 test('market rumors can contradict on one day, but stock has only one truth and yesterday is discarded',async()=>{

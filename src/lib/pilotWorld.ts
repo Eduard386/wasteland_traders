@@ -7,7 +7,7 @@ import { sameFaction } from './war.ts';
 export const WORLD_NAME='The Serev Basin';
 export const PILOT_SETTLEMENTS={
   rust_town:{
-    landmark:'Cliffside spaceport and worn droid workshops; fuel keeps the loading machinery running',
+    landmark:'Cliffside spaceport and droid component workshops; imported fuel cells',
     good:'scrap' as GoodId,
     sound:'port' as const,
     circuit:'port' as const,
@@ -17,14 +17,14 @@ export const PILOT_SETTLEMENTS={
     recovery:'The hoists can load freight again. Component reserves and dispatch orders will take time to recover.',
   },
   iron_wells:{
-    landmark:'Water station and communal cisterns around the ancient monolith; guards need ammo',
+    landmark:'Ancient monolith and communal cisterns; supply depot needs imported ammo',
     good:'water' as GoodId,
     sound:'monolith' as const,
     circuit:'well' as const,
     intro:'Old ceramic condensers feed the communal cisterns. A stone stands beside the oldest collector; some keepers say the water comes from it. They forbid cutting it. No one agrees why.',
-    warning:'The stone is humming low. Keepers expect the Hollow Tide tomorrow. Water production and bulk tanker loading will suffer for two days.',
-    active:'The monolith still yields water, but the bulk pumps have stalled. New water convoys cannot load; drinking cisterns and trade remain open.',
-    recovery:'The collectors and tanker pumps are working again. The drinking cisterns need time to refill.',
+    warning:'The stone is humming low. Keepers expect the Hollow Tide tomorrow. Supply production and convoy loading will suffer for two days.',
+    active:'The monolith still yields water, but the bulk pumps have stalled. New supply convoys cannot load; drinking cisterns and trade remain open.',
+    recovery:'The collectors and pumps are working again. Local supply reserves need time to recover.',
   },
 } as const;
 export type PilotCityId=keyof typeof PILOT_SETTLEMENTS;

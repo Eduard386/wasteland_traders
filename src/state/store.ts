@@ -1,6 +1,7 @@
 import { restoreHomeLetter } from '../lib/legacy.ts';
 import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
-import { acceptContract, deliverContract, removeIntroDelivery } from '../lib/contracts.ts';
+import { acceptContract, deliverContract, removeIntroDelivery, refreshContracts, MIN_CIRCUIT_DELIVERY } from '../lib/contracts.ts';
+import {cleanRouteNotes,toggleRoadNote} from '../lib/routeNotes.ts';
 import { isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -107,7 +108,7 @@ export const useGameStore = create<GameState>()(
       toggleRouteAnnotation:(target,note)=>{
         const s=get();if(!canPlan(s)||!s.world.cities.find(c=>c.id===s.player.cityId)?.neighbors.includes(target))return;
         const key=`${s.player.cityId}:${target}`,notes=s.player.routeAnnotations?.[key]??[];
-        set({player:{...s.player,routeAnnotations:{...s.player.routeAnnotations,[key]:notes.includes(note)?notes.filter(n=>n!==note):[...notes,note]}}});
+        set({player:{...s.player,routeAnnotations:{...s.player.routeAnnotations,[key]:toggleRoadNote(notes,note)}}});
       },
       setNotebookRewards: (open) => {
         const state=get();
@@ -241,9 +242,10 @@ export const useGameStore = create<GameState>()(
         const day=saved.world.tick;
         const paused=typeof saved.notesPausedAt==='number'&&arrivals[day]!==undefined;
         const clean=removeIntroDelivery({...saved.world,events:saved.world.events?.filter(e=>e.kind!=='region'||e.effect==='dust-storm')},saved.player);
-        const world=clean.world.war?.influence?publishRadio(clean.world):clean.world;
+        const resized=clean.world.war?.influence&&clean.world.war.offers.some(o=>o.id.startsWith('circuit:')&&o.quantity<MIN_CIRCUIT_DELIVERY)?refreshContracts(clean.world):clean.world;
+        const world=resized.war?.influence?publishRadio(resized):resized;
         const restored=restoreHomeLetter(world,saved.trip?clean.player:receiveNotebook(world,syncDailyDeliveries(world,clean.player)));
-        const player={...restored,routeAnnotations:Object.fromEntries(Object.entries(restored.routeAnnotations??{}).map(([id,notes])=>[id,notes.filter(n=>!['Needlefly swarm','Sunstatic','Glasswind','Sporefall'].includes(n))]))};
+        const player={...restored,routeAnnotations:Object.fromEntries(Object.entries(restored.routeAnnotations??{}).map(([id,notes])=>[id,cleanRouteNotes(notes)]))};
         return { ...current,
           notebookRewardsOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
           bazaarOffers:saved.trip?[]:refreshOffers(world,player,saved.bazaarOffers??[]),

@@ -11,6 +11,8 @@ import { canEnter, FACTION_NAMES, factionOf, isFront, relation, rival, isCircuit
 import { GOODS, type ActiveContract, type ContractOffer, type GoodId, type Player, type World } from './types.ts';
 
 export const MAX_ACTIVE_CONTRACTS=2;
+export const MIN_CIRCUIT_DELIVERY=3;
+export const MAX_CIRCUIT_DELIVERY=6;
 const failurePenalty=18;
 const name=(world:World,id:string)=>world.cities.find(c=>c.id===id)?.name??id;
 const note=(world:World,player:Player,detail:string)=>addJournal(player,{day:world.tick,kind:'contract',title:'',detail});
@@ -22,7 +24,8 @@ const urgentNeed=(world:World,cityId:string,good:GoodId)=>{
 export function refreshContracts(world:World):World {
   const war=world.war;
   if(!war||war.winner)return world;
-  const offers=war.offers.filter(o=>o.expiresAt>=world.tick&&(isCircuit(world)||factionOf(world,o.cityId)===o.faction));
+  const offers=war.offers.filter(o=>o.expiresAt>=world.tick&&(isCircuit(world)||factionOf(world,o.cityId)===o.faction)&&
+    (!isCircuit(world)||!o.id.startsWith('circuit:')||o.quantity>=MIN_CIRCUIT_DELIVERY));
   if(isCircuit(world)){
     for(const city of world.cities){
       const stock=world.cityStates[city.id].stock;
@@ -31,12 +34,22 @@ export function refreshContracts(world:World):World {
         if(offers.some(o=>o.cityId===city.id&&(o.civic?issuer==='civic':o.faction===issuer)))continue;
         const needs=GOOD_IDS.filter(g=>urgentNeed(world,city.id,g)>=1||stock[g]<=5*dailyDemand(city.id,g)||world.tick===0).sort((a,b)=>urgentNeed(world,city.id,b)-urgentNeed(world,city.id,a));
         if(!needs.length||!rng.bool(.85))continue;
-        const good=rng.choice(needs.slice(0,3)),quantity=Math.min(4,Math.max(1,urgentNeed(world,city.id,good)+1));
-        const rewards=GOOD_IDS.filter(g=>g!==good&&stock[g]>=8).sort((a,b)=>stock[b]-stock[a]);
-        if(!rewards.length)continue;
-        const rewardGood=rewards[0],rewardQuantity=Math.min(stock[rewardGood]-4,Math.max(2,Math.round(quantity*rng.choice([1.5,1.75,2]))));
+        // A meaningful consignment, not a one-unit errand. Both the cargo
+        // and the promised payment must fit the real destination warehouse.
+        const candidates=needs.flatMap(good=>{
+          const rewardGood=GOOD_IDS.filter(g=>g!==good&&stock[g]-4>=Math.ceil(MIN_CIRCUIT_DELIVERY*1.5))
+            .sort((a,b)=>stock[b]-stock[a])[0];
+          if(!rewardGood)return [];
+          const capacity=Math.min(MAX_CIRCUIT_DELIVERY,WAREHOUSE_CAPACITY-stock[good],Math.floor((stock[rewardGood]-4)/1.5));
+          if(capacity<MIN_CIRCUIT_DELIVERY)return [];
+          return [{good,rewardGood,capacity}];
+        });
+        if(!candidates.length)continue;
+        const {good,rewardGood,capacity}=rng.choice(candidates.slice(0,3));
+        const quantity=Math.min(capacity,Math.max(MIN_CIRCUIT_DELIVERY,rng.int(3,5),urgentNeed(world,city.id,good)+2));
+        const rewardQuantity=Math.min(stock[rewardGood]-4,Math.ceil(quantity*rng.choice([1.5,1.75,2])));
         const civic=issuer==='civic'?(good==='medicine'?'Clinic':good==='scrap'?'Workshop':'Relief office'):undefined;
-        offers.push({id:`circuit:${world.tick}:${city.id}:${issuer}`,cityId:city.id,faction:issuer==='civic'?'north':issuer,good,quantity,rewardGood,rewardQuantity,offeredAt:world.tick,expiresAt:world.tick+4,strategic:false,...(civic?{civic}: {})});
+        offers.push({id:`circuit:${world.tick}:${city.id}:${issuer}:large`,cityId:city.id,faction:issuer==='civic'?'north':issuer,good,quantity,rewardGood,rewardQuantity,offeredAt:world.tick,expiresAt:world.tick+4,strategic:false,...(civic?{civic}: {})});
       }
     }
     return {...world,war:{...war,offers}};

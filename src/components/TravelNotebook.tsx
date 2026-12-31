@@ -4,7 +4,7 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import type { Player, World } from '../lib/types';
 import { cityName } from '../lib/newsText';
 import { notebookItems, notebookPages, type NotebookItem } from '../lib/notebook';
-import { isNotebookWriting, notebookTimeline, revealedNotes, scheduleNotebookNote, PAYMENT_RECEIVED } from '../lib/notebookTimeline';
+import { isNotebookWriting, notebookTimeline, revealedNotes } from '../lib/notebookTimeline';
 import { dayLabel } from '../lib/reportDates';
 import { SETTLEMENTS } from '../lib/ambience';
 import { AmbienceContext } from '../context/ambience';
@@ -63,16 +63,10 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
   const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? (arrivals?.[page.day] ?? -Infinity) + (page.day===0&&items.some(item=>item.kind==='delivery'&&item.prewritten&&item.delivery.offer.id===world.opening?.offerId)?4000:0) : -Infinity), [items, arrivals, page.day, index, receptionPaused, world.opening]);
   const [clock, setNow] = useState(Date.now);
   const now = pausedAt ?? Math.max(clock, Date.now());
-  // A successful delivery is an immediate annotation, not an incoming news
-  // item. Only the page on which the player checked Deliver animates it.
-  const [payment, setPayment] = useState<{ key: string; day: number; startsAt: number } | null>(null);
-  const paymentTimeline = useMemo(() => payment?.day === page.day
-    ? [scheduleNotebookNote({ key: payment.key, kind: 'text', text: PAYMENT_RECEIVED }, payment.startsAt)]
-    : [], [payment, page.day]);
-  const lastEnd = Math.max(timeline.at(-1)?.endsAt ?? -Infinity, paymentTimeline[0]?.endsAt ?? -Infinity);
+  const lastEnd = timeline.at(-1)?.endsAt ?? -Infinity;
   const revealed = revealedNotes(timeline, now);
-  const radio = useRadioPlayback(page.day, radioBlocked);
   const sound = useContext(AmbienceContext);
+  const radio = useRadioPlayback(page.day, radioBlocked || !sound.enabled);
   const receiving = !hidden && index===0 && !radioBlocked && !receptionPaused;
   useIncomingAudio(timeline, now, sound.enabled, receiving, receiving,
     () => sound.playEffect('radio-arrival'));
@@ -84,14 +78,8 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
     setForegroundVoice(sound.enabled && foreground);
     return ()=>setForegroundVoice(false);
   },[sound.enabled,foreground,setForegroundVoice,hidden]);
-  const paymentText = revealedNotes(paymentTimeline, now)[0]?.text ?? '';
-  const paymentVisible = payment?.day === page.day && revealed.some(item => item.key === payment.key && item.kind === 'delivery' && item.delivery.resolution?.kind === 'delivered');
-  // One pencil recording serves both channels, so a receipt and incoming
-  // news never play two copies of the same sound. The recipient voice has
-  // its own effect channel and can play simultaneously.
-  const paymentWriting = paymentVisible && isNotebookWriting(paymentTimeline, now);
   const writingActive = sound.enabled && !radioBlocked &&
-    (paymentWriting || (!radio.active && index === 0 && isNotebookWriting(timeline, now)));
+    (!radio.active && index === 0 && isNotebookWriting(timeline, now));
   const writingAudio = useWritingSound(writingActive);
   const setNotebookWriting = sound.setNotebookWriting;
   useEffect(()=>{
@@ -99,10 +87,8 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
     setNotebookWriting(writingActive);
     return ()=>setNotebookWriting(false);
   },[writingActive,setNotebookWriting,hidden]);
-  const onDelivered = (key: string) => {
-    const startsAt = Date.now();
-    setPayment({ key, day: page.day, startsAt });
-    setNow(startsAt);
+  const onDelivered = () => {
+    sound.playEffect('map-pencil');
     sound.playEffect('contract-delivered');
   };
 
@@ -129,7 +115,7 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
   useEffect(() => {
     const sheet = entries.current;
     if (index === 0 && followLatest.current && sheet) sheet.scrollTop = sheet.scrollHeight;
-  }, [index, latest?.key, latest?.text, paymentText]);
+  }, [index, latest?.key, latest?.text]);
 
   return (
     <div className="journal-layout" hidden={hidden} id="notes-sheet" role="tabpanel" aria-labelledby="notes-tab">
@@ -148,8 +134,7 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />
                 : item.kind === 'delivery'
-                  ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} acceptanceLocked={acceptanceLocked} onDelivered={onDelivered}
-                    paymentText={paymentVisible && payment?.key === item.key ? paymentText : PAYMENT_RECEIVED} />
+                  ? <DeliveryNote key={item.key} item={item} world={world} player={player} locked={contractsLocked} acceptanceLocked={acceptanceLocked} onDelivered={onDelivered} />
                   : <li className="journal-note" key={item.key}>{item.text}</li>)}
             </ul>
           </article>

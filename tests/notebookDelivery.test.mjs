@@ -6,7 +6,7 @@ import { newGame } from '../src/lib/playerRules.ts';
 import { receiveNotebook } from '../src/lib/notebookReception.ts';
 import { addJournal } from '../src/lib/journal.ts';
 import { notebookItems, notebookPages } from '../src/lib/notebook.ts';
-import { notebookTimeline, revealedNotes, isNotebookWriting, NEWS_INTERVAL_MS, LETTER_MS, PAYMENT_RECEIVED, scheduleNotebookNote } from '../src/lib/notebookTimeline.ts';
+import { notebookTimeline, revealedNotes, isNotebookWriting, NEWS_INTERVAL_MS } from '../src/lib/notebookTimeline.ts';
 import { acceptContract, deliverContract } from '../src/lib/contracts.ts';
 
 const cityId='metal_hill', destination='rust_town';
@@ -162,21 +162,6 @@ test('a missing or stale accepted snapshot is repaired from active contracts, an
   assert.equal(revealedNotes(notebookTimeline(page,123),123)[0].delivery.resolution.kind,'voided');
 });
 
-test('payment annotation begins immediately, shares the pencil cadence, and finishes independently of news',()=>{
-  const startsAt=12000;
-  const receipt=scheduleNotebookNote({key:'payment',kind:'text',text:PAYMENT_RECEIVED},startsAt);
-  assert.equal(receipt.startsAt,startsAt);
-  assert.equal(revealedNotes([receipt],startsAt-1).length,0);
-  assert.equal(revealedNotes([receipt],startsAt)[0].text,'P');
-  assert.equal(isNotebookWriting([receipt],startsAt),true);
-  assert.equal(revealedNotes([receipt],startsAt+2*LETTER_MS)[0].text,'Pay');
-  assert.ok(receipt.endsAt<startsAt+NEWS_INTERVAL_MS);
-  assert.equal(revealedNotes([receipt],receipt.endsAt)[0].text,'Payment received.');
-  assert.equal(isNotebookWriting([receipt],receipt.endsAt),false);
-  const periodAt=receipt.lettersAt.at(-1);
-  assert.equal(isNotebookWriting([receipt],periodAt),true);
-  assert.equal(isNotebookWriting([receipt],periodAt+LETTER_MS),false);
-});
 
 test('current faction alone advertises new work; a previous accepted delivery travels across the border',()=>{
   const {world,player}=scenario();
