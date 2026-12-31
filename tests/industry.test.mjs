@@ -37,7 +37,7 @@ test('a breakdown removes output, consumes only actual available scrap and does 
   const failed = dailyStockUpdate(next.cityStates[target], 1, false, 'fuel');
   const healthy = dailyStockUpdate(next.cityStates[target], 1, false);
   assert.equal(failed.stock.fuel, 15);
-  assert.equal(healthy.stock.fuel, 18);
+  assert.equal(healthy.stock.fuel, 20);
   assert.equal(quoteItem(next.cityStates[target], 'scrap', 1, 'buy'), stockPrice(target, 'scrap', 2, 3));
   assert.equal(sumScrap(before) - sumScrap(next), 3);
 });

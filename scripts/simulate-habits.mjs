@@ -66,7 +66,7 @@ export function pairedDifference(a,b,key='alive') {
 function aggregate(rows,checkpoints) {
   const sum=k=>rows.reduce((n,r)=>n+r[k],0), survived=rows.filter(r=>r.alive);
   const trips=sum('trips');
-  return {survived:survived.length,bankrupt:rows.filter(r=>r.end==='bankruptcy').length,
+  return {survived:survived.length,bankrupt:rows.filter(r=>r.end==='thirst'||r.end==='hunger').length,thirst:rows.filter(r=>r.end==='thirst').length,hunger:rows.filter(r=>r.end==='hunger').length,
     stranded:rows.filter(r=>r.end==='stranded').length,medianDays:median(rows.map(r=>r.days)),
     medianFinalGoods:median(rows.map(r=>r.worth/2)),medianSurvivorGoods:median(survived.map(r=>r.worth/2)),
     trips,guards:sum('guards'),guardGoods:sum('guardGoods'),guardRate:ratio(sum('guards')*100,trips),

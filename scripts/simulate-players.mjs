@@ -17,7 +17,7 @@ if(!isMainThread){
  const result={seeds,days,offset,parties:all.length};
  for(const strategy of STRATEGIES){
   const rows=all.filter(r=>r.strategy===strategy),sum=key=>rows.reduce((n,r)=>n+r[key],0);
-  result[strategy]={survived:rows.filter(r=>r.alive).length,bankrupt:rows.filter(r=>r.end==='bankruptcy').length,
+  result[strategy]={survived:rows.filter(r=>r.alive).length,bankrupt:rows.filter(r=>r.end==='thirst'||r.end==='hunger').length,thirst:rows.filter(r=>r.end==='thirst').length,hunger:rows.filter(r=>r.end==='hunger').length,
    stranded:rows.filter(r=>r.end==='stranded').length,medianDays:median(rows.map(r=>r.days)),
    medianFinalGoods:median(rows.map(r=>r.worth/2)),medianSurvivorGoods:rows.some(r=>r.alive)?median(rows.filter(r=>r.alive).map(r=>r.worth/2)):null,
    trades:sum('trades'),trips:sum('trips'),guards:sum('guards'),guardGoods:sum('guardGoods'),ambushes:sum('ambushes'), 

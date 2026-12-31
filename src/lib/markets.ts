@@ -31,7 +31,7 @@ export function dailyDemand(cityId: string, good: GoodId): number {
 }
 
 export function dailyProduction(cityId: string, good: GoodId): number {
-  return ECONOMIES[cityId]?.produces.includes(good) ? 3 : 1;
+  return ECONOMIES[cityId]?.produces.includes(good) ? (good === 'fuel' ? 5 : good === 'water' || good === 'food' ? 4 : 3) : 1;
 }
 
 // Price is in internal barter units. Relative supply, not a random
@@ -41,7 +41,9 @@ export function stockPrice(cityId: string, good: GoodId, count: number, repairPa
   // Repair parts compete with ordinary demand; they are NOT phantom goods.
   // Price counts stock remaining after the outstanding one-time requirement.
   const available = Math.max(0, count - (good === 'scrap' ? repairParts : good === 'water' ? fireWater : 0));
-  return available <= 3 * demand ? 4 : available >= 10 * demand ? 1 : 2;
+  // Fuel is a recurring operating expense, not purely speculative cargo.
+  // Keep regular refuelling affordable, while dry depots still charge a premium.
+  return available <= (good === 'fuel' ? 2 : 3) * demand ? 4 : available >= (good === 'fuel' ? 7 : 10) * demand ? 1 : 2;
 }
 
 function stockRecord(get: (good: GoodId) => number): Stock {
@@ -51,6 +53,7 @@ export function initialCityState(cityId: string, seed: number, tick: number): Ci
   const rng = createRNG(seed, tick, `stock:init:${cityId}`);
   const stock = stockRecord(good => {
     const economy = ECONOMIES[cityId];
+    if (good === 'fuel') return economy?.produces.includes(good) ? rng.int(16, 20) : economy?.needs.includes(good) ? rng.int(6, 10) : rng.int(9, 13);
     return economy?.produces.includes(good) ? rng.int(12, 16) :
       economy?.needs.includes(good) ? rng.int(3, 7) : rng.int(6, 10);
   });
@@ -97,6 +100,8 @@ export function dailyStockUpdate(state: CityState, tick: number, drought: boolea
     else if (affected) production = Math.floor(production / 2);
     // When local production normally meets demand, extra recovery effort adds
     // at most one unit/day until an ordinary reserve has been rebuilt.
+    else if (epidemicSeverity === 0 && good === 'fuel' && stock[good] < 3 * demand && production < demand)
+      production = demand + 1; // emergency collection / local cell refurbishment
     else if (epidemicSeverity === 0 && production === demand && stock[good] < 6 * demand) production++;
     if(localProductionLoss?.good===good)production=Math.max(0,production-localProductionLoss.units);
     return Math.max(0, Math.min(WAREHOUSE_CAPACITY, stock[good] + production - demand));

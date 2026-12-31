@@ -17,7 +17,7 @@ export const MAX_CARGO = 6;
 const TARGET_RESERVE_DAYS = 6;
 const REPLACEMENT_SCRAP = 2;
 type RoadClosed = (road: Road) => boolean;
-interface Route { days: number; cost: number; risk: number; first: { to: string; length: number } }
+interface Route { days: number; distance: number; cost: number; risk: number; first: { to: string; length: number } }
 export type FreightStyle = 'cautious'|'balanced'|'reckless';
 export function freightStyle(seed: number, origin: string): FreightStyle {
   return createRNG(seed,0,`outfit:${origin}`).choice(['cautious','balanced','reckless'] as const);
@@ -69,7 +69,7 @@ function routeFinder(world: World, closed: RoadClosed) {
           const prior=routes.get(next);
           const first=next===from?{to:neighbor,length:days}:prior!.first;
           distances.set(neighbor,candidate);
-          routes.set(neighbor,{days:(prior?.days??0)+days,cost:candidate,
+          routes.set(neighbor,{days:(prior?.days??0)+days,distance:(prior?.distance??0)+road.length,cost:candidate,
             risk:1-(1-(prior?.risk??0))*(1-risk),first});
         }
       }
@@ -202,7 +202,7 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
     // An outfit whose cart was lost can operate again only after the city
     // funds physical replacement from available scrap above its own reserve.
     if(owner.replacementNeeded&&sourceStock.scrap<REPLACEMENT_SCRAP+2*dailyDemand(origin,'scrap')+(cityStates[origin].repairParts??0))continue;
-    let best:{destination:string;good:GoodId;quantity:number;score:number;route:Route;provisions:number}|undefined;
+    let best:{destination:string;good:GoodId;quantity:number;score:number;route:Route;fuel:number;water:number;food:number}|undefined;
     const offlineGood=activeBreakdown(world,origin)?.good;
     const rng=createRNG(world.seed,world.tick,`freight:dispatch:${origin}`);
     for(const good of GOOD_IDS){
@@ -220,34 +220,30 @@ export function advanceFreight(world: World, closed: RoadClosed, options: { holl
         const deficit=order.quantity-(incoming.get(key(destination,good))??0)-deliveredToday;
         if(deficit<=0)continue;
         const path=route(origin,destination,style);if(!path)continue;
-        // Provision the trip from actual surplus food/water. One unit
-        // supports two NPC travel days (abstract convoy logistics scale).
-        const provisions=Math.ceil(path.days/2);
+        // Physical convoy supplies: fuel by distance, separate food and
+        // water by travel time at the abstract NPC logistics scale.
+        const fuel=Math.ceil(path.distance/2), water=Math.ceil(path.days/4), food=Math.ceil(path.days/5);
+        const freeFuel=Math.max(0,sourceStock.fuel-2*dailyDemand(origin,'fuel'));
         const freeFood=Math.max(0,sourceStock.food-2*dailyDemand(origin,'food'));
         const freeWater=Math.max(0,sourceStock.water-2*dailyDemand(origin,'water')-(source.fireWater??0));
-        const quantity=Math.min(MAX_CARGO,available,deficit);
-        if(freeFood+freeWater-(good==='food'||good==='water'?quantity:0)<provisions)continue;
+        const quantity=Math.min(MAX_CARGO,available,deficit,good==='fuel'?freeFuel-fuel:good==='water'?freeWater-water:good==='food'?freeFood-food:MAX_CARGO);
+        if(quantity<=0||freeFuel< fuel||freeFood<food||freeWater<water)continue;
         const score=(deficit/demand+quantity/MAX_CARGO)/(1+.2*(path.days-1)+(style==='cautious'?path.risk*2:style==='balanced'?path.risk*.6:0))
           *(style==='reckless'?.75+.5*rng.next():1)*factionFreightPriority(world,destination,good);
-        if(!best||score>best.score)best={destination,good,quantity,score,route:path,provisions};
+        if(!best||score>best.score)best={destination,good,quantity,score,route:path,fuel,water,food};
       }
     }
     if(best){
-      const {destination,good,quantity,route:path,provisions}=best;
+      const {destination,good,quantity,route:path,fuel,water,food}=best;
       if(owner.replacementNeeded){
         expense(origin,'scrap',REPLACEMENT_SCRAP,'replacement');
         owner.generation++;owner.replacementNeeded=false;delete owner.insolventSince;
       }
       const source=cityStates[origin],stock=stockOf(source);
       cityStates[origin]=withStock(source,{...stock,[good]:stock[good]-quantity});
-      let remaining=provisions;
-      // Buy logistics supplies from the city before departure, remaining
-      // stocks and emergency water commitments constrain the purchase.
-      for(const g of ['food','water'] as const){
-        const state=cityStates[origin],s=stockOf(state);
-        const use=Math.min(remaining,Math.max(0,s[g]-2*dailyDemand(origin,g)-(g==='water'?state.fireWater??0:0)));
-        expense(origin,g,use,'provisions');remaining-=use;
-      }
+      expense(origin,'fuel',fuel,'fuel');
+      expense(origin,'water',water,'provisions');
+      expense(origin,'food',food,'provisions');
       const current=cityStates[origin],s=stockOf(current);
       const escorted=style!=='reckless'&&path.risk>=(style==='cautious'?.10:.25)*policy.escortRiskScale&&s.ammo>2*dailyDemand(origin,'ammo');
       if(escorted)expense(origin,'ammo',1,'escort');

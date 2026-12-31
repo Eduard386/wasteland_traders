@@ -7,6 +7,7 @@ import BriefingDialog from './components/BriefingDialog';
 import BankruptcyDialog from './components/BankruptcyDialog';
 import RoadEncounterDialog from './components/RoadEncounterDialog';
 import AmbientAudio from './components/AmbientAudio';
+import SurvivalNotices from './components/SurvivalNotices';
 import FieldDesk from './components/FieldDesk';
 import TableSurface, { DeskLighting } from './components/TableSurface';
 import CityScene, { BookHand } from './components/CityScene';
@@ -47,6 +48,7 @@ function App() {
             <BarterPanel manualOpen={manualOpen} showWait={false} onDraftChange={setPendingTrade} />
           </section>}
           {!cityScene&&<DeskLighting daylight={state.daylight} />}
+          <SurvivalNotices player={state.player} traveling={!!trip} departureNoticeId={trip?.departureNoticeId}/>
         </main>
         {phase === 'briefing' && <BriefingDialog world={world} player={state.player} onBegin={state.beginCampaign} />}
         {encounter && <RoadEncounterDialog guarded={encounter.guarded} gangId={encounter.gangId} stolenItems={encounter.stolenItems} onDismiss={dismissEncounter} />}

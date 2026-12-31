@@ -44,6 +44,7 @@ export interface Player {
   cityId: string;
   homeCityId?: string; // fixed at the beginning, never changes with conquest
   inv: Inventory;
+  survival?: import("./survival.ts").Survival;
   reports?: RadioReport[]; // intercepted, dated observations
   journal?: JournalEntry[];
   reputation?: Record<FactionId, number>;
@@ -183,7 +184,7 @@ export interface FreightOutfit {
   insolventSince?: number;
 }
 export interface FreightOrder { cityId: string; good: GoodId; quantity: number }
-export interface FreightExpense { origin: string; good: GoodId; quantity: number; reason: 'provisions' | 'escort' | 'replacement' }
+export interface FreightExpense { origin: string; good: GoodId; quantity: number; reason: 'provisions' | 'fuel' | 'escort' | 'replacement' }
 
 export interface FreightDelivery {
   caravanId: string;

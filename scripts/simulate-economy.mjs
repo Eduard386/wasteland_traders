@@ -16,6 +16,7 @@ const counts = {
   isolated: { empty: 0, dear: 0, cheap: 0, slots: 0, deliveredUnits: 0, lostUnits: 0, delayedCaravanDays: 0, breakdowns: 0, repaired: 0, outageDays: 0, waitingForPartsDays: 0, installedParts: 0, unrepairedAtEnd: 0, outbreaks: 0, transmitted: 0, recovered: 0, outbreakDays: 0, severeDays: 0, untreatedDays: 0, medicineUsed: 0, affectedAtEnd: 0, fires: 0, extinguished: 0, burningDays: 0, burnedUnits: 0, fireWaterUsed: 0, burningAtEnd: 0 },
 };
 for(const metrics of Object.values(counts))Object.assign(metrics,{
+  byGood:Object.fromEntries(GOOD_IDS.map(g=>[g,{empty:0,stock:0,slots:0}])),fuelSpent:0,waterSpent:0,foodSpent:0,
   raidStarts:0,washoutStarts:0,droughtStarts:0,harvestStarts:0,convoyDays:0,operatingGoods:0,replacementScrap:0,
   outfitsDisabledDays:0,launches:0,failedContracts:0,cartReplacements:0,remainingDisabledOutfits:0,
 });
@@ -34,6 +35,7 @@ for (let seed = 0; seed < seeds; seed++) {
         if(e.kind==='harvest')metrics.harvestStarts++;
       }
       metrics.convoyDays+=world.caravans?.length??0;
+      for (const e of world.freightExpenses??[]) { if(e.reason==='fuel')metrics.fuelSpent+=e.quantity; if(e.reason==='provisions'&&e.good==='water')metrics.waterSpent+=e.quantity; if(e.reason==='provisions'&&e.good==='food')metrics.foodSpent+=e.quantity; }
       metrics.operatingGoods+=(world.freightExpenses??[]).filter(e=>e.reason!=='replacement').reduce((n,e)=>n+e.quantity,0);
       metrics.replacementScrap+=(world.freightExpenses??[]).filter(e=>e.reason==='replacement').reduce((n,e)=>n+e.quantity,0);
       metrics.outfitsDisabledDays+=Object.values(world.freightOutfits??{}).filter(o=>o.replacementNeeded).length;
@@ -70,6 +72,7 @@ for (let seed = 0; seed < seeds; seed++) {
         const quantity = state.stock[good];
         metrics.slots++;
         if (quantity === 0) metrics.empty++;
+        const goodStats=metrics.byGood[good];goodStats.slots++;goodStats.stock+=quantity;if(quantity===0)goodStats.empty++;
         const price = stockPrice(state.cityId, good, quantity, state.repairParts ?? 0, state.clinicDemand ?? 0, state.fireWater ?? 0);
         if (price === 4) metrics.dear++;
         if (price === 1) metrics.cheap++;

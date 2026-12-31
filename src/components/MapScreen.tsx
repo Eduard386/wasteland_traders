@@ -5,7 +5,7 @@ import { useGameStore } from '../state/store';
 import { GOODS, type GoodId, type RoadServiceKind } from '../lib/types';
 import { currentRoadOrder, ROAD_SERVICE_KINDS, ROAD_SERVICES, roadServiceLabel, roadServiceQuote } from '../lib/roadServices';
 import { getRoad } from '../lib/graph';
-import { rationCount, quoteGuards, travelSupplyCost } from '../lib/travel';
+import { quoteGuards, travelFuelCost } from '../lib/travel';
 import GoodCardThumbnail from './GoodCardThumbnail';
 import { deskView } from '../lib/tripPresentation';
 import { medalRevocation } from '../lib/legacy';
@@ -175,13 +175,13 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
   const animateSelection = !traveling || targetSerial > 0;
   const days=route?travelDays(world,route,player.inv):0;
   const swarm=!!route&&needleflyBlocked(world,route);
-  const canTravel = !!route && !swarm && rationCount(player.inv) >= travelSupplyCost(player.inv, days);
+  const canTravel = !!route && !swarm && (player.inv.fuel??0) >= travelFuelCost(route);
   const quote = escortOpen && selected ? quoteGuards(world, player, selected.id) : null;
   // Do not duplicate the selected town or its journey length in the footer.
   // Only actionable blockers retain a visible warning.
   const routeWarning = traveling ? null :
     swarm ? 'Needlefly swarm. Ground travel is suspended.' :
-    route && !canTravel ? `Not enough Rations or Water for this road (need ${travelSupplyCost(player.inv, days)})` :
+    route && !canTravel ? `Not enough Fuel Cells for this road (need ${travelFuelCost(route)})` :
     route && glasswindWear(world,route) ? ((player.inv.scrap??0)>0?'Glasswind: Components ×1 required.':'Glasswind: one extra day for repairs.') :
     route && selected && medalRevocation(world,player,selected.id) ? 'They may take back their service medal for aiding their enemy.' : null;
   const travelLabel = traveling ? trip?.encounter?.phase === 'paused' ? 'Stopped…' :
@@ -345,11 +345,11 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
             }}>Agree &amp; travel</button>
           </div>
         </div> : <div className="map-actions">
-          {showWait&&<button type="button" className="btn wait-btn" aria-label="Wait (1 water or 1 ration)"
-            title="Wait one day (1 water or 1 ration)" disabled={traveling||pendingTrade||rationCount(player.inv)<1}
+          {showWait&&<button type="button" className="btn wait-btn" aria-label="Wait one day"
+            title="Wait one day" disabled={traveling||pendingTrade}
             onClick={()=>state.doTick()}>Wait</button>}
           <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>
-          <button type="button" className="btn travel-btn" title={!traveling && selected && !route && selected.id !== player.cityId ? "No direct road from your city" : undefined} disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && depart(selected.id)}>
+          <button type="button" className="btn travel-btn" disabled={traveling || !canTravel || pendingTrade} title={!traveling && selected && !route && selected.id !== player.cityId ? "No direct road from your city" : route ? `Fuel Cells ×${travelFuelCost(route)}` : undefined} onClick={() => selected && depart(selected.id)}>
             {travelLabel}
           </button>
         </div>}

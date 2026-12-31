@@ -317,20 +317,22 @@ test('rare offers use the same merchant’s prerecorded cue, never a synthesized
   }
 });
 
-test('an affordable firm offer of rations remains usable when the current market rate would cause bankruptcy',async()=>{
+test('an affordable firm ration offer immediately feeds an already hungry trader',async()=>{
   const {gamePhase}=await import('../src/state/store.ts');
   setup();
   const before=state(),id=before.player.cityId,city=before.world.cityStates[id];
   const stock={...city.stock,ammo:16,food:1,water:0};
-  const player={...before.player,inv:{ammo:1}};
+  const player={...before.player,inv:{ammo:1},survival:{days:{food:4,water:0},notices:[]}};
   const world={...before.world,cityStates:{...before.world.cityStates,[id]:withStock(city,stock)}};
   const quote={id:'lifeline',cityId:id,day:world.tick,give:{ammo:1},take:{food:1},speaker:0,status:'active',revealedAt:0};
   assert.equal(canTrade(world,player,offerBasket(quote).give,offerBasket(quote).take),false);
-  assert.equal(gamePhase({...before,world,player,bazaarOffers:[]}), 'bankrupt');
+  assert.equal(gamePhase({...before,world,player,bazaarOffers:[]}), 'planning');
   useGameStore.setState({world,player,bazaarOffers:[quote]});
   assert.equal(gamePhase(state()),'planning');
   assert.equal(state().dealBazaarOffer(quote.id),true);
-  assert.deepEqual(state().player.inv,{food:1});
+  assert.deepEqual(state().player.inv,{});
+  assert.equal(state().player.survival.days.food,0);
+  assert.equal(state().player.survival.notices.at(-1).kind,'consumed');
 });
 
 
@@ -478,12 +480,12 @@ test('recorded mixed bids bind the exact two baskets to the same merchant; the s
   }finally{delete globalThis.Audio;}
 });
 
-test('exhausted daily demand cannot trap a trader without rations in an idle market',async()=>{
+test('an exhausted market does not end the game before the survival deadline',async()=>{
   const {gamePhase}=await import('../src/state/store.ts');
   setup();
   const before=state();
   const player={...before.player,inv:{ammo:8},contracts:[]};
-  assert.equal(gamePhase({...before,player,bazaarSequence:MAX_DAILY_OFFERS,bazaarOffers:[]}), 'bankrupt');
+  assert.equal(gamePhase({...before,player,bazaarSequence:MAX_DAILY_OFFERS,bazaarOffers:[]}), 'planning');
   const ration={id:'saved',cityId:player.cityId,day:before.world.tick,give:{ammo:1},take:{food:1},speaker:0,status:'active'};
   assert.equal(gamePhase({...before,player,bazaarSequence:MAX_DAILY_OFFERS,bazaarOffers:[ration]}), 'planning');
 });

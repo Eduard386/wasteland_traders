@@ -48,7 +48,7 @@ test('headless strategies reproduce a seeded game and reach a terminal condition
     const a=simulatePlayer(8,strategy,12);
     assert.deepEqual(a,simulatePlayer(8,strategy,12));
     assert.ok(a.days<=12&&a.days>=0);
-    assert.ok(['horizon','bankruptcy','stranded'].includes(a.end));
+    assert.ok(['horizon','thirst','hunger','stranded'].includes(a.end));
     assert.ok(a.trades>=0&&a.trips>=0);
   }
 });

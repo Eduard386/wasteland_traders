@@ -35,7 +35,7 @@ if(!isMainThread){
   const results=Object.fromEntries(names.map(name=>{
     const rows=all.filter(r=>r.arm===name), sum=k=>rows.reduce((s,r)=>s+r[k],0), hostile=rows.flatMap(r=>Object.values(r.firstHostile));
     return [name,{won:rows.filter(r=>r.end==='war-finished').length,unresolved:rows.filter(r=>r.end==='horizon').length,
-      bankrupt:rows.filter(r=>r.end==='bankruptcy').length,exiled:rows.filter(r=>r.end==='exiled').length,enemyVictory:rows.filter(r=>r.end==='enemy-victory').length,stranded:rows.filter(r=>r.end==='stranded').length,
+      bankrupt:rows.filter(r=>r.end==='thirst'||r.end==='hunger').length,thirst:rows.filter(r=>r.end==='thirst').length,hunger:rows.filter(r=>r.end==='hunger').length,exiled:rows.filter(r=>r.end==='exiled').length,enemyVictory:rows.filter(r=>r.end==='enemy-victory').length,stranded:rows.filter(r=>r.end==='stranded').length,
       medianDay:median(rows.map(r=>r.days+1)),medianGoods:median(rows.map(r=>r.worth/2)),trips:sum('trips'),profitStops:sum('profitStops'),ordinaryProfitStops:sum('ordinaryProfitStops'),profitTrades:sum('profitTrades'),allBarters:sum('trades'),contractTrips:sum('contractStops'),accepted:sum('accepted'),completed:sum('completed'),failed:sum('failed'),contractNetUnits:sum('contractNetUnits'),
       firstHostileMedianDay:median(hostile.map(h=>h.day)),firstHostileMedianTowns:median(hostile.map(h=>h.towns)),hostileEvents:hostile.length,robberies:sum('robberies'),losses:sum('losses')}];
   }));

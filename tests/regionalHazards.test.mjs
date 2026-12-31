@@ -24,16 +24,17 @@ test('five regions cross multiple printed roads and can be marked without changi
   assert.deepEqual(notes,[{region:'flint',effect:'dust-storm'}]);
   assert.deepEqual(world.events,[]);
 });
-test('regional storm doubles duration and consumption, including both road directions, and expires',()=>{
+test('regional storm doubles duration but not fuel distance, including both road directions, and expires',()=>{
   const world=make();const storm=createDustStorm(world);assert.deepEqual(storm,createDustStorm(world));
   const road=regionRoads(world,storm.region)[0],active={...world,events:[storm]};
   assert.equal(travelDays(active,road),2*road.length);
   assert.equal(travelDays({...active,events:[storm,{...storm,id:'other'}]},road),2*road.length);
   assert.equal(travelDays({...active,tick:storm.endsAt},road),road.length);
-  const player={cityId:road.from,inv:{water:40}};
+  const player={cityId:road.from,inv:{water:40,food:10,fuel:road.length}};
   const trip=resolveTrip(active,player,road.to);assert.ok(trip);
   assert.equal(trip.duration,road.length*2);assert.equal(trip.world.tick,world.tick+road.length*2);
-  assert.equal(trip.player.inv.water,40-road.length*2);
+  assert.equal(trip.player.inv.water,40-Math.floor(road.length*2/3));
+  assert.equal(trip.player.inv.fuel,undefined);
   assert.equal(trip.player.cityId,road.to);
   assert.ok(roadServiceQuote(world,player,road,'blockade').reason);
   assert.deepEqual(ROAD_SERVICE_KINDS,['patrol','raid']);
@@ -81,7 +82,7 @@ test('NPC freight departing an affected road uses the same doubled leg duration'
 
 test('needleflies suspend both directions, block guards and freight, and clear after expiry',()=>{
   const world=make(),e=createRegionEvent(world,'needlefly'),road=regionRoads(world,e.region)[0],active={...world,events:[e]};
-  const player={cityId:road.from,inv:{water:20,scrap:3}};
+  const player={cityId:road.from,inv:{water:20,scrap:3,fuel:road.length}};
   assert.equal(needleflyBlocked(active,road),true);
   assert.equal(needleflyBlocked(active,{from:road.to,to:road.from}),true);
   assert.equal(resolveTrip(active,player,road.to),null);
@@ -97,14 +98,14 @@ test('needleflies suspend both directions, block guards and freight, and clear a
 test('glasswind takes one carried spare part or adds one day when not carrying any',()=>{
   const world=make(),e=createRegionEvent(world,'glasswind'),road=regionRoads(world,e.region)[0],active={...world,events:[e]};
   assert.ok(glasswindWear(active,road));
-  const p={cityId:road.from,inv:{water:30,scrap:3}};
+  const p={cityId:road.from,inv:{water:30,scrap:3,fuel:road.length}};
   const withParts=resolveTrip(active,p,road.to);
   assert.equal(withParts.duration,road.length);
   assert.equal(withParts.player.inv.scrap,2);
   assert.equal(withParts.glasswindPartsSpent,1);
-  const without=resolveTrip(active,{...p,inv:{water:30}},road.to);
+  const without=resolveTrip(active,{...p,inv:{water:30,fuel:road.length}},road.to);
   assert.equal(without.duration,road.length+1);
-  assert.equal(without.player.inv.water,30-road.length-1);
+  assert.equal(without.player.inv.water,30-Math.floor((road.length+1)/3));
 });
 test('sunstatic prevents remote broadcasts without deleting them; normal reception resumes',()=>{
   const world=make(),e=createRegionEvent(world,'sunstatic');

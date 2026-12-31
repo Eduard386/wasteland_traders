@@ -23,7 +23,7 @@ test('the map highlights the current city without exposing specialties, journal 
     // SSR reads Zustand's initial snapshot; configure that snapshot locally for
     // the render, without running persistence or client-only effects.
     const snapshot = useGameStore.getInitialState();
-    Object.assign(snapshot, { world, player: { cityId: from, inv: { food: 3 }, reports }, selectedCityId: to });
+    Object.assign(snapshot, { world, player: { cityId: from, inv: { food: 3, fuel:3 }, reports }, selectedCityId: to });
     snapshot.player.homeCityId=from;
     const html = renderToStaticMarkup(createElement(MapScreen));
     assert.equal((html.match(/class="map-home-label"/g)??[]).length,1);
@@ -72,11 +72,11 @@ test('the map highlights the current city without exposing specialties, journal 
     snapshot.player = { ...snapshot.player, inv: { food: 1, medicine: 38 } };
     const loaded = renderToStaticMarkup(createElement(MapScreen));
     assert.doesNotMatch(loaded, /Rations or Water per day/);
-    assert.match(loaded, /need 2/);
+    assert.match(loaded, /need 1/);
     assert.match(loaded, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, inv: {} };
     const noSupplies = renderToStaticMarkup(createElement(MapScreen));
-    assert.match(noSupplies, /Not enough Rations or Water/);
+    assert.match(noSupplies, /Not enough Fuel Cells/);
     assert.match(noSupplies, /class="btn travel-btn" disabled/);
     snapshot.player = { ...snapshot.player, reports: [...reports, { id: 'closure', kind: 'washout', from, to, day: 4, availableAt: 4, change: 'started' }] };
     const blocked = renderToStaticMarkup(createElement(MapScreen));
@@ -84,7 +84,7 @@ test('the map highlights the current city without exposing specialties, journal 
     assert.doesNotMatch(blocked, /Check passage|Closure reported/);
     assert.match(blocked, /Travel \(1 day\)/);
     assert.match(blocked, /class="btn guard-btn" disabled/);
-    snapshot.player = { ...snapshot.player, inv: { food: 3 } };
+    snapshot.player = { ...snapshot.player, inv: { food: 3, fuel:3 } };
     const supplied = renderToStaticMarkup(createElement(MapScreen));
     assert.doesNotMatch(supplied, /class="btn (guard|travel)-btn" disabled/);
     snapshot.mapNotes = [{ roadId: [from, to].sort().join(':'), kind: 'rangers', markedAt: 1 }];
@@ -150,7 +150,7 @@ test('bankruptcy uses the same dialog above the complete game desk and only allo
     const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const {world,player}=newGame(0);
     const snapshot=useGameStore.getInitialState();
-    Object.assign(snapshot,{world,player:{...player,inv:{}}});
+    Object.assign(snapshot,{world,player:{...player,inv:{},survival:{days:{water:5,food:0},notices:[],cause:'thirst'}}});
     const html=renderToStaticMarkup(createElement(App));
     assert.match(html,/class="game-desk city-scene"[^>]*inert=""/);
     assert.match(html,/aria-label="World map"/);
@@ -158,14 +158,14 @@ test('bankruptcy uses the same dialog above the complete game desk and only allo
     assert.match(html,/class="city-camera"/);
     assert.match(html,/aria-label="Your goods"/);
     assert.match(html,/<dialog class="game-dialog bankruptcy-dialog"/);
-    assert.match(html,/You are bankrupt!/);
+    assert.match(html,/You died of thirst./);
     assert.match(html,/>New Game<\/button>/);
     assert.doesNotMatch(html,/bankruptcy-screen|Close encounter/);
     // A fatal loss must still finish its road encounter before showing game over.
     snapshot.trip={from:player.cityId,to:world.cities.find(c=>c.id===player.cityId).neighbors[0],duration:1,departedAt:0,departureWorld:world,departureInventory:{food:1},encounter:{guarded:false,returned:false,phase:'paused',stolenItems:{food:1}}};
     const transit=renderToStaticMarkup(createElement(App));
     assert.match(transit,/You were robbed!/);
-    assert.doesNotMatch(transit,/You are bankrupt!/);
+    assert.doesNotMatch(transit,/You died of thirst./);
   } finally {await vite.close();}
 });
 
@@ -177,12 +177,12 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     const {newGame}=await vite.ssrLoadModule('/src/lib/playerRules.ts');
     const {world,player}=newGame(123);
     const snapshot=useGameStore.getInitialState();
-    Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8}},selectedCityId:'metal_hill',escortOpen:false});
+    Object.assign(snapshot,{world,player:{...player,inv:{food:6,ammo:10,scrap:8,fuel:5}},selectedCityId:'metal_hill',escortOpen:false});
     const html=renderToStaticMarkup(createElement(App));
     assert.match(html,/journal-day-heading">Day 1\. <strong>Vardesh<\/strong>\./);
     assert.equal((html.match(/Cliffside spaceport and worn droid workshops/g)??[]).length,1);
     assert.doesNotMatch(html,/class="city-name"|class="city-landmark"|estimated ambush risk|Produces:|Needs:/i);
-    assert.match(html,/Wait \(1 water or 1 ration\)/);
+    assert.match(html,/Wait one day/);
     assert.match(html,/aria-label="Game sound" aria-pressed="true"/);
     assert.doesNotMatch(html,/class="city-content"/);
     assert.doesNotMatch(html,/aria-label="Manual barter"/);
@@ -190,7 +190,7 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.doesNotMatch(html,/class="handshake-scale-reference"|notebook-cargo/);
     assert.match(html,/class="city-camera"/);
     assert.match(html,/bound-notebook\.webp/);
-    assert.equal((html.match(/class="rug-inquiry"/g)??[]).length,27);
+    assert.equal((html.match(/class="rug-inquiry"/g)??[]).length,31);
     assert.equal((html.match(/class="rug-inquiry"[^>]+tabindex="0"/g)??[]).length,6);
     assert.match(html,/ghost:water/);
     assert.doesNotMatch(html,/city-background|Typically produces/);
@@ -289,7 +289,7 @@ test('campaign atlas distinguishes territorial ownership and hostility and prese
     world.cityStates[cityId].stock.water=20;
     const {receiveNotebook}=await vite.ssrLoadModule('/src/lib/notebookReception.ts');
     const {acceptContract}=await vite.ssrLoadModule('/src/lib/contracts.ts');
-    Object.assign(snapshot,{world,player:receiveNotebook(world,{...player,journal:[],cityId:'metal_hill',inv:{food:8},reputation:{north:30,south:0}}),selectedCityId:cityId});
+    Object.assign(snapshot,{world,player:receiveNotebook(world,{...player,journal:[],cityId:'metal_hill',inv:{food:8,fuel:5},reputation:{north:30,south:0}}),selectedCityId:cityId});
     const neutral=renderToStaticMarkup(createElement(App));
     assert.equal((neutral.match(/class="map-city-label"/g)??[]).length,12);
     assert.doesNotMatch(neutral,/map-marker|map-road-outline/);
@@ -352,7 +352,7 @@ test('a fresh campaign opens a central briefing with truthful rules and freezes 
     assert.match(briefing,/House Vareth/);
     assert.match(briefing,/The Union/);
     assert.match(briefing,/controls all twelve towns/);
-    assert.match(briefing,/go bankrupt/);
+    assert.match(briefing,/die of thirst or hunger/);
     assert.match(briefing,/stranded behind hostile gates/);
     assert.match(briefing,/Begin journey/);
     assert.doesNotMatch(briefing,/class="radio-track"/);

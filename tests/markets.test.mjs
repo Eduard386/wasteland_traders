@@ -13,7 +13,7 @@ test('specializations create surplus and shortage, demand changes value at equal
   const next = dailyStockUpdate(city, 1, false);
   assert.equal(next.stock.scrap, city.stock.scrap + 2);
   assert.equal(next.stock.fuel, city.stock.fuel - 1);
-  assert.equal(stockPrice('rust_town', 'fuel', 5), 4);
+  assert.equal(stockPrice('rust_town', 'fuel', 4), 4);
   assert.equal(stockPrice('rust_town', 'scrap', 5), 2);
 });
 

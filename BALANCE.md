@@ -412,3 +412,53 @@ not a campaign survival or profit estimate: payment, player travel,
 alternative routes, regular events and player information timing matter
 in actual play. Evaluate profitable timing and lobbying pressure in
 subsequent full campaigns; do not guarantee successful manipulation.
+
+## Fuel and automatic survival (schema v24)
+
+2026-12-31, first balance pass. The old random combined provision drain
+has been replaced with distance-based fuel, independent water/food timers,
+automatic consumption when due (including on barter/delivery receipt), and
+a grace period before terminal thirst/hunger. See ECONOMY.md for exact rules.
+
+### Paired player benchmark
+
+`node scripts/simulate-players.mjs 30 66 1000 6`, identical seed range 1000–1029
+and 66-day horizon on the previous and revised versions (150 parties per
+version). Strategy heuristics were adapted to buy the newly required fuel
+and both provisions. These are headless exact-market barter agents, not
+simulated spoken-offer availability or measured human play.
+
+| Strategy | Old alive / 30 | Revised alive / 30 | Thirst deaths | Hunger deaths | Revised median final day (game tick) |
+|---|---:|---:|---:|---:|---:|
+| Cautious | 15 | 19 | 8 | 3 | 50.5 |
+| Aggressive | 9 | 11 | 9 | 10 | 33.5 |
+| Random | 0 | 0 | 25 | 5 | 14 |
+| Fixed cycle | 1 | 0 | 17 | 13 | 20 |
+| Uninformed | 1 | 1 | 7 | 22 | 19 |
+
+The cautious survivors retained a median 49 physical goods, versus 34
+previously. They hired escorts on 775/950 trips; aggressive agents on
+152/699. In the separate stationary test (same 30 seeds), no trader
+survived 66 days by waiting and purchasing only provisions from starting
+cargo; median final tick was 26.5. Larger inventory is not itself victory.
+
+### No-player warehouse / convoy simulation
+
+`node scripts/simulate-economy.mjs 40 66` compares 2,640 world-days with
+freight and the same period with isolated towns. Capacity is 24 per good.
+
+| Good | Freight: empty stock days (%) | Freight: mean stock | Isolated: empty stock days (%) |
+|---|---:|---:|---:|
+| Water | 3.32 | 8.56 | 17.07 |
+| Rations | 3.11 | 8.06 | 24.82 |
+| Fuel Cells | 0.02 | 10.00 | 0.15 |
+| Charge Packs | 0.17 | 11.62 | 8.15 |
+| Components | 0.07 | 10.50 | 7.87 |
+| Medpacks | 2.34 | 10.18 | 17.15 |
+
+Across all goods, empty warehouse slots: 1.51% with freight vs 12.53%
+without it. Freight delivered 37,801 cargo units in 11,316 launches; it
+physically spent 14,833 fuel cells, 11,853 water, and 11,336 rations.
+Scarcity and consequences remain local rather than universally locking
+up the travel network. Since this sample is limited and actual bazaar
+offers may be less favorable, follow-up playtesting is warranted.

@@ -2,7 +2,7 @@ import { createRef, useCallback, useEffect, useMemo, useRef } from 'react';
 import { MERCHANT_DEAL_EFFECTS, type GameEffect } from '../context/ambience';
 import { getAssetPath } from '../utils/assets';
 
-const channel = (effect: GameEffect) => (effect === 'trade-success' || effect.startsWith('merchant-deal-')) ? 'trade' : effect.startsWith('map-') || effect === 'radio-arrival' ? effect : effect.startsWith('ambush-') ? 'encounter' : (effect.startsWith('contract-') || effect==='home-relief-delivered') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
+const channel = (effect: GameEffect) => (effect === 'trade-success' || effect.startsWith('merchant-deal-')) ? 'trade' : effect.startsWith('map-') || effect === 'radio-arrival' || effect === 'drink-water' || effect === 'eat-ration' ? effect : effect.startsWith('ambush-') ? 'encounter' : (effect.startsWith('contract-') || effect==='home-relief-delivered') ? 'contract' : effect.startsWith('engine-') ? 'engine' : 'ui';
 
 // Decode the short effects once and trigger playback immediately on input.
 export function useGameEffects(enabled: boolean) {
@@ -18,10 +18,12 @@ export function useGameEffects(enabled: boolean) {
   const contractDelivered = useRef<HTMLAudioElement>(null);
   const engineStart = useRef<HTMLAudioElement>(null);
   const engineStop = useRef<HTMLAudioElement>(null);
+  const drinkWater = useRef<HTMLAudioElement>(null);
+  const eatRation = useRef<HTMLAudioElement>(null);
   const radioArrival = useRef<HTMLAudioElement>(null);
   const merchantDeals=useMemo(()=>MERCHANT_DEAL_EFFECTS.map(()=>createRef<HTMLAudioElement>()),[]);
   const effects = useMemo(() => ({ 'page-turn': pageTurn, 'item-select': itemSelect, 'trade-success': tradeSuccess,
-    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'home-relief-delivered': homeRelief, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival,
+    'ambush-robbed': ambushRobbed, 'ambush-guarded': ambushGuarded, 'map-pencil': mapPencil, 'map-eraser': mapEraser, 'contract-accepted': contractAccepted, 'contract-delivered': contractDelivered, 'home-relief-delivered': homeRelief, 'engine-start': engineStart, 'engine-stop': engineStop, 'radio-arrival': radioArrival, 'drink-water':drinkWater, 'eat-ration':eatRation,
     'merchant-deal-0':merchantDeals[0], 'merchant-deal-1':merchantDeals[1], 'merchant-deal-2':merchantDeals[2],
     'merchant-deal-3':merchantDeals[3], 'merchant-deal-4':merchantDeals[4], 'merchant-deal-5':merchantDeals[5] }), [merchantDeals]);
   const effectContext = useRef<AudioContext | null>(null);
@@ -78,7 +80,7 @@ export function useGameEffects(enabled: boolean) {
         if (channel(key as GameEffect) === effectChannel) ref.current?.pause();
       }
     }
-    const volume = effect === 'radio-arrival' ? .92 : effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : effect.startsWith('engine-') ? .75 : 1;
+    const volume = effect === 'drink-water' || effect === 'eat-ration' ? .78 : effect === 'radio-arrival' ? .92 : effect === 'item-select' ? .65 : effect.startsWith('ambush-') ? .85 : effect.startsWith('map-') ? .55 : effect.startsWith('engine-') ? .75 : 1;
     const context = effectContext.current;
     const buffer = effectBuffers.current.get(effect);
     if (context?.state === 'running' && buffer) {
@@ -128,6 +130,8 @@ export function useGameEffects(enabled: boolean) {
         engineStart.current?.pause();
         engineStop.current?.pause();
         radioArrival.current?.pause();
+        drinkWater.current?.pause();
+        eatRation.current?.pause();
         merchantDeals.forEach(ref=>ref.current?.pause());
       }
     };
@@ -156,6 +160,8 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={contractDelivered} src={getAssetPath('contracts/delivered.mp3')} preload="auto" />
     <audio ref={engineStart} src={getAssetPath('travel/engine-start.mp3')} preload="auto" />
     <audio ref={radioArrival} src={getAssetPath('notebook/radio-arrival.mp3?v=2')} preload="auto" />
+    <audio ref={drinkWater} src={getAssetPath('survival/drink-water.mp3')} preload="auto" />
+    <audio ref={eatRation} src={getAssetPath('survival/eat-ration.mp3')} preload="auto" />
     <audio ref={engineStop} src={getAssetPath('travel/engine-stop.mp3')} preload="auto" />
   </>;
   return { prepareEffects, stopEffects, playEffect, audioElements };

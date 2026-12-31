@@ -38,8 +38,8 @@ test('medicine consumption is physical; destruction outruns recovery and product
   assert.equal(treated.cityStates[target].stock.medicine,4);
   const healthy=dailyStockUpdate(supplied.cityStates[target],1,false);
   const sick=dailyStockUpdate(worse.cityStates[target],1,false,undefined,5);
-  assert.equal(healthy.stock.fuel,17);
-  assert.equal(sick.stock.fuel,15);
+  assert.equal(healthy.stock.fuel,19);
+  assert.equal(sick.stock.fuel,17);
   // Industry and drought still combine with illness; no positive override.
   assert.equal(dailyStockUpdate(worse.cityStates[target],1,true,'fuel',5).stock.fuel,14);
 });

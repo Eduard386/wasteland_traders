@@ -1,7 +1,7 @@
 import { REGION_IDS, REGION_EFFECT_IDS, normalizeRegionNotes, type RegionId, type RegionNote, type RegionEffect } from '../lib/regions.ts';
 import { restoreHomeLetter } from '../lib/legacy.ts';
 import { arrivalDaylight, isDaylight, type Daylight } from '../lib/daylight.ts';
-import { acceptContract, canDeliver, deliverContract } from '../lib/contracts.ts';
+import { acceptContract, deliverContract } from '../lib/contracts.ts';
 import { canEnter, canUseRoad, isExiled } from '../lib/war.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -14,9 +14,8 @@ import { newGame, isBankrupt, rest, canTrade, barter, settleFirmBarter, journey 
 import { commissionRoadService } from '../lib/roadServices.ts';
 import { getRoad } from '../lib/graph.ts';
 import { GOOD_IDS } from '../lib/markets.ts';
-import { rationCount } from '../lib/travel.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
-import { offerAvailable,offerBasket,offersRations,proposeBazaarOffer,refreshOffers,MAX_DAILY_OFFERS,MAX_LIVE_OFFERS,liveOffer,TRADE_CONFIRMATION_MS,type BazaarOffer } from '../lib/bazaar.ts';
+import { offerAvailable,offerBasket,proposeBazaarOffer,refreshOffers,MAX_DAILY_OFFERS,MAX_LIVE_OFFERS,liveOffer,TRADE_CONFIRMATION_MS,type BazaarOffer } from '../lib/bazaar.ts';
 import { normalizeMapNotes, placeMapNote, removeMapNote, roadKey, type MapNote, type MapNoteKind } from '../lib/mapNotes.ts';
 
 export type GamePhase = 'briefing' | 'planning' | 'travelling' | 'encounter' | 'bankrupt' | 'finished' | 'exiled';
@@ -68,19 +67,11 @@ interface GameState extends SavedGame {
   beginCampaign: () => void;
 }
 
-export function gamePhase({world, player, trip, introPending, bazaarOffers=[],bazaarSequence=0,bazaarQuiet=false}: Pick<SavedGame,'world'|'player'|'trip'> & {introPending?: boolean;bazaarOffers?:BazaarOffer[];bazaarSequence?:number;bazaarQuiet?:boolean}): GamePhase {
+export function gamePhase({world, player, trip, introPending}: Pick<SavedGame,'world'|'player'|'trip'> & {introPending?: boolean;bazaarOffers?:BazaarOffer[];bazaarSequence?:number;bazaarQuiet?:boolean}): GamePhase {
   if (trip) return trip.encounter?.phase === 'paused' ? 'encounter' : 'travelling';
+  if(world.cities.length && isBankrupt(world,player))return 'bankrupt';
   if(world.war?.winner)return 'finished';
   if(isExiled(world,player))return 'exiled';
-  if(world.cities.length && (isBankrupt(world,player)||
-    (rationCount(player.inv)===0&&(bazaarSequence>=MAX_DAILY_OFFERS||bazaarQuiet)))){
-    // A firm outstanding price can still buy a survival ration even when
-    // today's ordinary market would declare this trader insolvent.
-    const rescue=bazaarOffers.some(o=>(o.status==='active'||o.status==='announcing')&&
-      offersRations(o)&&offerAvailable(world,player,o));
-    const deliverable=player.contracts?.some(c=>canDeliver(world,player,c));
-    if(!rescue&&!deliverable)return 'bankrupt';
-  }
   return introPending ? 'briefing' : 'planning';
 }
 const canPlan = (state: GameState) => gamePhase(state) === 'planning';
@@ -107,7 +98,7 @@ function completedNotesArrival(world:World,player:Player,arrivals:Record<number,
 const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
 const sceneDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('scene')==='demo';
 // Isolated, repeatable visual trial. Never load or overwrite a real campaign.
-export const SAVE_KEY = `wasteland-traders-save-v23${sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
+export const SAVE_KEY = `wasteland-traders-save-v24${sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
 function initialCampaign(seed?:number){
   if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),true,pilotMode);
   const game=newGame(2);
@@ -270,11 +261,12 @@ export const useGameStore = create<GameState>()(
           from: player.cityId, to: toCityId, duration: result.duration, departedAt: world.tick,
           ...(result.blockedOn !== undefined ? { blockedOn: result.blockedOn } : {}),
           ...(result.denied ? { denied: true } : {}),
+          ...(result.fatalProgress!==undefined ? {fatalProgress:result.fatalProgress} : {}),
           ...(result.ambushed ? { encounter: {
             guarded, returned: result.returnedAfterAmbush || !!result.denied,
             phase: 'approaching', stolenItems: result.stolenItems, gangId:result.gangId,
           } } : {}),
-          departureWorld: world, departureInventory: player.inv, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
+          departureWorld: world, departureInventory: player.inv, departureNoticeId:player.survival?.notices.at(-1)?.id??0, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
         set({ world: result.world, player: result.player, trip, selectedCityId: null, escortOpen: false, notebookTradeOpen:false,notebookRewardsOpen:false,notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
@@ -291,7 +283,7 @@ export const useGameStore = create<GameState>()(
       completeTravel: () => {
         const { world, player, trip, notebookArrivals, daylight } = get();
         if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return false;
-        const arrived = receiveNotebook(world, player);
+        const arrived = isBankrupt(world, player) ? player : receiveNotebook(world, player);
         set({ trip: null, player: arrived, notebookTradeOpen:false, notebookRewardsOpen:false, notesPausedAt:null, daylight: arrivalDaylight(world.seed, world.tick, arrived.cityId, daylight), notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },

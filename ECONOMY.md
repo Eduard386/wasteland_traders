@@ -1,10 +1,9 @@
 # Economy
 
-Six goods: Water, Food, Fuel, Ammo, Spare Parts, Medicine. Each town has a finite
+Six goods: Water, Rations, Fuel Cells, Charge Packs, Components, Medpacks. Each town has a finite
 warehouse of 24 units per good. Stock is the source of truth for trading,
 freight, crises, and rumors. Normal local production and demand are one unit
-per day; a specialty produces three and an import need consumes two. Normal
-self-sufficient goods recover depleted reserves gradually.
+per day; specialties produce three ordinary units, four water/ration units or five fuel cells, and an import need consumes two. Normal self-sufficient goods recover depleted reserves gradually. Import-dependent fuel depots can refurbish cells when below three days of demand, unless industry or illness prevents this.
 
 | Settlement | Special production | Main import need |
 |---|---|---|
@@ -27,7 +26,7 @@ specialty overlay.
 ## Quotes
 
 The internal marginal barter value is 4 when usable stock is at most three
-days of demand, 1 at ten or more, otherwise 2. Repair parts and fire
+days of demand, 1 at ten or more, otherwise 2. Fuel is 4 at two days of demand or less, 1 at seven days or more, otherwise 2. Repair parts and fire
 requirements reduce usable stock; clinic demand increases daily medicine
 demand. No random price roll or saved price projection exists. Each unit
 of a purchase is priced against its stock before removal; each unit sold
@@ -45,7 +44,7 @@ cost, robbery damage and traffic pressure, not for settling barter.
 ## Logistics and expenses
 
 Every city may have one active freight caravan. It carries real goods out of
-its source stock (up to 6 units), pays provisions/escort/replacement resources and follows
+its source stock (up to 6 units), pays fuel/provisions/escort/replacement resources and follows
 actual routes entirely within its current faction. A newly hostile leg is
 turned back; a disconnected caravan can return or retarget. It can wait, be delayed, lose cargo or fail a contract.
 A destroyed outfit cannot relaunch until its city can afford replacement.
@@ -57,12 +56,36 @@ reported good may reach the destination after the printed travel time, but
 storms, raids, capture or full warehouses can change that. An arrival adds
 real goods before further daily consumption, rather than fixing a price.
 
-Player travel spends one water or food per day for the first 24 units of
-commercial cargo, plus one per additional 24. Waiting consumes one provision.
+Player travel spends one fuel cell per printed road-length day (1–3 on the current
+map). Waiting does not cost fuel. Dust storms and glasswind delays consume
+time but do not increase the planned fuel distance. The fee is spent at
+departure, including a failed crossing or return. Cargo quantity does not
+alter the fuel fee.
+
+Water and rations have independent hidden clocks. Every third game day a
+water unit is automatically consumed; every fourth game day a ration is
+consumed. Acquiring an overdue supply from barter or a delivery reward
+immediately consumes one unit and resets its corresponding timer. Nothing
+is consumed by reading or trading unless a need is already due. Missing
+supplies trigger persistent warnings; five game days without water or seven
+without food are fatal. These are abstract game-balance parameters, not
+realistic physiological times. A trip can end early if the player dies.
+New games start with two water, two rations, five fuel cells, five medpacks
+and three or four units of another commodity.
+
+NPC freight uses a separate abstract logistics scale: one fuel cell per
+two route-distance units, one water per four travel days, one ration per
+five travel days, all rounded up and deducted from the source warehouse.
+Every convoy reserves both provisions and fuel before dispatching, including
+when its cargo is the same good.
+
 Escort fee in internal units is the ceiling of
 `0.12 * route days + 0.75 * base hazard + 0.015 * cargo mark value`.
-The tender minimizes overpayment, then use of remaining provisions, then card
-count. It cannot spend provisions reserved for the trip. Current regional weather changes departure travel time, provisions and consequently the escort quote; pencil notes and hidden gang activity do not. Arrival duration is committed when a leg starts.
+The tender minimizes overpayment, then use of remaining survival supplies
+(including fuel), then card count. It cannot spend fuel and provisions
+reserved for the trip. Current regional weather changes departure travel time,
+provisions and consequently the escort quote; pencil notes and hidden gang
+activity do not. Arrival duration is committed when a leg starts.
 
 ## Distinct faction economies
 

@@ -20,6 +20,7 @@ const make = (roads = [road(SOURCE, TARGET, 2)], targetStock = 4) => {
 const stock = (world, city, good = 'fuel') => stockOf(world.cityStates[city])[good];
 const total = (world, good) => Object.values(world.cityStates).reduce((sum, c) => sum + stockOf(c)[good], 0) +
   (world.caravans ?? []).filter(c => c.good === good).reduce((sum, c) => sum + c.quantity, 0);
+const fuelExpense = w => (w.freightExpenses??[]).filter(e=>e.good==='fuel').reduce((sum,e)=>sum+e.quantity,0);
 const step = (w, closed = noClosure) => advanceFreight({ ...w, tick: w.tick + 1 }, closed);
 
 test('dispatch removes actual stock, arrival takes the road length, freight conserves goods', () => {
@@ -29,7 +30,7 @@ test('dispatch removes actual stock, arrival takes the road length, freight cons
   assert.ok(first);
   assert.equal(first.quantity, MAX_CARGO);
   assert.equal(first.leg.remaining, 2);
-  assert.equal(stock(world, SOURCE), 20-MAX_CARGO);
+  assert.equal(stock(world, SOURCE), 20-MAX_CARGO-1);
   assert.equal(stock(world, TARGET), 4);
   const expenses = [...world.freightExpenses];
   world = step(world);
@@ -108,13 +109,13 @@ test('full destination retains undelivered cargo; outstanding orders reserve dem
 });
 
 test('closure changes actual destination scarcity and price through missed arrivals', () => {
-  // A fuel-importing city uses one more unit per day than it produces.
-  const world = step(make([road(SOURCE, TARGET, 1)], 7));
+  // Even with emergency cell refurbishment, a missed shipment leaves scarce fuel.
+  const world = step(make([road(SOURCE, TARGET, 1)], 3));
   const local = { ...world, cityStates: Object.fromEntries(Object.entries(world.cityStates)
     .map(([id, state]) => [id, dailyStockUpdate(state, world.tick + 1, false)])) };
   const open = step(local);
   const blocked = step(local, () => true);
-  assert.equal(stock(blocked, TARGET), 6);
+  assert.equal(stock(blocked, TARGET), 4);
   assert.ok(stock(open, TARGET) > stock(blocked, TARGET));
   assert.equal(stockPrice(TARGET, 'fuel', stock(blocked, TARGET)), 4);
   assert.equal(stockPrice(TARGET, 'fuel', stock(open, TARGET)), 2);
@@ -174,7 +175,7 @@ test('ambush destroys actual freight once per leg, with seeded evidence and no l
       assert.ok(losses[0].quantity >= Math.ceil(first.quantity/2) && losses[0].quantity <= first.quantity);
       assert.equal(losses[0].destination, TARGET);
     }
-    assert.equal(total(next, 'fuel') + next.freightLosses.reduce((sum,l) => sum + l.quantity, 0), total(dispatch, 'fuel'));
+    assert.equal(total(next, 'fuel') + fuelExpense(next) + next.freightLosses.reduce((sum,l) => sum + l.quantity, 0), total(dispatch, 'fuel'));
     const later = step(next);
     assert.equal(later.freightLosses.filter(l => l.caravanId === first.id).length, losses.length);
   }
@@ -189,14 +190,14 @@ test('a city cannot dispatch a second shipment until its own caravan has deliver
   assert.equal(first.destination, TARGET);
   world = step(world);
   assert.deepEqual(world.caravans.filter(c => c.origin === SOURCE).map(c => c.id), [first.id]);
-  assert.equal(stock(world, SOURCE), 20-MAX_CARGO);
+  assert.equal(stock(world, SOURCE), 20-MAX_CARGO-1);
   world = step(world);
   assert.ok(world.deliveries.some(d => d.caravanId === first.id));
   const replacement = world.caravans.filter(c => c.origin === SOURCE);
   assert.equal(replacement.length, 1);
   assert.notEqual(replacement[0].id, first.id);
-  assert.equal(stock(world, SOURCE), 20-2*MAX_CARGO);
-  assert.equal(total(world, 'fuel'), total(initial, 'fuel'));
+  assert.equal(stock(world, SOURCE), 20-first.quantity-replacement[0].quantity-1-fuelExpense(world));
+  assert.equal(total(world, 'fuel')+1+fuelExpense(world), total(initial, 'fuel'));
 });
 
 test('a stranded caravan keeps its owner busy even if a different route has demand', () => {
@@ -231,7 +232,7 @@ test('full loss frees the origin slot but partial loss does not', () => {
       assert.equal(owned[0].id,first.id);
       assert.equal(owned[0].quantity,first.quantity-loss.quantity);
     }
-    assert.equal(total(w,'fuel')+loss.quantity,total(dispatched,'fuel'));
+    assert.equal(total(w,'fuel')+loss.quantity+fuelExpense(w),total(dispatched,'fuel'));
   }
   assert.ok(full>0 && partial>0);
 });
@@ -333,14 +334,14 @@ test('stale contracts can send a caravan to a city that has already been supplie
 });
 
 test('a six-unit arrival can cross a shortage tier only after its road travel time',()=>{
-  const start=make([road(SOURCE,TARGET,2)], 5);
+  const start=make([road(SOURCE,TARGET,2)], 4);
   assert.equal(stockPrice(TARGET,'fuel',stock(start,TARGET)),4);
   const dispatched=step(start);
   const first=dispatched.caravans.find(c=>c.origin===SOURCE);
   assert.equal(first.quantity,MAX_CARGO);
   const mid=step(dispatched);
-  assert.equal(stock(mid,TARGET),5);
+  assert.equal(stock(mid,TARGET),4);
   const arrived=step(mid);
-  assert.equal(stock(arrived,TARGET),11);
+  assert.equal(stock(arrived,TARGET),10);
   assert.equal(stockPrice(TARGET,'fuel',stock(arrived,TARGET)),2);
 });

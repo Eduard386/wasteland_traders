@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldGraph, getRoad } from '../src/lib/graph.ts';
 import { inventoryValue } from '../src/lib/values.ts';
-import { consumeRations, rationCount, quoteGuards, resolveTrip, travelSuppliesPerDay, travelSupplyCost } from '../src/lib/travel.ts';
+import { rationCount, quoteGuards, resolveTrip, travelFuelCost } from '../src/lib/travel.ts';
+import { advanceNeeds, satisfyNeeds, survivalFailure } from '../src/lib/survival.ts';
 import { roadRisk, guardedRisk } from '../src/lib/roadThreat.ts';
 import { advanceWorld } from '../src/lib/worldEvents.ts';
 import { recordTraffic } from '../src/lib/roadActivity.ts';
@@ -39,31 +40,40 @@ test('twelve settlements, twenty-one undirected roads, no bridge isolates a sett
   }
 });
 
-test('ration consumption is deterministic and refuses insufficient stock', () => {
-  const inv = { food: 2, water: 1, ammo: 5 };
-  assert.deepEqual(consumeRations(inv, 3, 7, 10), { ammo: 5 });
-  assert.equal(consumeRations(inv, 4, 7, 10), null);
-  assert.deepEqual(consumeRations(inv, 2, 7, 10), consumeRations(inv, 2, 7, 10));
-  assert.equal(rationCount(inv), 3);
-  assert.equal(inv.food, 2);
+test('food and water have independent clocks and missing provisions do not instantly end play', () => {
+  let p={cityId:'rust_town',inv:{food:1,water:1,ammo:5}};
+  for(let day=1;day<=3;day++)p=advanceNeeds(p,day);
+  assert.deepEqual(p.inv,{food:1,ammo:5});
+  assert.equal(p.survival.days.water,0);
+  p=advanceNeeds(p,4);
+  assert.deepEqual(p.inv,{ammo:5});
+  for(let day=5;day<=6;day++)p=advanceNeeds(p,day);
+  assert.equal(p.survival.notices.at(-1).kind,'missing');
+  assert.equal(survivalFailure(p),undefined);
+  const stocked=satisfyNeeds({...p,inv:{...p.inv,water:1}},6);
+  assert.deepEqual(stocked.inv,{ammo:5});
+  assert.equal(stocked.survival.days.water,0);
+  assert.equal(stocked.survival.notices.at(-1).kind,'consumed');
+  p=advanceNeeds(advanceNeeds(p,7),8);
+  assert.equal(survivalFailure(p),'thirst');
 });
-
-test('every route spends its length in rations and elapsed days', () => {
+test('every route spends its length in fuel and elapsed days', () => {
   const world = makeWorld();
   const safe = { ...world, roads: world.roads.map(r => ({ ...r, risk: 0 })) };
   for (const road of safe.roads) {
     for (const [from, to] of [[road.from, road.to], [road.to, road.from]]) {
-      const player = { cityId: from, inv: { water: 5, food: 5, scrap: 5 } };
+      const player = { cityId: from, inv: { water: 5, food: 5, scrap: 5, fuel:road.length } };
       const result = resolveTrip(safe, player, to);
       assert.ok(result);
       assert.equal(result.player.cityId, to);
       assert.equal(result.world.tick, road.length);
-      assert.equal(rationCount(result.player.inv), 10 - road.length);
+      assert.equal(result.player.inv.fuel,undefined);
+      assert.equal(rationCount(result.player.inv),10-Math.floor(road.length/3)-Math.floor(road.length/4));
       assert.equal(result.player.inv.scrap, 5);
-      let expected = recordTraffic(safe,road,inventoryValue(result.player.inv,safe.cityStates[from]));
+      let expected = recordTraffic(safe,road,inventoryValue({...player.inv,fuel:0},safe.cityStates[from]));
       for (let i = 0; i < road.length; i++) expected = advanceWorld(expected);
       assert.deepEqual(result.world, expected);
-      assert.equal(resolveTrip(safe, { ...player, inv: { water: road.length - 1 } }, to), null);
+      assert.equal(resolveTrip(safe, { ...player, inv: { water: 20, fuel: road.length - 1 } }, to), null);
     }
   }
   assert.equal(resolveTrip(safe, { cityId: 'rust_town', inv: { water: 10 } }, 'ash_depot'), null);
@@ -74,7 +84,7 @@ test('ambush and guard payment never consume reserved rations twice', () => {
   for (let seed = 0; seed < 1000; seed++) {
     const world = makeWorld(seed);
     const dangerous = { ...world, roads: world.roads.map(r => ({ ...r, risk: 1 })) };
-    const player = { cityId: 'metal_hill', inv: { water: 2, food: 1, ammo: 5, scrap: 2 } };
+    const player = { cityId: 'metal_hill', inv: { water: 1, food: 1, fuel:3, ammo: 5, scrap: 2 }, survival:{days:{water:0,food:1},notices:[]} };
     const result = resolveTrip(dangerous, player, 'salt_flats');
     assert.equal(result.world.tick, 3);
     assert.equal(rationCount(result.player.inv), 0);
@@ -128,7 +138,7 @@ test('gang presence raises the same road hazard in either direction and ends on 
 test('hidden and reported closures never change escort quotes; failed trips spend supplies and fees', () => {
   const world = makeWorld(3);
   const road = world.roads[0];
-  const player = {cityId:road.from,inv:{food:10,ammo:12},reports:[]};
+  const player = {cityId:road.from,inv:{food:10,ammo:12,fuel:road.length},reports:[]};
   const safe = {...world,roads:world.roads.map(r=>({...r,risk:0}))};
   const blocked = {...safe,events:[{kind:'washout',id:'flood',from:road.from,to:road.to,startsAt:0,endsAt:1}]};
   const quote = quoteGuards(safe,player,road.to);
@@ -140,10 +150,10 @@ test('hidden and reported closures never change escort quotes; failed trips spen
   assert.equal(result.world.tick,road.length);
   assert.deepEqual(result.guardPayment,quote.items);
   for (const good of ['food','ammo']) {
-    assert.equal((result.player.inv[good]??0)+(quote.items[good]??0)+(good==='food'?road.length:0),player.inv[good]);
+    assert.equal((result.player.inv[good]??0)+(quote.items[good]??0)+(good==='food'?Math.floor(road.length/4):0),player.inv[good]);
   }
   assert.deepEqual(resolveTrip(blocked,player,road.to,true),result);
-  assert.equal(resolveTrip(blocked,{...player,inv:{food:road.length-1}},road.to),null);
+  assert.equal(resolveTrip(blocked,{...player,inv:{food:20,fuel:road.length-1}},road.to),null);
 });
 
 test('a closure encountered on a later day also forces a return, reopening cannot undo it', () => {
@@ -151,44 +161,39 @@ test('a closure encountered on a later day also forces a return, reopening canno
   const w={...world,roads:world.roads.map(r=>({...r,risk:0})),events:[
     {kind:'washout',id:'future',from:road.from,to:road.to,startsAt:1,endsAt:2}
   ]};
-  const trip=resolveTrip(w,{cityId:road.from,inv:{food:10}},road.to);
+  const trip=resolveTrip(w,{cityId:road.from,inv:{food:10,water:10,fuel:road.length}},road.to);
   assert.equal(trip.blockedOn,1);
   assert.equal(trip.player.cityId,road.from);
   assert.equal(trip.world.tick,road.length);
 });
 
-test('large loads spend extra provisions per travel day; escort quote reserves the exact same supplies', () => {
-  assert.equal(travelSuppliesPerDay({ food: 100, water: 100, medicine: 24 }), 1);
-  assert.equal(travelSuppliesPerDay({ medicine: 25 }), 2);
-  assert.equal(travelSuppliesPerDay({ medicine: 48 }), 2);
-  assert.equal(travelSuppliesPerDay({ medicine: 48, ammo: 1 }), 3);
+test('large loads use the same distance-based fuel and guards cannot take the required fuel or provisions', () => {
   const world = makeWorld(9);
   const safe = { ...world, roads: world.roads.map(r => ({ ...r, risk: 0 })) };
-  const player = { cityId:'rust_town', inv:{food:4,medicine:25} };
-  assert.equal(travelSupplyCost(player.inv, 2), 4);
+  const player = { cityId:'rust_town', inv:{food:1,water:1,fuel:2,medicine:25},survival:{days:{food:2,water:1},notices:[]} };
   const road = getRoad('rust_town','bottle_cap_canyon',safe.roads);
-  assert.equal(road.length,2);
-  assert.equal(resolveTrip(safe,{...player,inv:{...player.inv,food:3}},road.to),null);
-  assert.equal(quoteGuards(safe,{...player,inv:{...player.inv,food:3}},road.to),null);
+  assert.equal(travelFuelCost(road),2);
+  assert.equal(resolveTrip(safe,{...player,inv:{...player.inv,fuel:1}},road.to),null);
   const quote=quoteGuards(safe,player,road.to);
   assert.ok(quote);
+  assert.equal(quote.items.fuel,undefined);
   assert.equal(rationCount(quote.items),0);
   for(const guarded of [false,true]) {
     const trip=resolveTrip(safe,player,road.to,guarded);
     assert.ok(trip);
     assert.equal(rationCount(trip.player.inv),0);
+    assert.equal(trip.player.inv.fuel,undefined);
     assert.equal(trip.world.tick,2);
     assert.equal(trip.player.inv.medicine,25-(guarded?quote.items.medicine??0:0));
   }
 });
-
 test('active gangs cause more severe cargo loss than ordinary opportunistic robbery', () => {
   for (let seed = 0; seed < 30; seed++) {
     const world = makeWorld(seed);
     const road = world.roads.find(r => r.length === 1);
     const dangerous = {...world, roads: world.roads.map(r => ({...r, risk: 1}))};
     const raid = {kind:'bandits', id:'test-raid', from:road.from, to:road.to, startsAt:0, endsAt:4};
-    const player = {cityId:road.from, inv:{food:1, ammo:24}};
+    const player = {cityId:road.from, inv:{fuel:1, ammo:24}};
     const ordinary = resolveTrip(dangerous, player, road.to);
     const occupied = resolveTrip({...dangerous, events:[raid]}, player, road.to);
     assert.ok(ordinary.ambushed && occupied.ambushed);
@@ -201,7 +206,7 @@ test('active gangs cause more severe cargo loss than ordinary opportunistic robb
 test('escort tender minimizes overpayment without taking reserved provisions', () => {
   const world = makeWorld(2);
   const road = world.roads.find(r=>r.length===1);
-  const player = {cityId:road.from, inv:{food:1, ammo:2, scrap:2}};
+  const player = {cityId:road.from, inv:{fuel:1, food:1, ammo:2, scrap:2},survival:{days:{water:0,food:3},notices:[]}};
   const quote = quoteGuards(world,player,road.to);
   assert.ok(quote);
   assert.equal(rationCount(quote.items),0);

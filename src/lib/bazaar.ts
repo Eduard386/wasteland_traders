@@ -1,3 +1,4 @@
+import { needsProvision } from './survival.ts';
 import { GOOD_IDS, WAREHOUSE_CAPACITY, quoteBasket, quoteItem, stockOf } from './markets.ts';
 import { canExchangeStock, canTrade } from './playerRules.ts';
 import { createRNG } from './random.ts';
@@ -194,10 +195,10 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const covered=new Set(offers.flatMap(o=>entries(o.take).map(([g])=>g)));
   const uncovered=targetGoods.filter(g=>!covered.has(g));
   const rations=targetGoods.filter(g=>g==='food'||g==='water');
-  const hungry=(player.inv.food??0)+(player.inv.water??0)===0;
+  const urgent=rations.filter(g=>(g==='water'||g==='food')&&needsProvision(player,g));
   // Make survival offers possible even if the player requested another good.
-  const target=hungry&&rations.length?rng.choice(rations):
-    requested&&targetGoods.includes(requested)&&rng.bool(.72)?requested:
+  const target=requested&&targetGoods.includes(requested)&&rng.bool(.72)?requested:
+    urgent.length?rng.choice(urgent):
       rng.choice(uncovered.length?uncovered:targetGoods);
   const targetPool=candidates.filter(c=>c.take[target]);
   const actors=MERCHANTS.map((m,i)=>({m,i,spent:offers.filter(o=>o.speaker===i).length})).filter(a=>a.spent<a.m.limit);

@@ -18,9 +18,11 @@ export interface TripPresentation {
   departedAt: number;
   blockedOn?: number;
   denied?: boolean;
+  fatalProgress?: number;
   encounter?: RoadEncounter;
   departureWorld: World;
   departureInventory: Inventory;
+  departureNoticeId?: number;
   departureReports: Player['reports'];
   departureReputation?: Player['reputation'];
   departureContracts?: Player['contracts'];
@@ -42,10 +44,10 @@ export type MapPoint = { x: number; y: number };
 
 // Follow the original road's vertices (in either direction), including a
 // round trip to a washout instead of falsely showing arrival at the target.
-export function journeyPosition(points: MapPoint[], reversed: boolean, progress: number, trip: Pick<TripPresentation,'departedAt'|'duration'|'blockedOn'|'encounter'|'denied'>): MapPoint {
+export function journeyPosition(points: MapPoint[], reversed: boolean, progress: number, trip: Pick<TripPresentation,'departedAt'|'duration'|'blockedOn'|'encounter'|'denied'|'fatalProgress'>): MapPoint {
   const path = reversed ? [...points].reverse() : points;
   const p = Math.max(0, Math.min(1, progress));
-  const fraction = trip.encounter ? (trip.encounter.returned ? Math.min(p, 1-p) : p) : trip.denied ? (p<.5?p*2:(1-p)*2)*.96 : trip.blockedOn === undefined ? p :
+  const fraction = trip.fatalProgress!==undefined ? p*trip.fatalProgress : trip.encounter ? (trip.encounter.returned ? Math.min(p, 1-p) : p) : trip.denied ? (p<.5?p*2:(1-p)*2)*.96 : trip.blockedOn === undefined ? p :
     Math.min(.88, Math.max(.23, (trip.blockedOn - trip.departedAt + .5) / trip.duration)) * (p < .5 ? p * 2 : (1-p)*2);
   const lengths = path.slice(1).map((point,i)=>Math.hypot(point.x-path[i].x, point.y-path[i].y));
   let remaining = lengths.reduce((sum,length)=>sum+length,0) * fraction;

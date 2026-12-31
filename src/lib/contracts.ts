@@ -1,3 +1,4 @@
+import { satisfyNeeds, survivalFailure } from './survival.ts';
 import { regionalDemand } from './regions.ts';
 import { changeReputation } from './reputation.ts';
 import { accountCivicStock, recordPlayerSupply } from './civicAid.ts';
@@ -110,7 +111,7 @@ export function acceptContract(world:World,player:Player,id:string){
   return {world:accountCivicStock(world,next),player:updated};
 }
 export function canDeliver(world:World,player:Player,contract:ActiveContract){
-  return !world.war?.winner&&world.tick<=contract.dueAt&&contract.cityId===player.cityId&&
+  return !world.war?.winner&&!survivalFailure(player)&&world.tick<=contract.dueAt&&contract.cityId===player.cityId&&
     canEnter(world,player,player.cityId)&&factionOf(world,contract.cityId)===contract.faction&&
     (player.inv[contract.good]??0)>=contract.quantity&&world.cityStates[contract.cityId].stock[contract.good]+contract.quantity<=WAREHOUSE_CAPACITY;
 }
@@ -123,6 +124,7 @@ export function deliverContract(world:World,player:Player,id:string){
   if(!inv[contract.good])delete inv[contract.good];
   const next={...world,cityStates:{...world.cityStates,[contract.cityId]:withStock(state,{...state.stock,[contract.good]:state.stock[contract.good]+contract.quantity})}};
   let updated:Player=markDeliveryResolved(world,{...player,inv,contracts:player.contracts!.filter(c=>c.id!==id),completedContracts:(player.completedContracts??0)+1},id,'delivered');
+  updated=satisfyNeeds(updated,world.tick);
   // The neighbors' one-time civilian request is neither a military
   // delivery nor a political contract. It uses the same physical escrow.
   if(isHomeRequest(world,contract)){

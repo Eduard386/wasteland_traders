@@ -8,9 +8,10 @@ import { initialWar, canEnter } from './war.ts';
 import { settleContracts } from './contracts.ts';
 import { createWorldGraph, getRoad } from './graph.ts';
 import { createRNG } from './random.ts';
-import { initialCityState, stockOf, quoteBasket, quoteItem, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
+import { initialCityState, stockOf, quoteBasket, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
 import { advanceWorld, initializeEvents } from './worldEvents.ts';
-import { consumeRations, rationCount, resolveTrip } from './travel.ts';
+import { resolveTrip } from './travel.ts';
+import { advanceNeeds, initialSurvival, satisfyNeeds, survivalFailure } from './survival.ts';
 import { rememberPassage } from './intelligence.ts';
 import { addJournal, recordReport } from './journal.ts';
 import { receiveNotebook } from './notebookReception.ts';
@@ -24,20 +25,20 @@ export function newGame(seed: number, opening = true, startInPilot=false): { wor
   const { cities, roads } = createWorldGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, initialCityState(city.id, seed, 0)]));
   const rng = createRNG(seed, 0, 'inventory');
-  const inv: Inventory = { water: 3, food: 3 };
+  const inv: Inventory = { water: 2, food: 2, fuel: 5 };
   for (let i = 0; i < 2; i++) {
     // Five packs can cover either the hometown clinic's four-pack request
     // or a five-pack delivery elsewhere, but not both. The second cargo
     // draw must not silently give the player another batch of medicine.
     const good = opening && i===0 ? 'medicine' :
-      rng.choice(opening ? ['fuel', 'ammo', 'scrap'] as const : ['fuel', 'ammo', 'scrap', 'medicine'] as const);
-    const quantity = opening && i===0 ? 5 : rng.int(4, 7);
+      rng.choice(opening ? ['ammo', 'scrap'] as const : ['ammo', 'scrap', 'medicine'] as const);
+    const quantity = opening && i===0 ? 5 : rng.int(3, 4);
     inv[good] = (inv[good] ?? 0) + quantity;
   }
   const cityId = createRNG(seed, 0, 'starting-city').choice(startInPilot?cities.filter(c=>pilotCityIds.some(id=>id===c.id)):cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
   const world = initializeEvents({ ...base, war: initialWar(base) }, cityId, opening);
-  const initial:Player={cityId,...(opening?{homeCityId:cityId}:{}),inv,reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
+  const initial:Player={cityId,...(opening?{homeCityId:cityId}:{}),inv,survival:initialSurvival(),reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
     journal:[{day:0,cityId,kind:'start',title:'',detail:''}]};
   if(world.opening){
     const o=world.opening,estimate=openingMarketEstimate(world);
@@ -48,24 +49,17 @@ export function newGame(seed: number, opening = true, startInPilot=false): { wor
   return { world, player };
 }
 
-export function isBankrupt(world: World, player: Player): boolean {
-  const inv = player.inv;
-  if (rationCount(inv) > 0) return false;
-  if (!canEnter(world, player, player.cityId)) return true;
-  const city = world.cityStates[player.cityId];
-  if (!city) return !Object.values(inv).some(count => count > 0);
-  const stock = stockOf(city);
-  const cheapest = Math.min(...(['water', 'food'] as const).filter(g => stock[g] > 0).map(g => quoteItem(city, g, 1, 'buy')));
-  const available = GOOD_IDS.reduce((sum, good) =>
-    sum + quoteItem(city, good, Math.min(inv[good] ?? 0, WAREHOUSE_CAPACITY - stock[good]), 'sell'), 0);
-  return available < cheapest;
+// An empty rug is not an instant loss. A trader can wait for a market
+// recovery or obtain relief until a survival deadline is actually reached.
+export function isBankrupt(_world: World, player: Player): boolean {
+  return !!survivalFailure(player);
 }
 
 // A live merchant's spoken quote is firm for its stated quantities. Check
 // possession, physical warehouse bounds and access separately from pricing.
 export function canExchangeStock(world: World, player: Player, give: Inventory, take: Inventory): boolean {
   const city = world.cityStates[player.cityId];
-  if (!city || world.war?.winner || !canEnter(world,player,player.cityId)) return false;
+  if (!city || world.war?.winner || survivalFailure(player) || !canEnter(world,player,player.cityId)) return false;
   const stock = stockOf(city);
   const valid = (items: Inventory) => Object.entries(items).every(([good, count]) =>
     Object.hasOwn(GOODS, good) && Number.isSafeInteger(count) && count > 0);
@@ -95,7 +89,7 @@ export function settleFirmBarter(world: World, player: Player, give: Inventory, 
     if (count) inv[good] = count; else delete inv[good];
   }
   const next={...world,cityStates:{...world.cityStates,[player.cityId]:exchangeStock(world.cityStates[player.cityId],give,take)}};
-  return {world:recordPlayerSupply(world,next,player.cityId,give,take),player:{...player,inv}};
+  return {world:recordPlayerSupply(world,next,player.cityId,give,take),player:satisfyNeeds({...player,inv},world.tick)};
 }
 
 export function barter(world: World, player: Player, give: Inventory, take: Inventory) {
@@ -103,11 +97,11 @@ export function barter(world: World, player: Player, give: Inventory, take: Inve
 }
 
 export function rest(world: World, player: Player) {
-  if(world.war?.winner)return null;
-  const inv = consumeRations(player.inv, 1, world.seed, world.tick);
-  if (!inv) return null;
+  if(world.war?.winner || survivalFailure(player))return null;
   const next = advanceWorld(world);
-  const settled=settleContracts(next,settleRoadServices(next,{...player,inv}));
+  const updated = advanceNeeds(player, next.tick);
+  if (survivalFailure(updated)) return {world: next, player: updated};
+  const settled=settleContracts(next,settleRoadServices(next,updated));
   return { world: settled.world, player: receiveNotebook(settled.world, addJournal(settled.player,
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };
 }
@@ -118,6 +112,7 @@ export function journey(world: World, player: Player, target: string, guarded = 
   const result = resolveTrip(world, player, target, guarded);
   const road = getRoad(player.cityId, target, world.roads);
   if (!result || !road) return null;
+  if (survivalFailure(result.player)) return result;
   const failed = result.blockedOn !== undefined;
   const observed = result.returnedAfterAmbush || result.denied ? result.player :
     rememberPassage(result.player, road, result.blockedOn ?? result.world.tick, failed, result.blockedBy==='blockade');
@@ -127,7 +122,7 @@ export function journey(world: World, player: Player, target: string, guarded = 
   const informed = latest && !failed ? recordReport(result.world, observed, latest) : observed;
   const detail = [
     result.glasswindPartsSpent ? 'Used Components ×1 to repair glasswind damage.' : '',
-    failed ? `The road to ${cityName(world, target)} was ${result.blockedBy==='blockade'?'blocked':'washed out'}. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; travel supplies${guarded ? ' and escort payment' : ''} were spent.` : '',
+    failed ? `The road to ${cityName(world, target)} was ${result.blockedBy==='blockade'?'blocked':'washed out'}. Returned to ${cityName(world, player.cityId)} after ${road.length} ${road.length === 1 ? 'day' : 'days'}; fuel${guarded ? ' and escort payment' : ''} were spent.` : '',
     result.denied ? `Entry denied in ${cityName(world,target)}. Returned to ${cityName(world,player.cityId)}.` : '',
     result.ambushed ? guarded
       ? `Ambushed; guards repelled ${gangName(road,result.gangId)}. No goods stolen. ${result.denied?'Returned to':'Arrived in'} ${cityName(world, result.player.cityId)}.`

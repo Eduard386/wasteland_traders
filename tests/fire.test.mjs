@@ -75,17 +75,21 @@ test('a fire consumes actual water and continues destroying stock until containe
 test('closed roads impede water deliveries; opening lets actual shipments extinguish the fire', () => {
   const start = fixture();
   let w = advanceFreight(start,open);
+  const waterSpent = x => (x.freightExpenses??[]).filter(e=>e.good==='water').reduce((n,e)=>n+e.quantity,0);
+  let provisions = waterSpent(w);
   assert.ok(w.caravans.some(c => c.good==='water' && c.destination===target));
   for (let i=0;i<3;i++) {
     w = advanceFreight(advanceFires({...w,tick:w.tick+1}),()=>true);
     assert.equal(activeFire(w).remainingWater,6);
-    assert.equal(sumWater(w),sumWater(start));
+    provisions += waterSpent(w);
+    assert.equal(sumWater(w)+provisions,sumWater(start));
   }
   assert.ok(w.cityStates[target].stock.fuel < start.cityStates[target].stock.fuel);
   for (let i=0;i<12 && activeFire(w);i++) {
     w = advanceFreight(advanceFires({...w,tick:w.tick+1}),open);
     const event = w.events.find(e=>e.kind==='fire');
-    assert.equal(sumWater(w)+event.waterRequired-event.remainingWater,sumWater(start));
+    provisions += waterSpent(w);
+    assert.equal(sumWater(w)+event.waterRequired-event.remainingWater+provisions,sumWater(start));
   }
   assert.ok(endedFire(w,target));
 });

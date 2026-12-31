@@ -4,7 +4,6 @@ import { AmbienceContext } from '../context/ambience';
 import { useGameStore } from '../state/store';
 import GoodItem from './GoodItem';
 import { deskView } from '../lib/tripPresentation';
-import { travelSuppliesPerDay } from '../lib/travel';
 import { useTradeDraft } from '../hooks/useTradeDraft';
 import { useCardFlights } from '../hooks/useCardFlights';
 import type { GoodId, Inventory } from '../lib/types';
@@ -165,7 +164,6 @@ const BarterPanel = ({ onDraftChange, manualOpen=true, showWait=true }: { onDraf
         {/* Player Goods (Bottom Row) */}
         <div className="inventory-section">
           <h3>Your Goods</h3>
-          {travelSuppliesPerDay(player.inv) > 1 && <p className="market-specialty">Heavy cargo: {travelSuppliesPerDay(player.inv)} Rations or Water per travel day</p>}
           <div className="items-row" data-pile-zone="inventory">
             {renderInventoryItems()}
           </div>

@@ -19,9 +19,9 @@ test('the first choice is legible and material in every hometown; medicine impro
     const {world,player}=newGame(seed),home=player.homeCityId,o=world.opening;
     assert.equal(home,player.cityId);
     assert.equal(player.inv.medicine,5);
-    const otherCargo=Object.keys(player.inv).filter(g=>!['medicine','food','water'].includes(g));
+    const otherCargo=Object.keys(player.inv).filter(g=>!['medicine','food','water','fuel'].includes(g));
     assert.equal(otherCargo.length,1);
-    assert.ok(player.inv[otherCargo[0]]>=4&&player.inv[otherCargo[0]]<=6);
+    assert.ok(player.inv[otherCargo[0]]>=3&&player.inv[otherCargo[0]]<=4);
     assert.equal(o.clinic,home);
     assert.notEqual(o.market,home);
     assert.equal(world.war.owners[o.market],world.war.owners[home]);

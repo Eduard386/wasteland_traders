@@ -14,7 +14,7 @@ function fixture(tick = 3) {
   const road = roads[0];
   const raid = { id: 'raid:test', kind: 'bandits', startsAt: 3, endsAt: 6, from: road.from, to: road.to };
   const world = ensureEconomy({ seed: 42, tick, cities, roads, cityStates: {}, events: [raid] });
-  const player = { cityId: road.from, inv: { water: 10, ammo: 20 } };
+  const player = { cityId: road.from, inv: { water: 10, ammo: 20,fuel:road.length } };
   return { world, road, raid, player };
 }
 

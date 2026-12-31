@@ -2,7 +2,8 @@
 // They use the exact exported barter, wait, trip and bankruptcy rules.
 import { GOOD_IDS, ECONOMIES, quoteItem, stockOf, WAREHOUSE_CAPACITY, dailyDemand, dailyProduction, stockPrice } from '../src/lib/markets.ts';
 import { barter, canTrade, isBankrupt, journey, newGame, rest } from '../src/lib/playerRules.ts';
-import { rationCount, quoteGuards, travelSupplyCost } from '../src/lib/travel.ts';
+import { rationCount, quoteGuards, travelFuelCost } from '../src/lib/travel.ts';
+import { suppliesNeeded, needsProvision, survivalFailure } from '../src/lib/survival.ts';
 import { estimatedRoadRisk, lastWashoutReport, notebookKnowledge, latestThreatReport } from '../src/lib/intelligence.ts';
 import { createRNG } from '../src/lib/random.ts';
 import { canEnter, isExiled, relation, ownsCount } from '../src/lib/war.ts';
@@ -93,9 +94,9 @@ function makeOffer(world,player,good,amount,reserve,target,forecast,exact=false,
   for (let n=amount;n>(exact?amount-1:0);n--) {
     const give={}, take={[good]:n};
     const cost=quoteItem(city,good,n,'buy');
-    let value=0, rations=rationCount(player.inv);
+    let value=0;
     while (value<cost) {
-      const options=GOOD_IDS.filter(g=>g!==good&&qty(player.inv,g)-qty(protect,g)>qty(give,g)&&stock[g]+qty(give,g)<WAREHOUSE_CAPACITY&&(!FOOD.includes(g)||rations>reserve))
+      const options=GOOD_IDS.filter(g=>g!==good&&qty(player.inv,g)-Math.max(qty(protect,g),typeof reserve==='number'?(FOOD.includes(g)?Math.min(reserve,1):0):qty(reserve,g))>qty(give,g)&&stock[g]+qty(give,g)<WAREHOUSE_CAPACITY)
         .map(g=>{
           const price=quoteItem(city,g,qty(give,g)+1,'sell')-quoteItem(city,g,qty(give,g),'sell');
           const future=futures?.[g]??2;
@@ -104,28 +105,36 @@ function makeOffer(world,player,good,amount,reserve,target,forecast,exact=false,
       const item=options[0];if (!item) break;
       if (item.score<=0) break;
       give[item.g]=qty(give,item.g)+1;value+=item.price;
-      if (FOOD.includes(item.g)) rations--;
     }
     if (value>=cost&&canTrade(world,player,give,take)) return {give,take};
   }
   return null;
 }
 
-function provision(state,desired,metrics,target,forecast,protect={}) {
-  for(let i=0;i<2&&rationCount(state.player.inv)<desired;i++) {
-    const city=state.world.cityStates[state.player.cityId], stock=stockOf(city);
-    const choices=FOOD.filter(g=>stock[g]>0).sort((a,b)=>quoteItem(city,a,1,'buy')-quoteItem(city,b,1,'buy'));
-    let result;
-    for(const good of choices) {
-      const offer=makeOffer(state.world,state.player,good,desired-rationCount(state.player.inv),rationCount(state.player.inv),target,forecast,false,protect);
-      if(offer&&(result=barter(state.world,state.player,offer.give,offer.take))) break;
+const durationOf = road => road?.days ?? road?.length ?? 0;
+function requirements(player,road,reserve,protect={}){
+  const duration=durationOf(road), needed=suppliesNeeded(player,duration);
+  // The reserve knob is total extra provisions: spread across both types.
+  return {water:Math.max(qty(needed,'water'),Number(needsProvision(player,'water')))+Math.ceil(reserve/2)+qty(protect,'water'),
+    food:Math.max(qty(needed,'food'),Number(needsProvision(player,'food')))+Math.floor(reserve/2)+qty(protect,'food'),
+    fuel:(road?travelFuelCost(road):0)+qty(protect,'fuel'),
+    ...Object.fromEntries(Object.entries(protect).filter(([g])=>!['water','food','fuel'].includes(g)))};
+}
+function provision(state,road,reserve,metrics,target,forecast,protect={}){
+  for(let pass=0;pass<2;pass++){
+    const wanted=requirements(state.player,road,reserve,protect);
+    for(const good of ['water','food','fuel']){
+      const missing=qty(wanted,good)-qty(state.player.inv,good);
+      if(missing<=0)continue;
+      const offer=makeOffer(state.world,state.player,good,missing,wanted,target,forecast,false,protect);
+      const result=offer&&barter(state.world,state.player,offer.give,offer.take);
+      if(result){state=result;metrics.trades++;}
     }
-    if(!result)break;
-    metrics.trades++;state=result;
   }
   return state;
 }
-
+function fuelReady(player,road){return qty(player.inv,'fuel')>=travelFuelCost(road);}
+const tripCost = (player,road) => travelFuelCost(road)+Object.values(suppliesNeeded(player,durationOf(road))).reduce((a,b)=>a+b,0);
 // Bounded lookahead in the current market, using only dated intelligence.
 // The result contains actual executable local transactions, not a quote
 // from a hidden destination. A policy may choose a poor route anyway.
@@ -136,29 +145,22 @@ export function plan(state,road,strategy,memory,policy,contract) {
   const notes=notebookKnowledge(state.player);
   const marketNews=policy?.marketNews??informed, roadNews=policy?.roadNews??informed;
   const diversity=policy?.diversity??0;
-  const forecast=forecastFor(marketNews?notes:{...state.player,reports:[]},to,state.world.tick,memory,state.world.roads,state.world.tick+road.length,marketNews&&(policy?.caravanNews??informed));
+  const forecast=forecastFor(marketNews?notes:{...state.player,reports:[]},to,state.world.tick,memory,state.world.roads,state.world.tick+durationOf(road),marketNews&&(policy?.caravanNews??informed));
   const protect=contract?{[contract.good]:contract.quantity}:{};
-  const rationCargo=contract&&FOOD.includes(contract.good)?contract.quantity:0;
-  if(rationCargo&&qty(state.player.inv,contract.good)<rationCargo+travelSupplyCost(state.player.inv,road.length)){
-    const missing=rationCargo+travelSupplyCost(state.player.inv,road.length)-qty(state.player.inv,contract.good);
-    const offer=makeOffer(state.world,state.player,contract.good,missing,travelSupplyCost(state.player.inv,road.length),to,forecast,true,protect);
-    const stocked=offer&&barter(state.world,state.player,offer.give,offer.take);
-    if(stocked){state=stocked;m.trades++;}
-  }
-  let next=provision(state,travelSupplyCost(state.player.inv,road.length)+reserve+rationCargo,m,to,forecast,protect);
-  if(rationCount(next.player.inv)<travelSupplyCost(next.player.inv,road.length))return null;
+  let next=provision(state,road,reserve,m,to,forecast,protect);
+  if(!fuelReady(next.player,road))return null;
   for(let exchange=0;exchange<(policy?.contracts==='only'?0:2);exchange++){
     const {world,player}=next, baseline=valueAt(player.inv,to,forecast)-diversityCost(player.inv,diversity);
     let best=null,bestValue=baseline+.1;
     for(const g of GOOD_IDS){
       const stock=stockOf(world.cityStates[player.cityId])[g];
       for(const n of [1,2,3,4,6,8,12,16,24].filter(n=>n<=stock)){
-        const offer=makeOffer(world,player,g,n,travelSupplyCost(player.inv,road.length)+reserve+rationCargo,to,forecast,true,protect);
+        const offer=makeOffer(world,player,g,n,requirements(player,road,reserve,protect),to,forecast,true,protect);
         if(!offer)continue;
         const inv={...player.inv};
         for(const g of GOOD_IDS)inv[g]=qty(inv,g)-qty(offer.give,g)+qty(offer.take,g);
-        if (rationCount(inv)<travelSupplyCost(inv,road.length)) continue;
-        const worth=valueAt(inv,to,forecast)-2*Math.max(0,travelSupplyCost(inv,road.length)-travelSupplyCost(player.inv,road.length));
+        if (!fuelReady({...player,inv},road)) continue;
+        const worth=valueAt(inv,to,forecast);
         // Preserve diverse goods for barter and the reserve as the
         // portfolio grows; selling a crate in a full city has limited value.
         const score=worth-diversityCost(inv,diversity);
@@ -182,11 +184,11 @@ export function plan(state,road,strategy,memory,policy,contract) {
   // Catastrophic inventory loss and a forced return matter more to a
   // survival-first trader than marginal expected trading profit.
   const benefit=before*risk*(severity+.15);
-  const guarded=(!contract||qty(player.inv,contract.good)-qty(quote?.items??{},contract.good)>=contract.quantity)&& (policy?.guards??informed)&&!!quote&&rationCount(player.inv)-rationCount(quote.items)>=travelSupplyCost(player.inv,road.length)+Math.min(reserve,1)&&charge<=benefit*(cautious?1.05:.16)&&(!cautious||risk>=.12);
-  const remaining=before-(guarded?charge:0)-2*travelSupplyCost(player.inv,road.length)-diversityCost(player.inv,diversity);
+  const guarded=(!contract||qty(player.inv,contract.good)-qty(quote?.items??{},contract.good)>=contract.quantity)&& (policy?.guards??informed)&&!!quote&&charge<=benefit*(cautious?1.05:.16)&&(!cautious||risk>=.12);
+  const remaining=before-(guarded?charge:0)-2*tripCost(player,road)-diversityCost(player.inv,diversity);
   const detours=policy?.detours??informed;
   const score=remaining*(1-(detours?risk:0)*(guarded?0:cautious?1.3:severity*.55))-
-    road.length*(cautious?1.4:.4)-
+    durationOf(road)*(cautious?1.4:.4)-
     (detours&&reportedClosed(knowledge,road,world.tick)?(cautious?80:20):0);
   return {state:next,to,guarded,score,trades:m.trades,profitTrades:m.profitTrades};
 }
@@ -224,14 +226,14 @@ function chooseContract(state,mode,metrics,memory,policy,replenishOnly=false) {
     const days=o.cityId===player.cityId?0:distance.get(o.cityId);
     if(days===undefined)return null;
     const needed=Math.max(0,o.quantity-qty(player.inv,o.good));
-    const offer=needed?makeOffer(world,player,o.good,needed,travelSupplyCost(player.inv,days)+1,null,null,true):null;
+    const offer=needed?makeOffer(world,player,o.good,needed,{...suppliesNeeded(player,days),fuel:days},null,null,true):null;
     if(needed&&(!offer||qty(offer.take,o.good)!==needed))return null;
     const forecast=forecastFor(notebookKnowledge(player),o.cityId,world.tick,memory,world.roads,world.tick+days,policy.caravanNews);
     const gain=o.rewardQuantity*stockPrice(o.cityId,o.rewardGood,forecast[o.rewardGood]+1)-o.quantity*stockPrice(o.cityId,o.good,forecast[o.good]+1)-days*2;
     // Baseline and revised policies are identical. Hybrid also values political
     // support and accepts break-even deliveries, but not every losing order.
     if(mode==='hybrid'&&(o.cityId!==plannedRoute||needed||gain< -5&&o.rewardQuantity<o.quantity||
-      FOOD.includes(o.good)&&qty(player.inv,o.good)<o.quantity+travelSupplyCost(player.inv,days)+1))return null;
+      FOOD.includes(o.good)&&qty(player.inv,o.good)<o.quantity+qty(suppliesNeeded(player,days),o.good)+1))return null;
     const factionScore=player.reputation?.[o.faction]??0;
     return {o,offer,score:(o.rewardQuantity-o.quantity)*3-days*2+gain*.25+factionScore*.025-needed};
   }).filter(Boolean).sort((a,b)=>b.score-a.score);
@@ -273,9 +275,9 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
   const observeHostility=()=>{for(const f of ['north','south'])if(!firstHostile[f]&&relation(state.player,f)==='hostile')firstHostile[f]={day:state.world.tick+1,towns:ownsCount(state.world,f)};};
   while(state.world.tick<horizon) {
     let {world,player}=state;
+    if(isBankrupt(world,player)){end=survivalFailure(player);break;}
     if(world.war?.winner){end='war-finished';break;}
     if(isExiled(world,player)){end='exiled';break;}
-    if(isBankrupt(world,player)){end='bankruptcy';break;}
     if(policy?.contracts){
       state=chooseContract(state,policy.contracts,metrics,memory,policy,true);
       ({world,player}=state);
@@ -295,21 +297,21 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     const distances=active?distanceTo(world,player,active.cityId):null;
     const rng=createRNG(seed,world.tick,'policy:'+strategy);
     memory[player.cityId]={stock:{...stockOf(world.cityStates[player.cityId])},day:world.tick};
-    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&!needleflyBlocked(world,r)&&travelDays(world,r)<=horizon-world.tick&&canEnter(world,player,side(r,player.cityId))).map(r=>({...r,length:travelDays(world,r)}));
+    const roads=world.roads.filter(r=>(r.from===player.cityId||r.to===player.cityId)&&!needleflyBlocked(world,r)&&travelDays(world,r,player.inv)<=horizon-world.tick&&canEnter(world,player,side(r,player.cityId))).map(r=>({...r,days:travelDays(world,r,player.inv)}));
     let choice,guarded=false;
     if(strategy==='random'){
       const candidates=[...roads].sort((a,b)=>a.length-b.length);
       const target=candidates.length?rng.choice(candidates):null;
       if(target){
-        state=provision(state,travelSupplyCost(state.player.inv,target.length),metrics);
-        const viable=candidates.filter(r=>travelSupplyCost(state.player.inv,r.length)<=rationCount(state.player.inv));
+        state=provision(state,target,0,metrics);
+        const viable=candidates.filter(r=>fuelReady(state.player,r));
         const road=viable.includes(target)?target:viable[0];
         if(road){
           choice={to:side(road,state.player.cityId)};
           const goods=GOOD_IDS.filter(g=>stockOf(state.world.cityStates[state.player.cityId])[g]>0);
           if(goods.length){
-            const offer=makeOffer(state.world,state.player,rng.choice(goods),rng.int(1,4),travelSupplyCost(state.player.inv,road.length));
-            if(offer){const next=barter(state.world,state.player,offer.give,offer.take);if(next&&rationCount(next.player.inv)>=travelSupplyCost(next.player.inv,road.length)){state=next;metrics.trades++;}}
+            const offer=makeOffer(state.world,state.player,rng.choice(goods),rng.int(1,4),requirements(state.player,road,0));
+            if(offer){const next=barter(state.world,state.player,offer.give,offer.take);if(next&&fuelReady(next.player,road)){state=next;metrics.trades++;}}
           }
           guarded=!!quoteGuards(state.world,state.player,choice.to)&&rng.bool(.2);
         }
@@ -338,8 +340,8 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
       }
     }
     if(!choice){
-      state=provision(state,1,metrics);
-      if(isBankrupt(state.world,state.player)){end='bankruptcy';break;}
+      state=provision(state,{length:0,days:1},2,metrics);
+      if(isBankrupt(state.world,state.player)){end=survivalFailure(state.player);break;}
       const next=rest(state.world,state.player);if(!next){end='stranded';break;}
       metrics.rests++;state=next;checkpoint();continue;
     }
@@ -353,7 +355,7 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
       ((e.from===route.from&&e.to===route.to)||(e.from===route.to&&e.to===route.from)));
     if(physical('bandits'))actualRaidTrips++;
     if(physical('patrol'))patrolledTrips++;
-    reserveSum+=rationCount(player.inv)-travelSupplyCost(player.inv,route.length);
+    reserveSum+=rationCount(player.inv)-Object.values(suppliesNeeded(player,durationOf(route))).reduce((a,b)=>a+b,0);
     const variety=COMMERCIAL.filter(g=>qty(player.inv,g)>0).length;
     if(variety){commercialTrips++;concentrationSum+=cargoConcentration(player.inv);varietySum+=variety;}
     const result=journey(world,player,choice.to,guarded);
@@ -368,9 +370,9 @@ export function simulatePlayer(seed, strategy, horizon=60, policy, checkpoints=[
     for(const event of state.world.events??[])if(event.kind==='bandits'&&!seen.has(event.id)){seen.add(event.id);metrics.raids++;}
     for(const city of Object.values(state.world.cityStates))for(const good of GOOD_IDS){metrics.slots++;if(stockOf(city)[good]===0)metrics.emptySlots++;}
   }
-  if(state.world.war?.winner)end='war-finished';
+  if(isBankrupt(state.world,state.player))end=survivalFailure(state.player);
+  else if(state.world.war?.winner)end='war-finished';
   else if(isExiled(state.world,state.player))end='exiled';
-  else if(isBankrupt(state.world,state.player))end='bankruptcy';
   observeHostility();
   if(end==='war-finished'&&relation(state.player,state.world.war.winner)==='hostile')end='enemy-victory';
   metrics.days=state.world.tick;
@@ -386,7 +388,7 @@ export function simulateStationary(seed,horizon=66,checkpoints=[]) {
   let state=newGame(seed);
   const snapshots={},metrics={trades:0};
   for(let day=0;day<horizon;day++){
-    state=provision(state,1,metrics);
+    state=provision(state,{length:0,days:1},2,metrics);
     const next=rest(state.world,state.player);
     if(!next)break;
     state=next;
