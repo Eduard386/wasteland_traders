@@ -25,22 +25,22 @@ export function marketReportDetail(world: World, report: MarketRumor, goods: rea
   if (report.condition === 'scarce') return [
     `${list} ${verb} scarce in ${city}.`,
     `${city} is short of ${list}.`,
-    `Supplies of ${list} are limited in ${city}.`,
+    `Stocks of ${list} are limited in ${city}.`,
   ][variant];
   if (report.condition === 'abundant') return [
     `${list} ${verb} plentiful in ${city}.`,
     `${city} has ample ${list}.`,
-    `Supplies of ${list} are abundant in ${city}.`,
+    `Stocks of ${list} are abundant in ${city}.`,
   ][variant];
   if (report.previous === 'scarce') return [
     `The ${list} shortage${plural ? 's have' : ' has'} eased in ${city}.`,
     `${city} is no longer short of ${list}.`,
-    `Supplies of ${list} have recovered in ${city}.`,
+    `Stocks of ${list} have recovered in ${city}.`,
   ][variant];
   return [
     `The ${list} surplus${plural ? 'es have' : ' has'} diminished in ${city}.`,
     `${city} no longer has a surplus of ${list}.`,
-    `${list} supplies are back to normal in ${city}.`,
+    `Stocks of ${list} are back to normal in ${city}.`,
   ][variant];
 }
 

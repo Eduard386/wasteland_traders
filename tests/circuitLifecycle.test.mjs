@@ -120,3 +120,38 @@ test('escort price scales for large cargo without increasing the small-load rate
   assert.deepEqual(result.guardPayment,quote.items);
   assert.equal(result.stolenItems&&Object.keys(result.stolenItems).length,0);
 });
+
+test('faction procurement has distinct priorities, without exclusive goods, stock or entry',async()=>{
+  const {CIRCUIT_REQUEST_PREFERENCES}=await import('../src/lib/contracts.ts');
+  const {canEnter}=await import('../src/lib/war.ts');
+  const counts={north:[0,0],south:[0,0]};
+  const observed={north:new Set(),south:new Set()};
+  for(let seed=0;seed<60;seed++){
+    const {world,player}=newGame(seed,true,false,true);
+    for(const offer of world.war.offers){
+      if(offer.civic)continue;
+      const {faction,good,cityId}=offer;
+      observed[faction].add(good);
+      counts[faction][0]++;
+      counts[faction][1]+=Number(CIRCUIT_REQUEST_PREFERENCES[faction].includes(good));
+      const stock=world.cityStates[cityId].stock;
+      assert.ok(stock[offer.rewardGood]>=offer.rewardQuantity+4);
+      assert.ok(stock[good]+offer.quantity<=WAREHOUSE_CAPACITY);
+      assert.ok(canEnter(world,{...player,reputation:{north:-100,south:-100}},cityId));
+    }
+  }
+  for(const faction of ['north','south']){
+    assert.equal(observed[faction].size,6);
+    assert.ok(counts[faction][1]/counts[faction][0]>.60,JSON.stringify(counts));
+  }
+});
+
+test('market news uses the current commodity name without redundant Supplies of Supplies',async()=>{
+  const {marketReportDetail}=await import('../src/lib/newsText.ts');
+  const {world}=newGame(2,true,false,true);
+  for(const condition of ['scarce','abundant','adequate'])for(const previous of ['scarce','abundant']){
+    const text=marketReportDetail(world,{kind:'market',cityId:world.cities[0].id,good:'water',day:2,condition,previous});
+    assert.match(text,/Supplies/);
+    assert.doesNotMatch(text,/Supplies of Supplies|Supplies supplies/i);
+  }
+});

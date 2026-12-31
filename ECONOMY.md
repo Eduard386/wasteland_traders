@@ -24,3 +24,8 @@ civic deliveries do not change the balance of influence.
 
 Protection of particularly valuable loads incurs an additional scale-dependent
 fee; small loads retain the original rate. See [BALANCE.md](BALANCE.md).
+
+House Vareth requests tend toward Fuel Cells, Ammo and Components; The Union
+tends toward Supplies, Textiles and Medpacks. These are preferences, not
+exclusive goods or guaranteed requests. Real shortages, space and payment
+stock still gate offers; civic requests are neutral.

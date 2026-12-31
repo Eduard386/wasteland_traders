@@ -27,3 +27,22 @@ paid bandits and road closures, manual Trade page and handshake animation,
 introductory relief delivery, separate water/food survival needs, daily trade cap.
 Some compatibility code still supports existing saves and historical simulation
 fixtures; don't remove it without a replacement test or a migration.
+
+## Maintained in this pass
+- Current docs replace obsolete campaign plans; two unused UI hooks and five
+  obsolete experiment entry points removed. Shared simulation modules and
+  older regression fixtures still have dependencies and remain for now.
+- Store lifecycle, conservation, directed travel, report reconciliation,
+  escort scaling, faction request preferences and commodity wording have
+  explicit circuit regressions.
+- Four-strategy benchmark and matched escort/faction experiments recorded in
+  BALANCE.md. Larger samples and human playtests remain valuable.
+- Keep the shared city inventory for now: six merchant profiles already
+  differ in preferences, lot size, generosity and mixed offers. Independent
+  stocks would require allocation, persistence and replenishment rules;
+  revisit only if they demonstrably add a trade decision.
+
+Remaining maintenance: audit legacy engine and save adapters before
+removing them; verify asset references against the complete deployed tree;
+listen to radio/ambience in actual play. No new mechanics for these deferred
+items until their dependencies are understood.

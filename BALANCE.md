@@ -30,3 +30,11 @@ formula and makes protection of accumulated wealth less trivial.
 Passive market unchanged at 0.73% empty observations. Small sample: not proof
 of optimal balance, and not a human playtest. Retain the full-escort protection
 rule, fuel consumption, delivery sizes and real stock constraints.
+
+## Faction requests (6 matched seeds, day 40)
+After the escort adjustment, the same seeds with differentiated faction
+request weights gave random 1/6, speculator 1/6, cautious 6/6 and informed
+6/6 surviving. Mean deliveries: cautious 7.2, informed 30.0. Mean final
+cargo: cautious 46.3, informed 86.5. Passive market stayed at 0.73% empty.
+This is a modest identity/decision change, not a faction-based price overlay.
+The rise in informed cargo is worth watching with larger samples.

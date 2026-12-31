@@ -13,6 +13,14 @@ import { GOODS, type ActiveContract, type ContractOffer, type GoodId, type Playe
 export const MAX_ACTIVE_CONTRACTS=2;
 export const MIN_CIRCUIT_DELIVERY=3;
 export const MAX_CIRCUIT_DELIVERY=6;
+// Different institutions value different supplies, but real needs and
+// payment capacity always gate requests. Neither side owns the market.
+export const CIRCUIT_REQUEST_PREFERENCES:Readonly<Record<'north'|'south'|'civic',readonly GoodId[]>>={
+  north:['fuel','ammo','scrap'],
+  south:['water','food','medicine'],
+  civic:[],
+};
+
 const failurePenalty=18;
 const name=(world:World,id:string)=>world.cities.find(c=>c.id===id)?.name??id;
 const note=(world:World,player:Player,detail:string)=>addJournal(player,{day:world.tick,kind:'contract',title:'',detail});
@@ -32,7 +40,10 @@ export function refreshContracts(world:World):World {
       const rng=createRNG(world.seed,world.tick,`circuit-orders:${city.id}`);
       for(const issuer of ['north','south','civic'] as const){
         if(offers.some(o=>o.cityId===city.id&&(o.civic?issuer==='civic':o.faction===issuer)))continue;
-        const needs=GOOD_IDS.filter(g=>urgentNeed(world,city.id,g)>=1||stock[g]<=5*dailyDemand(city.id,g)||world.tick===0).sort((a,b)=>urgentNeed(world,city.id,b)-urgentNeed(world,city.id,a));
+        const needs=GOOD_IDS.filter(g=>urgentNeed(world,city.id,g)>=1||stock[g]<=5*dailyDemand(city.id,g)||world.tick===0).sort((a,b)=>{
+          const preference=(g:GoodId)=>CIRCUIT_REQUEST_PREFERENCES[issuer].includes(g)?2:0;
+          return (urgentNeed(world,city.id,b)+preference(b))-(urgentNeed(world,city.id,a)+preference(a));
+        });
         if(!needs.length||!rng.bool(.85))continue;
         // A meaningful consignment, not a one-unit errand. Both the cargo
         // and the promised payment must fit the real destination warehouse.
@@ -45,7 +56,9 @@ export function refreshContracts(world:World):World {
           return [{good,rewardGood,capacity}];
         });
         if(!candidates.length)continue;
-        const {good,rewardGood,capacity}=rng.choice(candidates.slice(0,3));
+        const pool=candidates.slice(0,3);
+        const preferred=pool.filter(c=>CIRCUIT_REQUEST_PREFERENCES[issuer].includes(c.good));
+        const {good,rewardGood,capacity}=rng.choice([...pool,...preferred]);
         const quantity=Math.min(capacity,Math.max(MIN_CIRCUIT_DELIVERY,rng.int(3,5),urgentNeed(world,city.id,good)+2));
         const rewardQuantity=Math.min(stock[rewardGood]-4,Math.ceil(quantity*rng.choice([1.5,1.75,2])));
         const civic=issuer==='civic'?(good==='medicine'?'Clinic':good==='scrap'?'Workshop':'Relief office'):undefined;

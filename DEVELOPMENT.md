@@ -16,3 +16,7 @@ Before publishing: run all tests and production build, then exercise the
 current circuit store and rendered app. Check actual GitHub Pages deployment
 and keep changes independently revertible. Preserve save schema and randomness
 streams unless a separately tested migration or balancing decision is needed.
+
+Old territorial-campaign/harvest and pre-circuit strategy entry points were
+retired in favor of the four-strategy circuit benchmark. Shared historical
+test helpers are retained while they remain imported by regression tests.
