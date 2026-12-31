@@ -7,15 +7,18 @@ export const RUG_PLACEMENT={left:50.5,top:76.2,width:46.5,height:22.7} as const;
 // Same physical object, slightly different angular size at different depths.
 // A stack uses the base's ground contact for all its layers.
 export const rugPerspective=(groundY:number)=>.94+.12*Math.max(0,Math.min(1,(groundY-RUG_PLACEMENT.top)/RUG_PLACEMENT.height));
-// y is the actual ground contact. Both rows are near the viewer; the front
-// row has a slightly larger physical scale, consistent with perspective.
-export const BAYS: Record<GoodId,{x:number;y:number;width:number;depth:number;size:number;span:number;stepX:number;stepY:number}> = {
-  water:   {x:60.7,y:87.1,width:12.5,depth:5.5,size:8.8,span:.64,stepX:.47,stepY:.58},
-  food:    {x:74.0,y:87.1,width:13.7,depth:5.1,size:8.7,span:1.16,stepX:.74,stepY:.65},
-  fuel:    {x:87.2,y:87.1,width:12.4,depth:5.5,size:8.8,span:.63,stepX:.48,stepY:.58},
-  medicine:{x:60.2,y:97.3,width:14.7,depth:5.9,size:9.5,span:.91,stepX:.71,stepY:.80},
-  ammo:    {x:74.1,y:97.3,width:14.5,depth:5.9,size:9.8,span:1.12,stepX:.79,stepY:.95},
-  scrap:   {x:87.9,y:97.3,width:14.4,depth:5.9,size:9.6,span:.91,stepX:.74,stepY:.82},
+// Each commodity has a fixed world size, independent of inventory quantity.
+// Sizes calibrate the physical silhouette, rather than the transparent
+// square sprite: a charge pack is much smaller than a water flask, while
+// roasted beetles and repair kits have approximately the same longest axis.
+type Bay={x:number;y:number;width:number;depth:number;size:number;span:number;stepX:number;stepY:number;columns:2|3};
+export const BAYS: Record<GoodId,Bay> = {
+  water:   {x:60.7,y:87.1,width:12.5,depth:5.5,size:8.8,span:.64,stepX:.47,stepY:.58,columns:3},
+  food:    {x:74.0,y:87.1,width:13.7,depth:5.1,size:7.6,span:1.08,stepX:.74,stepY:.65,columns:2},
+  fuel:    {x:87.2,y:87.1,width:12.4,depth:5.5,size:8.8,span:.63,stepX:.48,stepY:.58,columns:3},
+  medicine:{x:60.2,y:97.3,width:14.7,depth:5.9,size:6.35,span:.91,stepX:.71,stepY:.80,columns:3},
+  ammo:    {x:74.1,y:97.3,width:14.5,depth:5.9,size:5.0,span:1.12,stepX:.79,stepY:.95,columns:3},
+  scrap:   {x:87.9,y:97.3,width:14.4,depth:5.9,size:8.4,span:.91,stepX:.74,stepY:.82,columns:2},
 };
 
 // Visible-alpha bounding boxes in the 336px sprite canvas, and optical scale.
@@ -25,7 +28,7 @@ type ArtBox={left:number;top:number;width:number;height:number;scale:number};
 const art=(x:number,y:number,w:number,h:number,scale=1):ArtBox=>({left:x/336*100,top:y/336*100,width:w/336*100,height:h/336*100,scale});
 export const RUG_ART:Record<GoodId,readonly ArtBox[]>={
   water:[art(65,30,206,302),art(76,30,183,302),art(78,30,179,302)],
-  food:[art(17,118,302,214,1.22),art(27,30,281,302),art(17,162,302,170,1.28)],
+  food:[art(17,118,302,214,1.18),art(27,30,281,302),art(17,162,302,170,1.19)],
   fuel:[art(69,30,198,302),art(66,30,203,302),art(85,30,166,302)],
   medicine:[art(17,142,302,190),art(17,147,302,185),art(17,124,302,208)],
   ammo:[art(17,115,302,217,1.23),art(19,30,297,302),art(17,130,302,202,1.23)],
@@ -49,49 +52,46 @@ const STACKS:Partial<Record<GoodId,{capacities:readonly number[];lift:number;sli
 // paint over the base even though their visual contact point is further up.
 export const rugDrawOrder=(a:RugUnit,b:RugUnit)=>a.groundY-b.groundY||a.groundX-b.groundX||a.layer-b.layer;
 
-// Fit the largest shared physical scale to the footprint of the actual piles,
-// not to the number of units. Every layer still has its own sprite and key.
+// A pile's ground slot is a function of its index only: stacking, buying
+// and selling never relocate or rescale an item that survives the change.
+// Ordinary cargo fills two rows. Very large stocks use staggered overlapping
+// positions in the same bounded bay, rather than shrinking the sprites.
+function groundSlot(bay:Bay,site:number,stacked:boolean){
+  const {x,y,columns,size,depth}=bay;
+  const maxCenter=Math.max(0,(bay.width-size*bay.span*rugPerspective(y))/2-(stacked ? .35 : 0));
+  const stepX=Math.min(size*bay.stepX,2*maxCenter/(columns-1));
+  const stepY=Math.min(depth*.82,size*bay.stepY);
+  if(site<columns*2){
+    const row=Math.floor(site/columns),col=site%columns;
+    const offset=columns===3?[0,-1,1][col]:[-.5,.5][col];
+    const stagger=columns===2&&row===1?(col===0?.18:-.18)*stepX:0;
+    return {groundX:x+offset*stepX+stagger,
+      groundY:y-row*stepY-(site%3)*.10};
+  }
+  const i=site-columns*2+1;
+  const u=(i*.6180339887498949)%1,v=(i*.7548776662466927)%1;
+  return {groundX:x+(u*2-1)*maxCenter,groundY:y-v*depth};
+}
 function pile(good:GoodId,count:number):RugUnit[] {
   if(count<=0)return [];
-  const bay=BAYS[good],stack=STACKS[good];
-  const groups:{first:number;count:number}[]=[];
-  let first=0;
-  while(first<count){
-    const capacity=stack?.capacities[groups.length%stack.capacities.length]??1;
-    const length=Math.min(capacity,count-first);
-    groups.push({first,count:length});first+=length;
-  }
-  const maxLayer=Math.max(...groups.map(group=>group.count-1));
-  const lift=stack?.lift??0,slide=stack?.slide??0;
-  let cols=1,size=0,best=0;
-  const flat=good!=='water'&&good!=='fuel';
-  for(let candidate=1;candidate<=groups.length;candidate++){
-    const rows=Math.ceil(groups.length/candidate);
-    const byWidth=bay.width/(bay.span+(candidate-1)*bay.stepX+maxLayer*slide);
-    const byDepth=rows===1&&maxLayer===0?Infinity:bay.depth/((rows-1)*bay.stepY+maxLayer*lift*rugPerspective(bay.y));
-    const fit=Math.min(bay.size,byWidth,byDepth);
-    const score=fit*(flat?1+Math.min(3,candidate-1)*.075:1);
-    if(score>best+.0001){cols=candidate;size=fit;best=score;}
-  }
-  const rows=Math.ceil(groups.length/cols),stepX=size*bay.stepX,stepY=size*bay.stepY;
+  const bay=BAYS[good],stack=STACKS[good],size=bay.size;
+  const units:RugUnit[]=[];
   const goodIndex=Object.keys(BAYS).indexOf(good);
-  return groups.flatMap((group,site)=>{
-    const col=site%cols,row=Math.floor(site/cols),rowCount=Math.min(cols,groups.length-row*cols);
-    const jitterX=groups.length>1?(((site*7)%5)-2)*stepX*.025:0;
-    const jitterY=groups.length>1?(((site*3)%5)-2)*stepY*.035:0;
-    const groundX=bay.x+(col-(rowCount-1)/2)*stepX+jitterX;
-    const minY=bay.y-bay.depth+(group.count-1)*size*lift*rugPerspective(bay.y);
-    const groundY=Math.max(minY,Math.min(bay.y,bay.y-(rows-1-row)*stepY+jitterY));
+  for(let site=0;units.length<count;site++){
+    const capacity=stack?.capacities[site%stack.capacities.length]??1;
+    const {groundX,groundY}=groundSlot(bay,site,!!stack);
     const direction=(site+goodIndex)%2===0?1:-1;
     const perspective=rugPerspective(groundY);
-    return Array.from({length:group.count},(_,layer)=>{
-      const i=group.first+layer,variant=i%3;
+    for(let layer=0;layer<capacity&&units.length<count;layer++){
+      const i=units.length,variant=i%3;
       const angle=((i*53+goodIndex*47)%13)-6;
-      return {key:`${good}:${i}`,good,groundX,groundY,layer,
-        x:groundX+direction*layer*size*slide*perspective,y:groundY-layer*size*lift*perspective,
-        size,width:size*RUG_ART[good][variant].scale*perspective,angle,variant};
-    });
-  });
+      units.push({key:`${good}:${i}`,good,groundX,groundY,layer,
+        x:groundX+direction*layer*size*(stack?.slide??0)*perspective,
+        y:groundY-layer*size*(stack?.lift??0)*perspective,
+        size,width:size*RUG_ART[good][variant].scale*perspective,angle,variant});
+    }
+  }
+  return units;
 }
 export function rugUnits(inv:Inventory):RugUnit[] {
   return (Object.keys(BAYS) as GoodId[]).flatMap(good=>pile(good,countOf(inv,good))).sort(rugDrawOrder);

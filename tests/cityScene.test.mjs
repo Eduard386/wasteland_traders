@@ -12,17 +12,18 @@ test('rug placement has one physical sprite per unit at normal carrying levels, 
   for(const good of Object.keys(inv))assert.equal(units.filter(i=>i.good===good).length,inv[good]);
   assert.ok(units.every(i=>i.y>=65&&i.y<100&&i.x>50&&i.x<95));
   const after=rugUnits({...inv,water:2,fuel:5});
-  for(const old of units.filter(i=>i.key!=='water:2'))assert.ok(after.some(i=>i.key===old.key));
+  for(const old of units.filter(i=>i.key!=='water:2'))assert.deepEqual(after.find(i=>i.key===old.key),old);
   assert.ok(units.filter(i=>i.good==='water').every(i=>i.x<units.find(i=>i.good==='fuel').x));
   assert.ok(new Set(units.map(i=>i.angle)).size>2);
 });
-test('large stocks render every unit without quantity badges and shrink their footprint',()=>{
+test('large stocks render every fixed-size unit without quantity badges',()=>{
   const inv={water:1000,ammo:24};
   const units=rugUnits(inv);
   assert.equal(units.length,1024);
   assert.equal(units.filter(i=>i.good==='water').length,1000);
-  assert.ok(units.every(i=>i.x>=50&&i.x<=96&&i.y>=RUG_PLACEMENT.top&&i.y<100));
-  assert.ok(units.find(i=>i.good==='water').width<rugUnits({water:1})[0].width);
+  assert.ok(units.every(i=>i.groundX>=50&&i.groundX<=97&&i.groundY>=RUG_PLACEMENT.top&&i.groundY<100));
+  assert.deepEqual(units.find(i=>i.key==='water:0'),rugUnits({water:1})[0]);
+  assert.ok(units.filter(i=>i.good==='water').every(i=>i.size===BAYS.water.size));
 });
 test('normal goods form dense, touching groups at a larger common physical size; side views are optically calibrated',()=>{
   const units=rugUnits({water:4,food:3,fuel:4,medicine:2,ammo:6,scrap:5});
@@ -34,9 +35,9 @@ test('normal goods form dense, touching groups at a larger common physical size;
     const group=units.filter(i=>i.good===good);
     assert.equal(new Set(group.map(i=>i.size)).size,1);
     const frontal=group.find(i=>i.variant===1);
-    for(const side of group.filter(i=>i.variant!==1))assert.ok(side.width>frontal.width*1.15);
+    for(const side of group.filter(i=>i.variant!==1))assert.ok(side.width/rugPerspective(side.groundY)>frontal.width/rugPerspective(frontal.groundY)*1.15);
   }
-  assert.ok(units.every(i=>i.y>=BAYS[i.good].y-BAYS[i.good].depth-.2&&i.y<=BAYS[i.good].y+.2));
+  assert.ok(units.every(i=>i.groundY>=BAYS[i.good].y-BAYS[i.good].depth-.2&&i.groundY<=BAYS[i.good].y+.2));
   for(const unit of units){const box=rugArt(unit);assert.ok(box.left>=0&&box.top>=0&&box.left+box.width<=100&&box.top+box.height<=100);}
 });
 test('all changes use stable unit identities including a zero-stock ghost and arrival losses',()=>{
@@ -131,7 +132,7 @@ test('flat cargo forms visible layers of at most three packs, mixed with loose u
       }
     }
     assert.equal(rugUnits({[good]:2}).filter(unit=>unit.layer===1).length,1);
-    assert.ok(units.every(item=>item.y>=BAYS[good].y-BAYS[good].depth&&item.y<=BAYS[good].y));
+    assert.ok(units.every(item=>item.groundY>=BAYS[good].y-BAYS[good].depth&&item.groundY<=BAYS[good].y));
     assert.ok(rugGhosts({}).find(item=>item.good===good).layer===0);
   }
   for(const good of ['water','food','fuel'])assert.ok(rugUnits({[good]:6}).every(unit=>unit.layer===0));
@@ -142,7 +143,7 @@ test('large flat cargo inventories keep every distinct unit and never grow stack
     const units=rugUnits({[good]:127});
     assert.equal(units.length,127);
     assert.equal(new Set(units.map(unit=>unit.key)).size,127);
-    assert.ok(units.every(unit=>unit.layer<=2&&unit.y>=BAYS[good].y-BAYS[good].depth&&unit.y<100));
+    assert.ok(units.every(unit=>unit.layer<=2&&unit.groundY>=BAYS[good].y-BAYS[good].depth&&unit.groundY<100));
   }
 });
 
@@ -153,14 +154,13 @@ test('the enlarged notebook lets cargo outside its physical edge remain clickabl
   assert.match(css,/\.city-scene \.atlas-objects,\.city-scene \.map-footer,\.city-scene \.map-corner-controls \{ pointer-events:auto/);
 });
 
-test('the transverse rug occupies only the near foreground and normal cargo is physically larger',()=>{
+test('the transverse rug occupies only the near foreground and fixed cargo sits within it',()=>{
   const r=RUG_PLACEMENT;
   assert.ok(r.top>=75&&r.height<=24&&r.width/r.height>=2);
   assert.ok(r.width*r.height<50*34*.7,'at least 30 percent less screen area');
-  const oldSizes={water:7.3,food:7.3,fuel:7.4,medicine:8.1,ammo:8,scrap:8.1};
-  for(const good of Object.keys(oldSizes)){
+  for(const good of Object.keys(BAYS)){
     const one=rugUnits({[good]:1})[0];
-    assert.ok(one.size>=oldSizes[good]*1.15);
+    assert.equal(one.size,BAYS[good].size);
     assert.ok(one.groundY>=r.top&&one.groundY<=r.top+r.height);
   }
   for(const count of [1,3,6,12,50,100]){
@@ -189,4 +189,32 @@ test('camera perspective makes near units larger without shrinking the upper lay
     const group=rugUnits({[good]:3}).filter(i=>i.groundY===rugUnits({[good]:3})[0].groundY&&i.groundX===rugUnits({[good]:3})[0].groundX);
     for(const unit of group)assert.ok(Math.abs(normalized(unit)-normalized(group[0]))<1e-9);
   }
+});
+
+test('all surviving items keep exact size, view, and position across inventory increases and losses',()=>{
+  const small=Object.fromEntries(Object.keys(BAYS).map(good=>[good,7]));
+  const large=Object.fromEntries(Object.keys(BAYS).map(good=>[good,73]));
+  const largerByKey=new Map(rugUnits(large).map(unit=>[unit.key,unit]));
+  for(const unit of rugUnits(small))assert.deepEqual(largerByKey.get(unit.key),unit);
+  const empty=rugGhosts({});
+  for(const ghost of empty){
+    const real=rugUnits({[ghost.good]:1})[0];
+    assert.equal(ghost.width,real.width);
+    assert.equal(ghost.x,real.x);
+    assert.equal(ghost.y,real.y);
+  }
+});
+
+test('visible silhouette dimensions preserve realistic relative proportions at equal ground depth',()=>{
+  const extent=(unit)=>{
+    const art=rugArt(unit);
+    return unit.width/rugPerspective(unit.groundY)*Math.max(art.width,art.height)/100;
+  };
+  const ranges=Object.fromEntries(Object.keys(BAYS).map(good=>{
+    const lengths=rugUnits({[good]:3}).map(extent);
+    return [good,{min:Math.min(...lengths),max:Math.max(...lengths)}];
+  }));
+  assert.ok(ranges.ammo.max<ranges.water.min*.75,'charge packs are smaller than a water flask');
+  assert.ok(ranges.medicine.max<ranges.water.min*.8,'medpacks are smaller than a water flask');
+  assert.ok(ranges.food.min>ranges.scrap.max*.85&&ranges.food.max<ranges.scrap.min*1.15,'roasted beetles are comparable to repair kits');
 });
