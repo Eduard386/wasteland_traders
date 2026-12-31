@@ -73,3 +73,33 @@ test('a forward journey can complete six stages and returns to the starting pair
   }
   assert.ok(pair.includes(player.cityId));
 });
+
+test('overlapping patrols publish one route truth, not duplicate or premature clearance',async()=>{
+  const {publishRadio}=await import('../src/lib/broadcasts.ts');
+  const {localReports,estimatedRoadRisk}=await import('../src/lib/intelligence.ts');
+  const {roadRisk}=await import('../src/lib/roadThreat.ts');
+  const {world,player}=newGame(12,true,false,true);
+  const road=world.roads.find(r=>r.from===player.cityId);
+  const event=(id,endsAt)=>({id,kind:'patrol',from:road.from,to:road.to,startsAt:2,endsAt,routine:true});
+  for(let seed=0;seed<40;seed++){
+    const fixture={...world,seed,tick:5,radioReports:[],events:[event('ending',5),event('live',8),event('live-2',9)]};
+    const next=publishRadio(fixture);
+    const reports=localReports(next,player.cityId).filter(r=>r.kind==='patrol');
+    assert.ok(reports.length>=1&&reports.length<=2);
+    assert.ok(reports.some(r=>r.change==='started'));
+    if(reports.length===1)assert.equal(estimatedRoadRisk({...player,reports},road),roadRisk(next,road));
+    else assert.equal(estimatedRoadRisk({...player,reports},road),road.risk);
+    assert.deepEqual(publishRadio(next).radioReports,next.radioReports);
+  }
+});
+
+test('conflict in a patrol report cannot override a separate confirmed gang report',async()=>{
+  const {estimatedRoadRisk}=await import('../src/lib/intelligence.ts');
+  const {raisedRaidRisk}=await import('../src/lib/roadThreat.ts');
+  const {world,player}=newGame(22,true,false,true);
+  const road=world.roads.find(r=>r.from===player.cityId);
+  const report=(kind,change,id)=>({id,kind,change,from:road.from,to:road.to,day:4,availableAt:4});
+  const reports=[report('patrol','started','a'),report('patrol','ended','b'),report('bandits','started','c')];
+  assert.equal(estimatedRoadRisk({...player,reports},road),raisedRaidRisk(road.risk));
+  assert.equal(estimatedRoadRisk({...player,reports:[...reports,report('bandits','ended','d')]},road),road.risk);
+});

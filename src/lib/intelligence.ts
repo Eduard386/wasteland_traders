@@ -21,7 +21,7 @@ export function inRadioRange(world: World, cityId: string, report: RadioReport):
       return !!road&&sightingArrival(world,report)<=world.tick+travelDays(world,road);
     }
     if(report.kind==='freight_loss')return report.to===cityId||next(report.to);
-    if('from' in report)return outgoing.some(r=>sameRoad(r,report));
+    if('from' in report)return outgoing.some(r=>r.from===report.from&&r.to===report.to);
     if(report.kind==='market')return next(report.cityId);
     return report.cityId===cityId||next(report.cityId);
   }
@@ -127,13 +127,17 @@ export function latestThreatReport(player: Player, road: Pick<Road, 'from' | 'to
 }
 
 export function estimatedRoadRisk(player: Player, road: Road): number {
-  const report = latestThreatReport(player, road);
-  // A disputed road report is not reliable evidence for a discounted risk.
-  // The simulation still resolves against the single true road state.
-  if(report&&'change' in report&&(player.reports??[]).some(r=>
-    (r.kind==='patrol'||r.kind==='bandits')&&r.kind===report.kind&&sameRoad(r,road)&&r.day===report.day&&r.change!==report.change))return road.risk;
-  if (report?.kind === 'patrol' && report.change === 'started') return patrolledRisk(road.risk);
-  return report?.kind === 'bandits' && report.change === 'started' ? raisedRaidRisk(road.risk) : road.risk;
+  const current=(player.reports??[]).filter(r=>(r.kind==='patrol'||r.kind==='bandits')&&sameRoad(r,road));
+  const latest=Math.max(-Infinity,...current.map(r=>r.day));
+  const claims=current.filter(r=>r.day===latest);
+  const confirmed=(kind:'patrol'|'bandits')=>claims.some(r=>r.kind===kind&&r.change==='started')&&
+    !claims.some(r=>r.kind===kind&&r.change==='ended');
+  const disputedRaid=claims.some(r=>r.kind==='bandits'&&r.change==='started')&&claims.some(r=>r.kind==='bandits'&&r.change==='ended');
+  if(confirmed('bandits'))return raisedRaidRisk(road.risk);
+  // Do not discount danger on a known disputed raid, even if a patrol
+  // statement happens to be listed first.
+  if(!disputedRaid&&confirmed('patrol'))return patrolledRisk(road.risk);
+  return road.risk;
 }
 
 
