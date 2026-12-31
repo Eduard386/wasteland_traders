@@ -21,8 +21,8 @@ function issue(world:World,player:Player,award:Keepsake,detail:string):Player {
 // A home-clinic letter thanks the trader for the completed delivery itself.
 // Its immediate receipt is separate from the later verified medical outcome.
 export function issueHomeLetter(world:World,player:Player,cityId:string,faction:FactionId,quantity:number,day=world.tick):Player {
-  const award:Keepsake={id:`civic:${cityId}:clinic`,kind:'clinic',cityId,faction,issuedAt:day,reason:`Delivered ${quantity} medicine packs requested by the home clinic`};
-  return issue(world,player,award,`${cityName(world,cityId)} Clinic gave me a thank-you letter for the medicine delivery.`);
+  const award:Keepsake={id:`civic:${cityId}:clinic`,kind:'clinic',cityId,faction,issuedAt:day,reason:`Delivered ${quantity} medpacks requested by the home clinic`};
+  return issue(world,player,award,`${cityName(world,cityId)} Clinic gave me a thank-you letter for the medpack delivery.`);
 }
 // Repair a prior completed opening delivery without granting a duplicate,
 // without changing its old payout, and without guessing a captured issuer.
@@ -130,7 +130,7 @@ export function campaignLegacy(world:World,player:Player):string[] {
     const home=player.homeCityId,owner=world.war?.owners[home],town=legacy.towns[home];
     const changes=world.war?.captures.filter(c=>c.cityId===home).length??0;
     lines.push(`Your home, ${cityName(world,home)}, ${owner?`ended under ${FACTION_NAMES[owner]} control`:'survived'}${changes?` after changing hands ${changes} ${changes===1?'time':'times'}`:''}. ${canEnter(world,player,home)?'Its gates remained open to you.':'You could no longer return.'}`);
-    if(legacy.homeReliefDelivered)lines.push(`You delivered ${legacy.homeReliefDelivered} medicine packs to your own clinic.`);
+    if(legacy.homeReliefDelivered)lines.push(`You delivered ${legacy.homeReliefDelivered} medpacks to your own clinic.`);
     if(town?.absentResidents.includes('home-mae'))lines.push('Mae was last known to have left home. Her fate is unknown.');
   }
   for(const faction of ['north','south'] as const){

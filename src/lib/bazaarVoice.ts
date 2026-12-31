@@ -99,7 +99,9 @@ export function announcePlayerRequest(good: import('./types.ts').GoodId, enabled
   };
   if(!enabled||typeof Audio==='undefined'){timeout=setTimeout(finish,0);}
   else {
-    audio=new Audio(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/request-${good}.mp3`);
+    // Use an existing complete, correctly named question from the committed
+    // cast, rather than playing obsolete commodity names or synthetic splices.
+    audio=new Audio(speechAsset(`${import.meta.env?.BASE_URL??'/'}assets/bazaar/offer-3-${good}.mp3`));
     audio.volume=.95;audio.onended=finish;audio.onerror=finish;
     timeout=setTimeout(()=>{audio?.pause();finish();},4500);
     void audio.play().catch(finish);

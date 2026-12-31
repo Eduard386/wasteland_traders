@@ -1,23 +1,21 @@
 /* The same physical rug and camera coordinates are carried to every city. */
 .city-camera { position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:#786b55; }
 .city-camera-plate { position:absolute;right:0;top:50%;transform:translateY(-50%) scale(1.026);width:max(100%,177.683dvh);height:max(100%,56.280vw);transform-origin:50% 60%;animation:standing-sway 11.7s ease-in-out infinite; }
-.city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none; }
+.city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;filter:contrast(1.025); }
 /* A standalone portable textile, composited over every city plate. */
-.shared-rug {position:absolute;left:38%;top:61%;width:68%;height:39%;object-fit:fill;user-select:none;filter:drop-shadow(1px 3px 3px #211a115e);}
+.shared-rug {position:absolute;left:47%;top:65%;width:50%;height:34%;object-fit:fill;user-select:none;filter:drop-shadow(1px 3px 3px #211a115e);}
 .rug-inventory { position:absolute;inset:0; }
-.rug-item { position:absolute;display:block;transform:translate(-50%,-92%) rotate(var(--item-angle,0deg));transition:left .35s ease,top .35s ease,width .35s ease;aspect-ratio:1;pointer-events:none; }
-.rug-item::before { content:"";position:absolute;left:12%;bottom:-1%;width:82%;height:12%;background:radial-gradient(ellipse, #17130b94 0%, #17130b65 35%, transparent 72%);border-radius:50%;filter:blur(1px);transform:translateX(4%); }
+.rug-item { position:absolute;display:block;transform:translate(-50%,-98%) rotate(var(--item-angle,0deg));transform-origin:50% 98%;transition:left .35s ease,top .35s ease,width .35s ease;aspect-ratio:1;pointer-events:none; }
+.rug-item::before { content:"";position:absolute;left:12%;bottom:0%;width:82%;height:10%;background:radial-gradient(ellipse, #17130b94 0%, #17130b65 35%, transparent 72%);border-radius:50%;filter:blur(1px);transform:translateX(4%); }
 .rug-item[data-good="water"]::before,.rug-item[data-good="fuel"]::before {left:25%;width:54%;height:10%;}
 .rug-item img { position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 2px 2px #1b160f4d);user-select:none; }
-.rug-item.ghost img { filter:grayscale(1);opacity:.37; }
-.rug-item.ghost::before { opacity:.12; }
+.rug-item.ghost img { filter:grayscale(.92) contrast(1.10) drop-shadow(1px 2px 2px #1b160f75);opacity:.74; }
+.rug-item.ghost::before { opacity:.40; }
 .rug-inquiry { position:absolute;z-index:2;pointer-events:auto;appearance:none;background:transparent;border:0;padding:0;cursor:pointer;color:transparent;outline:none;box-shadow:none; }
 .rug-inquiry:disabled { pointer-events:none;cursor:default; }
 .rug-inquiry:focus-visible { outline:2px dashed #e7d6a7;outline-offset:2px;border-radius:8px; }
-.rug-inquiry[aria-pressed="true"]::after {
-  content:"";position:absolute;left:25%;right:25%;bottom:1%;height:3px;
-  border-radius:50%;background:#edddaf;box-shadow:0 1px 3px #241a10;
-}
+.rug-item.requested img { filter:brightness(1.14) drop-shadow(0 0 3px #ae986d8c) drop-shadow(2px 2px 2px #1b160f75); }
+.rug-item.ghost.requested img { filter:grayscale(.92) brightness(1.19) drop-shadow(0 0 3px #ae986d8c);opacity:.85; }
 .rug-item.appearing { animation:rug-appear .75s ease-in-out both; }
 .rug-item.disappearing { animation:rug-disappear .85s ease-in-out both; }
 @keyframes rug-appear { from{opacity:0} to{opacity:1} }
@@ -28,7 +26,7 @@
    grip. Actual map and Notes/Trade controls are printed onto its blank
    leaves. The whole prop tilts and scales together; no separate hard frame. */
 .city-scene.game-desk {
-  --table-columns:minmax(0,clamp(44%,calc(100% - 83dvh),54%)) minmax(0,1fr);
+  --table-columns:minmax(0,clamp(39%,calc(100% - 110dvh),44%)) minmax(0,1fr);
   background-color:#786b55;background-size:cover;background-position:center top;
 }
 .city-scene .planning-desk { z-index:1; }
@@ -36,7 +34,7 @@
 .city-scene .atlas-frame { overflow:visible; }
 .city-scene .atlas-objects {
   --book-bottom-clearance:max(0px,calc(13cqw - 55px));
-  width:min(97%,calc((100cqh - var(--book-bottom-clearance) - 4dvh)*1.22));
+  width:min(96%,calc((100cqh - var(--book-bottom-clearance) - 4dvh)*1.22));
   aspect-ratio:1.22;height:auto;
   align-self:end;margin-bottom:var(--book-bottom-clearance);
   transform:rotate(-3.5deg);transform-origin:50% 88%;container-type:inline-size;animation:book-sway 7.9s ease-in-out infinite;
@@ -45,9 +43,9 @@
   position:absolute;left:-9.26%;top:-.8%;width:118.53%;height:124.16%;object-fit:fill;
   pointer-events:none;user-select:none;z-index:0;
 }
-.city-book-prop { filter:drop-shadow(4px 9px 8px #241a13a0); }
+.city-book-prop { filter:blur(.25px) saturate(.95) drop-shadow(4px 9px 8px #241a13a0); }
 .city-book-grip {
-  z-index:11;
+  z-index:11;filter:blur(.25px) saturate(.95);
   /* Foreground thumb only. It occludes the printed map naturally. */
   clip-path:polygon(27% 79.8%,31% 77.5%,36% 75%,42% 71.5%,46.8% 69.1%,48.5% 68.9%,50% 69.3%,50.9% 70.6%,51% 72.5%,50.5% 73.6%,48.4% 75.2%,45% 77%,41% 79.6%,37% 82%,28% 83%);
 }
@@ -70,7 +68,7 @@
 
 /* Portrait/narrow screens keep the same scene, book and rug rather than
    returning to the retired table. A spread can be panned at phone widths. */
-@media (max-width:980px), (max-aspect-ratio:3/2) {
+@media (max-width:980px), (max-aspect-ratio:5/4) {
   .city-scene.game-desk {
     display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
     height:auto;min-height:100dvh;overflow:visible;background-size:auto 100dvh;background-repeat:repeat-y;
@@ -89,8 +87,8 @@
   .city-scene .atlas-sheet { position:absolute;aspect-ratio:auto; }
   .city-scene .atlas-objects > .field-desk { position:absolute;aspect-ratio:auto; }
   .city-scene .map-footer { margin:8px auto 0;width:min(96%,420px); }
-  .city-scene .city-camera { position:relative;inset:auto;grid-row:2;aspect-ratio:1/1.12; }
-  .city-scene .city-camera-plate { right:0;top:0;transform:scale(1.026);width:200%;height:auto;aspect-ratio:1672/941; }
+  .city-scene .city-camera { position:relative;inset:auto;grid-row:2;aspect-ratio:1/1.05; }
+  .city-scene .city-camera-plate { right:0;top:auto;bottom:0;transform:scale(1.026);width:180%;height:auto;aspect-ratio:1672/941; }
   .city-scene .city-camera-image { object-fit:fill; }
 }
 

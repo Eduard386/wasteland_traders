@@ -12,7 +12,7 @@ export const EXPANDED_SETTLEMENTS={
     track:'solar-distillery', droughtSensitive:false, mechanical:true,
   },
   metal_hill:{
-    landmark:"Foundry and droid parts workshops; rations comes from outside",
+    landmark:"Foundry and droid parts workshops; rations come from outside",
     observation:"Apprentices hand tools to their masters handle first, an old custom of the traveling clans. A repair droid works beside the casting bench. The foundry cannot feed its own shifts.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },
@@ -27,7 +27,7 @@ export const EXPANDED_SETTLEMENTS={
     track:'wind', droughtSensitive:false, mechanical:true,
   },
   cinder_crossing:{
-    landmark:"Freight yard, charge pack workshops and a field clinic; rations arrives by convoy",
+    landmark:"Freight yard, charge pack workshops and a field clinic; rations arrive by convoy",
     observation:"Freight agreements are made before two witnesses, even when the cargo is logged by a droid. Families of missing drivers wait at the yard. Both the workshops and the clinic rely on imported rations.",
     track:'oasis', droughtSensitive:false, mechanical:true,
   },
@@ -47,7 +47,7 @@ export const EXPANDED_SETTLEMENTS={
     track:'oasis', droughtSensitive:true, mechanical:true,
   },
   garrison:{
-    landmark:"Droid repair yards and a prosthetic clinic; rations is imported",
+    landmark:"Droid repair yards and a prosthetic clinic; rations are imported",
     observation:"When a driver fails to return, the yard keeps his cargo aside for his kin. Technicians reuse worn prosthetic fittings when they can. Both the workshops and the clinic depend on rations brought across the basin.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },

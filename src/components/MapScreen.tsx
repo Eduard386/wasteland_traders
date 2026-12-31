@@ -346,7 +346,7 @@ function MapScreen({ pendingTrade = false, journal, manualOpen, onToggleManual, 
           </div>
         </div> : <div className="map-actions">
           {showWait&&<button type="button" className="btn wait-btn" aria-label="Wait (1 water or 1 ration)"
-            title="Wait one day (1 water or 1 food)" disabled={traveling||pendingTrade||rationCount(player.inv)<1}
+            title="Wait one day (1 water or 1 ration)" disabled={traveling||pendingTrade||rationCount(player.inv)<1}
             onClick={()=>state.doTick()}>Wait</button>}
           <button type="button" className="btn guard-btn" disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && setEscortOpen(true)}>Hire Guards</button>
           <button type="button" className="btn travel-btn" title={!traveling && selected && !route && selected.id !== player.cityId ? "No direct road from your city" : undefined} disabled={traveling || !canTravel || pendingTrade} onClick={() => selected && depart(selected.id)}>

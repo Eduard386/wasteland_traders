@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GOODS, type GoodId, type Inventory } from '../lib/types';
-import { cityScenePath, cargoSpritePath, rugGhosts, rugTargets, rugUnits, rugChange, type RugUnit } from '../lib/cityScene';
+import { cityScenePath, cargoSpritePath, rugGhosts, rugArt, rugUnits, rugChange, type RugUnit } from '../lib/cityScene';
 import { getAssetPath } from '../utils/assets';
 import { gamePhase, useGameStore } from '../state/store';
 import { AmbienceContext } from '../context/ambience';
@@ -12,10 +12,19 @@ const asset=(filename:string)=>getAssetPath(`city-scenes/vardesh/${filename}.web
 type Change={added:Set<string>;removed:RugUnit[]};
 const EMPTY:Change={added:new Set(),removed:[]};
 
-function Item({unit,change,ghost=false}:{unit:RugUnit;change?:'appearing'|'disappearing';ghost?:boolean}) {
+function Item({unit,change,ghost=false,selected=false,interactive=false,count=0,onInquiry}:{unit:RugUnit;change?:'appearing'|'disappearing';ghost?:boolean;selected?:boolean;interactive?:boolean;count?:number;onInquiry?:(good:GoodId)=>void}) {
   const style={left:`${unit.x}%`,top:`${unit.y}%`,width:`${unit.width}%`,'--item-angle':`${unit.angle}deg`} as CSSProperties;
-  return <span className={`rug-item${ghost?' ghost':''}${change?` ${change}`:''}`} style={style} aria-hidden="true" data-unit={unit.key} data-good={unit.good}>
-    <img src={getAssetPath(cargoSpritePath(unit))} alt="" draggable={false}/>
+  const art=rugArt(unit);
+  // Art-aligned hit boxes follow the actual rotated item, never a neighboring
+  // commodity's broad rectangle. Only the first unit per commodity is tabbable.
+  const focusable=unit.ghost||unit.key.endsWith(':0');
+  return <span className={`rug-item${ghost?' ghost':''}${selected?' requested':''}${change?` ${change}`:''}`} style={style} data-unit={unit.key} data-good={unit.good}>
+    <img src={getAssetPath(cargoSpritePath(unit))} alt="" draggable={false} aria-hidden="true"/>
+    {onInquiry&&<button className="rug-inquiry" data-good={unit.good} type="button" tabIndex={focusable?0:-1}
+      style={{left:`${art.left}%`,top:`${art.top}%`,width:`${art.width}%`,height:`${art.height}%`}}
+      aria-label={`${GOODS[unit.good]}: ${count}. Looking for ${GOODS[unit.good]}`}
+      title={selected?`Clear request for ${GOODS[unit.good]}`:`Looking for ${GOODS[unit.good]}`}
+      aria-pressed={selected} disabled={!interactive} onClick={()=>onInquiry(unit.good)}/>}
   </span>;
 }
 
@@ -56,10 +65,10 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
   };
 
   const inventoryKey=Object.keys(GOODS).map(id=>inventory[id as keyof Inventory]??0).join(':');
-  const {units,targets}=useMemo(()=>{
+  const units=useMemo(()=>{
     const counts=inventoryKey.split(':').map(Number);
     const snapshot=Object.fromEntries(Object.keys(GOODS).map((good,i)=>[good,counts[i]]));
-    return {units:[...rugGhosts(snapshot),...rugUnits(snapshot)],targets:rugTargets(snapshot)};
+    return [...rugGhosts(snapshot),...rugUnits(snapshot)].sort((a,b)=>a.y-b.y||a.x-b.x);
   },[inventoryKey]);
   const previous=useRef(units);
   const [change,setChange]=useState<Change>(EMPTY);
@@ -83,13 +92,9 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
       <img className="city-camera-image" src={getAssetPath(cityScenePath(cityId))} alt={`${cityName}, viewed from a standing trader's rug`} draggable={false}/>
       <img className="shared-rug" src={asset('rug')} alt="" aria-hidden="true" draggable={false}/>
       <div className="rug-inventory" aria-label="Your goods">
-        {units.map(unit=><Item key={unit.key} unit={unit} ghost={unit.ghost} change={change.added.has(unit.key)?'appearing':undefined}/>)}
+        {units.map(unit=><Item key={unit.key} unit={unit} ghost={unit.ghost} change={change.added.has(unit.key)?'appearing':undefined}
+          selected={state.bazaarRequested===unit.good} interactive={interactive} count={inventory[unit.good]??0} onInquiry={inquiry}/>)}
         {change.removed.map(unit=><Item key={`fading:${unit.key}`} unit={unit} ghost={unit.ghost} change="disappearing"/>)}
-        {targets.map(({good,count,left,top,width,height})=><button key={good} className="rug-inquiry" data-good={good} type="button"
-          style={{left:`${left}%`,top:`${top}%`,width:`${width}%`,height:`${height}%`}}
-          aria-label={`${GOODS[good]}: ${count}. Looking for ${GOODS[good]}`}
-          title={state.bazaarRequested===good?`Clear request for ${GOODS[good]}`:`${GOODS[good]}: ${count}. Looking for ${GOODS[good]}`}
-          aria-pressed={state.bazaarRequested===good} disabled={!interactive} onClick={()=>inquiry(good)}/>)}
       </div>
     </div>
   </div>;

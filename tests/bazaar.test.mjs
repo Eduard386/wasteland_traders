@@ -450,14 +450,14 @@ test('every affordable target appears over a normal full market day, and no sold
   }
 });
 
-test('recorded mixed bids bind the exact two baskets to the same merchant; all six player requests ship',async()=>{
+test('recorded mixed bids bind the exact two baskets to the same merchant; the six inquiry cues use current commodity recordings',async()=>{
   assert.ok(Object.keys(COMPOUND_SPEECH_BANK).length>=36);
   for(const [key,[speaker,start,duration]] of Object.entries(COMPOUND_SPEECH_BANK)){
     assert.equal(Number(key.split('|')[0]),speaker);
     assert.ok(key.includes('>')&&start>=0&&duration>1);
   }
   for(const good of GOOD_IDS){
-    const data=await readFile(new URL('../public/assets/bazaar/request-'+good+'.mp3',import.meta.url));
+    const data=await readFile(new URL('../public/assets/bazaar/offer-3-'+good+'.mp3',import.meta.url));
     assert.ok(data.length>1000);
   }
   const {announcePlayerRequest}=await import('../src/lib/bazaarVoice.ts');
@@ -469,10 +469,10 @@ test('recorded mixed bids bind the exact two baskets to the same merchant; all s
   };
   try{
     const cancel=announcePlayerRequest('fuel',true,()=>finished++);
-    assert.match(players[0].src,/request-fuel\.mp3$/);
+    assert.match(players[0].src,/offer-3-fuel\.mp3\?speech=commodities-1$/);
     cancel();assert.ok(players[0].paused);assert.equal(finished,0);
     announcePlayerRequest('medicine',true,()=>finished++);
-    assert.match(players[1].src,/request-medicine\.mp3$/);
+    assert.match(players[1].src,/offer-3-medicine\.mp3\?speech=commodities-1$/);
     players[1].onended();
     assert.equal(finished,1);
   }finally{delete globalThis.Audio;}

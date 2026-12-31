@@ -190,7 +190,8 @@ test('the barter pane has no duplicate city heading and escort offers reveal no 
     assert.doesNotMatch(html,/class="handshake-scale-reference"|notebook-cargo/);
     assert.match(html,/class="city-camera"/);
     assert.match(html,/bound-notebook\.webp/);
-    assert.equal((html.match(/class="rug-inquiry"/g)??[]).length,6);
+    assert.equal((html.match(/class="rug-inquiry"/g)??[]).length,27);
+    assert.equal((html.match(/class="rug-inquiry"[^>]+tabindex="0"/g)??[]).length,6);
     assert.match(html,/ghost:water/);
     assert.doesNotMatch(html,/city-background|Typically produces/);
     assert.doesNotMatch(html,/Market Goods|Your Goods/);
