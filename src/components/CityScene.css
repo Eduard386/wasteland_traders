@@ -9,6 +9,9 @@
 .rug-item::before { content:"";position:absolute;left:12%;bottom:0%;width:82%;height:10%;background:radial-gradient(ellipse, #17130b94 0%, #17130b65 35%, transparent 72%);border-radius:50%;filter:blur(1px);transform:translateX(4%); }
 .rug-item[data-good="water"]::before,.rug-item[data-good="fuel"]::before {left:25%;width:54%;height:10%;}
 .rug-item img { position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 2px 2px #1b160f4d);user-select:none; }
+/* Upper layers rest on the preceding pack, not directly on the rug. */
+.rug-item:not([data-layer="0"])::before { opacity:.45; height:5%;bottom:1%;filter:blur(.65px); }
+.rug-item:not([data-layer="0"]) img { filter:drop-shadow(1px 2px 1px #1b160f94); }
 .rug-item.ghost img { filter:grayscale(.92) contrast(1.10) drop-shadow(1px 2px 2px #1b160f75);opacity:.74; }
 .rug-item.ghost::before { opacity:.40; }
 .rug-inquiry { position:absolute;z-index:2;pointer-events:auto;appearance:none;background:transparent;border:0;padding:0;cursor:pointer;color:transparent;outline:none;box-shadow:none; }
@@ -26,7 +29,7 @@
    grip. Actual map and Notes/Trade controls are printed onto its blank
    leaves. The whole prop tilts and scales together; no separate hard frame. */
 .city-scene.game-desk {
-  --table-columns:minmax(0,clamp(39%,calc(100% - 110dvh),44%)) minmax(0,1fr);
+  --table-columns:minmax(0,clamp(48%,calc(100% - 95dvh),52%)) minmax(0,1fr);
   background-color:#786b55;background-size:cover;background-position:center top;
 }
 .city-scene .planning-desk { z-index:1; }
@@ -61,8 +64,8 @@
   top:4.55%;left:52%;width:40.5%;height:88.4%;border:0;filter:none;transform:none;z-index:7;
   padding:0 .8% 0;background:none;
 }
-.city-scene .field-desk .journal-layout { --line:clamp(18px,2.4cqw,26px);--margin:clamp(6px,.65vw,10px);--sheet-left:calc(var(--margin) + 4px);--sheet-right:3px; }
-.city-scene .journal-day-heading { font-size:clamp(19px,2.7cqw,28px); }
+.city-scene .field-desk .journal-layout { --line:clamp(20px,2.9cqw,29px);--margin:clamp(6px,.65vw,10px);--sheet-left:calc(var(--margin) + 4px);--sheet-right:3px; }
+.city-scene .journal-day-heading { font-size:clamp(21px,3cqw,31px); }
 .city-scene .map-footer { position:relative;z-index:12; }
 .city-scene .map-corner-controls { z-index:12; }
 

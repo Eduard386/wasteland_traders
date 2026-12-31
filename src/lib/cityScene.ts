@@ -25,41 +25,69 @@ export const RUG_ART:Record<GoodId,readonly ArtBox[]>={
   ammo:[art(17,115,302,217,1.23),art(19,30,297,302),art(17,130,302,202,1.23)],
   scrap:[art(17,136,302,196),art(17,153,302,179),art(17,135,302,197)]
 };
-export type RugUnit={key:string;good:GoodId;x:number;y:number;width:number;size:number;angle:number;variant:number;ghost?:boolean};
+export type RugUnit={key:string;good:GoodId;x:number;y:number;width:number;size:number;angle:number;variant:number;groundX:number;groundY:number;layer:number;ghost?:boolean};
 export const cargoSpritePath=(unit:Pick<RugUnit,'good'|'variant'>)=>`city-scenes/vardesh/cargo-v3-${unit.good}-${unit.variant}.webp`;
 export const rugArt=(unit:Pick<RugUnit,'good'|'variant'>)=>RUG_ART[unit.good][unit.variant];
 export type RugGhost=RugUnit & {ghost:true};
 const countOf=(inv:Inventory,good:GoodId)=>Math.max(0,Math.floor(inv[good]??0));
 
-// Choose the largest *shared physical scale* that fits the number of objects.
-// Dense piles use touching neighbors and back-to-front layering; large stocks
-// shrink only when their close-packed footprint cannot fit the allotted rug bay.
+// The crate-like goods can be stacked on their broad faces. Mix two- and
+// three-high stacks with loose units; the pattern is stable as stock changes.
+const STACKS:Partial<Record<GoodId,{capacities:readonly number[];lift:number;slide:number}>>={
+  medicine:{capacities:[2,3,1,2,3,1],lift:.23,slide:.12},
+  ammo:{capacities:[3,2,1,3,2,1],lift:.205,slide:.10},
+  scrap:{capacities:[2,3,1,2,3,1],lift:.24,slide:.12},
+};
+
+// Ground depth orders independent piles. Within each pile higher layers must
+// paint over the base even though their visual contact point is further up.
+export const rugDrawOrder=(a:RugUnit,b:RugUnit)=>a.groundY-b.groundY||a.groundX-b.groundX||a.layer-b.layer;
+
+// Fit the largest shared physical scale to the footprint of the actual piles,
+// not to the number of units. Every layer still has its own sprite and key.
 function pile(good:GoodId,count:number):RugUnit[] {
   if(count<=0)return [];
-  const bay=BAYS[good];
+  const bay=BAYS[good],stack=STACKS[good];
+  const groups:{first:number;count:number}[]=[];
+  let first=0;
+  while(first<count){
+    const capacity=stack?.capacities[groups.length%stack.capacities.length]??1;
+    const length=Math.min(capacity,count-first);
+    groups.push({first,count:length});first+=length;
+  }
+  const maxLayer=Math.max(...groups.map(group=>group.count-1));
+  const lift=stack?.lift??0,slide=stack?.slide??0;
   let cols=1,size=0,best=0;
   const flat=good!=='water'&&good!=='fuel';
-  for(let candidate=1;candidate<=count;candidate++){
-    const rows=Math.ceil(count/candidate);
-    const byWidth=bay.width/(bay.span+(candidate-1)*bay.stepX);
-    const byDepth=rows===1?Infinity:bay.depth/((rows-1)*bay.stepY);
+  for(let candidate=1;candidate<=groups.length;candidate++){
+    const rows=Math.ceil(groups.length/candidate);
+    const byWidth=bay.width/(bay.span+(candidate-1)*bay.stepX+maxLayer*slide);
+    const byDepth=rows===1&&maxLayer===0?Infinity:bay.depth/((rows-1)*bay.stepY+maxLayer*lift);
     const fit=Math.min(bay.size,byWidth,byDepth);
     const score=fit*(flat?1+Math.min(3,candidate-1)*.075:1);
     if(score>best+.0001){cols=candidate;size=fit;best=score;}
   }
-  const rows=Math.ceil(count/cols),stepX=size*bay.stepX,stepY=size*bay.stepY;
-  return Array.from({length:count},(_,i)=>{
-    const col=i%cols,row=Math.floor(i/cols),rowCount=Math.min(cols,count-row*cols);
-    const angle=((i*53+Object.keys(BAYS).indexOf(good)*47)%13)-6;
-    const variant=i%3;
-    const jitterX=count>1?(((i*7)%5)-2)*stepX*.017:0;
-    const jitterY=count>1?(((i*3)%5)-2)*stepY*.023:0;
-    return {key:`${good}:${i}`,good,x:bay.x+(col-(rowCount-1)/2)*stepX+jitterX,
-      y:Math.max(bay.y-bay.depth,Math.min(bay.y,bay.y-(rows-1-row)*stepY+jitterY)),size,width:size*RUG_ART[good][variant].scale,angle,variant};
+  const rows=Math.ceil(groups.length/cols),stepX=size*bay.stepX,stepY=size*bay.stepY;
+  const goodIndex=Object.keys(BAYS).indexOf(good);
+  return groups.flatMap((group,site)=>{
+    const col=site%cols,row=Math.floor(site/cols),rowCount=Math.min(cols,groups.length-row*cols);
+    const jitterX=groups.length>1?(((site*7)%5)-2)*stepX*.025:0;
+    const jitterY=groups.length>1?(((site*3)%5)-2)*stepY*.035:0;
+    const groundX=bay.x+(col-(rowCount-1)/2)*stepX+jitterX;
+    const minY=bay.y-bay.depth+(group.count-1)*size*lift;
+    const groundY=Math.max(minY,Math.min(bay.y,bay.y-(rows-1-row)*stepY+jitterY));
+    const direction=(site+goodIndex)%2===0?1:-1;
+    return Array.from({length:group.count},(_,layer)=>{
+      const i=group.first+layer,variant=i%3;
+      const angle=((i*53+goodIndex*47)%13)-6;
+      return {key:`${good}:${i}`,good,groundX,groundY,layer,
+        x:groundX+direction*layer*size*slide,y:groundY-layer*size*lift,
+        size,width:size*RUG_ART[good][variant].scale,angle,variant};
+    });
   });
 }
 export function rugUnits(inv:Inventory):RugUnit[] {
-  return (Object.keys(BAYS) as GoodId[]).flatMap(good=>pile(good,countOf(inv,good))).sort((a,b)=>a.y-b.y||a.x-b.x);
+  return (Object.keys(BAYS) as GoodId[]).flatMap(good=>pile(good,countOf(inv,good))).sort(rugDrawOrder);
 }
 // A missing item is a selectable ghost, not a unit of stock or a trade draft.
 export function rugGhosts(inv:Inventory):RugGhost[] {

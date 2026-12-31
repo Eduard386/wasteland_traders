@@ -112,3 +112,35 @@ test('the city, rug and cargo share one camera sway and the held notebook moves 
   assert.ok(scene.indexOf('className="city-camera-plate"')<scene.indexOf('className="rug-inventory"'));
   assert.match(css,/scale\(1\.026\)/);
 });
+
+test('flat cargo forms visible layers of at most three packs, mixed with loose units; standing cargo stays on the ground',()=>{
+  for(const good of ['medicine','ammo','scrap']){
+    const units=rugUnits({[good]:6});
+    const groups=Map.groupBy(units,item=>`${item.groundX}:${item.groundY}`);
+    const sizes=[...groups.values()].map(group=>group.length).sort();
+    assert.deepEqual(sizes,[1,2,3]);
+    for(const group of groups.values()){
+      assert.equal(group[0].layer,0);
+      for(let i=1;i<group.length;i++){
+        assert.equal(group[i].layer,i);
+        assert.ok(group[i].y<group[i-1].y,'upper pack is lifted');
+        assert.ok(Math.abs(group[i].x-group[i-1].x)>0,'edges of underlying pack remain exposed');
+        assert.ok(Math.abs(group[i].x-group[i-1].x)<group[i].size*.2,'layers share the same footprint');
+        assert.equal(group[i].size,group[i-1].size);
+      }
+    }
+    assert.equal(rugUnits({[good]:2}).filter(unit=>unit.layer===1).length,1);
+    assert.ok(units.every(item=>item.y>=BAYS[good].y-BAYS[good].depth&&item.y<=BAYS[good].y));
+    assert.ok(rugGhosts({}).find(item=>item.good===good).layer===0);
+  }
+  for(const good of ['water','food','fuel'])assert.ok(rugUnits({[good]:6}).every(unit=>unit.layer===0));
+});
+
+test('large flat cargo inventories keep every distinct unit and never grow stacks beyond three layers',()=>{
+  for(const good of ['medicine','ammo','scrap']){
+    const units=rugUnits({[good]:127});
+    assert.equal(units.length,127);
+    assert.equal(new Set(units.map(unit=>unit.key)).size,127);
+    assert.ok(units.every(unit=>unit.layer<=2&&unit.y>=BAYS[good].y-BAYS[good].depth&&unit.y<100));
+  }
+});
