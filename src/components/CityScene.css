@@ -1,10 +1,19 @@
 /* The same physical rug and camera coordinates are carried to every city. */
 .city-camera { position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:#786b55; }
-.city-camera-plate { position:absolute;right:0;top:50%;transform:translateY(-50%) scale(1.026);width:max(100%,177.683dvh);height:max(100%,56.280vw);transform-origin:50% 60%;animation:standing-sway 11.7s ease-in-out infinite; }
-.city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;filter:contrast(1.025); }
+.city-camera-plate { position:absolute;inset:0;transform-origin:50% 60%;animation:standing-sway 11.7s ease-in-out infinite; }
+.city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;transform:scale(1.026);user-select:none;filter:contrast(1.025); }
 /* A standalone portable textile, composited over every city plate. */
 .shared-rug {position:absolute;object-fit:fill;user-select:none;filter:drop-shadow(1px 3px 3px #211a115e);}
-.rug-inventory { position:absolute;inset:0; }
+/* Keep the entire foreground in frame. Its painted half is centred
+   in the right panel even when the city image is cropped vertically. */
+.rug-inventory {
+  --plate-width:min(100%,177dvh);
+  position:absolute;
+  width:var(--plate-width);
+  aspect-ratio:16/9;
+  right:calc(25% - var(--plate-width) / 4);
+  bottom:max(1.5%,env(safe-area-inset-bottom,0px));
+}
 .rug-item { position:absolute;display:block;transform:translate(-50%,-98%) rotate(var(--item-angle,0deg));transform-origin:50% 98%;transition:left .35s ease,top .35s ease,width .35s ease;aspect-ratio:1;pointer-events:none; }
 .rug-item::before { content:"";position:absolute;left:12%;bottom:0%;width:82%;height:10%;background:radial-gradient(ellipse, #17130b94 0%, #17130b65 35%, transparent 72%);border-radius:50%;filter:blur(1px);transform:translateX(4%); }
 .rug-item[data-good="water"]::before,.rug-item[data-good="fuel"]::before {left:25%;width:54%;height:10%;}
@@ -81,8 +90,8 @@
   }
   .city-scene .notebook-spread > .field-desk { position:absolute;aspect-ratio:auto; }
   .city-scene .city-camera { position:relative;inset:auto;grid-row:2;aspect-ratio:1/1.05; }
-  .city-scene .city-camera-plate { right:0;top:auto;bottom:0;transform:scale(1.026);width:180%;height:auto;aspect-ratio:1672/941; }
-  .city-scene .city-camera-image { object-fit:fill; }
+  .city-scene .rug-inventory { width:180%;right:0; }
+
 }
 
 /* Weight shifts and breathing: the distant scene and every object on the rug

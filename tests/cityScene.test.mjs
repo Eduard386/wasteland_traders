@@ -188,3 +188,32 @@ test('all surviving items keep exact size, view, and position across inventory i
     assert.equal(ghost.y,real.y);
   }
 });
+
+test('foreground stays in the camera through sway, including rotated full stacks',async()=>{
+  const css=await readFile(new URL('../src/components/CityScene.css',import.meta.url),'utf8');
+  const scene=await readFile(new URL('../src/components/CityScene.tsx',import.meta.url),'utf8');
+  assert.match(scene,/className="rug-inventory"[^>]*>\s*<img className="shared-rug"/);
+  assert.match(css,/--plate-width:min\(100%,177dvh\)/);
+  assert.match(css,/bottom:max\(1\.5%,env\(safe-area-inset-bottom/);
+  const units=rugUnits(Object.fromEntries(Object.keys(BAYS).map(g=>[g,127])));
+  for(const [w,h] of [[390,844],[768,1024],[1024,768],[1366,768],[1536,864],[1920,812],[2560,1080],[3440,1440],[3840,1080]]){
+    const stacked=w<=980||w/h<=1.25;
+    const height=stacked?w*1.05:h;
+    const width=stacked?w*1.8:Math.min(w,h*1.77);
+    const left=w-width-(stacked?0:(w-width)/4);
+    const bottom=height*.985;
+    const check=(x,y)=>{
+      const px=left+width*x/100,py=bottom-width*9/16*(1-y/100);
+      const dx=.0031*w+.0021*height,dy=.0025*h+.0021*w/2;
+      assert.ok(px>dx&&px<w-dx&&py>dy&&py<height-dy,[w,h,x,y]);
+    };
+    const r=RUG_PLACEMENT;
+    for(const x of [r.left,r.left+r.width])for(const y of [r.top,r.top+r.height])check(x,y);
+    for(const u of units){
+      const a=u.angle*Math.PI/180;
+      for(const x of [-.5,.5])for(const y of [-.98,.02]){
+        check(u.x+u.width*(x*Math.cos(a)-y*Math.sin(a)),u.y+u.width*16/9*(x*Math.sin(a)+y*Math.cos(a)));
+      }
+    }
+  }
+});
