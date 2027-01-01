@@ -7,7 +7,7 @@ import {deskView,journeyAnimationDuration} from '../lib/tripPresentation';
 import {GOODS,type World,type Road} from '../lib/types';
 import Influence from './FactionInfluence';
 import RouteAnnotationMenu from './RouteAnnotationMenu';
-import {REGION_IDS,REGIONS,roadInRegion} from '../lib/regions';
+import {REGION_IDS,REGIONS,roadInRegion,travelDays} from '../lib/regions';
 import {quoteGuards,travelFuelCost} from '../lib/travel';
 import {cityScenePath} from '../lib/cityScene';
 import {getAssetPath} from '../utils/assets';
@@ -23,7 +23,9 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
   const notes=cleanRouteNotes(state.player.routeAnnotations?.[`${road.from}:${road.to}`]);
   const notesFull=notes.length>=MAX_ROUTE_NOTES;
   const quote=quoteGuards(world,state.player,road.to);
-  const canTravel=!locked&&(state.player.inv.fuel??0)>=travelFuelCost(road);
+  const days=travelDays(world,road);
+  const cost=travelFuelCost(road,world,state.player);
+  const canTravel=!locked&&(state.player.inv.fuel??0)>=cost;
   const edit=(note:string)=>{if(!notes.includes(note)&&notesFull)return;state.toggleRouteAnnotation(road.to,note);sound.playEffect(notes.includes(note)?'map-eraser':'map-pencil');setMenu(null);};
   const depart=(guarded:boolean)=>{
     state.setEscortOpen(guarded);
@@ -32,7 +34,7 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
   };
   return <article className="route-card">
     <img className="route-photo" src={getAssetPath(cityScenePath(city.id))} alt={city.name}/>
-    <div className="route-fuel">{travelFuelCost(road)} Fuel Cells</div>
+    <div className="route-fuel">{cost} Fuel Cell{cost===1?'':'s'} · {days} day{days===1?'':'s'}{days>road.length?' · Dust storm':''}</div>
     <div className="route-region">{REGION_IDS.filter(id=>roadInRegion(world,road,id)).map(id=>REGIONS[id].name).join(" · ")}</div>
     <Influence world={world} cityId={city.id}/>
     <div className="route-notes" aria-label={`Your notes for ${city.name}`}>

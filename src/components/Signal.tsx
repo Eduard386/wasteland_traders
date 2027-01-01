@@ -1,3 +1,5 @@
+import {jobs,type Job} from '../lib/workshop';
+import {GOODS} from '../lib/types';
 import {relay} from '../lib/relay';
 import {useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -14,6 +16,8 @@ export default function Signal({ship=false}:{ship?:boolean}){
  const audio=useRef<HTMLAudioElement>(null);
  const [test,setTest]=useState('');
  const [mechanic,ask]=useState(false);
+ const work=Object.keys(jobs) as Job[];
+ const price=(parts:number,fee:'food'|'medicine',amount:number)=><p>Parts · {parts} Components (you have {p.inv.scrap??0})<br/>Labor · {amount} {GOODS[fee]} (you have {p.inv[fee]??0})</p>;
  const voice=useRef<HTMLAudioElement|null>(null);
  useEffect(()=>()=>voice.current?.pause(),[sound.enabled]);
  const say=(id:number)=>{
@@ -45,7 +49,7 @@ export default function Signal({ship=false}:{ship?:boolean}){
  <fieldset disabled={locked}>
  {!ship?<><b>The Dusk · 02:13</b>
  <p>Found this on the old receiver. All fields were closed.</p>
- <button onClick={listen}>▶ ı▴ıı▵▴ıı▴ı · 0:06</button> <button onClick={()=>setCaption(!caption)}>Transcript</button>
+ {!p.market&&<button onClick={listen}>▶ ı▴ıı▵▴ıı▴ı · 0:06</button>} <button onClick={()=>setCaption(!caption)}>Transcript</button>
  {caption&&<p>“Control, this is cargo seventeen. Eight minutes out. Confirm the strip is clear.”</p>}
  {s.heard&&<p>The relay stamp points to Drelan. Who kept watch?</p>}
  {yard&&!p.market&&!s.seen&&<button onClick={()=>act('log')}>Inspect the landing log</button>}
@@ -60,15 +64,21 @@ export default function Signal({ship=false}:{ship?:boolean}){
  <b>Short-haul skiff</b>
  <p>Fuel Cells ×{p.inv.fuel??0} · Supplies ×{p.inv.water??0}</p>
  <p>Approach receiver · {s.receiver?'Installed':'Offline'}</p>
- <button onClick={()=>{ask(true);if(s.traced&&!s.receiver&&yard)say(14)}}>Talk to mechanic</button>
- {mechanic&&!locked&&createPortal(<aside className="signal-talk"><strong>Field mechanic</strong>
- {s.receiver?<p>The aerial is live. Tune it before leaving Drelan.</p>:!s.traced?<p>The old receiver needs a wiring pattern. Bring me a trace from a working strip.</p>:!yard?<p>Only Drelan has the right relay.</p>:<>
+ {work.map(id=><p key={id}>{jobs[id].name} · {p.mods?.[id]?'Installed':'Available'}</p>)}
+ <button onClick={()=>{ask(!mechanic);if(mechanic)voice.current?.pause();else if(s.traced&&!s.receiver&&yard)say(14)}}>{mechanic?'Close workshop':'Talk to mechanic'}</button>
+ {mechanic&&!locked&&createPortal(<aside className="signal-talk"><button style={{float:'right'}} aria-label="Close workshop" onClick={()=>{voice.current?.pause();ask(false)}}>×</button><strong>Field mechanic</strong>
+ {work.filter(id=>!p.mods?.[id]).map(id=>{
+   const j=jobs[id];
+   return <section key={id}><p><b>{j.name}</b> · {j.effect}</p>{price(j.parts,j.fee,j.amount)}
+   <button disabled={(p.inv.scrap??0)<j.parts||(p.inv[j.fee]??0)<j.amount} onClick={()=>state.install(id)}>Install {j.name.toLowerCase()}</button></section>;
+ })}
+ {s.receiver?<p>The aerial is live. Tune it before leaving Drelan.</p>:!s.traced?(p.signalDay===undefined?<p>Receiver repair · 2 Components + 1 Textile. I need a signal to test it first.</p>:<p>Receiver repair · 2 Components and 1 Textile for labor. First I need the lamp circuit from Drelan’s watch log.</p>):!yard?<p>Only Drelan has the right relay.</p>:<>
  <p>Burnt relay. I can copy the circuit and keep the watch log here.</p>
- <button disabled={!ready} onClick={()=>{act('repair');ask(false)}}>Repair · 2 Components + 1 Textile · 1 day</button>
+ {price(2,'food',1)}<button disabled={!ready} onClick={()=>{act('repair');ask(false)}}>Repair · 2 Components + 1 Textile · 1 day</button>
  {!ready&&<p>Short on materials. Check the market.</p>}
  <button onClick={()=>say(15)}>Ask about a loan</button><p>House Vareth offers a loan unit for the signed log. Mara loses her post.</p>
  <button onClick={()=>{act('loan');ask(false)}}>Hand over the log</button></>}
- <p><button onClick={()=>{voice.current?.pause();ask(false)}}>Leave</button></p></aside>,document.body)}
+ </aside>,document.body)}
  </>}
  {s.receiver&&<><p>{s.receiver==='loan'?'House loan':'Repaired'} · Test the aerial between Drelan and Sarnuk.</p>
  <button aria-pressed={!!s.tuned} onClick={()=>act('tune')}>◉ {s.tuned?'Old approach → switch to traffic':'Traffic → tune old approach'}</button></>}

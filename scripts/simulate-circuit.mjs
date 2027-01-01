@@ -47,14 +47,14 @@ function run(seed,style){
       if(next){({world,player}=next);accepted++;}
     };
     const suitable=(offer,road)=>qty(player.inv,offer.good)>=offer.quantity+
-      (offer.good==='fuel'?travelFuelCost(road):offer.good==='water'?Math.max(1,qty(suppliesNeeded(player,days(road)),'water')):0);
+      (offer.good==='fuel'?travelFuelCost(road,world,player):offer.good==='water'?Math.max(1,qty(suppliesNeeded(player,days(road)),'water')):0);
     const routeScore=r=>-days(r)-6*risk(r)+
       (informed?unchallenged(world,player,r.to).reduce((sum,x)=>sum+(x.condition==='scarce'?Math.min(4,qty(player.inv,x.good))*.35:x.good==='fuel'?1:0),0)
         +board.filter(o=>o.cityId===r.to&&suitable(o,r)).length*2
         +(player.contracts??[]).filter(o=>o.cityId===r.to).length*4
         +knownCaravans(world,player).filter(c=>c.to===r.to&&c.good==='fuel').length*.5:0);
     const order=style==='random'||style==='speculator'?rng.choice(routes):[...routes].sort((a,b)=>routeScore(b)-routeScore(a))[0];
-    const reserveFuel=travelFuelCost(order)+(careful?2:0);
+    const reserveFuel=travelFuelCost(order,world,player)+(careful?2:0);
     const reserveSupplies=Math.max(careful?2:1,qty(suppliesNeeded(player,days(order)),'water'));
     const opportunities=informed?board.filter(o=>o.cityId===player.cityId||o.cityId===order.to):[];
     const priority=inv=>{
@@ -70,7 +70,7 @@ function run(seed,style){
       const requested=careful?(qty(player.inv,'water')<reserveSupplies?'water':qty(player.inv,'fuel')<reserveFuel?'fuel':request?.good??null):null;
       const offer=proposeBazaarOffer(world,player,offers,i,requested);if(!offer)break;
       const next=settleFirmBarter(world,player,offer.give,offer.take);
-      const safe=next&&qty(next.player.inv,'fuel')>=Math.min(qty(player.inv,'fuel'),travelFuelCost(order))&&
+      const safe=next&&qty(next.player.inv,'fuel')>=Math.min(qty(player.inv,'fuel'),travelFuelCost(order,world,player))&&
         qty(next.player.inv,'water')>=Math.min(qty(player.inv,'water'),reserveSupplies);
       const accept=style==='random'?rng.bool(.25):next&&priority(next.player.inv)>priority(player.inv)+.01&&(!careful||safe);
       if(next&&accept){({world,player}=next);trades++;offers.push({...offer,status:'dealt'});}
@@ -85,10 +85,10 @@ function run(seed,style){
         if(o.cityId===player.cityId)finish();
       }
     }
-    const candidate=[order,...routes.filter(r=>r!==order)].find(r=>qty(player.inv,'fuel')>=travelFuelCost(r));
+    const candidate=[order,...routes.filter(r=>r!==order)].find(r=>qty(player.inv,'fuel')>=travelFuelCost(r,world,player));
     const quote=candidate&&careful?quoteGuards(world,player,candidate.to):null;
     const guarded=!!quote&&(cargo(player.inv)>14||(informed&&risk(candidate)>.26))&&
-      qty(player.inv,'fuel')-qty(quote.items,'fuel')>=travelFuelCost(candidate);
+      qty(player.inv,'fuel')-qty(quote.items,'fuel')>=travelFuelCost(candidate,world,player);
     const travel=candidate?journey(world,player,candidate.to,guarded):null;
     if(travel){
       if(guarded)escorted++;

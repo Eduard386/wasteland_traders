@@ -1,3 +1,4 @@
+import {fit,type Job} from "../lib/workshop.ts";
 import {signalAction,flightSignal,type SignalAction} from '../lib/signal.ts';
 import { migrateCircuit, cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
 import { dusk, inbound, unload } from '../lib/pad.ts';
@@ -33,6 +34,7 @@ interface SavedGame {
 interface GameState extends SavedGame {
   investigate:(action:SignalAction)=>void;
   escortOpen: boolean;
+  install:(id:Job)=>void;
   visit: () => void;
   tradeConfirmedUntil: number;
   bazaarConfirmation: number;
@@ -124,6 +126,11 @@ export const useGameStore = create<GameState>()(
         const key=`${s.player.cityId}:${target}`,notes=s.player.routeAnnotations?.[key]??[];
         set({player:{...s.player,routeAnnotations:{...s.player.routeAnnotations,[key]:toggleRoadNote(notes,note)}}});
       },
+      install:(id)=>{
+        const s=get();if(!canBarter(s)||s.player.market)return;
+        const player=fit(s.player,id);
+        if(player)set({player,bazaarOffers:refreshOffers(s.world,player,s.bazaarOffers),bazaarQuiet:false});
+      },
       visit:()=>{
         const s=get();if(!canBarter(s))return;
         const {player:p,world:w}=s, market=!p.market;
@@ -131,7 +138,9 @@ export const useGameStore = create<GameState>()(
         const now=Date.now();
         const visits=market?{...p.visits,[w.tick]:now-(p.marketTime?.[w.tick]??0)}:p.visits;
         const marketTime=market?p.marketTime:{...p.marketTime,[w.tick]:now-(p.visits?.[w.tick]??now)};
-        set({player:{...p,market,visits,marketTime,flight:market&&flight&&!flight.due?{...flight,due:Date.now()+30000}:flight}});
+        const started=s.notebookArrivals[w.tick]??now;
+        const notebookArrivals=market?s.notebookArrivals:{...s.notebookArrivals,[w.tick]:started+Math.max(0,now-(p.visits?.[w.tick]??now)-(p.marketTime?.[w.tick]??0))};
+        set({notebookArrivals,player:{...p,market,visits,marketTime,flight:market&&flight&&!flight.due?{...flight,due:Date.now()+30000}:flight}});
       },
       checkFlight:(advance=false)=>{
         const {world,player}=get(),f=player.flight;

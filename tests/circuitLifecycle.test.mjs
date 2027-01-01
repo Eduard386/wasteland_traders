@@ -17,7 +17,7 @@ test('current store persists a settled trip and never charges again on reload',a
   assert.equal(get().startTravel(road.to),true);
   const committed=get();
   assert.ok(committed.world.tick>before.world.tick);
-  assert.ok((committed.player.inv.fuel??0)<=before.player.inv.fuel-travelFuelCost(road)+1);
+  assert.ok((committed.player.inv.fuel??0)<=before.player.inv.fuel-travelFuelCost(road,before.world,before.player)+1);
   const saved=JSON.parse(storage.get(SAVE_KEY));
   assert.deepEqual(saved.state.trip,JSON.parse(JSON.stringify(committed.trip)));
   assert.equal(get().doTick(),false);

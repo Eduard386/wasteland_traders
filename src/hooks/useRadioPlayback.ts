@@ -1,3 +1,4 @@
+import {NEWS_CLIPS} from '../lib/newsSpeechBank';
 import { speechAsset } from '../lib/speechAssets';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { radioClip, radioVoiceParts } from '../lib/radioVoice';
@@ -14,7 +15,7 @@ const assets = new Map<string, Promise<ArrayBuffer>>();
 function loadRecording(name: string) {
   let recording = assets.get(name);
   if (!recording) {
-    recording = fetch(speechAsset(`${import.meta.env.BASE_URL}assets/notebook/${name}`))
+    recording = fetch(speechAsset(`${import.meta.env.BASE_URL}${name.includes('/')||name==='flight17.mp3'?name:`assets/notebook/${name}`}`))
       .then(response => {
         if (!response.ok) throw new Error('Radio audio unavailable');
         return response.arrayBuffer();
@@ -94,10 +95,13 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     // A second press always restarts from the opening squelch.
     stop();
     setFailed(null);
-    const parts = radioVoiceParts(text);
-    if(!parts.length||parts.some(part=>!radioClip(part))){setFailed(key);return;}
+    const direct=/^(flight17|pad\/\d+)$/.test(text);
+    const convoy=text.startsWith('convoy/');
+    const parts = direct?[]:convoy?text.split('/').slice(1):radioVoiceParts(text);
+    const lookup=convoy?(k:string)=>NEWS_CLIPS[k]:radioClip;
+    if(!direct&&(!parts.length||parts.some(part=>!lookup(part)))){setFailed(key);return;}
     const clips=parts.map(part=>{
-      const [asset,offset,duration]=radioClip(part);
+      const [asset,offset,duration]=lookup(part);
       return {clip:[offset,duration] as const,bank:asset.replace('notebook/','')};
     });
 
@@ -121,6 +125,17 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
     void (async () => {
       try {
         await context.resume();
+        if(direct){
+          const bytes=await loadRecording(`${text}.mp3`);
+          const buffer=await context.decodeAudioData(bytes.slice(0));
+          if(current.current!==session)return;
+          const source=context.createBufferSource();
+          source.buffer=buffer;
+          source.connect(context.destination);
+          source.onended=()=>finish();
+          source.start();
+          return;
+        }
         const banks=[...new Set(clips.map(clip=>clip.bank))];
         const [staticBytes,...recordings]=await Promise.all([loadRecording('v4-radio-receiver.mp3'),...banks.map(loadRecording)]);
         if (current.current !== session) return;

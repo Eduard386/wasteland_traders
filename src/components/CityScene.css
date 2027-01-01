@@ -113,7 +113,7 @@
 @media(prefers-reduced-motion:reduce){
   .city-camera-plate,.city-scene .notebook-spread {animation:none;}
 }
-.parked{position:absolute;right:6%;bottom:9%;width:min(37%,65dvh);filter:drop-shadow(1px 6px 3px #20130f60)}
+.parked{position:absolute;right:1.8%;bottom:8%;width:min(45%,90dvh);filter:drop-shadow(1px 6px 3px #20130f60)}
 .parked img{display:block;width:100%;filter:sepia(.15) brightness(.91)}
 .parked:before{content:"";position:absolute;bottom:4%;left:5%;width:90%;height:14%;background:#281d18aa;border-radius:50%;filter:blur(10px)}
 .parked i{position:absolute;bottom:75%;left:45%;width:3px;height:28%;background:#343331;transform:rotate(15deg);border-top:5px solid orange}

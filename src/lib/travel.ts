@@ -14,10 +14,12 @@ import { GOODS, type GoodId, type Inventory, type Player, type Road, type World 
 
 export const rationCount = (inv: Inventory) => (inv.water ?? 0);
 
-// Fuel pays for distance; delays increase the time spent, not distance.
-export const travelFuelCost = (road: Pick<Road, 'length'>) => road.length;
-function departureInventory(player: Player, road: Road): Inventory | null {
-  const fuel = travelFuelCost(road);
+export function travelFuelCost(road:Road,world:World,player:Player){
+  const days=travelDays(world,road);
+  return days-(days>road.length&&player.mods?.filter?1:0);
+}
+function departureInventory(world:World,player: Player, road: Road): Inventory | null {
+  const fuel = travelFuelCost(road,world,player);
   if (survivalFailure(player) || (player.inv.fuel ?? 0) < fuel) return null;
   const inv: Inventory = { ...player.inv, fuel: (player.inv.fuel ?? 0) - fuel };
   if (!inv.fuel) delete inv.fuel;
@@ -33,7 +35,7 @@ export function quoteGuards(world: World, player: Player, target: string): Guard
   const road = forwardRoad(player.cityId,target,world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market) return null;
-  const cargo = departureInventory(player, road);
+  const cargo = departureInventory(world,player, road);
   const provisions = suppliesNeeded(player, travelDays(world, road));
   if (cargo) for (const good of ['water'] as const) {
     cargo[good] = Math.max(0, (cargo[good] ?? 0) - (provisions[good] ?? 0));
@@ -82,7 +84,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   const road = forwardRoad(player.cityId,target,world.roads);
   const market = world.cityStates[player.cityId];
   if (!road || !market || !world.cityStates[target]) return null;
-  let inv = departureInventory(player, road);
+  let inv = departureInventory(world,player, road);
   if (!inv) return null;
   let guardPayment: Inventory = {};
   if (guarded) {
@@ -124,9 +126,10 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     const severity = raid ? .75 + .25 * roll.next() : .50 + .30 * roll.next();
     const targetValue = Math.floor(inventoryValue(inv, market) * severity);
     const goods = (Object.keys(GOODS) as GoodId[]).sort((a, b) => prices[b] - prices[a]);
+    const exposed=(good:GoodId)=>Math.max(0,(inv[good]??0)-(player.mods?.locker&&(good==='water'||good==='fuel')?1:0));
     let stolenValue = 0;
     for (const good of goods) {
-      const count = Math.min(inv[good] ?? 0, Math.floor((targetValue - stolenValue) / prices[good]));
+      const count = Math.min(exposed(good), Math.floor((targetValue - stolenValue) / prices[good]));
       if (count > 0) {
         stolenItems[good] = count;
         stolenValue += count * prices[good];
@@ -134,7 +137,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     }
     // A successful ambush takes at least one unit if cargo remains.
     if (!stolenValue) {
-      const good = [...goods].reverse().find(g => (inv[g] ?? 0) > 0);
+      const good = [...goods].reverse().find(g => exposed(g) > 0);
       if (good) stolenItems[good] = 1;
     }
     for (const [good, count] of Object.entries(stolenItems) as [GoodId, number][]) {
