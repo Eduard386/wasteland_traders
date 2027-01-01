@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Long Dusk · Wasteland Traders</title>
+<style>
+@font-face{font-family:Caveat;src:url(assets/fonts/caveat-latin-regular.woff)}
+*{box-sizing:border-box}body{margin:0;color:#fff0d5;background:#201d1a;font:16px/1.5 system-ui}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#120f0b42,#160f0999),var(--city) center/cover}
+nav,footer{display:flex;gap:1.3em;align-items:center;flex-wrap:wrap;padding:16px 4vw;background:#171511db}
+a,footer button{color:inherit;text-underline-offset:5px;font:inherit}a[aria-current]{color:#efbc75}
+main{min-height:calc(100svh - 130px);padding:6vh 5vw;display:grid;grid-template-columns:minmax(270px,380px) minmax(340px,560px);justify-content:space-between;align-items:end;gap:4vw}
+aside{background:repeating-linear-gradient(transparent 0 30px,#96774c38 30px 31px),#ecdfbb;color:#392c21;font:23px/31px Caveat,cursive;padding:28px;transform:rotate(-2deg);box-shadow:0 0 0 6px #533c2c,4px 10px 25px #0008;border-radius:6px 15px 7px 3px}
+section{background:#211e19f2;border-top:3px solid #d2aa70;padding:clamp(19px,3vw,38px);box-shadow:0 14px 40px #0006}
+small{letter-spacing:.12em;text-transform:uppercase;color:#e3bb83}h1{font:normal 34px Georgia;margin:12px 0}p{white-space:pre-line;margin:16px 0 26px}
+button{cursor:pointer}section button{display:block;text-align:left;width:100%;background:none;border:0;border-top:1px solid #cab99855;color:#f1d8ac;font:inherit;padding:13px 8px}section button:hover,section button:focus-visible{background:#574635;color:white}
+footer button{background:none;border:0;text-decoration:underline}footer{justify-content:space-between}details{margin-top:12px;font:15px/1.6 system-ui}summary{cursor:pointer}
+@media(max-width:760px){main{display:flex;flex-direction:column-reverse;align-items:stretch;justify-content:flex-end;gap:28px}aside{transform:none}nav{font-size:14px}}
+</style>
+<nav><a href="?story=signal">The Signal</a><a href="?story=rescue">The First Convoy</a><a href="./">Return to game</a></nav>
+<main><aside><strong>Flight journal</strong><div id="cargo"></div><details><summary>Decisions</summary><ol></ol></details></aside>
+<section aria-live="polite"><small></small><h1 tabindex="-1"></h1><p></p><div id="options"></div></section></main>
+<footer>Story prototype · separate save<button id="reset">Restart chapter</button></footer>
+<script type="module">
+import {start,scenes,choose,outcome} from './dusk.js'
+const mode=new URLSearchParams(location.search).get('story')==='rescue'?'rescue':'signal'
+const key='wt-story-v1-'+mode
+const el=q=>document.querySelector(q)
+el('a[href="?story='+mode+'"]').setAttribute('aria-current','page')
+let s=start(mode)
+try{const data=JSON.parse(localStorage.getItem(key));if(data&&Object.hasOwn(scenes,data.at)&&Array.isArray(data.history))s=data}catch{}
+function draw(){
+ const [place,title,,...options]=scenes[s.at]
+ const city=['patrol','ridge','report'].includes(s.at)||(['land','paid','saved'].includes(s.at)&&s.route==='pump')?'iron_wells/courtyard-v2':['land','paid','saved'].includes(s.at)?'salt_flats/courtyard-v3':'metal_hill/courtyard-v3'
+ document.body.style.setProperty('--city','url(assets/city-scenes/'+city+'.webp)')
+ el('small').textContent=place;el('h1').textContent=title;el('p').textContent=outcome(s)
+ el('#cargo').innerText=['Fuel Cells ×'+s.fuel+' · Supplies ×'+s.supplies,'Components ×'+s.parts+' · Textiles ×'+s.cloth,'Medpacks ×'+s.med,mode==='signal'?'02:13 — Flight 17, eight minutes out.':'One crossing before the beacons fade.',s.watch?'Receiver • '+(s.watch==='loan'?'House loan':'repaired'):'',s.days?'Days spent on work and travel • '+s.days:''].filter(Boolean).join('\n')
+ el('ol').replaceChildren(...s.history.map(x=>{const li=document.createElement('li');li.textContent=x;return li}))
+ el('#options').replaceChildren(...options.map(([label,to],i)=>{
+ const b=document.createElement('button');b.textContent=label
+ b.onclick=()=>{if(to==='rescue'&&mode==='signal'){location.href='?story=rescue';return} s=choose(s,i);draw();el('h1').focus()}
+ return b}))
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{el('footer').firstChild.textContent='Save unavailable · session only'}
+}
+el('#reset').onclick=()=>{if(confirm('Restart this prototype chapter?')){s=start(mode);draw()}}
+draw()
+</script></html>
