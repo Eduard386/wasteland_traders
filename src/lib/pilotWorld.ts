@@ -6,7 +6,7 @@ import { GOODS, type GoodId, type World } from './types.ts';
 export const WORLD_NAME='The Serev Basin';
 export const PILOT_SETTLEMENTS={
   rust_town:{
-    landmark:'Cliffside spaceport and droid component workshops; imported fuel cells',
+    landmark:'Cliffside spaceport and droid component workshops; fuel cell servicing',
     good:'scrap' as GoodId,
     sound:'port' as const,
     circuit:'port' as const,

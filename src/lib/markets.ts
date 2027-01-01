@@ -95,6 +95,9 @@ export function dailyStockUpdate(state: CityState, tick: number, drought: boolea
   const next = stockRecord(good => {
     const demand = dailyDemand(state.cityId, good);
     let production = dailyProduction(state.cityId, good);
+    // The port now services fuel cells and the foundry runs a second ammo shift.
+    if(state.circuit && state.cityId==="rust_town" && good==="fuel") production+=2;
+    if(state.circuit && state.cityId==="metal_hill" && good==="ammo") production++;
     if (epidemicSeverity > 0 && production > demand) production = Math.max(1, production - (epidemicSeverity >= 4 ? 2 : 1));
     const affected = drought && good === 'water';
     if (good === offlineGood) production = 0;

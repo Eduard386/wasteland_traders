@@ -59,14 +59,15 @@ export function getRoad(from: string, to: string, roads: Road[]): Road | undefin
 }
 
 export const CITY_PAIRS = [
-  ['rust_town','dusty_oasis'], ['dunham','marlow'], ['bottle_cap_canyon','metal_hill'],
+  ['rust_town','dusty_oasis'], ['bottle_cap_canyon','metal_hill'],
   ['salt_flats','iron_wells'], ['cinder_crossing','ash_depot'], ['garrison','brookfield'],
 ] as const;
 export function createCircuitGraph(): {cities:City[];roads:Road[]} {
   const roads:Road[]=CITY_PAIRS.flatMap((pair,i)=>pair.flatMap((from,j)=>CITY_PAIRS[(i+1)%CITY_PAIRS.length].map((to,k)=>{
     const existing=getRoad(from,to,routes);
-    return {from,to,length:existing?.length??([1,1,2,3] as const)[(i+j*2+k)%4],risk:existing?.risk??(.12+.02*((i+j+k)%5))};
+    const index=i===0?0:i+1; // Preserve established prices and risks on unchanged legs.
+    return {from,to,length:existing?.length??([1,1,2,3] as const)[(index+j*2+k)%4],risk:existing?.risk??(.12+.02*((index+j+k)%5))};
   })));
-  return {roads,cities:settlements.map(city=>({...city,neighbors:roads.filter(r=>r.from===city.id).map(r=>r.to)}))};
+  return {roads,cities:settlements.filter(city=>roads.some(r=>r.from===city.id)).map(city=>({...city,neighbors:roads.filter(r=>r.from===city.id).map(r=>r.to)}))};
 }
 export const forwardRoad=(from:string,to:string,roads:Road[])=>roads.find(r=>r.from===from&&r.to===to);

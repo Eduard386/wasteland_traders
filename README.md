@@ -14,7 +14,7 @@ one of two forward roads and live with the consequences.
   Deal or decline a floating offer. Traders draw from finite city stocks.
 - **Survival:** travel spends Fuel Cells; Supplies are used automatically over
   time. Dust doubles travel time. Guards protect against theft.
-- **Factions:** House Vareth and The Union coexist in all twelve cities; local
+- **Factions:** House Vareth and The Union coexist in all ten cities; local
   influence and personal reputation are separate.
 
 ## Development

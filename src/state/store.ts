@@ -1,4 +1,4 @@
-import { cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
+import { migrateCircuit, cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
 import { restoreHomeLetter } from '../lib/legacy.ts';
 import { acceptContract, deliverContract, removeIntroDelivery, refreshContracts, MIN_CIRCUIT_DELIVERY } from '../lib/contracts.ts';
 import {cleanRouteNotes,toggleRoadNote} from '../lib/routeNotes.ts';
@@ -235,14 +235,15 @@ export const useGameStore = create<GameState>()(
         const arrivals=saved.notebookArrivals??{};
         const day=saved.world.tick;
         const paused=typeof saved.notesPausedAt==='number'&&arrivals[day]!==undefined;
-        const clean=removeIntroDelivery(cleanCircuitWorld(saved.world),cleanCircuitPlayer(saved.player));
+        const migrated=migrateCircuit(cleanCircuitWorld(saved.world),cleanCircuitPlayer(saved.player));
+        const clean=removeIntroDelivery(migrated.world,migrated.player);
         const resized=clean.world.war?.influence&&clean.world.war.offers.some(o=>o.id.startsWith('circuit:')&&o.quantity<MIN_CIRCUIT_DELIVERY)?refreshContracts(clean.world):clean.world;
         const world=resized.war?.influence?publishRadio(resized):resized;
         const restored=restoreHomeLetter(world,saved.trip?clean.player:receiveNotebook(world,syncDailyDeliveries(world,clean.player)));
         const player={...restored,routeAnnotations:Object.fromEntries(Object.entries(restored.routeAnnotations??{}).map(([id,notes])=>[id,cleanRouteNotes(notes)]))};
         return { ...current,
           notebookRewardsOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
-          bazaarOffers:saved.trip?[]:refreshOffers(world,player,saved.bazaarOffers??[]),
+          bazaarOffers:saved.trip?[]:refreshOffers(world,player,saved.player.cityId===player.cityId?saved.bazaarOffers??[]:[]),
           bazaarSequence:saved.bazaarSequence??0,
           bazaarRequested:saved.trip?null:saved.bazaarRequested??null,bazaarQuiet:!saved.trip&&!!saved.bazaarQuiet,
           world, player, trip: cleanCircuitTrip(saved.trip ?? null),

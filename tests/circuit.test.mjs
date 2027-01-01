@@ -14,12 +14,12 @@ import {advanceNeeds,satisfyNeeds} from '../src/lib/survival.ts';
 import {arrivalGift} from '../src/lib/gifts.ts';
 import {GOOD_IDS,WAREHOUSE_CAPACITY} from '../src/lib/markets.ts';
 const game=seed=>newGame(seed);
-test('six pairs form a closed directed ring: two choices, no backtracking, 24 roads',()=>{
+test('five pairs form a closed directed ring: two choices, no backtracking, 20 roads',()=>{
   const {cities,roads}=createCircuitGraph();
-  assert.equal(cities.length,12); assert.equal(roads.length,24);
+  assert.equal(cities.length,10); assert.equal(roads.length,20);
   for(let i=0;i<CITY_PAIRS.length;i++)for(const from of CITY_PAIRS[i]){
-    assert.deepEqual(cities.find(c=>c.id===from).neighbors,[...CITY_PAIRS[(i+1)%6]]);
-    for(const to of CITY_PAIRS[(i+1)%6]){assert.ok(forwardRoad(from,to,roads)); assert.equal(forwardRoad(to,from,roads),undefined);}
+    assert.deepEqual(cities.find(c=>c.id===from).neighbors,[...CITY_PAIRS[(i+1)%5]]);
+    for(const to of CITY_PAIRS[(i+1)%5]){assert.ok(forwardRoad(from,to,roads)); assert.equal(forwardRoad(to,from,roads),undefined);}
   }
   const {world,player}=game(123);
   const prior=world.roads.find(r=>r.to===player.cityId);
@@ -524,4 +524,18 @@ test('travel fades a persistent screen layer, with reduced-motion support',async
   assert.match(css,/prefers-reduced-motion:reduce[^}]*journey-fade/);
   assert.match(app,/trip\?' journey-fade--dark':''/);
   assert.match(app,/const image=new Image\(\)/);
+});
+
+test('old port and factory saves migrate once with cargo and signed jobs intact',async()=>{
+  const {migrateCircuit}=await import('../src/lib/saveCleanup.ts');
+  const {world,player}=newGame(33);
+  const old={...world,cities:[...world.cities,{id:'dunham'},{id:'marlow'}]};
+  const moved=migrateCircuit(old,{...player,cityId:'dunham',contracts:[{id:'signed',cityId:'marlow',dueAt:1}]});
+  assert.equal(moved.player.cityId,'rust_town');
+  assert.deepEqual(moved.player.inv,player.inv);
+  assert.equal(moved.player.contracts[0].cityId,'metal_hill');
+  assert.equal(moved.player.contracts[0].dueAt,6);
+  assert.equal(moved.world.cities.length,10);
+  assert.deepEqual(migrateCircuit(moved.world,moved.player),moved);
+  assert.equal(advanceWorld(moved.world).roads.length,20);
 });

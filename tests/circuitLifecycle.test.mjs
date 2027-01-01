@@ -56,12 +56,12 @@ test('physical market transaction cannot mint goods, overfill stock or accept ne
   }
 });
 
-test('a forward journey can complete six stages and returns to the starting pair',()=>{
+test('a forward journey can complete five stages and returns to the starting pair',()=>{
   let {world,player}=newGame(19);
   const starting=world.cities.find(c=>c.id===player.cityId);
   const predecessor=world.roads.find(r=>r.to===starting.id);
   const pair=world.cities.find(c=>c.id===predecessor.from).neighbors;
-  for(let step=0;step<6;step++){
+  for(let step=0;step<5;step++){
     const road=world.roads.find(r=>r.from===player.cityId);
     // Test topology/travel independent of market strategy and random loss.
     player={...player,inv:{water:12,food:8,fuel:12,ammo:8,scrap:8,medicine:8}};

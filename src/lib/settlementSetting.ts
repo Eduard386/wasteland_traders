@@ -12,7 +12,7 @@ export const EXPANDED_SETTLEMENTS={
     track:'solar-distillery', droughtSensitive:false, mechanical:true,
   },
   metal_hill:{
-    landmark:"Foundry and droid component workshops; supplies come from outside",
+    landmark:"Ammo foundry and droid component workshops; supplies come from outside",
     observation:"Apprentices hand tools to their masters handle first, an old custom of the traveling clans. A repair droid works beside the casting bench. The foundry cannot feed its own shifts.",
     track:'industry', droughtSensitive:false, mechanical:true,
   },

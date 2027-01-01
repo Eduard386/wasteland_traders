@@ -70,9 +70,9 @@ test('rug changes are opacity-only, and the bound page and hand share the notebo
 
 test('every campaign city has an individual camera plate and uses the same rug',async()=>{
   const {world}=newGame(2);
-  assert.equal(CITY_SCENE_IDS.length,12);
+  assert.equal(CITY_SCENE_IDS.length,10);
   const paths=CITY_SCENE_IDS.map(cityScenePath);
-  assert.equal(new Set(paths).size,12);
+  assert.equal(new Set(paths).size,10);
   for(const path of paths)assert.ok((await stat(new URL('../public/assets/'+path,import.meta.url))).size>10000,path);
   const ids=Array.isArray(world.cities)?world.cities.map(city=>city.id):Object.keys(world.cities);
   assert.deepEqual([...ids].sort(),[...CITY_SCENE_IDS].sort());

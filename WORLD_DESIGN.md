@@ -24,7 +24,6 @@ can play together. No frontier troop sounds or war alarms in the shared cities.
 
 ## Settlements in forward order
 - Vardesh / Nerath: cliffside spaceport / arid moisture farms.
-- Rulven / Darsun: exposed landing depot / industrial workshops.
 - Velnor / Drelan: canyon clinic and terraces / basalt foundry.
 - Ashkar / Sarnuk: salt flats / old stone and working water station.
 - Tarnesh / Kethram: caravan yard / solar distillation fields.

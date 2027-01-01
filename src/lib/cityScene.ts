@@ -118,7 +118,7 @@ export function rugTargets(inv:Inventory){
     return {good,count:countOf(inv,good),left,top,width:right-left,height:bottom-top};
   });
 }
-export const CITY_SCENE_IDS=['rust_town','metal_hill','iron_wells','ash_depot','dusty_oasis','bottle_cap_canyon','salt_flats','cinder_crossing','dunham','marlow','brookfield','garrison'] as const;
+export const CITY_SCENE_IDS=['rust_town','metal_hill','iron_wells','ash_depot','dusty_oasis','bottle_cap_canyon','salt_flats','cinder_crossing','brookfield','garrison'] as const;
 export function cityScenePath(cityId:string){
   const id=CITY_SCENE_IDS.includes(cityId as typeof CITY_SCENE_IDS[number])?cityId:'rust_town';
   return `city-scenes/${id==='rust_town'?'vardesh':id}/courtyard-${id==='iron_wells'?'v2':'v3'}.webp`;

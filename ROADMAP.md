@@ -1,7 +1,7 @@
 # Wasteland Traders — roadmap
 
 ## Current game
-- Twelve settlements in six pairs, two forward routes, a closed circuit.
+- Ten settlements in five pairs, two forward routes, a closed circuit.
 - Six physical goods: Supplies, Textiles, Fuel Cells, Ammo, Components, Medpacks.
 - A first-person city scene, rug inventory, handwritten Routes and News, Rewards.
 - Two factions share every city; influence totals 100%, personal reputation is separate.
