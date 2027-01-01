@@ -16,7 +16,7 @@ export default function AmbientAudio({ children, manualMarketOpen=false }: { chi
   });
   const { prepareEffects, stopEffects, playEffect:playImmediateEffect, audioElements } = useGameEffects(enabled);
   const { layers } = ambienceScene(world, player.cityId, inSettlement);
-  const atMarket=inSettlement||manualMarketOpen;
+  const atMarket=player.market||manualMarketOpen;
   if(inSettlement && atMarket) layers.push({track:"bazaar-bed",gain:.30});
   const {setForegroundVoice,setNotebookWriting,suppressDialogue} = useSettlementAudio(enabled,inSettlement,player.cityId,factionSoundContext(world,player),world.seed,false,layers);
   const playEffect=useCallback((effect:GameEffect)=>{

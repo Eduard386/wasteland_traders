@@ -1,3 +1,4 @@
+import {dusk} from "./pad.ts";
 import { createDustStorm } from './regions.ts';
 import { gangForRoad } from './gangs.ts';
 import { tideProductionLoss } from './pilotWorld.ts';
@@ -149,5 +150,6 @@ export function advanceWorld(world: World, options: { harvest?: boolean; hollowT
     const raid = createRaid(nextWorld);
     if (raid) roadEvents.push(raid);
   }
+  if(nextWorld.war?.influence&&dusk(tick))return refreshContracts(publishRadio(publishMarketRumors(nextWorld)));
   return refreshContracts(publishRadio(publishMarketRumors(accountCivicStock(nextWorld,advanceFreight(nextWorld, road => isRoadClosed(nextWorld, road), {hollowTideLoading:options.hollowTide!==false&&options.hollowTideLoading!==false})))));
 }

@@ -101,6 +101,7 @@ test('store no longer requires Trade tab; persistence keeps route annotations',a
   const {useGameStore}=await import('../src/state/store.ts');
   const get=()=>useGameStore.getState();
   get().initializeGame(3);get().beginCampaign();
+  get().visit();
   assert.ok(get().nextBazaarOffer());const offer=get().bazaarOffers[0];get().revealBazaarOffer(offer.id);assert.equal(get().bazaarOffers[0].status,'active');
   const target=get().world.roads.find(r=>r.from===get().player.cityId).to;
   get().toggleRouteAnnotation(target,'Shortage: Supplies');
@@ -133,6 +134,7 @@ test('the actual app renders two road tabs, a selected road and current-city inf
     const {useGameStore}=await vite.ssrLoadModule('/src/state/store.ts');
     const get=()=>useGameStore.getState();
     get().initializeGame(2);get().beginCampaign();
+    get().visit();
     assert.ok(get().nextBazaarOffer());get().revealBazaarOffer(get().bazaarOffers[0].id);
     Object.assign(useGameStore.getInitialState(),get());
     const html=renderToStaticMarkup(createElement(App));
@@ -141,12 +143,13 @@ test('the actual app renders two road tabs, a selected road and current-city inf
     assert.match(html,/Road to /);
     assert.match(html,/House Vareth \d+%/);
     assert.match(html,/The Union \d+%/);
-    assert.match(html,/Wait 1 day/);
-    assert.match(html,/>News<\/button>/);
-    assert.match(html,/>Travel alone<\/button>/);
+    assert.doesNotMatch(html,/Wait 1 day/);
+    assert.match(html,/>Notes<\/button>/);
+    assert.doesNotMatch(html,/>Travel alone<\/button>/);
     assert.match(html,/class="market-offer"/);
     assert.match(html,/Decline/);
     assert.doesNotMatch(html,/class="world-map"|>Trade<\/button>/);
+    get().visit();
     const target=get().world.roads.find(r=>r.from===get().player.cityId).to;
     for(const note of ['Patrol','Bandits','Dust storm','Shortage: Supplies','Surplus: Ammo','Caravan: Fuel Cells','Surplus: Medpacks'])get().toggleRouteAnnotation(target,note);
     Object.assign(useGameStore.getInitialState(),get());
@@ -167,7 +170,7 @@ test('the actual app renders two road tabs, a selected road and current-city inf
     assert.ok(delivered);
     useGameStore.setState({...delivered,notebookArrivals:{[world.tick]:0}});
     Object.assign(useGameStore.getInitialState(),get());
-    const finished=renderToStaticMarkup(createElement(App));
+    const {default:Book}=await vite.ssrLoadModule("/src/components/TravelNotebook.tsx");const finished=renderToStaticMarkup(createElement(Book,{world:delivered.world,player:delivered.player,journal:true}));
     assert.match(finished,/journal-delivery--completed/);
     assert.doesNotMatch(finished,/Payment received/);
   }finally{await vite.close();}

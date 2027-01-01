@@ -1,7 +1,7 @@
 import { satisfyNeeds, survivalFailure } from './survival.ts';
 import { changeReputation } from './reputation.ts';
 import { accountCivicStock, recordPlayerSupply } from './civicAid.ts';
-import { receiveRecognition, recordDeliveryMemory, recordFailureMemory } from './legacy.ts';
+import { recordDeliveryMemory, recordFailureMemory } from './legacy.ts';
 import { dailyDemand, GOOD_IDS, WAREHOUSE_CAPACITY, withStock } from './markets.ts';
 import { createRNG } from './random.ts';
 import { addJournal, markDeliveryAccepted, markDeliveryResolved } from './journal.ts';
@@ -116,7 +116,7 @@ export function deliverContract(world:World,player:Player,id:string){
     const supplied=recordPlayerSupply(world,next,contract.cityId,{[contract.good]:contract.quantity},{});
     if(contract.civic)return {world:supplied,player:updated};
     updated=recordDeliveryMemory(changeReputation(world,updated,contract.faction,12),contract.faction,contract.quantity);
-    return {world:shiftInfluence(supplied,contract.cityId,contract.faction,Math.max(2,contract.quantity)),player:receiveRecognition(supplied,updated)};
+    return {world:shiftInfluence(supplied,contract.cityId,contract.faction,Math.max(2,contract.quantity)),player:updated};
 }
 
 function release(world:World,contract:ActiveContract){

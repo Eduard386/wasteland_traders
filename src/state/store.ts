@@ -1,6 +1,6 @@
 import {signalAction,flightSignal,type SignalAction} from '../lib/signal.ts';
 import { migrateCircuit, cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
-import { restoreHomeLetter } from '../lib/legacy.ts';
+import { dusk, inbound, unload } from '../lib/pad.ts';
 import { acceptContract, deliverContract, removeIntroDelivery, refreshContracts, MIN_CIRCUIT_DELIVERY } from '../lib/contracts.ts';
 import {cleanRouteNotes,toggleRoadNote} from '../lib/routeNotes.ts';
 import { create } from 'zustand';
@@ -33,11 +33,11 @@ interface SavedGame {
 interface GameState extends SavedGame {
   investigate:(action:SignalAction)=>void;
   escortOpen: boolean;
-  notebookRewardsOpen: boolean;
+  visit: () => void;
   tradeConfirmedUntil: number;
   bazaarConfirmation: number;
   toggleRouteAnnotation: (target:string, note:string) => void;
-  setNotebookRewards: (open: boolean) => void;
+  checkFlight: (advance?:boolean) => void;
   requestBazaarGood: (good: GoodId | null) => void;
   nextBazaarOffer: () => boolean;
   revealBazaarOffer: (id: string) => void;
@@ -87,29 +87,30 @@ export const SAVE_KEY = `wasteland-traders-save-v25-circuit${signalDemo?'-signal
 function initialCampaign(seed?:number){
   if(signalDemo){
     const g=newGame(15);
-    return {...g,player:{...g.player,inv:{...g.player.inv,scrap:3,food:3}}};
+    return {...g,player:{...g.player,signalDay:0,inv:{...g.player.inv,scrap:3,food:3}}};
   }
   if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),pilotMode);
   const game=newGame(2);
-  return {...game,player:{...game.player,inv:{water:4,food:3,medicine:5,fuel:3,ammo:2,scrap:2}}};
+  return {...game,player:{...game.player,market:true,visits:{0:Date.now()},inv:{water:4,food:3,medicine:5,fuel:3,ammo:2,scrap:2}}};
 }
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       world: { seed: 0, tick: 0, cities: [], roads: [], cityStates: {} },
       player: { cityId: '', inv: {} },
-      escortOpen: false, trip: null, notebookArrivals: {}, introPending: false, bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookRewardsOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+      escortOpen: false, trip: null, notebookArrivals: {}, introPending: false, bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       initializeGame: (seed) => set({
         ...initialCampaign(seed),
-        escortOpen: false, trip: null, notebookArrivals: sceneDemo?{0:Date.now()}:{}, introPending: !sceneDemo&&!signalDemo, bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookRewardsOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+        escortOpen: false, trip: null, notebookArrivals: sceneDemo?{0:Date.now()}:{}, introPending: !sceneDemo&&!signalDemo, bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       }),
       investigate:(action)=>{
         const s=get();
-        if(!canBarter(s))return;
+        if(!canBarter(s)||s.player.signalDay===undefined||s.player.market)return;
         const player=signalAction(s.player,action);
         if(!player)return;
         if(action!=='repair'){set({player});return;}
-        const next=rest(s.world,player);
+        const arrival=unload(s.world,player);
+        const next=rest(arrival?.world??s.world,arrival?.player??player);
         if(next)set({...next,bazaarOffers:[],bazaarSequence:0,bazaarQuiet:false,bazaarRequested:null,
           notebookArrivals:markNotebookArrival(s.notebookArrivals,next.world.tick,(next.player.journal??[]).map(e=>e.day),Date.now())});
       },
@@ -123,24 +124,29 @@ export const useGameStore = create<GameState>()(
         const key=`${s.player.cityId}:${target}`,notes=s.player.routeAnnotations?.[key]??[];
         set({player:{...s.player,routeAnnotations:{...s.player.routeAnnotations,[key]:toggleRoadNote(notes,note)}}});
       },
-      setNotebookRewards: (open) => {
-        const state=get();
-        if(open===state.notebookRewardsOpen || (open&&!['planning','travelling'].includes(gamePhase(state))))return;
+      visit:()=>{
+        const s=get();if(!canBarter(s))return;
+        const {player:p,world:w}=s, market=!p.market;
+        const flight=inbound(w,p);
         const now=Date.now();
-        set({
-           notebookRewardsOpen:open,
-          notesPausedAt:open?(state.notesPausedAt??now):null,
-          notebookArrivals:!open?completedNotesArrival(state.world,state.player,state.notebookArrivals,now):state.notebookArrivals,
-        });
+        const visits=market?{...p.visits,[w.tick]:now-(p.marketTime?.[w.tick]??0)}:p.visits;
+        const marketTime=market?p.marketTime:{...p.marketTime,[w.tick]:now-(p.visits?.[w.tick]??now)};
+        set({player:{...p,market,visits,marketTime,flight:market&&flight&&!flight.due?{...flight,due:Date.now()+30000}:flight}});
+      },
+      checkFlight:(advance=false)=>{
+        const {world,player}=get(),f=player.flight;
+        if(!f||f.day!==world.tick||f.receipt||(!advance&&(!f.due||Date.now()<f.due)))return;
+        const change=unload(world,player);
+        if(change)set({...change,bazaarOffers:[],bazaarQuiet:false});
       },
       requestBazaarGood: (good) => {
-        const state=get();
-        if(!canBarter(state)||(good!==null&&!GOOD_IDS.includes(good)))return;
+        get().checkFlight();const state=get();
+        if(!state.player.market||!canBarter(state)||(good!==null&&!GOOD_IDS.includes(good)))return;
         set({bazaarRequested:good,bazaarQuiet:false});
       },
       nextBazaarOffer: () => {
-        const state=get();
-        if(!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
+        get().checkFlight();const state=get();
+        if(!state.player.market||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
         const refreshed=refreshOffers(state.world,state.player,state.bazaarOffers);
         // A full board or a pending announcement is not exhausted demand.
         const busy=refreshed.filter(liveOffer).length>=MAX_LIVE_OFFERS||refreshed.some(o=>o.status==='announcing');
@@ -154,24 +160,24 @@ export const useGameStore = create<GameState>()(
         return true;
       },
       revealBazaarOffer: (id) => {
-        const state=get();
-        if(!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return;
+        get().checkFlight();const state=get();
+        if(!state.player.market||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return;
         const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='announcing');
         if(!row)return;
         set({bazaarOffers:state.bazaarOffers.map(o=>o===row?{...o,
           status:offerAvailable(state.world,state.player,o)?'active':'expired',revealedAt:Date.now()}:o)});
       },
       declineBazaarOffer: (id) => {
-        const state=get();
-        if(!canBarter(state))return false;
+        get().checkFlight();const state=get();
+        if(!state.player.market||!canBarter(state))return false;
         const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='active');
         if(!row)return false;
         set({bazaarOffers:state.bazaarOffers.map(o=>o===row?{...o,status:'declined'}:o)});
         return true;
       },
       dealBazaarOffer: (id) => {
-        const state=get();
-        if(!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
+        get().checkFlight();const state=get();
+        if(!state.player.market||!canBarter(state)||Date.now()<state.tradeConfirmedUntil)return false;
         const row=state.bazaarOffers.find(o=>o.id===id&&o.status==='active');
         if(!row)return false;
         if(!offerAvailable(state.world,state.player,row)){
@@ -187,10 +193,13 @@ export const useGameStore = create<GameState>()(
       },
       doTick: () => {
         const state = get();
-        if (!canBarter(state)) return false;
-        const next = rest(state.world, state.player);
+        if (!canBarter(state)||state.player.market) return false;
+        const {world,player}=unload(state.world,state.player)??state;
+        const next = rest(world, player);
+        if(next&&world.tick>=20&&dusk(world.tick)&&player.signalDay===undefined)
+          next.player={...next.player,signalDay:next.world.tick};
         if (!next) return false;
-        set({ ...next, notebookRewardsOpen:false, notesPausedAt:null, bazaarOffers:[], bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false, tradeConfirmedUntil:0, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
+        set({ ...next, notesPausedAt:null, bazaarOffers:[], bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false, tradeConfirmedUntil:0, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
       acceptOrder: (id) => {
@@ -205,12 +214,12 @@ export const useGameStore = create<GameState>()(
       },
       setEscortOpen: (open) => {
         const state = get();
-        if (canPlan(state)) set({ escortOpen: open });
+        if (canPlan(state)&&!state.player.market&&!dusk(state.world.tick)) set({ escortOpen: open });
       },
       startTravel: (toCityId, guarded = false) => {
         const state = get();
-        if (!canPlan(state) || guarded !== state.escortOpen) return false;
-        const { world, player } = state;
+        if (state.player.market||dusk(state.world.tick)||!canPlan(state) || guarded !== state.escortOpen) return false;
+        const { world, player } = unload(state.world,state.player)??state;
         const road = forwardRoad(player.cityId, toCityId, world.roads);
         const result = journey(world, player, toCityId, guarded);
         if (!result || !road) return false;
@@ -224,7 +233,7 @@ export const useGameStore = create<GameState>()(
           departureWorld: world, departureInventory: player.inv, departureNoticeId:player.survival?.notices.at(-1)?.id??0, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
-        set({ world: result.world, player: flightSignal(player,result.player), trip, escortOpen: false, notebookRewardsOpen:false,notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
+        set({ world: result.world, player: flightSignal(player,result.player), trip, escortOpen: false, notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
         return true;
       },
       pauseEncounter: () => {
@@ -239,7 +248,7 @@ export const useGameStore = create<GameState>()(
         const { world, player, trip, notebookArrivals } = get();
         if (!trip || (trip.encounter && trip.encounter.phase !== 'resolved')) return false;
         const arrived = isBankrupt(world, player) ? player : receiveNotebook(world, player);
-        set({ trip: null, player: arrived,  notebookRewardsOpen:false, notesPausedAt:null, notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
+        set({ trip: null, player: arrived,  notesPausedAt:null, notebookArrivals: markNotebookArrival(notebookArrivals, world.tick, (arrived.journal ?? []).map(e => e.day), Date.now()) });
         return true;
       },
     }),
@@ -256,10 +265,10 @@ export const useGameStore = create<GameState>()(
         const clean=removeIntroDelivery(migrated.world,migrated.player);
         const resized=clean.world.war?.influence&&clean.world.war.offers.some(o=>o.id.startsWith('circuit:')&&o.quantity<MIN_CIRCUIT_DELIVERY)?refreshContracts(clean.world):clean.world;
         const world=resized.war?.influence?publishRadio(resized):resized;
-        const restored=restoreHomeLetter(world,saved.trip?clean.player:receiveNotebook(world,syncDailyDeliveries(world,clean.player)));
+        const restored=saved.trip?clean.player:receiveNotebook(world,syncDailyDeliveries(world,clean.player));
         const player={...restored,routeAnnotations:Object.fromEntries(Object.entries(restored.routeAnnotations??{}).map(([id,notes])=>[id,cleanRouteNotes(notes)]))};
         return { ...current,
-          notebookRewardsOpen:false,notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
+          notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
           bazaarOffers:saved.trip?[]:refreshOffers(world,player,saved.player.cityId===player.cityId?saved.bazaarOffers??[]:[]),
           bazaarSequence:saved.bazaarSequence??0,
           bazaarRequested:saved.trip?null:saved.bazaarRequested??null,bazaarQuiet:!saved.trip&&!!saved.bazaarQuiet,

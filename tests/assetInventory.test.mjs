@@ -27,7 +27,6 @@ test('the full distribution contains precisely the assets used by the active gam
     ...['accepted','delivered'].map(f=>'contracts/'+f+'.mp3'),
     ...['engine-start','engine-stop'].map(f=>'travel/'+f+'.mp3'),
     ...['drink-water','eat-ration'].map(f=>'survival/'+f+'.mp3'),
-    ...['clinic','fire','north','south','relief','workshop'].map(f=>'keepsakes/'+f+'.webp'),
     ...Array.from({length:6},(_,i)=>'bazaar/deal-'+i+'.mp3'),
   ]);
   for(const city of CITY_SCENE_IDS)assets.add(cityScenePath(city));

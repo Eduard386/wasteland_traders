@@ -1,3 +1,4 @@
+import {dusk} from "../lib/pad";
 import {relay} from '../lib/relay';
 import {useContext,useEffect,useState,type ReactNode} from 'react';
 import {AmbienceContext} from '../context/ambience';
@@ -39,7 +40,7 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
       {!notesFull&&<button className="route-add-note" type="button" aria-haspopup="dialog" aria-expanded={!!menu} disabled={locked} onClick={e=>setMenu(menu?null:e.currentTarget.getBoundingClientRect())}>Add note…</button>}
       {menu&&!locked&&!notesFull&&<RouteAnnotationMenu anchor={menu} notes={notes} onToggle={edit} onClose={()=>setMenu(null)}/>}
     </div>
-    {confirm&&quote&&!locked?<div className="route-escort">Escort: {Object.entries(quote.items).map(([g,n])=>`${GOODS[g as keyof typeof GOODS]} ×${n}`).join(', ')}<div className="route-actions"><button onClick={()=>setConfirm(false)}>Cancel</button><button onClick={()=>depart(true)}>Agree &amp; travel</button></div></div>:
+    {state.player.market?null:dusk(world.tick)?<b>The Dusk · Flights suspended</b>:confirm&&quote&&!locked?<div className="route-escort">Escort: {Object.entries(quote.items).map(([g,n])=>`${GOODS[g as keyof typeof GOODS]} ×${n}`).join(', ')}<div className="route-actions"><button onClick={()=>setConfirm(false)}>Cancel</button><button onClick={()=>depart(true)}>Agree &amp; travel</button></div></div>:
       <div className="route-actions"><button disabled={!canTravel||!quote} onClick={()=>setConfirm(true)}>Hire guards</button><button disabled={!canTravel} onClick={()=>depart(false)}>Travel alone</button></div>}
   </article>;
 }
@@ -67,8 +68,11 @@ export default function Routes({journal,bookHand}:{journal:ReactNode;bookHand:Re
       {bookHand}
       <section className="routes-page" aria-label="Routes"><header><h2>Routes</h2></header>
       <div className="route-tabs" role="tablist" aria-label="Roads">{routes.map((r,i)=><button key={r.to} role="tab" type="button" id={`road-tab-${i}`} aria-selected={i===selected} aria-controls="road-panel" onClick={()=>{setSelected(i);sound.playEffect('page-turn');}}>Road to {world.cities.find(c=>c.id===r.to)?.name}</button>)}</div>
-      <div className="route-cards" role="tabpanel" id="road-panel" aria-labelledby={`road-tab-${selected}`}>{road&&<RouteCard key={`${road.from}:${road.to}`} road={road} world={world} locked={phase!=='planning'}/>}</div>
-      {trip?<div className="route-travel-status" role="status">Travelling…</div>:<button className="route-wait" disabled={phase!=='planning'} onClick={()=>state.doTick()}>Wait 1 day</button>}
+      <div className="route-cards" role="tabpanel" id="road-panel" aria-labelledby={`road-tab-${selected}`}>{road&&<RouteCard key={`${road.from}:${road.to}:${!!player.market}`} road={road} world={world} locked={phase!=='planning'}/>}</div>
+      {trip?<div className="route-travel-status" role="status">Travelling…</div>:<div className="route-actions"><button disabled={phase!=='planning'} onClick={()=>{state.visit();sound.playEffect('page-turn')}}>{player.market?'Landing Pad':'Market'}</button>{!player.market&&<button className="route-wait" disabled={phase!=='planning'} onClick={()=>{
+        if(state.doTick()&&sound.enabled&&player.signalDay===undefined&&useGameStore.getState().player.signalDay!==undefined)
+          void new Audio('./flight17.mp3?v=2').play().catch(()=>{});
+      }}>Wait 1 day</button>}</div>}
       </section>{journal}
     </div></div>
   </div>;

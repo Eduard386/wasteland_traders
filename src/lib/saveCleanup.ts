@@ -14,6 +14,10 @@ export function cleanCircuitWorld(world:World):World {
 export function cleanCircuitPlayer(player:Player):Player {
   const clean={...player} as Player & Record<string,unknown>;
   delete clean.roadOrderReceipts;
+  if(player.legacy){
+    const {towns,lastVisit,delivered,failed,homeReliefDelivered}=player.legacy;
+    clean.legacy={towns,delivered,failed,...(lastVisit?{lastVisit}:{}),...(homeReliefDelivered===undefined?{}:{homeReliefDelivered})};
+  }
   clean.reports=player.reports?.filter(r=>r.kind!=='capture'&&r.kind!=='washout'&&(r.kind!=='region'||r.effect==='dust-storm'&&!!r.route));
   clean.journal=player.journal?.filter(n=>!n.report||n.report.kind!=='capture'&&n.report.kind!=='washout'&&(n.report.kind!=='region'||n.report.effect==='dust-storm'&&!!n.report.route));
   return clean;

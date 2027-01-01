@@ -178,7 +178,11 @@ export function bazaarCandidates(world:World,player:Player):Candidate[] {
 export function proposeBazaarOffer(world: World, player: Player, offers: readonly BazaarOffer[], sequence: number, requested:GoodId|null=null): BazaarOffer | null {
   if(offers.filter(liveOffer).length>=MAX_LIVE_OFFERS||offers.some(o=>o.status==='announcing'))return null;
   const used=new Set(offers.filter(liveOffer).concat(offers.filter(o=>o.status==='declined').slice(-15)).map(offerKey));
-  const candidates=bazaarCandidates(world,player).filter(c=>!used.has(c.key));
+  let candidates=bazaarCandidates(world,player).filter(c=>!used.has(c.key));
+  const f=player.flight;
+  if(f?.day===world.tick&&!f.receipt&&!requested&&!offers.some(liveOffer)){
+    const buyers=candidates.filter(c=>c.give[f.cargo]);if(buyers.length)candidates=buyers;
+  }
   if(!candidates.length)return null;
   const rng=createRNG(world.seed,world.tick,`bazaar:${player.cityId}:${sequence}`);
   const targetGoods=GOOD_IDS.filter(g=>candidates.some(c=>c.take[g]));

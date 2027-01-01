@@ -91,7 +91,7 @@ export function useRadioPlayback(page: number, blocked: boolean): RadioPlayback 
 
   const toggle = useCallback((key: string, text: string) => {
     if (!canPlay) return;
-    if (current.current?.key === key) { stop(); return; }
+    // A second press always restarts from the opening squelch.
     stop();
     setFailed(null);
     const parts = radioVoiceParts(text);

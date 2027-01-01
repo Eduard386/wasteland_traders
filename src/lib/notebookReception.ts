@@ -1,6 +1,5 @@
 import { expandedSettlement } from './settlementSetting.ts';
 import { localFactionCulture } from './factionCulture.ts';
-import { localLegacy } from './legacy.ts';
 // Receipt is a single daily batch: collect the local reports, snapshots of
 // contracts, and any first-hand travel/rest observations. Shuffle once with
 // an isolated deterministic stream and persist order on the records.
@@ -11,7 +10,7 @@ import { createRNG } from './random.ts';
 import type { Player, World } from './types.ts';
 
 export function receiveNotebook(world: World, player: Player): Player {
-  let next=syncDailyDeliveries(world,receiveJournalRadio(world,localLegacy(world,player)));
+  let next=syncDailyDeliveries(world,receiveJournalRadio(world,player));
   // A local observation, not information about remote stocks or private reports.
   const observation=pilotNote(world,next.cityId);
   const local=expandedSettlement(next.cityId)?.observation;

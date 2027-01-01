@@ -42,6 +42,7 @@ export type Stock = Record<GoodId, number>;
 
 // Игрок
 export interface Player {
+  market?:boolean; visits?:Record<number,number>; marketTime?:Record<number,number>; signalDay?:number; flight?:import("./pad.ts").Flight;
   signal?: import('./signal.ts').Signal;
   cityId: string;
   homeCityId?: string; // fixed at the beginning, never changes with conquest
@@ -60,22 +61,14 @@ export interface Player {
 }
 
 export type CivicKind = 'clinic' | 'workshop' | 'relief' | 'fire';
-export type AwardKind = CivicKind | 'faction';
 export interface CivicAid {
   id: string; cityId: string; kind: CivicKind; good: GoodId; eventId?: string;
   startedAt: number; tagged: number; used: number; status: 'pending' | 'earned' | 'expired';
   resolvedAt?: number; issuer?: FactionId;
 }
-export interface Keepsake {
-  id: string; kind: AwardKind; cityId: string; faction: FactionId; issuedAt: number;
-  reason: string; aidId?: string;
-  rivalDeliveriesAtIssue?: number; rivalBattleSuppliesAtIssue?: number;
-  lostAt?: number; lossReason?: 'revoked';
-}
 export interface TownMemory { visits: number; firstDay: number; lastDay: number; lastOwner?: FactionId; knownResidents: string[]; absentResidents: string[] }
 export interface PlayerLegacy {
   towns: Record<string, TownMemory>;
-  keepsakes: Keepsake[];
   lastVisit?: { cityId: string; day: number };
   delivered: Record<FactionId, number>;
   failed: Record<string, number>;

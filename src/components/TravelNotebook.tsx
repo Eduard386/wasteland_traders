@@ -1,3 +1,5 @@
+import Signal from './Signal';
+import Dispatch from './Dispatch';
 import DeliveryNote from './DeliveryNote';
 import Influence from './FactionInfluence';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -14,7 +16,7 @@ import { useRadioPlayback, type RadioPlayback } from '../hooks/useRadioPlayback'
 
 interface NotebookProps {
   world: World;
-  hidden?: boolean;
+  journal?:boolean; hidden?: boolean;
   pausedAt?: number | null;
   player: Player;
   arrivals?: Record<number, number>;
@@ -33,7 +35,7 @@ const BARS = [3, 9, 6, 17, 11, 23, 8, 14, 21, 7, 19, 12, 24, 8, 16, 5, 11, 3];
 function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }) {
   const playing = radio.active === item.key;
   const failed = radio.failed === item.key;
-  const label = !radio.available ? 'Radio recording unavailable' : playing ? 'Stop radio recording' : failed ? 'Retry radio recording' : 'Play radio recording';
+  const label = !radio.available ? 'Radio recording unavailable' : playing ? 'Restart radio recording' : failed ? 'Retry radio recording' : 'Play radio recording';
   return (
     <li className="journal-note journal-radio">
       <div className="radio-track">
@@ -50,17 +52,26 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
   );
 }
 
-export default function TravelNotebook({ hidden=false, pausedAt=null, world, player, arrivals, receptionPaused = false, radioBlocked = false, contractsLocked = false, acceptanceLocked = contractsLocked, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
+export default function TravelNotebook({ journal=false, hidden=false, pausedAt=null, world, player, receptionPaused = false, radioBlocked = false, contractsLocked = false, acceptanceLocked = contractsLocked, pageIndex = 0, onBack, onNext, footerControl }: NotebookProps) {
   const pages = useMemo(() => notebookPages(world, player), [world, player]);
   const index = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const page = pages[index];
   const landmark = page.cityId ? SETTLEMENTS[page.cityId]?.landmark : undefined;
   const entries = useRef<HTMLElement>(null);
   const followLatest = useRef(true);
-  const items = useMemo(() => notebookItems(world, page.entries, page.cityId), [world, page]);
-  // Historical pages are available in full, even if the player left before
-  // the last note finished writing. Only today has a live reception clock.
-  const timeline = useMemo(() => receptionPaused ? [] : notebookTimeline(items, index === 0 ? (arrivals?.[page.day] ?? -Infinity) + (page.day===0&&items.some(item=>item.kind==='delivery'&&item.prewritten&&item.delivery.offer.id===world.opening?.offerId)?4000:0) : -Infinity), [items, arrivals, page.day, index, receptionPaused, world.opening]);
+  const visit=player.visits?.[page.day];
+  const timeline=useMemo(()=>{
+    if(receptionPaused)return [];
+    const items=notebookItems(world,page.entries,page.cityId);
+    if(journal)return notebookTimeline(items.filter(i=>i.kind==='delivery'),-Infinity);
+    const pad=items.filter(i=>i.kind==='radio'||i.kind==='text'&&!i.speech);
+    const market=items.filter(i=>i.kind==='text'&&i.speech);
+    const common=notebookTimeline(pad,-Infinity);
+    if(visit===undefined)return common;
+    const rumors=notebookTimeline(market,visit);
+    if(player.market&&index===0)return [...common,...rumors];
+    return [...common,...notebookTimeline(rumors.filter(n=>n.startsAt<=visit+(player.marketTime?.[page.day]??0)),-Infinity)];
+  },[world,page,visit,journal,player.marketTime,player.market,index,receptionPaused]);
   const [clock, setNow] = useState(Date.now);
   const now = pausedAt ?? Math.max(clock, Date.now());
   const lastEnd = timeline.at(-1)?.endsAt ?? -Infinity;
@@ -114,11 +125,11 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
   const latest = revealed.at(-1);
   useEffect(() => {
     const sheet = entries.current;
-    if (index === 0 && followLatest.current && sheet) sheet.scrollTop = sheet.scrollHeight;
-  }, [index, latest?.key, latest?.text]);
+    if (latest && timeline.some(n=>n.key===latest.key&&Number.isFinite(n.startsAt)) && index === 0 && followLatest.current && sheet) sheet.scrollTop = sheet.scrollHeight;
+  }, [index, latest, timeline]);
 
   return (
-    <div className="journal-layout" hidden={hidden} id="notes-sheet" role="tabpanel" aria-labelledby="notes-tab">
+    <div className="journal-layout" hidden={hidden} id="notes-sheet" role="tabpanel" aria-labelledby={journal?"journal-tab":"notes-tab"}>
       {writingAudio}
       <section ref={entries} className="field-entries" tabIndex={0} aria-label="Journey entries"
         onScroll={event => {
@@ -130,6 +141,8 @@ export default function TravelNotebook({ hidden=false, pausedAt=null, world, pla
             <h3 className="journal-day-heading">{dayLabel(page.day)}.{page.cityId && <> <strong>{cityName(world, page.cityId)}</strong>.</>}</h3>
             {landmark && <p className="journal-landmark">{landmark}</p>}
             {index===0&&page.cityId&&<Influence world={world} cityId={page.cityId}/>}
+            {index===0&&!journal&&!radioBlocked&&<Dispatch/>}
+            {index===0&&journal&&player.signalDay!==undefined&&<Signal/>}
             <ul className="journal-notes" key={page.day}>
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />

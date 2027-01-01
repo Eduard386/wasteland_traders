@@ -8,7 +8,7 @@ test('signal requires local evidence and survives repair, reload and a real cros
  const get=store.getState;
  get().initializeGame(15);get().beginCampaign();
  assert.equal(get().player.cityId,'metal_hill');
- store.setState({player:{...get().player,inv:{water:5,food:3,fuel:10,scrap:3,ammo:8,medicine:4}}});
+ store.setState({player:{...get().player,signalDay:0,inv:{water:5,food:3,fuel:10,scrap:3,ammo:8,medicine:4}}});
  const act=get().investigate;
  act('repair');assert.equal(get().world.tick,0);
  act('log');act('listen');act('trace');

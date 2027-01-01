@@ -1,3 +1,4 @@
+import {dusk} from "../lib/pad";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GOODS, type GoodId, type Inventory } from '../lib/types';
 import { cityScenePath, cargoSpritePath, rugGhosts, rugArt, rugUnits, rugDrawOrder, rugChange, RUG_PLACEMENT, type RugUnit } from '../lib/cityScene';
@@ -85,14 +86,15 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
   return <div className="city-camera" aria-label={`${cityName} courtyard and your cargo`}>
     <div className="city-camera-plate">
       <img className="city-camera-image" src={getAssetPath(cityScenePath(cityId))} alt={`${cityName}, viewed from a standing trader's rug`} draggable={false}/>
-      <div className="rug-inventory" aria-label="Your goods">
+      {!state.player.market?<div className="parked"><img src="./pad/ship.webp" alt="Your local cargo skiff"/>{state.player.signal?.receiver&&<i title="Approach aerial"/>}</div>:<div className="rug-inventory" aria-label="Your goods">
         <img className="shared-rug" src={asset('rug-crosswise')} style={{left:`${RUG_PLACEMENT.left}%`,top:`${RUG_PLACEMENT.top}%`,width:`${RUG_PLACEMENT.width}%`,height:`${RUG_PLACEMENT.height}%`}} alt="" aria-hidden="true" draggable={false}/>
         {[...units.map(unit=>({unit,removed:false})),...change.removed.map(unit=>({unit,removed:true}))]
           .sort((a,b)=>rugDrawOrder(a.unit,b.unit)).map(({unit,removed})=>removed
             ?<Item key={`fading:${unit.key}`} unit={unit} ghost={unit.ghost} change="disappearing"/>
             :<Item key={unit.key} unit={unit} ghost={unit.ghost} change={change.added.has(unit.key)?'appearing':undefined}
               selected={state.bazaarRequested===unit.good} interactive={interactive} count={inventory[unit.good]??0} onInquiry={inquiry}/>)}
-      </div>
+      </div>}
+      {dusk(state.world.tick)&&<div className="dusk-light"/>}
     </div>
   </div>;
 }

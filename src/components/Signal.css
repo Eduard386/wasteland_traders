@@ -10,3 +10,4 @@
 .city-scene .notebook-tabs{gap:.8cqw}
 .city-scene .notebook-tabs button{font-size:clamp(15px,2.25cqw,27px);padding-inline:.22cqw;white-space:nowrap}
 body:has(.signal-talk) .market-offers{visibility:hidden}
+.dispatch button{font:inherit;background:none;color:#494a34;padding:0 .3em;border:none;cursor:pointer}.dispatch p{margin:.4em 0}.journal-sheet .signal-page{padding:0;overflow:visible}

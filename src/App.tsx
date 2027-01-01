@@ -23,6 +23,12 @@ function App() {
   // possible return to the departure city after an encounter.
   const arrivalCity=trip?state.player.cityId:null;
   useEffect(()=>{if(arrivalCity){const image=new Image();image.src=getAssetPath(cityScenePath(arrivalCity));}},[arrivalCity]);
+  const flight=state.player.flight,check=state.checkFlight;
+  useEffect(()=>{
+    if(!flight?.due||flight.receipt||world.tick!==flight.day)return;
+    const id=setTimeout(()=>check(),Math.max(0,flight.due-Date.now())+5);
+    return ()=>clearTimeout(id);
+  },[flight,world.tick,check]);
   if(!world.cities.length)return <div>Loading...</div>;
   const phase=gamePhase(state);
   const visible=deskView(world,state.player,trip);
@@ -30,11 +36,11 @@ function App() {
   const encounter=phase==='encounter'?trip?.encounter:undefined;
   return <div className="app"><AmbientAudio>
     <main className="game-desk city-scene" style={{backgroundImage:`url("${getAssetPath(cityScenePath(visible.player.cityId))}")`}} key={world.seed} inert={phase==='bankrupt'||phase==='encounter'||phase==='briefing'}>
-      <CityScene cityId={visible.player.cityId} cityName={cityName} inventory={visible.player.inv} interactive={phase==='planning'&&!state.escortOpen} onRequestSpeaking={setRequestSpeaking}/>
+      <CityScene cityId={visible.player.cityId} cityName={cityName} inventory={visible.player.inv} interactive={!!state.player.market&&phase==='planning'&&!state.escortOpen} onRequestSpeaking={setRequestSpeaking}/>
       <div className="planning-desk"><section className="game-scene notebook-pane" aria-label="Travel notebook">
         <Routes journal={<FieldDesk key={trip?.departedAt??world.tick}/>} bookHand={<BookHand/>}/>
       </section></div>
-      <MarketOffers requestSpeaking={requestSpeaking}/>
+      {state.player.market&&<MarketOffers requestSpeaking={requestSpeaking}/>}
       <SurvivalNotices player={state.player} traveling={!!trip} departureNoticeId={trip?.departureNoticeId}/>
       <div className={`journey-fade${trip?' journey-fade--dark':''}`} aria-hidden="true">{trip&&<span>Travelling…</span>}</div>
     </main>
