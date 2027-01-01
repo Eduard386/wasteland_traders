@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {flightSignal,signalAction} from '../src/lib/signal.ts';
+test('signal requires local evidence and survives repair, reload and a real crossing',async()=>{
+ const storage=new Map();
+ globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+ const {useGameStore:store}=await import('../src/state/store.ts');
+ const get=store.getState;
+ get().initializeGame(15);get().beginCampaign();
+ assert.equal(get().player.cityId,'metal_hill');
+ store.setState({player:{...get().player,inv:{water:5,food:3,fuel:10,scrap:3,ammo:8,medicine:4}}});
+ const act=get().investigate;
+ act('repair');assert.equal(get().world.tick,0);
+ act('log');act('listen');act('trace');
+ const original=get().player;
+ assert.equal(signalAction(original,'loan').signal.receiver,'loan');
+ assert.equal(signalAction({...original,inv:{}},'repair'),null);
+ act('repair');await store.persist.rehydrate();act('repair');
+ assert.equal(get().world.tick,1);assert.equal(get().player.inv.scrap,1);assert.equal(get().player.inv.food,2);
+ act('tune');
+ const p=get().player;
+ assert.ok(!flightSignal(p,p).signal.found);
+ assert.ok(!flightSignal(p,{...p,cityId:'salt_flats'}).signal.found);
+ get().setEscortOpen(true);assert.ok(get().startTravel('iron_wells',true));
+ await store.persist.rehydrate();
+ assert.equal(get().player.signal.found,true);
+});

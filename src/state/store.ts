@@ -1,3 +1,4 @@
+import {signalAction,flightSignal,type SignalAction} from '../lib/signal.ts';
 import { migrateCircuit, cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
 import { restoreHomeLetter } from '../lib/legacy.ts';
 import { acceptContract, deliverContract, removeIntroDelivery, refreshContracts, MIN_CIRCUIT_DELIVERY } from '../lib/contracts.ts';
@@ -30,6 +31,7 @@ interface SavedGame {
   notesPausedAt: number | null;
 }
 interface GameState extends SavedGame {
+  investigate:(action:SignalAction)=>void;
   escortOpen: boolean;
   notebookRewardsOpen: boolean;
   tradeConfirmedUntil: number;
@@ -78,10 +80,15 @@ function completedNotesArrival(world:World,player:Player,arrivals:Record<number,
 // A clean save namespace deliberately abandons pre-tabletop schemas. The
 // current run is still atomic and survives ordinary page reloads.
 const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('pilot')==='1';
+export const signalDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('story')==='signal';
 const sceneDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('scene')==='demo';
 // Isolated, repeatable visual trial. Never load or overwrite a real campaign.
-export const SAVE_KEY = `wasteland-traders-save-v25-circuit${sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
+export const SAVE_KEY = `wasteland-traders-save-v25-circuit${signalDemo?'-signal-v1':sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
 function initialCampaign(seed?:number){
+  if(signalDemo){
+    const g=newGame(15);
+    return {...g,player:{...g.player,inv:{...g.player.inv,scrap:3,food:3}}};
+  }
   if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),pilotMode);
   const game=newGame(2);
   return {...game,player:{...game.player,inv:{water:4,food:3,medicine:5,fuel:3,ammo:2,scrap:2}}};
@@ -94,8 +101,18 @@ export const useGameStore = create<GameState>()(
       escortOpen: false, trip: null, notebookArrivals: {}, introPending: false, bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookRewardsOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       initializeGame: (seed) => set({
         ...initialCampaign(seed),
-        escortOpen: false, trip: null, notebookArrivals: sceneDemo?{0:Date.now()}:{}, introPending: !sceneDemo, bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookRewardsOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
+        escortOpen: false, trip: null, notebookArrivals: sceneDemo?{0:Date.now()}:{}, introPending: !sceneDemo&&!signalDemo, bazaarOffers: [], bazaarSequence: 0, bazaarRequested:null,bazaarQuiet:false, notesPausedAt: null, notebookRewardsOpen: false, tradeConfirmedUntil: 0, bazaarConfirmation: 0,
       }),
+      investigate:(action)=>{
+        const s=get();
+        if(!canBarter(s))return;
+        const player=signalAction(s.player,action);
+        if(!player)return;
+        if(action!=='repair'){set({player});return;}
+        const next=rest(s.world,player);
+        if(next)set({...next,bazaarOffers:[],bazaarSequence:0,bazaarQuiet:false,bazaarRequested:null,
+          notebookArrivals:markNotebookArrival(s.notebookArrivals,next.world.tick,(next.player.journal??[]).map(e=>e.day),Date.now())});
+      },
       beginCampaign: () => {
         const state = get();
         if (gamePhase(state) !== 'briefing') return;
@@ -207,7 +224,7 @@ export const useGameStore = create<GameState>()(
           departureWorld: world, departureInventory: player.inv, departureNoticeId:player.survival?.notices.at(-1)?.id??0, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
-        set({ world: result.world, player: result.player, trip, escortOpen: false, notebookRewardsOpen:false,notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
+        set({ world: result.world, player: flightSignal(player,result.player), trip, escortOpen: false, notebookRewardsOpen:false,notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
         return true;
       },
       pauseEncounter: () => {

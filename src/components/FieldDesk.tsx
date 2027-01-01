@@ -1,5 +1,6 @@
+import Signal from './Signal';
 import { useContext, useState } from 'react';
-import { gamePhase, useGameStore } from '../state/store';
+import { signalDemo, gamePhase, useGameStore } from '../state/store';
 import { deskView } from '../lib/tripPresentation';
 import { notebookPages } from '../lib/notebook';
 import TravelNotebook from './TravelNotebook';
@@ -21,10 +22,12 @@ export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) 
   };
 
   const rewardsOpen=state.notebookRewardsOpen;
-  const tab=rewardsOpen?'rewards':'notes';
-  const toggleTab=(next:'notes'|'rewards')=>{
+  const [journal,setJournal]=useState(signalDemo&&!state.trip&&!state.notebookRewardsOpen);
+  const tab=journal&&!state.trip?'journal':rewardsOpen?'rewards':'notes';
+  const toggleTab=(next:'notes'|'rewards'|'journal')=>{
     if(next===tab)return;
     sound.playEffect('page-turn');
+    setJournal(next==='journal');
     if(next==='rewards')state.setNotebookRewards(true);
     else if(rewardsOpen)state.setNotebookRewards(false);
   };
@@ -32,11 +35,13 @@ export default function FieldDesk({pendingTrade=false}:{pendingTrade?:boolean}) 
     <aside className="field-desk" aria-label="Travel journal">
       <div className="notebook-tabs" role="tablist" aria-label="Notebook sections">
         <button type="button" role="tab" id="notes-tab" aria-controls="notes-sheet" aria-selected={tab==='notes'} onClick={()=>toggleTab('notes')}>News</button>
+        <button type="button" role="tab" aria-selected={tab==='journal'} disabled={!!state.trip} onClick={()=>toggleTab('journal')}>Journal{!player.signal?.heard?' •':''}</button>
         <button type="button" role="tab" id="rewards-tab" aria-controls="rewards-sheet" aria-selected={rewardsOpen} onClick={()=>toggleTab('rewards')}>Rewards</button>
       </div>
-      <TravelNotebook hidden={rewardsOpen} pausedAt={state.notesPausedAt} world={world} player={player} pageIndex={pageIndex}
-        arrivals={state.notebookArrivals} receptionPaused={gamePhase(state) === 'briefing'} radioBlocked={rewardsOpen || gamePhase(state) !== 'planning' && gamePhase(state) !== 'travelling'} contractsLocked={pendingTrade || gamePhase(state)!=='planning' || state.escortOpen} acceptanceLocked={gamePhase(state)!=='planning' || state.escortOpen}
+      <TravelNotebook hidden={tab!=='notes'} pausedAt={state.notesPausedAt} world={world} player={player} pageIndex={pageIndex}
+        arrivals={state.notebookArrivals} receptionPaused={gamePhase(state) === 'briefing'} radioBlocked={journal || rewardsOpen || gamePhase(state) !== 'planning' && gamePhase(state) !== 'travelling'} contractsLocked={pendingTrade || gamePhase(state)!=='planning' || state.escortOpen} acceptanceLocked={gamePhase(state)!=='planning' || state.escortOpen}
         onBack={() => turnPage(1)} onNext={() => turnPage(-1)} />
+      {journal&&!state.trip&&<Signal/>}
       <RewardsNotebook open={rewardsOpen} world={world} player={player} />
     </aside>
   );

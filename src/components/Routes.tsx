@@ -1,3 +1,4 @@
+import {relay} from '../lib/relay';
 import {useContext,useEffect,useState,type ReactNode} from 'react';
 import {AmbienceContext} from '../context/ambience';
 import {useGameStore,gamePhase} from '../state/store';
@@ -25,7 +26,7 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
   const edit=(note:string)=>{if(!notes.includes(note)&&notesFull)return;state.toggleRouteAnnotation(road.to,note);sound.playEffect(notes.includes(note)?'map-eraser':'map-pencil');setMenu(null);};
   const depart=(guarded:boolean)=>{
     state.setEscortOpen(guarded);
-    if(state.startTravel(road.to,guarded)){sound.playEffect('engine-start');setConfirm(false);}
+    if(state.startTravel(road.to,guarded)){sound.playEffect('engine-start');setConfirm(false);if(sound.enabled&&!state.player.signal?.found&&useGameStore.getState().player.signal?.found)relay(3);}
     else state.setEscortOpen(false);
   };
   return <article className="route-card">

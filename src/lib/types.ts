@@ -42,6 +42,7 @@ export type Stock = Record<GoodId, number>;
 
 // Игрок
 export interface Player {
+  signal?: import('./signal.ts').Signal;
   cityId: string;
   homeCityId?: string; // fixed at the beginning, never changes with conquest
   inv: Inventory;
