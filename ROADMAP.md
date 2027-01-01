@@ -8,6 +8,10 @@
 - Finite city stocks, barter without money, freight, deliveries, gifts, patrols, gangs and dust storms.
 - Travel consumes fuel; supplies are consumed automatically as days pass.
 
+## Next campaign — design phase
+
+[The Long Dusk and The Last Crossing](THE_LONG_DUSK.md) covers the playable first chapter, encounters, ship restoration, civilian contracts, both faction stories, seasonal balance and ten implementation steps. Prototype and playtest before changing the live circuit.
+
 ## Maintenance and balancing
 1. Remove unreachable UI, obsolete documentation and verified unused assets; replace retired-mode tests with current-game regressions before removing shared logic.
 2. Protect the store lifecycle, save/reload, physical transfers, travel and notebook visibility. Run `npm test` and `npm run build` after each independent change.
@@ -17,8 +21,8 @@
 6. Review in-game audio and city atmosphere, including overlapping ambience and radio.
 
 ## Deferred by design
-- Global objective, character progression, seventh commodity.
-- Additional weather, cities and factions.
+- Character levels and a seventh commodity.
+- Other weather beyond the proposed Dusk, additional cities and factions.
 - Animated city backgrounds and further presentation work.
 
 ## Retired design (history is in Git)
@@ -47,5 +51,4 @@ road services and obsolete runtime media; compacted retained recorded audio
 reels without changing the active cues. Save cleanup preserves influence,
 contracts and the current journey; historical survey geometry remains for
 physical route events. The asset inventory regression checks the whole public
-distribution. Human listening and playtesting remain useful; objectives,
-progression and a seventh commodity remain deferred.
+distribution. Human listening and playtesting remain useful; the proposed campaign is documented separately.

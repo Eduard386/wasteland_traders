@@ -36,4 +36,4 @@ uses Routes and radio rather than a visible atlas. The old stone at Sarnuk
 and the Hollow Tide are existing mysteries; avoid adding unexplained
 spectacle to every settlement.
 
-No mandatory faction victory or global objective has been selected.
+The proposed [Long Dusk campaign](THE_LONG_DUSK.md) follows a trader restoring atmospheric flight through the Dusk. Neither faction must win. This plan is separate from the current playable circuit.
