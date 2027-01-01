@@ -1,3 +1,4 @@
+import {capacity,refuel} from '../src/lib/workshop.ts';
 // Headless players use the same quotes, contracts, travel and reception as
 // the UI. Hidden warehouse/road state is measured only by the observer.
 import {newGame,journey,rest,settleFirmBarter,isBankrupt} from '../src/lib/playerRules.ts';
@@ -85,10 +86,14 @@ function run(seed,style){
         if(o.cityId===player.cityId)finish();
       }
     }
-    const candidate=[order,...routes.filter(r=>r!==order)].find(r=>qty(player.inv,'fuel')>=travelFuelCost(r,world,player));
+    const candidate=[order,...routes.filter(r=>r!==order)].find(r=>Math.min(capacity(player),(player.tank??0)+qty(player.inv,'fuel'))>=travelFuelCost(r,world,player));
+    if(candidate){
+      const need=travelFuelCost(candidate,world,player)-(player.tank??0);
+      if(need>0)player=refuel(player,need)??player;
+    }
     const quote=candidate&&careful?quoteGuards(world,player,candidate.to):null;
     const guarded=!!quote&&(cargo(player.inv)>14||(informed&&risk(candidate)>.26))&&
-      qty(player.inv,'fuel')-qty(quote.items,'fuel')>=travelFuelCost(candidate,world,player);
+      player.tank>=travelFuelCost(candidate,world,player);
     const travel=candidate?journey(world,player,candidate.to,guarded):null;
     if(travel){
       if(guarded)escorted++;

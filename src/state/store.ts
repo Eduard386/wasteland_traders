@@ -1,4 +1,5 @@
-import {fit,type Job} from "../lib/workshop.ts";
+import {freezeFeed} from '../lib/feed.ts';
+import {fit,refuel,type Job} from "../lib/workshop.ts";
 import {signalAction,flightSignal,type SignalAction} from '../lib/signal.ts';
 import { migrateCircuit, cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
 import { dusk, inbound, unload } from '../lib/pad.ts';
@@ -34,7 +35,8 @@ interface SavedGame {
 interface GameState extends SavedGame {
   investigate:(action:SignalAction)=>void;
   escortOpen: boolean;
-  install:(id:Job)=>void;
+  fill:(n:1|2|3|"full")=>boolean;
+  install:(id:Job)=>void; cleanHull:()=>void;
   visit: () => void;
   tradeConfirmedUntil: number;
   bazaarConfirmation: number;
@@ -126,6 +128,17 @@ export const useGameStore = create<GameState>()(
         const key=`${s.player.cityId}:${target}`,notes=s.player.routeAnnotations?.[key]??[];
         set({player:{...s.player,routeAnnotations:{...s.player.routeAnnotations,[key]:toggleRoadNote(notes,note)}}});
       },
+      fill:(n)=>{
+        const s=get();if(!canBarter(s)||s.player.market)return false;
+        const player=refuel(s.player,n);if(!player)return false;
+        set({player,bazaarOffers:refreshOffers(s.world,player,s.bazaarOffers),bazaarQuiet:false});return true;
+      },
+      cleanHull:()=>{
+        const s=get(),p=s.player;
+        if(!canBarter(s)||p.market||!(p.wear??0)||(p.inv.food??0)<1)return;
+        const player={...p,wear:0,inv:{...p.inv,food:p.inv.food!-1}};
+        set({player,bazaarOffers:refreshOffers(s.world,player,s.bazaarOffers),bazaarQuiet:false});
+      },
       install:(id)=>{
         const s=get();if(!canBarter(s)||s.player.market)return;
         const player=fit(s.player,id);
@@ -134,13 +147,15 @@ export const useGameStore = create<GameState>()(
       visit:()=>{
         const s=get();if(!canBarter(s))return;
         const {player:p,world:w}=s, market=!p.market;
-        const flight=inbound(w,p);
+        const arriving=inbound(w,p);const flight=arriving?{...arriving}:undefined;
         const now=Date.now();
+        const feed=freezeFeed(w,p,s.notebookArrivals[w.tick]??-Infinity,now);
+        if(market&&flight?.receipt&&!feed.entries.some(n=>n.key==='unloaded'))flight.reportAt=now;
         const visits=market?{...p.visits,[w.tick]:now-(p.marketTime?.[w.tick]??0)}:p.visits;
         const marketTime=market?p.marketTime:{...p.marketTime,[w.tick]:now-(p.visits?.[w.tick]??now)};
         const started=s.notebookArrivals[w.tick]??now;
         const notebookArrivals=market?s.notebookArrivals:{...s.notebookArrivals,[w.tick]:started+Math.max(0,now-(p.visits?.[w.tick]??now)-(p.marketTime?.[w.tick]??0))};
-        set({notebookArrivals,player:{...p,market,visits,marketTime,flight:market&&flight&&!flight.due?{...flight,due:Date.now()+30000}:flight}});
+        set({notebookArrivals,player:{...p,feed,market,visits,marketTime,flight:market&&flight&&!flight.due?{...flight,due:Date.now()+30000}:flight}});
       },
       checkFlight:(advance=false)=>{
         const {world,player}=get(),f=player.flight;
@@ -242,7 +257,7 @@ export const useGameStore = create<GameState>()(
           departureWorld: world, departureInventory: player.inv, departureNoticeId:player.survival?.notices.at(-1)?.id??0, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
-        set({ world: result.world, player: flightSignal(player,result.player), trip, escortOpen: false, notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
+        set({ world: result.world, player: {...flightSignal(player,result.player),wear:Math.min(6,(player.wear??0)+1)}, trip, escortOpen: false, notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
         return true;
       },
       pauseEncounter: () => {

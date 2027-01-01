@@ -17,7 +17,7 @@ test('current store persists a settled trip and never charges again on reload',a
   assert.equal(get().startTravel(road.to),true);
   const committed=get();
   assert.ok(committed.world.tick>before.world.tick);
-  assert.ok((committed.player.inv.fuel??0)<=before.player.inv.fuel-travelFuelCost(road,before.world,before.player)+1);
+  assert.equal(committed.player.tank,before.player.tank-travelFuelCost(road,before.world,before.player));
   const saved=JSON.parse(storage.get(SAVE_KEY));
   assert.deepEqual(saved.state.trip,JSON.parse(JSON.stringify(committed.trip)));
   assert.equal(get().doTick(),false);
@@ -64,7 +64,7 @@ test('a forward journey can complete five stages and returns to the starting pai
   for(let step=0;step<5;step++){
     const road=world.roads.find(r=>r.from===player.cityId);
     // Test topology/travel independent of market strategy and random loss.
-    player={...player,inv:{water:12,food:8,fuel:12,ammo:8,scrap:8,medicine:8}};
+    player={...player,mods:{tank:true},tank:6,inv:{water:12,food:8,fuel:12,ammo:8,scrap:8,medicine:8}};
     const result=journey(world,player,road.to,true);
     assert.ok(result);
     assert.equal(result.player.cityId,road.to);
@@ -111,7 +111,7 @@ test('escort price scales for large cargo without increasing the small-load rate
   assert.ok(guardCost(180,2,.2,true)>guardCost(180,2,.2));
   const {world,player}=newGame(32);
   const road=world.roads.find(r=>r.from===player.cityId);
-  const loaded={...player,inv:{water:4,fuel:road.length,medicine:16,ammo:12,scrap:12,food:12}};
+  const loaded={...player,mods:{tank:true},tank:6,inv:{water:4,fuel:road.length,medicine:16,ammo:12,scrap:12,food:12}};
   const quote=quoteGuards(world,loaded,road.to);
   assert.ok(quote);
   assert.equal(quote.items.fuel??0,0);

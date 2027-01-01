@@ -1,5 +1,5 @@
 import Signal from './Signal';
-import {airwaves} from '../lib/airwaves';
+import {feed} from '../lib/feed';
 import DeliveryNote from './DeliveryNote';
 import Influence from './FactionInfluence';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -65,22 +65,15 @@ export default function TravelNotebook({ journal=false, hidden=false, pausedAt=n
     const items=notebookItems(world,page.entries,page.cityId);
     if(journal)return notebookTimeline(items.filter(i=>i.kind==='delivery'||i.kind==='text'&&!i.speech),-Infinity);
 
-    const common:ReturnType<typeof notebookTimeline>=[];
-    const broadcasts=!player.market&&index===0?airwaves(world,player,items,arrivals?.[page.day]??-Infinity):[];
-    if(visit===undefined)return [...common,...broadcasts];
-    const market=items.filter(i=>i.kind==='text'&&i.speech&&!i.speech.parts[0].startsWith('destination-'));
-    if(player.flight?.day===page.day&&player.flight.receipt)
-      common.push(...notebookTimeline([{key:'unloaded',kind:'text',text:player.flight.receipt}],-Infinity));
-    const rumors=notebookTimeline(market,visit);
-    if(index===0&&player.market)return [...common,...rumors];
-    return [...common,...notebookTimeline(rumors.filter(n=>n.startsAt<=visit+(player.marketTime?.[page.day]??0)),-Infinity),...broadcasts];
+    if(index!==0)return [];
+    return feed(world,player,arrivals?.[page.day]??-Infinity,items);
   },[world,page,visit,journal,player,index,receptionPaused,arrivals]);
   const [clock, setNow] = useState(Date.now);
   const now = pausedAt ?? Math.max(clock, Date.now());
-  const lastEnd = timeline.at(-1)?.endsAt ?? -Infinity;
+  const lastEnd = Math.max(-Infinity,...timeline.map(n=>n.endsAt));
   const revealed = revealedNotes(timeline, now);
   const sound = useContext(AmbienceContext);
-  const radio = useRadioPlayback(page.day, radioBlocked || !!player.market || !sound.enabled);
+  const radio = useRadioPlayback(page.day, radioBlocked || !sound.enabled);
   const receiving = !hidden && index===0 && !radioBlocked && !receptionPaused;
   useIncomingAudio(timeline, now, sound.enabled, receiving, receiving,
     () => sound.playEffect('radio-arrival'));

@@ -85,8 +85,13 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
 
   return <div className="city-camera" aria-label={`${cityName} courtyard and your cargo`}>
     <div className="city-camera-plate">
-      <img className="city-camera-image" src={getAssetPath(cityScenePath(cityId))} alt={`${cityName}, viewed from a standing trader's rug`} draggable={false}/>
-      {!state.player.market?<div className="parked"><img src="./pad/ship.webp" alt="Your local cargo skiff"/>{state.player.signal?.receiver&&<i title="Approach aerial"/>}</div>:<div className="rug-inventory" aria-label="Your goods">
+      <img className="city-camera-image" src={state.player.market?getAssetPath(cityScenePath(cityId)):'./pad/field.webp'} alt={`${cityName}, viewed from a standing trader's rug`} draggable={false}/>
+      {!state.player.market?<div className="parked" style={{'--mask':'url(./pad/ship.webp)','--grit':'url(./pad/grit.svg)','--wear':(state.player.wear??0)/6} as CSSProperties}>
+        <img className="hull" src="./pad/ship.webp" alt="Your local cargo skiff"/>
+        <div className="abrasion"/>
+        {state.player.mods?.tank&&<div className="tank-pod" title="Auxiliary fuel tank"/>}
+        {state.player.mods?.filter&&<img className="intakes" src="./pad/filter.webp" alt="Intake filters"/>}
+        {state.player.mods?.locker&&<img className="locker" src="./pad/locker.webp" alt="Concealed locker"/>}{state.player.signal?.receiver&&<i title="Approach aerial"/>}</div>:<div className="rug-inventory" aria-label="Your goods">
         <img className="shared-rug" src={asset('rug-crosswise')} style={{left:`${RUG_PLACEMENT.left}%`,top:`${RUG_PLACEMENT.top}%`,width:`${RUG_PLACEMENT.width}%`,height:`${RUG_PLACEMENT.height}%`}} alt="" aria-hidden="true" draggable={false}/>
         {[...units.map(unit=>({unit,removed:false})),...change.removed.map(unit=>({unit,removed:true}))]
           .sort((a,b)=>rugDrawOrder(a.unit,b.unit)).map(({unit,removed})=>removed

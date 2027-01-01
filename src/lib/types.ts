@@ -42,6 +42,9 @@ export type Stock = Record<GoodId, number>;
 
 // Игрок
 export interface Player {
+  wear?:number;
+  tank?:number;
+  feed?:{day:number;entries:{key:string;text:string;kind:'radio'|'text'}[]};
   mods?:Partial<Record<import("./workshop.ts").Job,boolean>>;
   market?:boolean; visits?:Record<number,number>; marketTime?:Record<number,number>; signalDay?:number; flight?:import("./pad.ts").Flight;
   signal?: import('./signal.ts').Signal;

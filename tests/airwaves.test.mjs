@@ -19,7 +19,7 @@ test('workshop charges once and the departure quote accounts for both storm and 
  const road=world.roads.find(r=>r.from===player.cityId&&REGION_IDS.some(id=>roadInRegion(world,r,id)));
  const region=REGION_IDS.find(id=>roadInRegion(world,road,id));
  const w={...world,events:[{id:'dust',kind:'region',effect:'dust-storm',region,startsAt:0,endsAt:6}]};
- const p={...player,inv:{scrap:1,food:2,water:10,fuel:road.length*2-1}};
+ const p={...player,tank:road.length*2-1,mods:{tank:true},inv:{scrap:3,food:3,water:10,fuel:road.length*2-1}};
  assert.equal(travelFuelCost(road,w,p),road.length*2);
  assert.equal(resolveTrip(w,p,road.to),null);
  assert.equal(fit(p,'locker'),null);
@@ -29,5 +29,5 @@ test('workshop charges once and the departure quote accounts for both storm and 
  assert.equal(travelFuelCost(road,w,next),p.inv.fuel);
  const result=resolveTrip(w,next,road.to);
  assert.equal(result.duration,road.length*2);
- assert.equal(result.player.inv.fuel??0,0);
+ assert.equal(result.player.tank,0);
 });

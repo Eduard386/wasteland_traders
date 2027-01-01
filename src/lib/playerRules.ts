@@ -23,13 +23,13 @@ export function newGame(seed: number, startInPilot=false): { world: World; playe
   const { cities, roads } = createCircuitGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, {...initialCityState(city.id, seed, 0),circuit:true as const}]));
   const rng = createRNG(seed, 0, 'inventory');
-  const inv: Inventory = {water:4,food:4,fuel:6,medicine:5};
+  const inv: Inventory = {water:4,food:4,fuel:4,medicine:5};
   const good=rng.choice(['ammo','scrap'] as const);
   inv[good]=rng.int(3,4);
   const cityId = createRNG(seed, 0, 'starting-city').choice(startInPilot?cities.filter(c=>pilotCityIds.some(id=>id===c.id)):cities).id;
   const base = { seed, tick: 0, cities, roads, cityStates };
   const world = initializeEvents({ ...base, war: initialInfluence(base) }, cityId);
-  const initial:Player={cityId,inv,survival:initialSurvival(),reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
+  const initial:Player={cityId,tank:2,inv,survival:initialSurvival(),reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
     journal:[{day:0,cityId,kind:'start',title:'',detail:''}]};
   const clean=removeIntroDelivery(world,initial);
   return {world:clean.world,player:receiveNotebook(clean.world,rememberArrival(clean.world,clean.player))};

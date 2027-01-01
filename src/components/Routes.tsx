@@ -1,3 +1,4 @@
+import {capacity} from '../lib/workshop';
 import {dusk} from "../lib/pad";
 import {relay} from '../lib/relay';
 import {useContext,useEffect,useState,type ReactNode} from 'react';
@@ -25,7 +26,7 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
   const quote=quoteGuards(world,state.player,road.to);
   const days=travelDays(world,road);
   const cost=travelFuelCost(road,world,state.player);
-  const canTravel=!locked&&(state.player.inv.fuel??0)>=cost;
+  const canTravel=!locked&&(state.player.tank??0)>=cost;
   const edit=(note:string)=>{if(!notes.includes(note)&&notesFull)return;state.toggleRouteAnnotation(road.to,note);sound.playEffect(notes.includes(note)?'map-eraser':'map-pencil');setMenu(null);};
   const depart=(guarded:boolean)=>{
     state.setEscortOpen(guarded);
@@ -35,6 +36,7 @@ function RouteCard({road,world,locked}:{road:Road;world:World;locked:boolean}){
   return <article className="route-card">
     <img className="route-photo" src={getAssetPath(cityScenePath(city.id))} alt={city.name}/>
     <div className="route-fuel">{cost} Fuel Cell{cost===1?'':'s'} · {days} day{days===1?'':'s'}{days>road.length?' · Dust storm':''}</div>
+    <div className="route-fuel">Tank {state.player.tank??0}/{capacity(state.player)}{cost>capacity(state.player)?' · Larger tank needed':cost>(state.player.tank??0)?' · Refuel in Ship':''}</div>
     <div className="route-region">{REGION_IDS.filter(id=>roadInRegion(world,road,id)).map(id=>REGIONS[id].name).join(" · ")}</div>
     <Influence world={world} cityId={city.id}/>
     <div className="route-notes" aria-label={`Your notes for ${city.name}`}>
@@ -73,7 +75,7 @@ export default function Routes({journal,bookHand}:{journal:ReactNode;bookHand:Re
       <div className="route-cards" role="tabpanel" id="road-panel" aria-labelledby={`road-tab-${selected}`}>{road&&<RouteCard key={`${road.from}:${road.to}:${!!player.market}`} road={road} world={world} locked={phase!=='planning'}/>}</div>
       {trip?<div className="route-travel-status" role="status">Travelling…</div>:<div className="route-actions"><button disabled={phase!=='planning'} onClick={()=>{state.visit();sound.playEffect('page-turn')}}>{player.market?'Landing Pad':'Market'}</button>{!player.market&&<button className="route-wait" disabled={phase!=='planning'} onClick={()=>{
         if(state.doTick()&&sound.enabled&&player.signalDay===undefined&&useGameStore.getState().player.signalDay!==undefined)
-          void new Audio('./flight17.mp3?v=2').play().catch(()=>{});
+          void new Audio('./flight17.mp3?v=3').play().catch(()=>{});
       }}>Wait 1 day</button>}</div>}
       </section>{journal}
     </div></div>

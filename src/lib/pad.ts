@@ -4,7 +4,7 @@ import { GOODS,type GoodId,type Player,type World } from './types.ts';
 export const dusk=(tick:number)=>[4,5].includes(tick%16);
 export const cargoOrder:GoodId[]=['fuel','medicine','scrap','food','water','ammo'];
 export interface Flight {
-  day:number; origin:string; cargo:GoodId; due?:number; receipt?:string;
+  day:number; origin:string; cargo:GoodId; due?:number; receipt?:string; reportAt?:number;
 }
 export function inbound(world:World,p:Player):Flight|undefined {
   if(p.flight?.day===world.tick)return p.flight;

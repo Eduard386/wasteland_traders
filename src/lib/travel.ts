@@ -20,9 +20,8 @@ export function travelFuelCost(road:Road,world:World,player:Player){
 }
 function departureInventory(world:World,player: Player, road: Road): Inventory | null {
   const fuel = travelFuelCost(road,world,player);
-  if (survivalFailure(player) || (player.inv.fuel ?? 0) < fuel) return null;
-  const inv: Inventory = { ...player.inv, fuel: (player.inv.fuel ?? 0) - fuel };
-  if (!inv.fuel) delete inv.fuel;
+  if (survivalFailure(player) || (player.tank ?? 0) < fuel) return null;
+  const inv: Inventory = { ...player.inv };
   return inv;
 }
 
@@ -102,7 +101,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
   // Count traffic with the load leaving town (after escort payment).
   let nextWorld = recordTraffic(world, road, inventoryValue(inv, market));
   const scheduledDuration=travelDays(world,road);
-  let travelingPlayer: Player = {...player, inv};
+  let travelingPlayer: Player = {...player, inv,tank:(player.tank??0)-travelFuelCost(road,world,player)};
   let duration = 0;
   for (let day = 0; day < scheduledDuration; day++) {
     nextWorld = advanceWorld(nextWorld);

@@ -143,9 +143,9 @@ export function useGameEffects(enabled: boolean) {
   }, [merchantDeals]);
 
   const audioElements = <>
-    <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3?v=2')} preload="auto" />
+    <audio ref={pageTurn} src={getAssetPath('notebook/page-turn.mp3?v=3')} preload="auto" />
     <audio ref={itemSelect} src={getAssetPath('barter/item-select.mp3')} preload="auto" />
-    {merchantDeals.map((ref,i)=><audio key={i} ref={ref} src={getAssetPath(`bazaar/deal-${i}.mp3?v=2`)} preload="auto" />)}
+    {merchantDeals.map((ref,i)=><audio key={i} ref={ref} src={getAssetPath(`bazaar/deal-${i}.mp3?v=3`)} preload="auto" />)}
     <audio ref={ambushRobbed} src={getAssetPath('encounters/ambush-robbed.mp3?v=3')} preload="auto" />
     <audio ref={ambushGuarded} src={getAssetPath('encounters/ambush-guarded.mp3?v=3')} preload="auto" />
     <audio ref={mapPencil} src={getAssetPath('notebook/map-pencil.mp3')} preload="auto" />
@@ -153,7 +153,7 @@ export function useGameEffects(enabled: boolean) {
     <audio ref={contractAccepted} src={getAssetPath('contracts/accepted.mp3')} preload="auto" />
     <audio ref={contractDelivered} src={getAssetPath('contracts/delivered.mp3')} preload="auto" />
     <audio ref={engineStart} src={getAssetPath('travel/engine-start.mp3')} preload="auto" />
-    <audio ref={radioArrival} src={getAssetPath('notebook/radio-arrival.mp3?v=2')} preload="auto" />
+    <audio ref={radioArrival} src={getAssetPath('notebook/radio-arrival.mp3?v=3')} preload="auto" />
     <audio ref={drinkWater} src={getAssetPath('survival/drink-water.mp3')} preload="auto" />
     <audio ref={eatRation} src={getAssetPath('survival/eat-ration.mp3')} preload="auto" />
     <audio ref={engineStop} src={getAssetPath('travel/engine-stop.mp3')} preload="auto" />
