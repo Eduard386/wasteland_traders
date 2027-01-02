@@ -87,7 +87,7 @@ export default function CityScene({cityId,cityName,inventory,interactive=false,o
   const hull=hullPath(state.player);
   return <div className="city-camera" aria-label={`${cityName} courtyard and your cargo`}>
     <div className="city-camera-plate">
-      <img className="city-camera-image" src={state.player.market?getAssetPath(cityScenePath(cityId)):'./pad/field.webp'} alt={`${cityName}, viewed from a standing trader's rug`} draggable={false}/>
+      <img className="city-camera-image" src={state.player.market?getAssetPath(cityScenePath(cityId)):cityId==='metal_hill'?'./pad/drelan.webp':'./pad/field.webp'} alt={cityName} draggable={false}/>
       {!state.player.market?<div className="parked" style={{'--mask':`url(${hull})`,'--grit':'url(./pad/grit.svg)','--wear':(state.player.wear??0)/6} as CSSProperties}>
         <img className="hull" src={hull} alt="Your local cargo skiff"/>
         <div className="abrasion"/>
