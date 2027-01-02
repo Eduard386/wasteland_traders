@@ -48,22 +48,23 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  const ready=(p.inv.scrap??0)>=2&&(p.inv.food??0)>=1;
  return <div className="signal-page">
  <fieldset disabled={locked}>
+ {!ship&&s.found&&<RouteNotes ship={false}/> }
  {!ship?<details className="story-chapter" key={s.found?'past':'current'} open={!s.found}>
  <summary>I. The Signal</summary>
- <b>Cargo 17 · 02:13</b>{children}
- {!s.logCity&&!s.receiver&&<p>Every landing pad was closed. Any pad mechanic can pull the log, even after I leave. Ship → Talk to mechanic.</p>}
- {s.logCity&&<div className="watch-strip">{station} · PAD LOG · DAY {(p.signalDay??0)+1}<br/>02:10 — Clock pulse<br/>02:13 — Cargo 17 · inbound call<br/>02:13 — Lamps · two pulses<br/>02:20 — Clock pulse<br/>02:30 — Strip closed · no landing</div>}
+ {s.receiver&&!s.found&&<p>{s.dates?.repair!==undefined&&<b>Day {s.dates.repair+1} · </b>}The receiver is listening to both channels. I can test it on any route.</p>}
+ {s.found&&<><p>{s.dates?.found!==undefined&&<b>Day {s.dates.found+1} · </b>}Over the ridge, two clicks. Then a third, from under my seat. My own ship answered.</p>
+ <button aria-expanded={logOpen} onClick={()=>{if(!logOpen)playLog();openLog(!logOpen)}}>{logOpen?'Close relay log':'Open relay log'}</button>
+ {logOpen&&<div className="watch-strip">{pulses.map((t,i)=><div key={t}>+{t.toFixed(2)} s · {i===2?'Cabin relay · reply':'Incoming pulse'}</div>)}
+ {sound.enabled?<button onClick={playLog}>{failed?'Retry relay audio':'Replay three clicks'}</button>:<div>Sound off · enable audio to replay</div>}</div>}</>}
+ {s.traced&&!s.receiver&&<p>Ask the mechanic to repair the receiver under Ship. Bring 2 Components and 1 Textile.</p>}
+ {s.traced&&<p>{s.dates?.trace!==undefined&&<b>Day {s.dates.trace+1} · </b>}Two clicks from the lamp relay. The spare receiver has the same markings.</p>}
  {s.logCity&&!p.market&&!s.traced&&!s.receiver&&<>
  <p>Which circuit answered the call?</p>
  <button onClick={()=>setTest('One pulse every ten minutes. Even before the call.')}>Test clock</button>{' '}
  <button onClick={()=>{if(sound.enabled)relay(2);act('trace');setTest('')}}>Test lamps</button><p>{test}</p></>}
- {s.traced&&<p>Two clicks from the lamp relay. The spare receiver has the same markings.</p>}
- {s.traced&&!s.receiver&&<p>Ask the mechanic to repair the receiver under Ship. Bring 2 Components and 1 Textile.</p>}
- {s.receiver&&!s.found&&<p>The receiver is listening to both channels. I can test it on either route.</p>}
- {s.found&&<><p>Over the ridge, two clicks. Then a third, from under my seat. My own ship answered.</p>
- <button aria-expanded={logOpen} onClick={()=>{if(!logOpen)playLog();openLog(!logOpen)}}>{logOpen?'Close relay log':'Open relay log'}</button>
- {logOpen&&<div className="watch-strip">{pulses.map((t,i)=><div key={t}>+{t.toFixed(2)} s · {i===2?'Cabin relay · reply':'Incoming pulse'}</div>)}
- {sound.enabled?<button onClick={playLog}>{failed?'Retry relay audio':'Replay three clicks'}</button>:<div>Sound off · enable audio to replay</div>}</div>}</>}
+ {s.logCity&&<div className="watch-strip">{station} · PAD LOG · DAY {(p.signalDay??0)+1}<br/>02:10 — Clock pulse<br/>02:13 — Cargo 17 · inbound call<br/>02:13 — Lamps · two pulses<br/>02:20 — Clock pulse<br/>02:30 — Strip closed · no landing</div>}
+ {!s.logCity&&!s.receiver&&<p>Every landing pad was closed. Any pad mechanic can pull the log, even after I leave. Ship → Talk to mechanic.</p>}
+ <b>Day {(p.signalDay??0)+1} · Cargo 17 · 02:13</b>{children}
  </details>:<>
 
  <b>Short-haul skiff</b><p>Fuel tank · {p.tank??0} / {capacity(p)}</p>
@@ -96,8 +97,7 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  })}
  </aside>,document.body)}
  </>}
- {s.found&&<>
- <RouteNotes ship={ship}/></>}
+ {ship&&s.found&&<RouteNotes ship/>}
  {ship&&<section className="hold"><b>Cargo</b>{(Object.keys(GOODS) as (keyof typeof GOODS)[]).map(g=><div key={g}>{GOODS[g]} <strong>{p.inv[g]??0}</strong></div>)}</section>}
  </fieldset>
  </div>

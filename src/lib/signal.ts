@@ -2,6 +2,7 @@ import {routeAction,type RouteProgress} from './forgotten.ts';
 import type {Player} from './types.ts';
 
 export type Signal = {
+  dates?:Record<string,number>;
   route?:RouteProgress;
   heard?:boolean; logCity?:string; origin?:string; traced?:boolean;
   receiver?:'loan'|'repair'; found?:boolean;
@@ -21,8 +22,8 @@ export function signalAction(p:Player,a:SignalAction):Player|null{
   }
   return null;
 }
-export function flightSignal(before:Player,after:Player):Player{
+export function flightSignal(before:Player,after:Player,day?:number):Player{
   const s=before.signal;
-  if(!s?.receiver||before.cityId===after.cityId)return after;
-  return {...after,signal:{...s,found:true}};
+  if(!s?.receiver||s.found||before.cityId===after.cityId)return after;
+  return {...after,signal:{...s,found:true,...(day===undefined?{}:{dates:{...s.dates,found:day}})}};
 }

@@ -22,19 +22,21 @@ export function RouteNotes({ship}:{ship:boolean}){
  const route=player.signal?.route;
  if(ship)return <section><b>Dusk systems</b>{stations.map(j=>route?.[j.id]==='installed'&&<div key={j.id}>{j.name} · Installed</div>)}
  {!Object.values(route??{}).includes("installed")&&<p>See The Forgotten Route in Journal.</p>}</section>;
+ const dates=player.signal?.dates??{};
  return <details className="story-chapter" open><summary>II. The Forgotten Route</summary>
 
- {stations.map(j=>{
-  if(j===finalStation&&!readyForBeacon(route))return null;
-  const status=route?.[j.id];
-  return <p key={j.id}><b>{j.city}</b> · {status?j.note:j.lead}
-  {!status&&j.id==='iron_wells'&&localJob(player)===j&&<><br/><button onClick={()=>investigate('observe')}>Watch the monolith</button></>}
-  {status==='observed'&&' I should take this to the mechanic under Ship.'}
-  {status&&status!=='observed'&&<><br/>{status==='installed'?<s>{j.name} installed</s>:<>I need {j.parts} Components and {j.amount} {GOODS[j.fee]} for {j.name}.</>}</>}</p>;
- })}
  {route?.[finalStation.id]==='installed'&&<>
  <b>Two messages at the workshop</b>
  <p>House Vareth wants the first decoded route sent to its dispatch office before anyone flies it.</p>
  <p>The Union wants the same bearings posted at every landing pad. Both knew my call sign.</p>
- </>}</details>;
+ </>}
+ {[...stations].sort((a,b)=>(dates[b.id]??-1)-(dates[a.id]??-1)).map(j=>{
+  if(j===finalStation&&!readyForBeacon(route))return null;
+  const status=route?.[j.id];
+  return <p key={j.id}><b>{dates[j.id]!==undefined&&`Day ${dates[j.id]+1} · `}{j.city}</b> · {status?j.note:j.lead}
+  {!status&&j.id==='iron_wells'&&localJob(player)===j&&<><br/><button onClick={()=>investigate('observe')}>Watch the monolith</button></>}
+  {status==='observed'&&' I should take this to the mechanic under Ship.'}
+  {status&&status!=='observed'&&<><br/>{status==='installed'?<s>{j.name} installed</s>:<>I need {j.parts} Components and {j.amount} {GOODS[j.fee]} for {j.name}.</>}</>}</p>;
+ })}
+</details>;
 }

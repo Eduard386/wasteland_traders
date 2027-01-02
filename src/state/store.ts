@@ -1,4 +1,4 @@
-import {freezeFeed} from '../lib/feed.ts';
+import {freezeFeed,archiveDay} from '../lib/feed.ts';
 import {fit,refuel,type Job} from "../lib/workshop.ts";
 import {signalAction,flightSignal,type SignalAction} from '../lib/signal.ts';
 import { migrateCircuit, cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
@@ -14,7 +14,7 @@ import { receiveNotebook } from '../lib/notebookReception.ts';
 import { syncDailyDeliveries } from '../lib/journal.ts';
 import { publishRadio } from '../lib/broadcasts.ts';
 import { newGame, isBankrupt, rest, settleFirmBarter, journey } from '../lib/playerRules.ts';
-import { forwardRoad } from '../lib/graph.ts';
+import { createFreeGraph, forwardRoad } from '../lib/graph.ts';
 import { GOOD_IDS } from '../lib/markets.ts';
 import type { TripPresentation } from '../lib/tripPresentation.ts';
 import { offerAvailable,offerBasket,proposeBazaarOffer,refreshOffers,MAX_LIVE_OFFERS,liveOffer,TRADE_CONFIRMATION_MS,type BazaarOffer } from '../lib/bazaar.ts';
@@ -87,8 +87,20 @@ const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location
 export const signalDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('story')==='signal';
 const sceneDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('scene')==='demo';
 // Isolated, repeatable visual trial. Never load or overwrite a real campaign.
-const freeMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('routes')==='free'&&!signalDemo&&!sceneDemo;
+const freeMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('routes')!=='circuit'&&!signalDemo&&!sceneDemo&&!pilotMode;
 export const SAVE_KEY = `wasteland-traders-save-v25-circuit${freeMode?'-free':''}${signalDemo?'-signal-v1':sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
+// A trial save takes precedence. Otherwise import the circuit once,
+ // leaving its original key intact for rollback.
+if(freeMode){
+  try{
+    const previous=localStorage.getItem('wasteland-traders-save-v25-circuit');
+    if(previous&&!localStorage.getItem(SAVE_KEY))localStorage.setItem(SAVE_KEY,previous);
+  }catch{ /* Storage may be disabled in private browsing. */ }
+}
+function archive(state:GameState,player:Player){
+  const now=Date.now();
+  return archiveDay(state.world,player,state.notebookArrivals[state.world.tick]??now,now);
+}
 function initialCampaign(seed?:number){
   if(signalDemo){
     const g=newGame(15);
@@ -111,12 +123,14 @@ export const useGameStore = create<GameState>()(
       investigate:(action)=>{
         const s=get();
         if(!canBarter(s)||s.player.signalDay===undefined||s.player.market)return;
-        const player=signalAction(s.player,action);
+        const changed=signalAction(s.player,action);
+        const player=changed&&{...changed,signal:{...changed.signal,dates:{...changed.signal?.dates,
+          ...(action==='listen'?{}:{[action==='equip'||action==='observe'||action==='examine'?changed.cityId:action]:s.world.tick})}}};
         if(!player)return;
         if(action==='equip'){set({player,bazaarOffers:refreshOffers(s.world,player,s.bazaarOffers),bazaarQuiet:false});return;}
         if(action!=='repair'){set({player});return;}
         const arrival=unload(s.world,player);
-        const next=rest(arrival?.world??s.world,arrival?.player??player);
+        const next=rest(arrival?.world??s.world,archive(s,arrival?.player??player));
         if(next)set({...next,bazaarOffers:[],bazaarSequence:0,bazaarQuiet:false,bazaarRequested:null,
           notebookArrivals:markNotebookArrival(s.notebookArrivals,next.world.tick,(next.player.journal??[]).map(e=>e.day),Date.now())});
       },
@@ -222,7 +236,7 @@ export const useGameStore = create<GameState>()(
         const state = get();
         if (!canBarter(state)||state.player.market) return false;
         const {world,player}=unload(state.world,state.player)??state;
-        const next = rest(world, player);
+        const next = rest(world, archive(state,player));
         if(next&&world.tick>=20&&world.tick%16===4&&player.signalDay===undefined)
           next.player={...next.player,signalDay:next.world.tick,signal:{origin:player.cityId}};
         if (!next) return false;
@@ -248,7 +262,7 @@ export const useGameStore = create<GameState>()(
         if (state.player.market||dusk(state.world.tick)||!canPlan(state) || guarded !== state.escortOpen) return false;
         const { world, player } = unload(state.world,state.player)??state;
         const road = forwardRoad(player.cityId, toCityId, world.roads);
-        const result = journey(world, player, toCityId, guarded);
+        const result = journey(world, archive(state,player), toCityId, guarded);
         if (!result || !road) return false;
         const trip: TripPresentation = {
           from: player.cityId, to: toCityId, duration: result.duration, departedAt: world.tick,
@@ -260,7 +274,7 @@ export const useGameStore = create<GameState>()(
           departureWorld: world, departureInventory: player.inv, departureNoticeId:player.survival?.notices.at(-1)?.id??0, departureReports: player.reports, departureReputation: player.reputation, departureContracts: player.contracts, departureLegacy:player.legacy,
         };
         // Resolve once, persist before any animation. No hidden re-roll on reload.
-        set({ world: result.world, player: {...flightSignal(player,result.player),wear:Math.min(6,(player.wear??0)+1)}, trip, escortOpen: false, notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
+        set({ world: result.world, player: {...flightSignal(player,result.player,result.world.tick),wear:Math.min(6,(player.wear??0)+1)}, trip, escortOpen: false, notesPausedAt:null,bazaarOffers:[],bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false,tradeConfirmedUntil:0 });
         return true;
       },
       pauseEncounter: () => {
@@ -289,6 +303,14 @@ export const useGameStore = create<GameState>()(
         const day=saved.world.tick;
         const paused=typeof saved.notesPausedAt==='number'&&arrivals[day]!==undefined;
         const migrated=migrateCircuit(cleanCircuitWorld(saved.world),cleanCircuitPlayer(saved.player));
+        if(freeMode&&!migrated.world.freeRoutes){
+          migrated.world={...migrated.world,...createFreeGraph(),freeRoutes:true};
+          for(const [edge,notes] of Object.entries(migrated.player.routeAnnotations??{})){
+            const [from,to]=edge.split(':');
+            if(from===migrated.player.cityId)for(const text of cleanRouteNotes(notes))
+              migrated.player=markRoute(migrated.world,migrated.player,to,text);
+          }
+        }
         const clean=removeIntroDelivery(migrated.world,migrated.player);
         const resized=clean.world.war?.influence&&clean.world.war.offers.some(o=>o.id.startsWith('circuit:')&&o.quantity<MIN_CIRCUIT_DELIVERY)?refreshContracts(clean.world):clean.world;
         const world=resized.war?.influence?publishRadio(resized):resized;

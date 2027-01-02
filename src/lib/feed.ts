@@ -1,5 +1,5 @@
 import {airwaves} from './airwaves.ts';
-import {notebookItems,notebookPages,type NotebookItem} from './notebook.ts';
+import {noteText,notebookItems,notebookPages,type NotebookItem} from './notebook.ts';
 import {NEWS_INTERVAL_MS,notebookTimeline,scheduleNotebookNote,type ScheduledNote} from './notebookTimeline.ts';
 import type {Player,World} from './types.ts';
 
@@ -66,4 +66,41 @@ export function freezeFeed(world:World,p:Player,start:number,now:number){
  const prior=p.feed?.day===world.tick?p.feed:undefined;
  const lastAt=visible.filter(n=>Number.isFinite(n.startsAt)).at(-1)?.startsAt??prior?.lastAt;
  return {day:world.tick,startedAt:prior?.startedAt??start,lastAt,entries};
+}
+
+import {pilotSettlement} from './pilotWorld.ts';
+import {expandedSettlement} from './settlementSetting.ts';
+
+
+// These observations belong to the visit, even if the player leaves
+// before the first scheduled broadcast. Waiting does not repeat the intro.
+export function arrivalNotes(world:World,p:Player):NotebookItem[]{
+ const today=p.journal?.filter(e=>e.day===world.tick)??[];
+ const intro=pilotSettlement(p.cityId)?.intro??expandedSettlement(p.cityId)?.observation;
+ const lines=new Set<string>();
+ const arriving=world.tick===0||today.some(e=>e.kind==='travel');
+ for(const e of today){
+   if(e.kind==='memory'&&!e.immediate||e.kind==='travel'){
+     const text=noteText(e);
+     if(text)lines.add(text);
+   }
+ }
+ if(intro&&arriving){lines.delete(intro);lines.add(intro)}
+ return [...lines].map((text,i)=>({kind:'text',key:`arrival:${i}`,text}));
+}
+
+export function newestFirst(items:NotebookItem[]){
+ const pinned=(n:NotebookItem)=>n.kind==='delivery'&&n.delivery.acceptedAt!==undefined&&!n.delivery.resolution;
+ return [...items.filter(pinned),...items.filter(n=>!pinned(n)).reverse()];
+}
+
+// Store only the received portion, never tomorrow's queue or live controls.
+export function archiveDay(world:World,p:Player,start:number,now:number):Player{
+ const page=notebookPages(world,p)[0];
+ const visible=feed(world,p,start,notebookItems(world,page.entries,p.cityId)).filter(n=>n.startsAt<=now);
+ const entries=[...arrivalNotes(world,p),...visible].reverse().map(n=>({
+   kind:n.kind,text:n.kind==='delivery'?n.text.replace(/\nAccept delivery$/,''):n.text, ...(n.kind==='delivery'?{status:n.delivery.resolution?.kind??(n.delivery.acceptedAt!==undefined?'accepted':'offered')}:{})
+ }));
+ if(!entries.length)return p;
+ return {...p,history:[{day:world.tick,cityId:p.cityId,entries},...p.history??[]]};
 }

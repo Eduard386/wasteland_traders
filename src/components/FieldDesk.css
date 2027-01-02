@@ -174,3 +174,7 @@
 
 .bazaar-merchant { font-size:.82em; color:#765737; }
 .bazaar-quiet { color:#755e46; font-style:italic; padding-bottom:var(--line); }
+.past-day{padding-top:var(--line)}
+.past-day .journal-note{white-space:pre-line}
+.past-day .journal-note small{color:#70583d}
+.field-entries .journal-sheet{overflow-anchor:auto}

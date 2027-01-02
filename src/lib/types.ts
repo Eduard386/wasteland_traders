@@ -42,6 +42,7 @@ export type Stock = Record<GoodId, number>;
 
 // Игрок
 export interface Player {
+  history?:{day:number;cityId:string;entries:{kind:'text'|'radio'|'delivery';text:string;status?:string}[]}[];
   fines?:Record<string,Inventory>;
   wear?:number;
   tank?:number;
