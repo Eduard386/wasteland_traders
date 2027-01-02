@@ -59,8 +59,7 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  <button onClick={()=>{if(sound.enabled)relay(2);act('trace');setTest('')}}>Test lamps</button><p>{test}</p></>}
  {s.traced&&<p>Two clicks from the lamp relay. The spare receiver has the same markings.</p>}
  {s.traced&&!s.receiver&&<p>Ask the mechanic to repair the receiver under Ship. Bring 2 Components and 1 Textile.</p>}
- {s.receiver&&<>{!s.found&&<p>{s.tuned?'Fly either route with the receiver tuned.':'Tune the receiver to old approach under Ship before your next flight.'}</p>}
- </>}
+ {s.receiver&&!s.found&&<p>The receiver is listening to both channels. I can test it on either route.</p>}
  {s.found&&<><p>Over the ridge, two clicks. Then a third, from under my seat. My own ship answered.</p>
  <button aria-expanded={logOpen} onClick={()=>{if(!logOpen)playLog();openLog(!logOpen)}}>{logOpen?'Close relay log':'Open relay log'}</button>
  {logOpen&&<div className="watch-strip">{pulses.map((t,i)=><div key={t}>+{t.toFixed(2)} s · {i===2?'Cabin relay · reply':'Incoming pulse'}</div>)}
@@ -69,7 +68,7 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
 
  <b>Short-haul skiff</b><p>Fuel tank · {p.tank??0} / {capacity(p)}</p>
  <p>Hull · {['Fresh paint','Dusty','Scuffed','Scratched','Grimy','Weathered','Ash-caked'][p.wear??0]}</p>
- <p>Approach receiver · {s.receiver?'Installed':'Offline'}</p>
+ <p>Radio · {s.receiver?'Traffic + old approach':'Traffic'}</p>
  {work.map(id=><p key={id}>{jobs[id].name} · {p.mods?.[id]?'Installed':'Available'}</p>)}
  <button onClick={()=>{setResponse('');
    if(!mechanic&&s.route?.[p.cityId]==='observed')act('examine');
@@ -97,8 +96,6 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  })}
  </aside>,document.body)}
  </>}
- {s.receiver&&<>{!s.found&&<p>{s.tuned?'Fly either route with the receiver tuned.':'Tune the receiver to old approach under Ship before your next flight.'}</p>}
- {ship&&<button aria-pressed={!!s.tuned} onClick={()=>act('tune')}>◉ {s.tuned?'Old approach → switch to traffic':'Traffic → tune old approach'}</button>}</>}
  {s.found&&<>
  <RouteNotes ship={ship}/></>}
  {ship&&<section className="hold"><b>Cargo</b>{(Object.keys(GOODS) as (keyof typeof GOODS)[]).map(g=><div key={g}>{GOODS[g]} <strong>{p.inv[g]??0}</strong></div>)}</section>}

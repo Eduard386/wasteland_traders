@@ -19,7 +19,7 @@ test('signal requires local evidence and survives repair, reload and a real cros
  assert.equal(signalAction({...original,inv:{}},'repair'),null);
  act('repair');await store.persist.rehydrate();act('repair');
  assert.equal(get().world.tick,1);assert.equal(get().player.inv.scrap,1);assert.equal(get().player.inv.food,2);
- act('tune');
+ assert.ok(!flightSignal(original,{...original,cityId:'salt_flats'}).signal.found);
  const p=get().player;
  assert.ok(!flightSignal(p,p).signal.found);
  assert.ok(flightSignal(p,{...p,cityId:'salt_flats'}).signal.found);
@@ -78,4 +78,14 @@ test('observing the monolith does not reveal the quote or permit fitting until a
  assert.equal(quoted.signal.route.iron_wells,'examined');
  assert.deepEqual(quoted.inv,p.inv);
  assert.equal(signalAction(quoted,'equip').signal.route.iron_wells,'installed');
+});
+
+test('legacy receiver settings do not block the old channel or reset later discoveries',()=>{
+ for(const tuned of [false,true]){
+  const before={cityId:'salt_flats',signal:{receiver:'repair',tuned}};
+  const arrival=flightSignal(before,{...before,cityId:'ash_depot'});
+  assert.equal(arrival.signal.found,true);
+  arrival.signal.route={iron_wells:'installed'};
+  assert.equal(flightSignal(arrival,{...arrival,cityId:'garrison'}).signal.route.iron_wells,'installed');
+ }
 });
