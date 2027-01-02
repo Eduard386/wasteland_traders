@@ -1,20 +1,19 @@
 import type {Player} from './types.ts';
 
 export type Signal = {
-  heard?:boolean; seen?:boolean; witness?:boolean; traced?:boolean;
+  heard?:boolean; logCity?:string; origin?:string; traced?:boolean;
   receiver?:'loan'|'repair'; tuned?:boolean; crossed?:boolean; found?:boolean;
 }
-export type SignalAction='listen'|'log'|'trace'|'loan'|'repair'|'tune';
+export type SignalAction='listen'|'ask'|'trace'|'repair'|'tune';
 export function signalAction(p:Player,a:SignalAction):Player|null{
   const s=p.signal??{};
-  const yard=p.cityId==='metal_hill';
+  if(p.signalDay===undefined||p.market)return null;
   const change=(patch:Signal)=>({...p,signal:{...s,...patch}});
-  if(a==='listen')return change({heard:true,witness:s.witness||yard&&!!s.seen&&!s.receiver});
-  if(a==='log'&&yard)return change({seen:true});
-  if(a==='trace'&&yard&&s.seen&&s.witness)return change({traced:true});
+  if(a==='listen')return change({heard:true});
+  if(a==='ask'&&!s.logCity&&!s.receiver)return change({logCity:s.origin??p.cityId});
+  if(a==='trace'&&s.logCity&&!s.traced)return change({traced:true});
   if(a==='tune'&&s.receiver)return change({tuned:!s.tuned});
-  if(!yard||!s.traced||s.receiver)return null;
-  if(a==='loan')return change({receiver:'loan'});
+  if(!s.traced||s.receiver)return null;
   if(a==='repair'&&(p.inv.scrap??0)>=2&&(p.inv.food??0)>=1){
     return {...change({receiver:'repair'}),inv:{...p.inv,scrap:p.inv.scrap!-2,food:p.inv.food!-1}};
   }
@@ -23,6 +22,6 @@ export function signalAction(p:Player,a:SignalAction):Player|null{
 export function flightSignal(before:Player,after:Player):Player{
   const s=before.signal;
   if(!s?.receiver||before.cityId===after.cityId)return after;
-  const received=before.cityId==='metal_hill'&&after.cityId==='iron_wells'&&s.tuned;
+  const received=s.tuned;
   return {...after,signal:{...s,crossed:true,found:s.found||!!received}};
 }
