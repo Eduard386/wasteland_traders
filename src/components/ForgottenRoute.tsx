@@ -18,16 +18,19 @@ export function RouteWorkshop({paid}:{paid:()=>void}){
 }
 
 export function RouteNotes({ship}:{ship:boolean}){
- const route=useGameStore(s=>s.player.signal?.route);
+ const {player,investigate}=useGameStore();
+ const route=player.signal?.route;
  if(ship)return <section><b>Dusk systems</b>{stations.map(j=>route?.[j.id]==='installed'&&<div key={j.id}>{j.name} · Installed</div>)}
  {!Object.values(route??{}).includes("installed")&&<p>See The Forgotten Route in Journal.</p>}</section>;
  return <section><b>II. The Forgotten Route</b>
- {!readyForBeacon(route)&&<p>Three leads. Ask the pad mechanics in any order.</p>}
+
  {stations.map(j=>{
   if(j===finalStation&&!readyForBeacon(route))return null;
   const status=route?.[j.id];
-  return <p key={j.id}><b>{j.city}</b> · {status?j.note:j===finalStation?'All three systems are ready. The mechanic here can fit an ancient beacon receiver.':`${j.ask}.`}
-  {status&&<><br/>{status==='installed'?<s>{j.name} installed</s>:<>Return with {j.parts} Components and {j.amount} {GOODS[j.fee]} for {j.name}.</>}</>}</p>;
+  return <p key={j.id}><b>{j.city}</b> · {status?j.note:j.lead}
+  {!status&&j.id==='iron_wells'&&localJob(player)===j&&<><br/><button onClick={()=>investigate('examine')}>Watch the monolith</button></>}
+  {status==='examined'&&j.id===player.cityId&&!player.market&&<><br/>I should take this to the mechanic under Ship.</>}
+  {status&&<><br/>{status==='installed'?<s>{j.name} installed</s>:<>I need {j.parts} Components and {j.amount} {GOODS[j.fee]} for {j.name}.</>}</>}</p>;
  })}
  {route?.[finalStation.id]==='installed'&&<>
  <b>Two messages at the workshop</b>
