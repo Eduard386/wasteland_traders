@@ -42,6 +42,7 @@ export type Stock = Record<GoodId, number>;
 
 // Игрок
 export interface Player {
+  fines?:Record<string,Inventory>;
   wear?:number;
   tank?:number;
   feed?:{day:number;entries:{key:string;text:string;kind:'radio'|'text'}[]};
@@ -221,7 +222,7 @@ export interface ContractOffer {
 }
 export interface ActiveContract extends ContractOffer {
   acceptedAt: number;
-  dueAt: number;
+
 }
 export interface FactionState {
   owners: Record<string, FactionId>;

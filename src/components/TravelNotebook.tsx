@@ -1,4 +1,5 @@
 import Signal from './Signal';
+import {useGameStore} from '../state/store';
 import {feed} from '../lib/feed';
 import DeliveryNote from './DeliveryNote';
 import Influence from './FactionInfluence';
@@ -40,7 +41,10 @@ function RadioNote({ item, radio }: { item: NotebookItem; radio: RadioPlayback }
     <li className="journal-note journal-radio">
       <div className="radio-track">
         <button className={`radio-play${failed ? ' radio-failed' : ''}`} type="button" disabled={!radio.canPlay}
-          aria-label={label} title={label} onClick={() => radio.toggle(item.key, item.text)}>
+          aria-label={label} title={label} onClick={() => {
+            radio.toggle(item.key,item.text);
+            if(item.key==='flight17')useGameStore.getState().investigate('listen');
+          }}>
           {failed ? <span className="radio-retry-symbol" aria-hidden="true">↻</span>
             : <span aria-hidden="true" className={playing ? 'radio-stop-symbol' : 'radio-play-symbol'} />}
           <span className={`radio-wave${playing ? ' is-playing' : ''}`} aria-hidden="true">
@@ -59,7 +63,6 @@ export default function TravelNotebook({ journal=false, hidden=false, pausedAt=n
   const landmark = page.cityId ? SETTLEMENTS[page.cityId]?.landmark : undefined;
   const entries = useRef<HTMLElement>(null);
   const followLatest = useRef(true);
-  const visit=player.visits?.[page.day];
   const timeline=useMemo(()=>{
     if(receptionPaused)return [];
     const items=notebookItems(world,page.entries,page.cityId);
@@ -67,7 +70,7 @@ export default function TravelNotebook({ journal=false, hidden=false, pausedAt=n
 
     if(index!==0)return [];
     return feed(world,player,arrivals?.[page.day]??-Infinity,items);
-  },[world,page,visit,journal,player,index,receptionPaused,arrivals]);
+  },[world,page,journal,player,index,receptionPaused,arrivals]);
   const [clock, setNow] = useState(Date.now);
   const now = pausedAt ?? Math.max(clock, Date.now());
   const lastEnd = Math.max(-Infinity,...timeline.map(n=>n.endsAt));

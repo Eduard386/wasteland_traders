@@ -9,7 +9,7 @@ export function signalAction(p:Player,a:SignalAction):Player|null{
   const s=p.signal??{};
   const yard=p.cityId==='metal_hill';
   const change=(patch:Signal)=>({...p,signal:{...s,...patch}});
-  if(a==='listen')return change({heard:true,witness:s.witness||yard&&!s.receiver});
+  if(a==='listen')return change({heard:true,witness:s.witness||yard&&!!s.seen&&!s.receiver});
   if(a==='log'&&yard)return change({seen:true});
   if(a==='trace'&&yard&&s.seen&&s.witness)return change({traced:true});
   if(a==='tune'&&s.receiver)return change({tuned:!s.tuned});

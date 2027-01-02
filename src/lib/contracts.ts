@@ -91,7 +91,7 @@ export function acceptContract(world:World,player:Player,id:string){
   const offer=availableContracts(world,player).find(o=>o.id===id);
   if(!offer||!world.war)return null;
   const state=world.cityStates[offer.cityId];
-  const contract:ActiveContract={...offer,acceptedAt:world.tick,dueAt:world.tick+6};
+  const contract:ActiveContract={...offer,acceptedAt:world.tick};
   // Payment is physically set aside at acceptance; even a later crisis
   // cannot make a promised reward evaporate.
   const next={...world,cityStates:{...world.cityStates,[offer.cityId]:withStock(state,{...state.stock,[offer.rewardGood]:state.stock[offer.rewardGood]-offer.rewardQuantity})},
@@ -100,7 +100,7 @@ export function acceptContract(world:World,player:Player,id:string){
   return {world:accountCivicStock(world,next),player:updated};
 }
 export function canDeliver(world:World,player:Player,contract:ActiveContract){
-  return !survivalFailure(player)&&world.tick<=contract.dueAt&&contract.cityId===player.cityId&&
+  return !survivalFailure(player)&&contract.cityId===player.cityId&&
     (player.inv[contract.good]??0)>=contract.quantity&&world.cityStates[contract.cityId].stock[contract.good]+contract.quantity<=WAREHOUSE_CAPACITY;
 }
 export function deliverContract(world:World,player:Player,id:string){
@@ -143,14 +143,33 @@ export function removeIntroDelivery(world:World,player:Player):{world:World;play
       !(n.day===0&&n.kind==='memory'&&n.detail.includes('Mae needs four medpacks')))}};
 }
 function fail(world:World,player:Player,contract:ActiveContract){
-  const updated=note(world,markDeliveryResolved(world,{...player,contracts:player.contracts!.filter(c=>c.id!==contract.id),
+  const {cityId,good}=contract;
+  const debt=player.fines?.[cityId]??{};
+  const fines={...player.fines,[cityId]:{...debt,[good]:(debt[good]??0)+1}};
+  const issuer=contract.civic??FACTION_NAMES[contract.faction];
+  const updated=note(world,markDeliveryResolved(world,{...player,fines,contracts:player.contracts!.filter(c=>c.id!==contract.id),
     failedContracts:(player.failedContracts??0)+1},contract.id,'failed'),
-    contract.civic ? `The ${contract.civic} request in ${name(world,contract.cityId)} expired. Its payment was returned to the warehouse.` :
-    `Failed to deliver ${GOODS[contract.good]} to ${name(world,contract.cityId)}. ${FACTION_NAMES[contract.faction]} has lost confidence in you.`);
+    `Missed delivery to ${name(world,cityId)} · ${issuer}. Fine on next arrival: ${GOODS[good]} ×1.${contract.civic?'':' Reputation −18.'}`);
   return {world:release(world,contract),player:contract.civic?updated:recordFailureMemory(changeReputation(world,updated,contract.faction,-failurePenalty),contract.cityId)};
 }
-export function settleContracts(world:World,player:Player):{world:World;player:Player}{
-  let result={world,player};
-  for(const c of player.contracts??[])if(world.tick>c.dueAt)result=fail(result.world,result.player,c);
+
+// Arrival is committed once. Waiting and a forced return are not new stops.
+export function settleContracts(world:World,player:Player,from:string):{world:World;player:Player}{
+  const city=player.cityId;
+  if(from===city)return {world,player};
+  const debt={...player.fines?.[city]},inv={...player.inv};
+  let next=player;
+  for(const good of GOOD_IDS){
+    const due=debt[good]??0;
+    if(!due)continue;
+    const paid=Math.min(due,inv[good]??0);
+    if(paid)inv[good]=inv[good]!-paid;
+    if(paid===due)delete debt[good];else debt[good]=due-paid;
+    next=note(world,next,`${name(world,city)} delivery fine · ${GOODS[good]} ×${paid} paid.${due>paid?` Still owed: ${due-paid}.`:''}`);
+  }
+  const fines={...player.fines};
+  if(Object.keys(debt).length)fines[city]=debt;else delete fines[city];
+  let result:{world:World;player:Player}={world,player:{...next,inv,fines}};
+  for(const c of player.contracts??[])if(c.cityId!==city)result=fail(result.world,result.player,c);
   return result;
 }

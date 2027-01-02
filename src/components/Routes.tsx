@@ -73,10 +73,7 @@ export default function Routes({journal,bookHand}:{journal:ReactNode;bookHand:Re
       <section className="routes-page" aria-label="Routes"><header><h2>Routes</h2></header>
       <div className="route-tabs" role="tablist" aria-label="Roads">{routes.map((r,i)=><button key={r.to} role="tab" type="button" id={`road-tab-${i}`} aria-selected={i===selected} aria-controls="road-panel" onClick={()=>{setSelected(i);sound.playEffect('page-turn');}}>Road to {world.cities.find(c=>c.id===r.to)?.name}</button>)}</div>
       <div className="route-cards" role="tabpanel" id="road-panel" aria-labelledby={`road-tab-${selected}`}>{road&&<RouteCard key={`${road.from}:${road.to}:${!!player.market}`} road={road} world={world} locked={phase!=='planning'}/>}</div>
-      {trip?<div className="route-travel-status" role="status">Travelling…</div>:<div className="route-actions"><button disabled={phase!=='planning'} onClick={()=>{state.visit();sound.playEffect('page-turn')}}>{player.market?'Landing Pad':'Market'}</button>{!player.market&&<button className="route-wait" disabled={phase!=='planning'} onClick={()=>{
-        if(state.doTick()&&sound.enabled&&player.signalDay===undefined&&useGameStore.getState().player.signalDay!==undefined)
-          void new Audio('./flight17.mp3?v=3').play().catch(()=>{});
-      }}>Wait 1 day</button>}</div>}
+      {trip?<div className="route-travel-status" role="status">Travelling…</div>:<div className="route-actions"><button disabled={phase!=='planning'} onClick={()=>{state.visit();sound.playEffect('page-turn')}}>{player.market?'Landing Pad':'Market'}</button>{!player.market&&<button className="route-wait" disabled={phase!=='planning'} onClick={()=>state.doTick()}>Wait 1 day</button>}</div>}
       </section>{journal}
     </div></div>
   </div>;

@@ -52,6 +52,7 @@ export default function DeliveryNote({item,world,player,locked,acceptanceLocked=
         complete?<Fragment key={index}>{action}</Fragment>:<span key={index}>{line}</span>:
         index===1||index===2?<small key={index}>{line}</small>:<span key={index}>{line}</span>)}
       {complete&&!accepted&&!resolution&&unavailable&&<small>{unavailable}</small>}
+      {complete&&accepted&&!resolution&&<small>{atDestination?'Deliver before departure.':'Next stop only.'} Missed delivery costs 1 unit on return.</small>}
       {complete&&status&&<small>{status}</small>}
       {complete&&atDestination&&!deliverable&&<small>{(player.inv[offer.good]??0)<offer.quantity?'Not enough goods.':'Warehouse cannot receive the full delivery.'}</small>}
     </article>

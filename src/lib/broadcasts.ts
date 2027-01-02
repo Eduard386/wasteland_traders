@@ -1,3 +1,4 @@
+import {dusk} from './pad.ts';
 // World-side publication. Never exposes live warehouse/cargo state.
 import type { RadioReport, World } from './types.ts';
 import { createRNG } from './random.ts';
@@ -74,7 +75,7 @@ export function publishRadio(world: World): World {
   // final leg, a local watcher announces the delivery direction and type, never the quantity.
   // Transit legs would suggest a supply increase in the wrong market.
   // Same-day reception keeps even one-day roads useful; no live tracking.
-  for (const caravan of world.caravans ?? []) {
+  for (const caravan of circuit&&dusk(world.tick)?[]:world.caravans ?? []) {
     const leg = caravan.leg;
     if (!leg || leg.to !== caravan.destination || leg.departedAt === undefined || (!circuit && leg.departedAt !== world.tick)) continue;
     const id = `sighting:${caravan.id}:${leg.departedAt}:${caravan.cityId}:${leg.to}`;

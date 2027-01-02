@@ -537,7 +537,7 @@ test('old port and factory saves migrate once with cargo and signed jobs intact'
   assert.equal(moved.player.cityId,'rust_town');
   assert.deepEqual(moved.player.inv,player.inv);
   assert.equal(moved.player.contracts[0].cityId,'metal_hill');
-  assert.equal(moved.player.contracts[0].dueAt,6);
+  assert.equal(moved.player.contracts[0].id,'signed');
   assert.equal(moved.world.cities.length,10);
   assert.deepEqual(migrateCircuit(moved.world,moved.player),moved);
   assert.equal(advanceWorld(moved.world).roads.length,20);

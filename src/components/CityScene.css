@@ -1,7 +1,7 @@
 /* The same physical rug and camera coordinates are carried to every city. */
 .city-camera { position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:#786b55; }
 .city-camera-plate { position:absolute;inset:0;transform-origin:50% 60%;animation:standing-sway 11.7s ease-in-out infinite; }
-.city-camera-image { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;transform:scale(1.026);user-select:none;filter:contrast(1.025); }
+.city-camera-image { position:absolute;object-fit:cover;object-position:right center;inset:-2vmax;width:calc(100% + 4vmax);height:calc(100% + 4vmax);user-select:none;filter:contrast(1.025); }
 /* A standalone portable textile, composited over every city plate. */
 .shared-rug {position:absolute;object-fit:fill;user-select:none;filter:drop-shadow(1px 3px 3px #211a115e);}
 /* Keep the entire foreground in frame. Its painted half is centred
@@ -117,7 +117,7 @@
 .parked img{display:block;width:100%;filter:sepia(.15) brightness(.91)}
 .parked:before{content:"";position:absolute;bottom:4%;left:5%;width:90%;height:14%;background:#281d18aa;border-radius:50%;filter:blur(10px)}
 .parked i{position:absolute;bottom:75%;left:45%;width:3px;height:28%;background:#343331;transform:rotate(15deg);border-top:5px solid orange}
-.dusk-light{position:absolute;inset:0;background:linear-gradient(#100f2bbf,#41263e70);pointer-events:none}
+.dusk-light{position:absolute;inset:-2vmax;background:linear-gradient(#100f2bbf,#41263e70);pointer-events:none}
 .routes-page>.route-actions .route-wait{flex:1;width:auto;margin:0}
 .parked .hull{filter:saturate(calc(1.12 - var(--wear)*.55)) contrast(calc(1.07 - var(--wear)*.17)) brightness(calc(1.02 - var(--wear)*.21));transition:filter .7s}
 .parked .abrasion{position:absolute;inset:0;mask:var(--mask) center/contain no-repeat;opacity:var(--wear);transition:opacity .65s;background:linear-gradient(0deg,#b58452cc,transparent 85%),var(--grit);mix-blend-mode:hard-light}

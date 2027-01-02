@@ -47,7 +47,7 @@ export function migrateCircuit(world:World,player:Player){
     freightOutfits:world.freightOutfits&&keepCities(world.freightOutfits),
     freightOrders:undefined,freightExpenses:[],freightLosses:[],deliveries:[],radioReports:[],roadActivity:{},
     civicAid:world.civicAid?.filter(a=>retained(a.cityId))};
-  const contracts=player.contracts?.map(c=>retained(c.cityId)?c:{...c,cityId:successor(c.cityId),dueAt:Math.max(world.tick+6,c.dueAt)});
+  const contracts=player.contracts?.map(c=>retained(c.cityId)?c:{...c,cityId:successor(c.cityId),});
   const updated:Player={...player,cityId,homeCityId:player.homeCityId&&successor(player.homeCityId),contracts,reports:[],
     journal:player.journal?.filter(n=>n.day!==world.tick||(!n.report&&(!n.delivery||n.delivery.resolution))).map(n=>n.day===world.tick?{...n,cityId}:n)};
   return {world:moved,player:updated};

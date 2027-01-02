@@ -145,7 +145,7 @@ export function resolveTrip(world: World, player: Player, target: string, guarde
     }
   }
   const destination=returnedAfterAmbush?player.cityId:target;
-  const settled=settleContracts(nextWorld,{...travelingPlayer,inv,cityId:destination});
+  const settled=settleContracts(nextWorld,{...travelingPlayer,inv,cityId:destination},player.cityId);
   return {
     world: settled.world,
     player: rememberArrival(settled.world,{ ...settled.player, cityId: destination }),

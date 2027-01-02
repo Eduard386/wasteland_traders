@@ -4,7 +4,7 @@ import { recordPlayerSupply } from './civicAid.ts';
 import { pilotCityIds } from './pilotWorld.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
 import { initialInfluence } from './factions.ts';
-import { removeIntroDelivery, settleContracts } from './contracts.ts';
+import { removeIntroDelivery } from './contracts.ts';
 import { createCircuitGraph, forwardRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { initialCityState, stockOf, quoteBasket, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
@@ -87,7 +87,7 @@ export function rest(world: World, player: Player) {
   const next = advanceWorld(world);
   const updated = advanceNeeds(player, next.tick);
   if (survivalFailure(updated)) return {world: next, player: updated};
-  const settled=settleContracts(next,updated);
+  const settled={world:next,player:updated};
   const gifted=Object.values(settled.player.inv).reduce((a,b)=>a+b,0)<=4?arrivalGift(settled.world,settled.player):settled;
   return { world: gifted.world, player: receiveNotebook(gifted.world, addJournal(gifted.player,
     { day: next.tick, kind: 'wait', title: 'Rested for a day', detail: 'Rested for a day.' })) };

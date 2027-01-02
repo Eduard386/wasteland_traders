@@ -96,7 +96,7 @@ test('the city, rug and cargo share one camera sway and the held notebook moves 
   assert.match(css,/notebook-spread[^}]*animation:book-sway 7\.9s/);
   assert.match(css,/prefers-reduced-motion:reduce[\s\S]*?city-camera-plate,\.city-scene \.notebook-spread \{animation:none/);
   assert.ok(scene.indexOf('className="city-camera-plate"')<scene.indexOf('className="rug-inventory"'));
-  assert.match(css,/scale\(1\.026\)/);
+  for(const layer of ["city-camera-image","dusk-light"])assert.ok(css.split("."+layer)[1].split("}")[0].includes("inset:-2vmax"));
 });
 
 test('flat cargo forms visible layers of at most three packs, mixed with loose units; standing cargo stays on the ground',()=>{

@@ -220,7 +220,7 @@ export const useGameStore = create<GameState>()(
         if (!canBarter(state)||state.player.market) return false;
         const {world,player}=unload(state.world,state.player)??state;
         const next = rest(world, player);
-        if(next&&world.tick>=20&&dusk(world.tick)&&player.signalDay===undefined)
+        if(next&&world.tick>=20&&world.tick%16===4&&player.signalDay===undefined)
           next.player={...next.player,signalDay:next.world.tick};
         if (!next) return false;
         set({ ...next, notesPausedAt:null, bazaarOffers:[], bazaarSequence:0,bazaarRequested:null,bazaarQuiet:false, tradeConfirmedUntil:0, notebookArrivals: markNotebookArrival(state.notebookArrivals, next.world.tick, (next.player.journal ?? []).map(e => e.day), Date.now()) });
