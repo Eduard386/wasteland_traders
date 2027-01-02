@@ -66,3 +66,16 @@ for(const order of ['012','021','102','120','201','210']){
   assert.deepEqual(get().player.inv,{scrap:0,fuel:0,food:0,medicine:0});
  });
 }
+
+test('observing the monolith does not reveal the quote or permit fitting until a workshop visit',()=>{
+ const p={cityId:'iron_wells',signalDay:21,signal:{found:true},inv:{scrap:4,medicine:2}};
+ const seen=signalAction(p,'observe');
+ assert.equal(seen.signal.route.iron_wells,'observed');
+ assert.equal(signalAction(seen,'equip'),null);
+ assert.equal(signalAction({...seen,market:true},'examine'),null);
+ assert.equal(signalAction({...p,cityId:'rust_town'},'observe'),null);
+ const quoted=signalAction(seen,'examine');
+ assert.equal(quoted.signal.route.iron_wells,'examined');
+ assert.deepEqual(quoted.inv,p.inv);
+ assert.equal(signalAction(quoted,'equip').signal.route.iron_wells,'installed');
+});

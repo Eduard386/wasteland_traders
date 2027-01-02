@@ -28,9 +28,9 @@ export function RouteNotes({ship}:{ship:boolean}){
   if(j===finalStation&&!readyForBeacon(route))return null;
   const status=route?.[j.id];
   return <p key={j.id}><b>{j.city}</b> · {status?j.note:j.lead}
-  {!status&&j.id==='iron_wells'&&localJob(player)===j&&<><br/><button onClick={()=>investigate('examine')}>Watch the monolith</button></>}
-  {status==='examined'&&j.id===player.cityId&&!player.market&&<><br/>I should take this to the mechanic under Ship.</>}
-  {status&&<><br/>{status==='installed'?<s>{j.name} installed</s>:<>I need {j.parts} Components and {j.amount} {GOODS[j.fee]} for {j.name}.</>}</>}</p>;
+  {!status&&j.id==='iron_wells'&&localJob(player)===j&&<><br/><button onClick={()=>investigate('observe')}>Watch the monolith</button></>}
+  {status==='observed'&&' I should take this to the mechanic under Ship.'}
+  {status&&status!=='observed'&&<><br/>{status==='installed'?<s>{j.name} installed</s>:<>I need {j.parts} Components and {j.amount} {GOODS[j.fee]} for {j.name}.</>}</>}</p>;
  })}
  {route?.[finalStation.id]==='installed'&&<>
  <b>Two messages at the workshop</b>

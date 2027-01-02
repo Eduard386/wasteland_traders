@@ -19,7 +19,7 @@ export const stations = [
   note:'The old approach set heard the call. A second receiver can decode the route.'}
 ] as const;
 export const finalStation=stations[3];
-export type RouteProgress=Record<string,'examined'|'installed'>;
+export type RouteProgress=Record<string,'observed'|'examined'|'installed'>;
 export function readyForBeacon(route?:RouteProgress){
  return stations.slice(0,3).every(j=>route?.[j.id]==='installed');
 }
@@ -27,11 +27,12 @@ export function localJob(p:Player){
  if(!p.signal?.found||p.market)return;
  return stations.find(j=>j.id===p.cityId&&(j!==finalStation||readyForBeacon(p.signal?.route)));
 }
-export function routeAction(p:Player,action:'examine'|'equip'):Player|null{
+export function routeAction(p:Player,action:'observe'|'examine'|'equip'):Player|null{
  const j=localJob(p);
  if(!j)return null;
  const route={...p.signal?.route},inv={...p.inv};
- if(action==='examine'&&!route[j.id])route[j.id]='examined';
+ if(action==='observe'&&j.id==='iron_wells'&&!route[j.id])route[j.id]='observed';
+ else if(action==='examine'&&(!route[j.id]||route[j.id]==='observed'))route[j.id]='examined';
  else if(action==='equip'&&route[j.id]==='examined'&&(inv.scrap??0)>=j.parts&&(inv[j.fee]??0)>=j.amount){
   inv.scrap=inv.scrap!-j.parts;
   inv[j.fee]=inv[j.fee]!-j.amount;

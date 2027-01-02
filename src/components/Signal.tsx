@@ -62,7 +62,9 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  <p>Hull · {['Fresh paint','Dusty','Scuffed','Scratched','Grimy','Weathered','Ash-caked'][p.wear??0]}</p>
  <p>Approach receiver · {s.receiver?'Installed':'Offline'}</p>
  {work.map(id=><p key={id}>{jobs[id].name} · {p.mods?.[id]?'Installed':'Available'}</p>)}
- <button onClick={()=>{setResponse('');ask(!mechanic);if(mechanic)voice.current?.pause();else if(s.traced&&!s.receiver)say(14);}}>{mechanic?'Close workshop':'Talk to mechanic'}</button>
+ <button onClick={()=>{setResponse('');
+   if(!mechanic&&s.route?.[p.cityId]==='observed')act('examine');
+   ask(!mechanic);if(mechanic)voice.current?.pause();else if(s.traced&&!s.receiver)say(14);}}>{mechanic?'Close workshop':'Talk to mechanic'}</button>
  {mechanic&&!locked&&createPortal(<aside className="signal-talk"><button style={{float:'right'}} aria-label="Close workshop" onClick={()=>{voice.current?.pause();ask(false)}}>×</button><strong>Field mechanic</strong>
  {p.signalDay!==undefined&&!s.receiver&&<section>
  {!s.logCity?<button onClick={()=>act('ask')}>Ask about Cargo 17</button>:!s.traced?

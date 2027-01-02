@@ -6,11 +6,11 @@ export type Signal = {
   heard?:boolean; logCity?:string; origin?:string; traced?:boolean;
   receiver?:'loan'|'repair'; tuned?:boolean; crossed?:boolean; found?:boolean;
 }
-export type SignalAction='listen'|'ask'|'trace'|'repair'|'tune'|'examine'|'equip';
+export type SignalAction='listen'|'ask'|'trace'|'repair'|'tune'|'observe'|'examine'|'equip';
 export function signalAction(p:Player,a:SignalAction):Player|null{
   const s=p.signal??{};
   if(p.signalDay===undefined||p.market)return null;
-  if(a==='examine'||a==='equip')return routeAction(p,a);
+  if(a==='observe'||a==='examine'||a==='equip')return routeAction(p,a);
   const change=(patch:Signal)=>({...p,signal:{...s,...patch}});
   if(a==='listen')return change({heard:true});
   if(a==='ask'&&!s.logCity&&!s.receiver)return change({logCity:s.origin??p.cityId});
