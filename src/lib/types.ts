@@ -45,7 +45,7 @@ export interface Player {
   fines?:Record<string,Inventory>;
   wear?:number;
   tank?:number;
-  feed?:{day:number;entries:{key:string;text:string;kind:'radio'|'text'}[]};
+  feed?:{day:number;startedAt?:number;entries:{key:string;text:string;kind:'radio'|'text'|'delivery'}[]};
   mods?:Partial<Record<import("./workshop.ts").Job,boolean>>;
   market?:boolean; visits?:Record<number,number>; marketTime?:Record<number,number>; signalDay?:number; flight?:import("./pad.ts").Flight;
   signal?: import('./signal.ts').Signal;

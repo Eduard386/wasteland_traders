@@ -33,3 +33,19 @@ test('received traffic keeps its order across locations, unloading appends once'
  assert.deepEqual(pad.slice(0,3).map(n=>n.key),['pad/1','a','unloaded']);
  assert.equal(pad.filter(n=>n.key==='unloaded').length,1);
 });
+
+test('new deliveries arrive individually on either channel and retain live state on a switch',()=>{
+ const {world,player}=newGame(3);
+ const items=['a','b','c'].map(key=>({kind:'delivery',key,text:'Delivery',prewritten:true,delivery:{offer:{id:key}}}));
+ for(const market of [true,false]){
+  const p={...player,market};
+  const queue=feed(world,p,1000,items).filter(n=>n.kind==='delivery');
+  assert.deepEqual(queue.map(n=>n.startsAt),[6000,16000,26000]);
+  const saved={day:world.tick,startedAt:1000,entries:[{kind:'delivery',key:'a',text:'Delivery'}]};
+  const changed=items.map(i=>i.key==='a'?{...i,delivery:{...i.delivery,acceptedAt:0}}:i);
+  const next=feed(world,{...p,market:!market,feed:saved},9000,changed).filter(n=>n.kind==='delivery');
+  assert.deepEqual(next.map(n=>n.key),['a','b','c']);
+  assert.equal(next[0].delivery.acceptedAt,0);
+  assert.equal(next[1].startsAt,16000);
+ }
+});

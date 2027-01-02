@@ -66,9 +66,9 @@ export default function TravelNotebook({ journal=false, hidden=false, pausedAt=n
   const timeline=useMemo(()=>{
     if(receptionPaused)return [];
     const items=notebookItems(world,page.entries,page.cityId);
-    if(journal)return notebookTimeline(items.filter(i=>i.kind==='delivery'||i.kind==='text'&&!i.speech),-Infinity);
+    if(journal)return notebookTimeline(items.filter(i=>i.kind==='text'&&!i.speech),-Infinity);
 
-    if(index!==0)return [];
+    if(index!==0)return notebookTimeline(items.filter(i=>i.kind==='delivery'),-Infinity);
     return feed(world,player,arrivals?.[page.day]??-Infinity,items);
   },[world,page,journal,player,index,receptionPaused,arrivals]);
   const [clock, setNow] = useState(Date.now);

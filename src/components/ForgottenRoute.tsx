@@ -22,7 +22,7 @@ export function RouteNotes({ship}:{ship:boolean}){
  const route=player.signal?.route;
  if(ship)return <section><b>Dusk systems</b>{stations.map(j=>route?.[j.id]==='installed'&&<div key={j.id}>{j.name} · Installed</div>)}
  {!Object.values(route??{}).includes("installed")&&<p>See The Forgotten Route in Journal.</p>}</section>;
- return <section><b>II. The Forgotten Route</b>
+ return <details className="story-chapter" open><summary>II. The Forgotten Route</summary>
 
  {stations.map(j=>{
   if(j===finalStation&&!readyForBeacon(route))return null;
@@ -36,5 +36,5 @@ export function RouteNotes({ship}:{ship:boolean}){
  <b>Two messages at the workshop</b>
  <p>House Vareth wants the first decoded route sent to its dispatch office before anyone flies it.</p>
  <p>The Union wants the same bearings posted at every landing pad. Both knew my call sign.</p>
- </>}</section>;
+ </>}</details>;
 }

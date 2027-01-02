@@ -48,7 +48,9 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  const ready=(p.inv.scrap??0)>=2&&(p.inv.food??0)>=1;
  return <div className="signal-page">
  <fieldset disabled={locked}>
- {!ship?<><b>Cargo 17 · 02:13</b>{children}
+ {!ship?<details className="story-chapter" key={s.found?'past':'current'} open={!s.found}>
+ <summary>I. The Signal</summary>
+ <b>Cargo 17 · 02:13</b>{children}
  {!s.logCity&&!s.receiver&&<p>Every landing pad was closed. Any pad mechanic can pull the log, even after I leave. Ship → Talk to mechanic.</p>}
  {s.logCity&&<div className="watch-strip">{station} · PAD LOG · DAY {(p.signalDay??0)+1}<br/>02:10 — Clock pulse<br/>02:13 — Cargo 17 · inbound call<br/>02:13 — Lamps · two pulses<br/>02:20 — Clock pulse<br/>02:30 — Strip closed · no landing</div>}
  {s.logCity&&!p.market&&!s.traced&&!s.receiver&&<>
@@ -57,7 +59,14 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  <button onClick={()=>{if(sound.enabled)relay(2);act('trace');setTest('')}}>Test lamps</button><p>{test}</p></>}
  {s.traced&&<p>Two clicks from the lamp relay. The spare receiver has the same markings.</p>}
  {s.traced&&!s.receiver&&<p>Ask the mechanic to repair the receiver under Ship. Bring 2 Components and 1 Textile.</p>}
- </>:<>
+ {s.receiver&&<>{!s.found&&<p>{s.tuned?'Fly either route with the receiver tuned.':'Tune the receiver to old approach under Ship before your next flight.'}</p>}
+ </>}
+ {s.found&&<><p>Over the ridge, two clicks. Then a third, from under my seat. My own ship answered.</p>
+ <button aria-expanded={logOpen} onClick={()=>{if(!logOpen)playLog();openLog(!logOpen)}}>{logOpen?'Close relay log':'Open relay log'}</button>
+ {logOpen&&<div className="watch-strip">{pulses.map((t,i)=><div key={t}>+{t.toFixed(2)} s · {i===2?'Cabin relay · reply':'Incoming pulse'}</div>)}
+ {sound.enabled?<button onClick={playLog}>{failed?'Retry relay audio':'Replay three clicks'}</button>:<div>Sound off · enable audio to replay</div>}</div>}</>}
+ </details>:<>
+
  <b>Short-haul skiff</b><p>Fuel tank · {p.tank??0} / {capacity(p)}</p>
  <p>Hull · {['Fresh paint','Dusty','Scuffed','Scratched','Grimy','Weathered','Ash-caked'][p.wear??0]}</p>
  <p>Approach receiver · {s.receiver?'Installed':'Offline'}</p>
@@ -91,10 +100,6 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  {s.receiver&&<>{!s.found&&<p>{s.tuned?'Fly either route with the receiver tuned.':'Tune the receiver to old approach under Ship before your next flight.'}</p>}
  {ship&&<button aria-pressed={!!s.tuned} onClick={()=>act('tune')}>◉ {s.tuned?'Old approach → switch to traffic':'Traffic → tune old approach'}</button>}</>}
  {s.found&&<>
- {!ship&&<><p>Over the ridge, two clicks. Then a third, from under my seat. My own ship answered.</p>
- <button aria-expanded={logOpen} onClick={()=>{if(!logOpen)playLog();openLog(!logOpen)}}>{logOpen?'Close relay log':'Open relay log'}</button>
- {logOpen&&<div className="watch-strip">{pulses.map((t,i)=><div key={t}>+{t.toFixed(2)} s · {i===2?'Cabin relay · reply':'Incoming pulse'}</div>)}
- {sound.enabled?<button onClick={playLog}>{failed?'Retry relay audio':'Replay three clicks'}</button>:<div>Sound off · enable audio to replay</div>}</div>}</>}
  <RouteNotes ship={ship}/></>}
  {ship&&<section className="hold"><b>Cargo</b>{(Object.keys(GOODS) as (keyof typeof GOODS)[]).map(g=><div key={g}>{GOODS[g]} <strong>{p.inv[g]??0}</strong></div>)}</section>}
  </fieldset>

@@ -170,7 +170,8 @@ test('the actual app renders two road tabs, a selected road and current-city inf
     assert.ok(delivered);
     useGameStore.setState({...delivered,notebookArrivals:{[world.tick]:0}});
     Object.assign(useGameStore.getInitialState(),get());
-    const {default:Book}=await vite.ssrLoadModule("/src/components/TravelNotebook.tsx");const finished=renderToStaticMarkup(createElement(Book,{world:delivered.world,player:delivered.player,journal:true}));
+    const {default:Book}=await vite.ssrLoadModule("/src/components/TravelNotebook.tsx");const finished=renderToStaticMarkup(createElement(Book,{world:delivered.world,player:delivered.player,journal:false,arrivals:{[world.tick]:0}}));
+    assert.doesNotMatch(renderToStaticMarkup(createElement(Book,{world:delivered.world,player:delivered.player,journal:true,arrivals:{[world.tick]:0}})),/journal-delivery/);
     assert.match(finished,/journal-delivery--completed/);
     assert.doesNotMatch(finished,/Payment received/);
   }finally{await vite.close();}

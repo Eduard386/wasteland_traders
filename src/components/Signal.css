@@ -17,3 +17,5 @@ body:has(.signal-talk) .market-offers{visibility:hidden}
 .signal-talk{bottom:5dvh;max-height:83dvh}
 .signal-talk section button{margin-right:10px;padding:5px 8px}.signal-talk section button:disabled{cursor:default;opacity:.42}
 .signal-page:has(.hold){padding:1% 2% 4%;font-size:clamp(15px,2.35cqw,26px)}.signal-page:has(.hold) p{margin:.28em 0}.signal-page .hold{margin-top:.8em}.signal-page:has(.hold) fieldset{padding:.3em}
+
+.story-chapter{margin:.4em 0 .8em}.story-chapter>summary{cursor:pointer;font-weight:700;padding:.2em 0;color:#49362b}
