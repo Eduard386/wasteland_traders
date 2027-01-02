@@ -9,7 +9,7 @@ import { AmbienceContext } from '../context/ambience';
 import { announcePlayerRequest, prepareBazaarVoice } from '../lib/bazaarVoice';
 import './CityScene.css';
 
-const landingFields:Record<string,string>={metal_hill:'drelan',iron_wells:'sarnuk',rust_town:'vardesh'};
+const landingFields:Record<string,string>={metal_hill:'drelan',iron_wells:'sarnuk',rust_town:'vardesh',bottle_cap_canyon:'velnor'};
 const asset=(filename:string)=>getAssetPath(`city-scenes/vardesh/${filename}.webp`);
 type Change={added:Set<string>;removed:RugUnit[]};
 const EMPTY:Change={added:new Set(),removed:[]};
