@@ -1,8 +1,8 @@
 .signal-page{overflow:auto;min-height:0;flex:1;font:clamp(18px,2.6cqw,29px)/1.22 Caveat,cursive;padding:4% 3% 12%;scrollbar-width:thin}
 .signal-page fieldset{border:0;min-width:0}
 .signal-page p,.signal-talk p{margin:.55em 0}
-.signal-page button,.signal-talk button{background:none;border:0;border-bottom:1px solid currentColor;border-radius:0;color:#284e69;font:inherit;padding:3px;text-align:left;cursor:pointer}
-.signal-page button:disabled{color:#857767}
+.signal-page button:where(:not(.radio-play)),.signal-talk button{background:none;border:0;border-bottom:1px solid currentColor;border-radius:0;color:#284e69;font:inherit;padding:3px;text-align:left;cursor:pointer}
+.signal-page button:where(:not(.radio-play)):disabled{color:#857767}
 .watch-strip{margin:5% 0;padding:6%;background:#f6ebcf;box-shadow:1px 2px 5px #55362244;font:clamp(12px,1.55cqw,17px)/1.5 monospace;transform:rotate(1deg)}
 .signal-talk{position:fixed;right:3vw;bottom:32dvh;width:min(40vw,510px);z-index:15;background:#27221bf5;color:#f2e4ca;border-top:2px solid #bca377;padding:20px;box-shadow:0 6px 20px #24170966;font:18px/1.4 Georgia,serif;max-height:50dvh;overflow:auto}
 .signal-talk button{color:#eac78e}

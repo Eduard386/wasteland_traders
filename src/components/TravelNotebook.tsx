@@ -141,7 +141,11 @@ export default function TravelNotebook({ journal=false, hidden=false, pausedAt=n
             {landmark && <p className="journal-landmark">{landmark}</p>}
             {index===0&&page.cityId&&<Influence world={world} cityId={page.cityId}/>}
 
-            {index===0&&journal&&player.signalDay!==undefined&&<Signal/>}
+            {index===0&&journal&&player.signalDay!==undefined&&<Signal>
+              <ul className="journal-notes">
+                <RadioNote item={{kind:'radio',key:'flight17',text:'flight17'}} radio={radio} />
+              </ul>
+            </Signal>}
             <ul className="journal-notes" key={page.day}>
               {revealed.map(item => item.kind === 'radio'
                 ? <RadioNote key={item.key} item={item} radio={radio} />

@@ -1,18 +1,17 @@
 import {capacity,jobs,type Job} from '../lib/workshop';
 import {GOODS} from '../lib/types';
 import {relay} from '../lib/relay';
-import {useContext,useEffect,useRef,useState} from 'react';
+import {type ReactNode,useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {AmbienceContext} from '../context/ambience';
 import {gamePhase,useGameStore} from '../state/store';
 import './Signal.css';
-export default function Signal({ship=false}:{ship?:boolean}){
+export default function Signal({ship=false,children}:{ship?:boolean;children?:ReactNode}){
  const state=useGameStore();
  const {player:p,investigate:act}=state;
  const s=p.signal??{};
  const station=state.world.cities.find(c=>c.id===s.logCity)?.name;
  const sound=useContext(AmbienceContext);
- const audio=useRef<HTMLAudioElement>(null);
  const [test,setTest]=useState('');
  const [response,setResponse]=useState('');
  const space=capacity(p)-(p.tank??0);
@@ -41,24 +40,12 @@ export default function Signal({ship=false}:{ship?:boolean}){
  const paid=(id:number)=>{
    if(sound.enabled)void new Audio(`./pad/work-${id}.mp3`).play().catch(()=>{});
  };
- const [failed,setFailed]=useState(false);
  const locked=gamePhase(state)!=='planning'||state.escortOpen;
- useEffect(()=>{if(locked||!sound.enabled)audio.current?.pause()},[locked,sound.enabled]);
- const listen=()=>{
-   if(!sound.enabled||!audio.current)return;
-   setFailed(false);
-   audio.current.pause();audio.current.currentTime=0;
-   void audio.current.play().then(()=>{
-     act('listen');
-   }).catch(()=>setFailed(true));
- };
  const ready=(p.inv.scrap??0)>=2&&(p.inv.food??0)>=1;
  return <div className="signal-page">
- <audio ref={audio} src="./flight17.mp3?v=3" preload="none"/>
  <fieldset disabled={locked}>
- {!ship?<><b>Cargo 17 · 02:13</b>
- {!p.market&&<button disabled={!sound.enabled} onClick={listen}>{failed?'Retry recording':!sound.enabled?'Enable sound to listen':'▶ Play recording'}</button>}
- {!s.logCity&&!s.receiver&&<p>Every landing pad was closed. I should ask the field mechanic about Cargo 17 at the landing pad. Ship → Talk to mechanic.</p>}
+ {!ship?<><b>Cargo 17 · 02:13</b>{children}
+ {!s.logCity&&!s.receiver&&<p>Every landing pad was closed. Any pad mechanic can pull the log, even after I leave. Ship → Talk to mechanic.</p>}
  {s.logCity&&<div className="watch-strip">{station} · PAD LOG · DAY {(p.signalDay??0)+1}<br/>02:10 — Clock pulse<br/>02:13 — Cargo 17 · inbound call<br/>02:13 — Lamps · two pulses<br/>02:20 — Clock pulse<br/>02:30 — Strip closed · no landing</div>}
  {s.logCity&&!p.market&&!s.traced&&!s.receiver&&<>
  <p>Which circuit answered the call?</p>

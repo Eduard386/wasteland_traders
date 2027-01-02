@@ -27,3 +27,17 @@ test('signal requires local evidence and survives repair, reload and a real cros
  await store.persist.rehydrate();
  assert.equal(get().player.signal.found,true);
 });
+
+test('a pilot can fly out of Nerath before requesting the original log',async()=>{
+ const {useGameStore:store}=await import('../src/state/store.ts');
+ const get=store.getState;
+ get().initializeGame(15);get().beginCampaign();
+ store.setState({player:{...get().player,cityId:'dusty_oasis',signalDay:0,
+  signal:{origin:'dusty_oasis'},tank:6,mods:{tank:true},inv:{water:5,ammo:8}}});
+ get().setEscortOpen(true);
+ assert.ok(get().startTravel('bottle_cap_canyon',true));
+ await store.persist.rehydrate();
+ assert.equal(get().player.cityId,'bottle_cap_canyon');
+ assert.ok(!get().player.signal.logCity);
+ assert.equal(signalAction(get().player,'ask').signal.logCity,'dusty_oasis');
+});
