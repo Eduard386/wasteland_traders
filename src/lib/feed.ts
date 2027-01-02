@@ -3,6 +3,11 @@ import {notebookItems,notebookPages,type NotebookItem} from './notebook.ts';
 import {NEWS_INTERVAL_MS,notebookTimeline,scheduleNotebookNote,type ScheduledNote} from './notebookTimeline.ts';
 import type {Player,World} from './types.ts';
 
+// Arrival receipts (including gifts in existing saves) stay behind carried orders.
+export function isReceipt(item:NotebookItem){
+ return item.kind==='text'&&item.prewritten===true&&!item.speech;
+}
+
 export function feed(world:World,p:Player,start:number,items:NotebookItem[]){
  const saved=p.feed?.day===world.tick?p.feed.entries:[];
  const seen=new Set(saved.map(n=>n.key));
@@ -31,6 +36,7 @@ export function feed(world:World,p:Player,start:number,items:NotebookItem[]){
    }
  }else live=airwaves(world,p,items,start);
  // Merge both sources before assigning slots. A carried order never waits for the clock.
+ for(const receipt of items.filter(isReceipt))live.unshift(scheduleNotebookNote(receipt,anchor));
  let due=anchor+NEWS_INTERVAL_MS/2;
  for(const order of orders){
    if(order.carried)continue;

@@ -1,6 +1,6 @@
 import Signal from './Signal';
 import {useGameStore} from '../state/store';
-import {feed} from '../lib/feed';
+import {feed,isReceipt} from '../lib/feed';
 import DeliveryNote from './DeliveryNote';
 import Influence from './FactionInfluence';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -66,9 +66,9 @@ export default function TravelNotebook({ journal=false, hidden=false, pausedAt=n
   const timeline=useMemo(()=>{
     if(receptionPaused)return [];
     const items=notebookItems(world,page.entries,page.cityId);
-    if(journal)return notebookTimeline(items.filter(i=>i.kind==='text'&&!i.speech),-Infinity);
+    if(journal)return notebookTimeline(items.filter(i=>i.kind==='text'&&!i.speech&&!isReceipt(i)),-Infinity);
 
-    if(index!==0)return notebookTimeline(items.filter(i=>i.kind==='delivery'),-Infinity);
+    if(index!==0)return notebookTimeline(items.filter(i=>i.kind==='delivery'||isReceipt(i)),-Infinity);
     return feed(world,player,arrivals?.[page.day]??-Infinity,items);
   },[world,page,journal,player,index,receptionPaused,arrivals]);
   const [clock, setNow] = useState(Date.now);

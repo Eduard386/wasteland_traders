@@ -1,3 +1,4 @@
+import {feed,freezeFeed,isReceipt} from '../src/lib/feed.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCircuitGraph,CITY_PAIRS,forwardRoad} from '../src/lib/graph.ts';
@@ -95,6 +96,16 @@ test('gifts consume city stock, never repeat during cooldown',()=>{
   const good=Object.keys(output.player.inv)[0];
   assert.equal(output.world.cityStates[p.cityId].stock[good],world.cityStates[p.cityId].stock[good]-1);
   assert.deepEqual(arrivalGift(output.world,output.player),output);
+  const page=notebookPages(output.world,output.player)[0];
+  const items=notebookItems(output.world,page.entries,page.cityId);
+  const saved=freezeFeed(output.world,output.player,100,15000);
+  for(const market of [false,true]){
+    const notes=feed(output.world,{...output.player,market,feed:market?saved:undefined},100,items);
+    const gifts=notes.filter(n=>n.text.includes('as a gift.'));
+    assert.equal(gifts.length,1);
+    if(!market)assert.ok(isReceipt(gifts[0]));
+    assert.equal(gifts[0].startsAt,market?-Infinity:10100);
+  }
 });
 test('store no longer requires Trade tab; persistence keeps route annotations',async()=>{
   const data=new Map();Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}});
