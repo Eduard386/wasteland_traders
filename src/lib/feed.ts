@@ -8,11 +8,13 @@ export function feed(world:World,p:Player,start:number,items:NotebookItem[]){
  const seen=new Set(saved.map(n=>n.key));
  // Keep only the position in the saved feed. Resolve live checkboxes from today's records.
  const orders=items.filter(i=>i.kind==='delivery');
+ const carried=orders.filter(o=>o.carried).sort((a,b)=>Number(!!a.delivery.resolution)-Number(!!b.delivery.resolution));
+ const pinned=notebookTimeline(carried.map(o=>({...o,prewritten:true as const})),-Infinity);
  const previous:NotebookItem[]=[];
  for(const entry of saved){
    if(entry.kind==='delivery'){
      const order=orders.find(i=>i.key===entry.key);
-     if(order)previous.push(order);
+     if(order&&!order.carried)previous.push(order);
    }else previous.push({kind:entry.kind,key:entry.key,text:entry.text});
  }
  const past=notebookTimeline(previous,-Infinity);
@@ -28,20 +30,34 @@ export function feed(world:World,p:Player,start:number,items:NotebookItem[]){
      live.sort((a,b)=>a.startsAt-b.startsAt);
    }
  }else live=airwaves(world,p,items,start);
- // A shared clock keeps deliveries moving while the location-specific channels pause.
+ // Merge both sources before assigning slots. A carried order never waits for the clock.
  let due=anchor+NEWS_INTERVAL_MS/2;
  for(const order of orders){
-   const at=order.carried?-Infinity:due;
-   if(!order.carried)due+=NEWS_INTERVAL_MS;
-   if(!seen.has(order.key))live.push(scheduleNotebookNote(order,at));
+   if(order.carried)continue;
+   live.push(scheduleNotebookNote(order,due));
+   due+=NEWS_INTERVAL_MS;
  }
  live.sort((a,b)=>a.startsAt-b.startsAt);
- return [...past,...live.filter(n=>!seen.has(n.key))];
+ let last=p.feed?.day===world.tick?p.feed.lastAt??anchor:anchor;
+ const pending=live.filter(n=>!seen.has(n.key)).map(n=>{
+   if(!Number.isFinite(last)||!Number.isFinite(n.startsAt))return n;
+   const at=Math.max(n.startsAt,last+NEWS_INTERVAL_MS);
+   last=at;
+   const delay=at-n.startsAt;
+   if(!delay)return n;
+   return {...scheduleNotebookNote(n,at),...(n.speechAt===undefined?{}:{
+     speechAt:n.speechAt+delay,speechEndsAt:(n.speechEndsAt??n.startsAt)+delay
+   })};
+ });
+ return [...pinned,...past,...pending];
 }
 
 export function freezeFeed(world:World,p:Player,start:number,now:number){
  const page=notebookPages(world,p)[0];
- const entries=feed(world,p,start,notebookItems(world,page.entries,page.cityId))
-   .filter(n=>n.startsAt<=now).map(({kind,key,text})=>({kind,key,text}));
- return {day:world.tick,startedAt:p.feed?.day===world.tick?p.feed.startedAt??start:start,entries};
+ const visible=feed(world,p,start,notebookItems(world,page.entries,page.cityId))
+   .filter(n=>n.startsAt<=now&&!(n.kind==='delivery'&&n.carried));
+ const entries=visible.map(({kind,key,text})=>({kind,key,text}));
+ const prior=p.feed?.day===world.tick?p.feed:undefined;
+ const lastAt=visible.filter(n=>Number.isFinite(n.startsAt)).at(-1)?.startsAt??prior?.lastAt;
+ return {day:world.tick,startedAt:prior?.startedAt??start,lastAt,entries};
 }
