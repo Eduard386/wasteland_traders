@@ -25,7 +25,7 @@ export function raidPressure(world: World, road: Road): number {
   return Math.min(12, a.trips + Math.sqrt(a.cargoValue)/2);
 }
 export function raidSpawnChance(world: World, eligible: Road[]): number {
-  return eligible.length ? Math.min(.34,.075+.022*Math.max(...eligible.map(r=>raidPressure(world,r)))) : 0;
+  return eligible.length ? Math.min(world.war?.influence ? .55 : .34,(world.war?.influence ? .32 : .075)+.022*Math.max(...eligible.map(r=>raidPressure(world,r)))) : 0;
 }
 // Concentrated, sustained traffic makes a corridor much more attractive
 // than a quiet one; idle activity still decays every day. No player targeting.

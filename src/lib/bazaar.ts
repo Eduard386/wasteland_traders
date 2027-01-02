@@ -195,7 +195,7 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   // Select a variety of physical quantities, not a discount or free value.
   // Larger incoming baskets must still be fully funded at real stock prices.
   const draw=circuit?rng.next():0;
-  const direction=draw<.48?1:draw<.78?0:-1;
+  const direction=draw<.53?1:draw<.80?0:-1;
   const matching=(goods:GoodId[])=>goods.filter(g=>candidates.some(c=>c.take[g]&&quantityDirection(c)===direction&&c.value/c.budget>=.85));
   const varied=circuit?matching(targetGoods):[];
   const uncoveredVaried=varied.filter(g=>uncovered.includes(g));
@@ -229,10 +229,10 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const persona=actor.m;
   // Personality prices and preferences are independent of audio, which only
   // chooses a complete recording from otherwise admissible alternatives.
-  const goal=Math.min(1,Math.max(circuit?.94:0,persona.generosity+(circuit?.12:0)+(rng.next()-.5)*.16));
+  const goal=Math.min(1,Math.max(circuit?.96:0,persona.generosity+(circuit?.12:0)+(rng.next()-.5)*.16));
   let pool=shape;
   const minDistance=Math.min(...pool.map(c=>Math.abs(c.value/c.budget-goal)));
-  pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+(circuit?.055:.16));
+  pool=pool.filter(c=>Math.abs(c.value/c.budget-goal)<=minDistance+(circuit?.04:.16));
   const favors=pool.filter(c=>persona.preferred.some(g=>c.give[g]));
   if(favors.length&&rng.bool(.65))pool=favors;
   const larger=pool.filter(c=>quantity(c.give)>=3||quantity(c.take)>=3);

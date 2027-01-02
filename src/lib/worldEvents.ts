@@ -80,7 +80,7 @@ const patrolCount = (world: World) =>
 
 function createRoutinePatrol(world: World, startingCityId?: string): PatrolEvent | undefined {
   const eligible = world.roads.filter(road => !isRoadClosed(world, road) && !activePatrol(world, road) && !activeRaid(world, road));
-  const local = startingCityId ? eligible.filter(r => r.from === startingCityId || r.to === startingCityId) : [];
+  const local = startingCityId ? eligible.filter(r => r.from === startingCityId || (!world.war?.influence && r.to === startingCityId)) : [];
   const rng = createRNG(world.seed, world.tick, 'event:patrol:routine');
   const road = weightedChoice(rng, local.length ? local : eligible, r => 1 + Math.sqrt(raidPressure(world, r)));
   return road ? {
@@ -101,6 +101,10 @@ export function initializeEvents(world: World, startingCityId?: string): World {
   };
   const patrol = createRoutinePatrol(started, startingCityId);
   if (patrol) started.events!.push(patrol);
+  if (world.war?.influence) {
+    const raid = createRaid(started);
+    if (raid) started.events!.push(raid);
+  }
   return refreshContracts(publishRadio(publishMarketRumors(advanceFreight(started, road => isRoadClosed(started, road)))));
 }
 

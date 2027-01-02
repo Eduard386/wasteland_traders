@@ -31,3 +31,19 @@ test('workshop charges once and the departure quote accounts for both storm and 
  assert.equal(result.duration,road.length*2);
  assert.equal(result.player.tank,0);
 });
+
+test('outbound patrol and real convoy losses reach the pad before routine traffic',async()=>{
+ const {notebookItems,notebookPages}=await import('../src/lib/notebook.ts');
+ const {radioVoiceParts}=await import('../src/lib/radioVoice.ts');
+ const {newsSpeech}=await import('../src/lib/newsSpeech.ts');
+ const {world,player}=newGame(7);
+ const page=notebookPages(world,player)[0];
+ const items=notebookItems(world,page.entries,page.cityId);
+ const patrol=world.events.find(e=>e.kind==='patrol');
+ assert.equal(patrol.from,player.cityId);
+ const loss={kind:'text',key:'lost',speech:newsSpeech({kind:'freight_loss',to:patrol.to,good:'fuel'})};
+ const queue=airwaves(world,player,[...items,loss],0);
+ assert.ok(radioVoiceParts(queue[0].text).includes('radio-destination-'+patrol.to));
+ assert.equal(queue.find(n=>n.key==='lost').text,'convoy/city-'+patrol.to+'/loss-fuel');
+ assert.ok(!airwaves({...world,tick:4},player,[loss],0).some(n=>n.key==='lost'));
+});
