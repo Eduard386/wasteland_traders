@@ -106,6 +106,6 @@ export function journey(world: World, player: Player, target: string, guarded = 
       : `Ambushed by ${gangName(road,result.gangId)}; lost ${manifest(result.stolenItems)}. ${result.returnedAfterAmbush ? 'Returned to' : 'Arrived in'} ${cityName(world, result.player.cityId)}.`
       : '',
   ].filter(Boolean).join(' ');
-  const arrived={ ...result, player: addJournal(result.player, { day: result.world.tick, kind: 'travel', title: '', detail }) };
+  const arrived={ ...result, player: addJournal({...result.player,routeAnnotations:{}}, { day: result.world.tick, kind: 'travel', title: '', detail }) };
   return result.player.cityId!==player.cityId ? {...arrived,...arrivalGift(arrived.world,arrived.player)} : arrived;
 }

@@ -291,7 +291,7 @@ export const useGameStore = create<GameState>()(
         const resized=clean.world.war?.influence&&clean.world.war.offers.some(o=>o.id.startsWith('circuit:')&&o.quantity<MIN_CIRCUIT_DELIVERY)?refreshContracts(clean.world):clean.world;
         const world=resized.war?.influence?publishRadio(resized):resized;
         const restored=saved.trip?clean.player:receiveNotebook(world,syncDailyDeliveries(world,clean.player));
-        const player={...restored,routeAnnotations:Object.fromEntries(Object.entries(restored.routeAnnotations??{}).map(([id,notes])=>[id,cleanRouteNotes(notes)]))};
+        const player={...restored,routeAnnotations:Object.fromEntries(Object.entries(saved.trip?{}:restored.routeAnnotations??{}).filter(([id])=>id.startsWith(`${restored.cityId}:`)).map(([id,notes])=>[id,cleanRouteNotes(notes)]))};
         return { ...current,
           notesPausedAt:null,tradeConfirmedUntil:0,bazaarConfirmation:0,
           bazaarOffers:saved.trip?[]:refreshOffers(world,player,saved.player.cityId===player.cityId?saved.bazaarOffers??[]:[]),

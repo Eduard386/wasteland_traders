@@ -542,3 +542,29 @@ test('old port and factory saves migrate once with cargo and signed jobs intact'
   assert.deepEqual(migrateCircuit(moved.world,moved.player),moved);
   assert.equal(advanceWorld(moved.world).roads.length,20);
 });
+
+test('both route pages belong to one visit, including saves made during flight',async()=>{
+ const {useGameStore:store}=await import('../src/state/store.ts');
+ const get=store.getState;
+ get().initializeGame(15);get().beginCampaign();
+ const origin=get().player.cityId;
+ const [a,b]=get().world.roads.filter(r=>r.from===origin);
+ const next=get().world.roads.find(r=>r.from===a.to);
+ const stale=`${a.to}:${next.to}`;
+ store.setState({player:{...get().player,tank:6,mods:{tank:true},inv:{ammo:10,water:10,food:10,fuel:10},routeAnnotations:{[stale]:['Patrol']}}});
+ for(const note of ['Patrol','Bandits','Dust storm','Caravan: Ammo'])get().toggleRouteAnnotation(a.to,note);
+ get().toggleRouteAnnotation(b.to,'Surplus: Ammo');
+ get().visit();get().visit();get().doTick();
+ await store.persist.rehydrate();
+ assert.equal(get().player.routeAnnotations[stale],undefined);
+ assert.equal(get().player.routeAnnotations[`${origin}:${a.to}`].length,4);
+ assert.equal(get().player.routeAnnotations[`${origin}:${b.to}`].length,1);
+ assert.equal(get().startTravel(origin),false);
+ assert.equal(Object.keys(get().player.routeAnnotations).length,2);
+ store.setState({player:{...get().player,routeAnnotations:{...get().player.routeAnnotations,[stale]:['Bandits']}}});
+ get().setEscortOpen(true);assert.ok(get().startTravel(a.to,true));
+ assert.deepEqual(get().player.routeAnnotations,{});
+ await store.persist.rehydrate();
+ assert.equal(get().player.cityId,a.to);
+ assert.deepEqual(get().player.routeAnnotations,{});
+});
