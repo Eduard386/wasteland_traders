@@ -41,3 +41,28 @@ test('a pilot can fly out of Nerath before requesting the original log',async()=
  assert.ok(!get().player.signal.logCity);
  assert.equal(signalAction(get().player,'ask').signal.logCity,'dusty_oasis');
 });
+
+import {stations,finalStation} from '../src/lib/forgotten.ts';
+for(const order of ['012','021','102','120','201','210']){
+ test('Forgotten Route '+order+' gates decoder and charges each job once',async()=>{
+  const {useGameStore:store}=await import('../src/state/store.ts');
+  const get=store.getState;
+  get().initializeGame(15);get().beginCampaign();
+  const initial={...get().player,cityId:finalStation.id,signalDay:1,signal:{found:true,receiver:'repair'},inv:{scrap:15,fuel:2,food:4,medicine:5}};
+  store.setState({player:initial});
+  const act=get().investigate;
+  for(const n of order+'3'){
+   const id=stations[+n].id;
+   if(n!=='3')assert.equal(signalAction({...get().player,cityId:finalStation.id},'examine'),null);
+   store.setState({player:{...get().player,cityId:id}});
+   assert.equal(signalAction({...get().player,market:true},'examine'),null);
+   assert.equal(signalAction(get().player,'equip'),null);
+   act('examine');
+   assert.equal(signalAction({...get().player,inv:{}},'equip'),null);
+   act('equip');act('equip');
+   await store.persist.rehydrate();
+   assert.equal(get().player.signal.route[id],'installed');
+  }
+  assert.deepEqual(get().player.inv,{scrap:0,fuel:0,food:0,medicine:0});
+ });
+}

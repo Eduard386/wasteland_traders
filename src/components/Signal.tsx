@@ -1,6 +1,7 @@
 import {capacity,jobs,type Job} from '../lib/workshop';
 import {GOODS} from '../lib/types';
-import {relay} from '../lib/relay';
+import {RouteNotes,RouteWorkshop} from './ForgottenRoute';
+import {pulses,relay} from '../lib/relay';
 import {type ReactNode,useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {AmbienceContext} from '../context/ambience';
@@ -12,6 +13,9 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  const s=p.signal??{};
  const station=state.world.cities.find(c=>c.id===s.logCity)?.name;
  const sound=useContext(AmbienceContext);
+ const [logOpen,openLog]=useState(false);
+ const [failed,setFailed]=useState(false);
+ const playLog=()=>{setFailed(false);if(sound.enabled)relay(3,()=>setFailed(true))};
  const [test,setTest]=useState('');
  const [response,setResponse]=useState('');
  const space=capacity(p)-(p.tank??0);
@@ -65,6 +69,7 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  <p>“I pulled the pad log for you. Check your Journal. Something answered that call while the strip was shut.”</p>:<>
  <p>“Two pulses? Your old receiver can pick those up. Let me replace the relay.”</p>
   {price(2,'food',1)}<button disabled={!ready} onClick={()=>{voice.current?.pause();act('repair');paid(2);ask(false)}}>Repair · 2 Components + 1 Textile · 1 day</button> {!ready&&<p>Short on materials. Check the market.</p>}</>}</section>}
+ {s.found&&<RouteWorkshop paid={()=>paid(2)}/>}
  <section>Tank {p.tank??0}/{capacity(p)} · Cargo {p.inv.fuel??0} Fuel Cells<br/>
  <button onClick={()=>fuelLine(!p.inv.fuel?0:!space?2:1)}>Refuel · Free</button>
  {response&&<p role="status">{response}</p>}
@@ -83,7 +88,12 @@ export default function Signal({ship=false,children}:{ship?:boolean;children?:Re
  </>}
  {s.receiver&&<>{!s.found&&<p>{s.tuned?'Fly either route with the receiver tuned.':'Tune the receiver to old approach under Ship before your next flight.'}</p>}
  {ship&&<button aria-pressed={!!s.tuned} onClick={()=>act('tune')}>◉ {s.tuned?'Old approach → switch to traffic':'Traffic → tune old approach'}</button>}</>}
- {s.found&&<p>Over the ridge, two clicks. Then a third, from under my seat. My own ship answered. <button onClick={()=>{if(sound.enabled)relay(3)}}>▶ Relay log</button></p>}
+ {s.found&&<>
+ {!ship&&<><p>Over the ridge, two clicks. Then a third, from under my seat. My own ship answered.</p>
+ <button aria-expanded={logOpen} onClick={()=>{if(!logOpen)playLog();openLog(!logOpen)}}>{logOpen?'Close relay log':'Open relay log'}</button>
+ {logOpen&&<div className="watch-strip">{pulses.map((t,i)=><div key={t}>+{t.toFixed(2)} s · {i===2?'Cabin relay · reply':'Incoming pulse'}</div>)}
+ {sound.enabled?<button onClick={playLog}>{failed?'Retry relay audio':'Replay three clicks'}</button>:<div>Sound off · enable audio to replay</div>}</div>}</>}
+ <RouteNotes ship={ship}/></>}
  {ship&&<section className="hold"><b>Cargo</b>{(Object.keys(GOODS) as (keyof typeof GOODS)[]).map(g=><div key={g}>{GOODS[g]} <strong>{p.inv[g]??0}</strong></div>)}</section>}
  </fieldset>
  </div>

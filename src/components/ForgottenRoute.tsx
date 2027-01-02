@@ -1,0 +1,37 @@
+import {stations,localJob,finalStation,readyForBeacon} from '../lib/forgotten';
+import {GOODS} from '../lib/types';
+import {useGameStore} from '../state/store';
+
+export function RouteWorkshop({paid}:{paid:()=>void}){
+ const {player:p,investigate}=useGameStore();
+ const j=localJob(p);
+ if(!j)return null;
+ const route=p.signal?.route,status=route?.[j.id];
+ if(!status)return <section><button onClick={()=>investigate('examine')}>{j.ask}</button></section>;
+ if(status==='installed')return <section>{j.name} installed.
+ {readyForBeacon(route)&&!route?.[finalStation.id]&&<p>“All three are linked. Take the ship to Nerath. Their mechanic still builds receivers for the old beacons.”</p>}
+ {route?.[finalStation.id]==='installed'&&<p>“Two calls for you already. Check your Journal.”</p>}</section>;
+ const parts=p.inv.scrap??0,fee=p.inv[j.fee]??0;
+ return <section><p>{j.reply}</p><b>{j.name}</b>
+ <p>Parts · {j.parts} Components (have {parts})<br/>Labor · {j.amount} {GOODS[j.fee]} (have {fee})</p>
+ <button disabled={parts<j.parts||fee<j.amount} onClick={()=>{investigate('equip');paid()}}>Install {j.name}</button></section>;
+}
+
+export function RouteNotes({ship}:{ship:boolean}){
+ const route=useGameStore(s=>s.player.signal?.route);
+ if(ship)return <section><b>Dusk systems</b>{stations.map(j=>route?.[j.id]==='installed'&&<div key={j.id}>{j.name} · Installed</div>)}
+ {!Object.values(route??{}).includes("installed")&&<p>See The Forgotten Route in Journal.</p>}</section>;
+ return <section><b>II. The Forgotten Route</b>
+ {!readyForBeacon(route)&&<p>Three leads. Ask the pad mechanics in any order.</p>}
+ {stations.map(j=>{
+  if(j===finalStation&&!readyForBeacon(route))return null;
+  const status=route?.[j.id];
+  return <p key={j.id}><b>{j.city}</b> · {status?j.note:j===finalStation?'All three systems are ready. The mechanic here can fit an ancient beacon receiver.':`${j.ask}.`}
+  {status&&<><br/>{status==='installed'?<s>{j.name} installed</s>:<>Return with {j.parts} Components and {j.amount} {GOODS[j.fee]} for {j.name}.</>}</>}</p>;
+ })}
+ {route?.[finalStation.id]==='installed'&&<>
+ <b>Two messages at the workshop</b>
+ <p>House Vareth wants the first decoded route sent to its dispatch office before anyone flies it.</p>
+ <p>The Union wants the same bearings posted at every landing pad. Both knew my call sign.</p>
+ </>}</section>;
+}

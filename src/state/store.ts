@@ -112,6 +112,7 @@ export const useGameStore = create<GameState>()(
         if(!canBarter(s)||s.player.signalDay===undefined||s.player.market)return;
         const player=signalAction(s.player,action);
         if(!player)return;
+        if(action==='equip'){set({player,bazaarOffers:refreshOffers(s.world,player,s.bazaarOffers),bazaarQuiet:false});return;}
         if(action!=='repair'){set({player});return;}
         const arrival=unload(s.world,player);
         const next=rest(arrival?.world??s.world,arrival?.player??player);

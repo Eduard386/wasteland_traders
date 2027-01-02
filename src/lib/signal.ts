@@ -1,13 +1,16 @@
+import {routeAction,type RouteProgress} from './forgotten.ts';
 import type {Player} from './types.ts';
 
 export type Signal = {
+  route?:RouteProgress;
   heard?:boolean; logCity?:string; origin?:string; traced?:boolean;
   receiver?:'loan'|'repair'; tuned?:boolean; crossed?:boolean; found?:boolean;
 }
-export type SignalAction='listen'|'ask'|'trace'|'repair'|'tune';
+export type SignalAction='listen'|'ask'|'trace'|'repair'|'tune'|'examine'|'equip';
 export function signalAction(p:Player,a:SignalAction):Player|null{
   const s=p.signal??{};
   if(p.signalDay===undefined||p.market)return null;
+  if(a==='examine'||a==='equip')return routeAction(p,a);
   const change=(patch:Signal)=>({...p,signal:{...s,...patch}});
   if(a==='listen')return change({heard:true});
   if(a==='ask'&&!s.logCity&&!s.receiver)return change({logCity:s.origin??p.cityId});
