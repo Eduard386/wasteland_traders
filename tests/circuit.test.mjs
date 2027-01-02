@@ -508,18 +508,24 @@ test('Ashkar advertises one real delivery per reachable city and keeps accepted 
   assert.ok(notebookPages(base,carried)[0].entries.some(n=>n.delivery?.offer.id===previouslyAccepted.id));
 });
 
-test('barter offers vary physical quantities without inventing goods or violating actual valuation',async()=>{
+test('barter offers vary quantities and allow a single bounded merchant premium per city day',async()=>{
   const {quoteBasket}=await import('../src/lib/markets.ts');
   const sum=basket=>Object.values(basket).reduce((a,b)=>a+b,0);
-  let total=0,more=0,equal=0,less=0;
+  let total=0,more=0,equal=0,less=0,premiums=0;
   for(let seed=0;seed<16;seed++){
     const {world,player}=game(seed);
     const city=world.cityStates[player.cityId];
-    let offers=[];
+    let offers=[],specials=0;
     for(let i=0;i<30;i++){
       const o=proposeBazaarOffer(world,player,offers,i);
       if(!o)break;
-      assert.ok(quoteBasket(city,o.give,'sell')>=quoteBasket(city,o.take,'buy'));
+      const paid=quoteBasket(city,o.give,'sell'),received=quoteBasket(city,o.take,'buy');
+      if(received>paid){
+        assert.ok(received*100>=108*paid&&received*100<=120*paid);
+        assert.ok(++specials<=1&&i<20);
+        assert.deepEqual(proposeBazaarOffer(world,player,offers,i),o);
+        premiums++;
+      }
       assert.ok(settleFirmBarter(world,player,o.give,o.take));
       const delta=sum(o.take)-sum(o.give);total++;
       if(delta>0)more++;else if(delta===0)equal++;else less++;
@@ -527,6 +533,7 @@ test('barter offers vary physical quantities without inventing goods or violatin
     }
   }
   assert.equal(total,480);
+  assert.ok(premiums>0&&premiums<=16);
   assert.ok(more/total>.30&&equal/total>.20&&less/total<.40,{more,equal,less});
 });
 

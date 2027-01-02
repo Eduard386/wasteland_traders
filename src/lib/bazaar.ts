@@ -192,8 +192,7 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
   const urgent=rations.filter(g=>(g==='water'||g==='food')&&needsProvision(player,g));
   // Make survival offers possible even if the player requested another good.
   const circuit=!!world.war?.influence;
-  // Select a variety of physical quantities, not a discount or free value.
-  // Larger incoming baskets must still be fully funded at real stock prices.
+  // Choose unit counts independently of any merchant premium.
   const draw=circuit?rng.next():0;
   const direction=draw<.53?1:draw<.80?0:-1;
   const matching=(goods:GoodId[])=>goods.filter(g=>candidates.some(c=>c.take[g]&&quantityDirection(c)===direction&&c.value/c.budget>=.85));
@@ -211,6 +210,22 @@ export function proposeBazaarOffer(world: World, player: Player, offers: readonl
     const fair=targetPool.filter(c=>c.value/c.budget>=Math.min(.85,strongest));
     const varied=fair.filter(c=>quantityDirection(c)===direction);
     targetPool=varied.length?varied:fair;
+  }
+  // One opportunity per city/day. Declining indefinitely cannot farm premiums.
+  const specialSlot=createRNG(world.seed,world.tick,`premium:${player.cityId}`).int(0,20);
+  if(circuit&&sequence===specialSlot){
+    const city=world.cityStates[player.cityId];
+    const specials:Candidate[]=[];
+    for(const c of candidates){
+      if(!c.take[target]||quantity(c.take)>5)continue;
+      const take={...c.take,[target]:c.take[target]+1};
+      const value=quoteBasket(city,take,'buy');
+      if(value*100<c.budget*108||value*100>c.budget*120)continue;
+      const key=offerKey({give:c.give,take});
+      if(!used.has(key)&&canExchangeStock(world,player,c.give,take))
+        specials.push({...c,take,key,value});
+    }
+    if(specials.length)targetPool=specials;
   }
   const actors=MERCHANTS.map((m,i)=>({m,i,spent:offers.filter(o=>o.speaker===i).length})).filter(a=>!offers.some(o=>liveOffer(o)&&o.speaker===a.i));
   if(!actors.length)return null;
