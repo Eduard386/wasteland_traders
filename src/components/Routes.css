@@ -75,3 +75,23 @@
 
 .route-region{font-size:clamp(10px,1.45cqw,14px);line-height:1;text-align:center;color:#71614c}
 .route-card>.route-fuel,.route-card>.route-region,.route-card>.route-influence,.route-escort{flex:none}
+
+.free-routes .route-card{border:0}
+.flight-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly}
+.flight-line{display:grid;grid-template-columns:30% 12% 13% 45%;align-items:center;width:100%;font:600 2.49cqw/1.13 'Caveat',cursive;background:none;border:none;border-bottom:1px solid #76614345;color:#3d3127;padding:.36cqw 0;cursor:pointer;text-align:center}
+.flight-line strong,.flight-labels span:first-child{text-align:left;padding-left:.5cqw}
+.flight-labels{font-size:2cqw;color:#76634b;border-color:#715237a6;cursor:default}
+.flight-line:hover,.flight-selected{background:#986e3614}
+.flight-selected strong{text-decoration:underline;text-underline-offset:.4cqw;color:#772f1d}
+.flight-summary{display:flex;align-items:center;font-size:2.05cqw;white-space:nowrap;padding-left:.65cqw;gap:.25cqw}
+.flight-summary>span{overflow:hidden;text-overflow:ellipsis}
+.flight-marks{display:grid;grid-template-columns:1fr 1fr;padding:.35cqw .25cqw}
+.flight-marks button{font:600 1.98cqw/1.25 'Caveat',cursive;text-align:left;background:none;cursor:pointer;border:0;padding:.15cqw .25cqw;white-space:nowrap;letter-spacing:-.025em}
+.flight-marks button:hover{text-decoration:line-through}
+.flight-marks button[aria-haspopup]{color:#554c3c;text-decoration:underline dotted;text-underline-offset:.35cqw}
+.safe-ink{color:#255639}.blue-ink{color:#254476}.risk-ink,.short-fuel{color:#87392a}.old-ink{opacity:.55}
+.flight-tank{text-align:center;font-size:2.2cqw;line-height:1.1}
+.free-routes .route-actions button{font-size:2.3cqw;padding:.38cqw 0}
+.free-routes .route-escort{font-size:2cqw;line-height:1.1}
+.free-routes>.route-actions{margin-right:12%}
+.free-routes .route-escort .route-actions{margin-right:5%}

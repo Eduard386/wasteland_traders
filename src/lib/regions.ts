@@ -2,7 +2,7 @@
 // survey. The radius is physical simulation data.
 import { portraitPoint, roadPoints } from './mapGeometry.ts';
 import { createRNG } from './random.ts';
-import type { Road, World, RegionEvent } from './types.ts';
+import type { Player, Road, World, RegionEvent } from './types.ts';
 
 export const REGIONS = {
   flint: {name:'Flint Escarpment',x:.25,y:.44,radius:.18},
@@ -62,4 +62,9 @@ export function createDustStorm(world:World):RegionEvent|undefined{
   const rng=createRNG(world.seed,world.tick,'regional:dust-storm');
   const region=rng.choice(candidates);
   return {id:`region:dust-storm:${region}:${world.tick}`,kind:'region',region,effect:'dust-storm',startsAt:world.tick,endsAt:world.tick+rng.int(2,5)};
+}
+
+export function travelFuelCost(road:Road,world:World,player:Player){
+  const days=travelDays(world,road);
+  return days-(days>road.length&&player.mods?.filter?1:0);
 }

@@ -1,3 +1,5 @@
+import {travelFuelCost} from './regions.ts';
+import {capacity} from './workshop.ts';
 import { satisfyNeeds, survivalFailure } from './survival.ts';
 import { changeReputation } from './reputation.ts';
 import { accountCivicStock, recordPlayerSupply } from './civicAid.ts';
@@ -75,7 +77,15 @@ export function postedContracts(world:World,player:Player):ContractOffer[]{
   const offers=availableContracts(world,player);
     // Advertise one real request per reachable destination, including the
     // current town, rather than using one slot per issuer all in this town.
-    const destinations=[...world.roads.filter(r=>r.from===player.cityId).map(r=>r.to),player.cityId];
+    const roads=world.roads.filter(r=>r.from===player.cityId);
+    let destinations=roads.map(r=>r.to);
+    if(world.freeRoutes){
+      const draw=createRNG(world.seed,world.tick,`postings:${player.cityId}`);
+      // Bound the issuer combinations and keep jobs within tank capacity.
+      destinations=roads.filter(r=>travelFuelCost(r,world,player)<=capacity(player))
+        .map(r=>({id:r.to,rank:draw.next()})).sort((a,b)=>a.rank-b.rank).slice(0,2).map(r=>r.id);
+    }
+    destinations.push(player.cityId);
     const groups=destinations.map(id=>offers.filter(o=>o.cityId===id)).filter(g=>g.length);
     let combinations:ContractOffer[][]=[[]];
     for(const group of groups)combinations=combinations.flatMap(slots=>group.map(offer=>[...slots,offer]));

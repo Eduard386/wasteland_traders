@@ -71,3 +71,14 @@ export function createCircuitGraph(): {cities:City[];roads:Road[]} {
   return {roads,cities:settlements.filter(city=>roads.some(r=>r.from===city.id)).map(city=>({...city,neighbors:roads.filter(r=>r.from===city.id).map(r=>r.to)}))};
 }
 export const forwardRoad=(from:string,to:string,roads:Road[])=>roads.find(r=>r.from===from&&r.to===to);
+
+// Both directions share a distance and exposure, but route notes are directional.
+export function createFreeGraph(){
+  const {cities}=createCircuitGraph();
+  const roads:Road[]=cities.flatMap(from=>cities.filter(to=>to.id!==from.id).map(to=>{
+    const distance=Math.hypot(from.x-to.x,from.y-to.y);
+    const length=Math.min(5,Math.max(1,Math.round(distance*5))) as Road['length'];
+    return {from:from.id,to:to.id,length,risk:1-Math.pow(.90,length)};
+  }).sort((a,b)=>a.length-b.length));
+  return {roads,cities:cities.map(c=>({...c,neighbors:roads.filter(r=>r.from===c.id).map(r=>r.to)}))};
+}

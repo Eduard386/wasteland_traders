@@ -4,7 +4,7 @@ import {signalAction,flightSignal,type SignalAction} from '../lib/signal.ts';
 import { migrateCircuit, cleanCircuitWorld, cleanCircuitPlayer, cleanCircuitTrip } from '../lib/saveCleanup.ts';
 import { dusk, inbound, unload } from '../lib/pad.ts';
 import { acceptContract, deliverContract, removeIntroDelivery, refreshContracts, MIN_CIRCUIT_DELIVERY } from '../lib/contracts.ts';
-import {cleanRouteNotes,toggleRoadNote} from '../lib/routeNotes.ts';
+import {cleanRouteNotes,toggleRoadNote,markRoute} from '../lib/routeNotes.ts';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { World, Player, GoodId } from '../lib/types.ts';
@@ -87,13 +87,14 @@ const pilotMode=typeof window!=='undefined'&&new URLSearchParams(window.location
 export const signalDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('story')==='signal';
 const sceneDemo=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('scene')==='demo';
 // Isolated, repeatable visual trial. Never load or overwrite a real campaign.
-export const SAVE_KEY = `wasteland-traders-save-v25-circuit${signalDemo?'-signal-v1':sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
+const freeMode=typeof window!=='undefined'&&new URLSearchParams(window.location?.search??'').get('routes')==='free'&&!signalDemo&&!sceneDemo;
+export const SAVE_KEY = `wasteland-traders-save-v25-circuit${freeMode?'-free':''}${signalDemo?'-signal-v1':sceneDemo?'-scene-demo':pilotMode?'-pilot':''}`;
 function initialCampaign(seed?:number){
   if(signalDemo){
     const g=newGame(15);
     return {...g,player:{...g.player,signalDay:0,inv:{...g.player.inv,scrap:3,food:3}}};
   }
-  if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),pilotMode);
+  if(!sceneDemo)return newGame(seed??Math.floor(Math.random()*1000000),pilotMode,freeMode);
   const game=newGame(2);
   return {...game,player:{...game.player,market:true,visits:{0:Date.now()},inv:{water:4,food:3,medicine:5,fuel:3,ammo:2,scrap:2}}};
 }
@@ -126,6 +127,7 @@ export const useGameStore = create<GameState>()(
       },
       toggleRouteAnnotation:(target,note)=>{
         const s=get();if(!canPlan(s)||!s.world.cities.find(c=>c.id===s.player.cityId)?.neighbors.includes(target))return;
+        if(s.world.freeRoutes){set({player:markRoute(s.world,s.player,target,note)});return;}
         const key=`${s.player.cityId}:${target}`,notes=s.player.routeAnnotations?.[key]??[];
         set({player:{...s.player,routeAnnotations:{...s.player.routeAnnotations,[key]:toggleRoadNote(notes,note)}}});
       },

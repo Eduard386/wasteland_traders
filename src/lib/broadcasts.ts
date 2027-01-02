@@ -32,7 +32,7 @@ export function publishRadio(world: World): World {
   // Publish one truth, with at most one conflicting claim, per road and
   // threat type. Overlapping patrol/raid records cannot duplicate warnings.
   if(circuit)for(const road of world.roads)for(const kind of ['patrol','bandits'] as const){
-    const relevant=(world.events??[]).filter(e=>e.kind===kind&&e.from===road.from&&e.to===road.to);
+    const relevant=(world.events??[]).filter(e=>e.kind===kind&&((e.from===road.from&&e.to===road.to)||(world.freeRoutes&&e.from===road.to&&e.to===road.from)));
     const active=relevant.find(e=>e.startsAt<=world.tick&&e.endsAt!==null&&e.endsAt>world.tick);
     const event=active??relevant.find(e=>e.endsAt===world.tick);
     if(!event||(event.kind!=='patrol'&&event.kind!=='bandits'))continue;
@@ -44,7 +44,7 @@ export function publishRadio(world: World): World {
       if(rng.bool(.5))claims.reverse();
     }
     claims.forEach((claim,index)=>{
-      const id=`${event.id}:rumor:${world.tick}:${index}`;
+      const id=`${world.freeRoutes?`${road.from}:`:""}${event.id}:rumor:${world.tick}:${index}`;
       reports.set(id,{id,day:world.tick,availableAt:world.tick,kind:event.kind,change:claim,
         from:road.from,to:road.to,...(event.kind==='bandits'?{gangId:event.gangId}:{}),
         ...(event.kind==='patrol'&&event.routine?{routine:true as const}:{})});

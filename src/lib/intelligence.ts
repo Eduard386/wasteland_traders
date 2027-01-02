@@ -1,3 +1,4 @@
+import {createRNG} from './random.ts';
 import { travelDays } from './regions.ts';
 // Received observations only. No live distant world events are queried.
 import type { CaravanSighting, Player, RadioReport, Road, World } from './types.ts';
@@ -51,8 +52,27 @@ export function knownCaravans(world: World, player: Player): CaravanSighting[] {
 export function localReports(world: World, cityId: string): RadioReport[] {
   const broadcasts = (world.radioReports ?? []).filter(r => r.day <= world.tick && r.availableAt <= world.tick);
   if (world.war?.influence) {
-    return broadcasts.filter(r=>r.day===world.tick && inRadioRange(world,cityId,r) &&
+    const local=broadcasts.filter(r=>r.day===world.tick && inRadioRange(world,cityId,r) &&
       (r.kind!=='caravan'||(freshSighting(world,r)&&!broadcasts.some(loss=>loss.kind==='freight_loss'&&loss.id.startsWith(`loss:${r.id.match(/^sighting:(.*):\d+:[^:]+:[^:]+$/)?.[1]}:`)))));
+    if(!world.freeRoutes)return local;
+    // Keep conflicting accounts together. Draw destinations once per day,
+    // independent of inventory changes, screen switches and playback.
+    const destination=(r:RadioReport)=>r.kind==='region'?r.route?.to:'to' in r?r.to:'cityId' in r?r.cityId:undefined;
+    const draw=createRNG(world.seed,world.tick,`reception:${cityId}`);
+    const limit=draw.int(3,6);
+    const ranks=new Map<string,number>();
+    for(const report of local){
+      const id=destination(report);
+      if(!id||id===cityId)continue;
+      const priority=['patrol','bandits','freight_loss'].includes(report.kind)?2:report.kind==='caravan'?1:0;
+      ranks.set(id,Math.max(priority,ranks.get(id)??0));
+    }
+    const covered=new Set([...ranks].map(([id,priority])=>({id,rank:priority+draw.next()}))
+      .sort((a,b)=>b.rank-a.rank).slice(0,limit).map(r=>r.id));
+    return local.filter(r=>{
+      const id=destination(r);
+      return !id||id===cityId||covered.has(id);
+    });
   }
   const latestMarket = new Set(latestMarketRumors(broadcasts).filter(r => freshMarketRumor(world.tick, r)).map(r => r.id));
   return broadcasts.filter(r => inRadioRange(world, cityId, r) &&

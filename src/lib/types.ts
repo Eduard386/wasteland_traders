@@ -53,6 +53,7 @@ export interface Player {
   homeCityId?: string; // fixed at the beginning, never changes with conquest
   inv: Inventory;
   routeAnnotations?: Record<string, string[]>;
+  fieldNotes?: {to:string;from?:string;text:string;day:number;fadeAt:number}[];
   giftDays?: Record<string, number>;
   survival?: import("./survival.ts").Survival;
   reports?: RadioReport[]; // intercepted, dated observations
@@ -232,6 +233,7 @@ export interface FactionState {
 
 // Мир демо
 export interface World {
+  freeRoutes?: boolean;
   seed: number;
   tick: number;           // номер тика рынков
   cities: City[];

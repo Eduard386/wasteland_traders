@@ -5,7 +5,7 @@ import { pilotCityIds } from './pilotWorld.ts';
 import { emptyLegacy, rememberArrival } from './legacy.ts';
 import { initialInfluence } from './factions.ts';
 import { removeIntroDelivery } from './contracts.ts';
-import { createCircuitGraph, forwardRoad } from './graph.ts';
+import { createCircuitGraph, createFreeGraph, forwardRoad } from './graph.ts';
 import { createRNG } from './random.ts';
 import { initialCityState, stockOf, quoteBasket, exchangeStock, WAREHOUSE_CAPACITY, GOOD_IDS } from './markets.ts';
 import { advanceWorld, initializeEvents } from './worldEvents.ts';
@@ -19,15 +19,15 @@ import { GOODS, type Inventory, type GoodId, type Player, type World } from './t
 const manifest = (inv: Inventory): string =>
   Object.entries(inv).filter(([,count]) => count > 0).map(([good,count]) => `${GOODS[good as GoodId]} ×${count}`).join(', ') || 'nothing';
 
-export function newGame(seed: number, startInPilot=false): { world: World; player: Player } {
-  const { cities, roads } = createCircuitGraph();
+export function newGame(seed: number, startInPilot=false, freeRoutes=false): { world: World; player: Player } {
+  const { cities, roads } = freeRoutes?createFreeGraph():createCircuitGraph();
   const cityStates = Object.fromEntries(cities.map(city => [city.id, {...initialCityState(city.id, seed, 0),circuit:true as const}]));
   const rng = createRNG(seed, 0, 'inventory');
   const inv: Inventory = {water:4,food:4,fuel:4,medicine:5};
   const good=rng.choice(['ammo','scrap'] as const);
   inv[good]=rng.int(3,4);
   const cityId = createRNG(seed, 0, 'starting-city').choice(startInPilot?cities.filter(c=>pilotCityIds.some(id=>id===c.id)):cities).id;
-  const base = { seed, tick: 0, cities, roads, cityStates };
+  const base = { ...(freeRoutes?{freeRoutes}:{}), seed, tick: 0, cities, roads, cityStates };
   const world = initializeEvents({ ...base, war: initialInfluence(base) }, cityId);
   const initial:Player={cityId,tank:2,inv,survival:initialSurvival(),reports:[],reputation:{north:0,south:0},contracts:[],legacy:emptyLegacy(),
     journal:[{day:0,cityId,kind:'start',title:'',detail:''}]};

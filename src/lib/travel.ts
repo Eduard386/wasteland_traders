@@ -1,4 +1,4 @@
-import { travelDays } from './regions.ts';
+import { travelDays, travelFuelCost } from './regions.ts';
 import { gangForRoad, type GangId } from './gangs.ts';
 import { rememberArrival } from './legacy.ts';
 import { settleContracts } from './contracts.ts';
@@ -14,10 +14,7 @@ import { GOODS, type GoodId, type Inventory, type Player, type Road, type World 
 
 export const rationCount = (inv: Inventory) => (inv.water ?? 0);
 
-export function travelFuelCost(road:Road,world:World,player:Player){
-  const days=travelDays(world,road);
-  return days-(days>road.length&&player.mods?.filter?1:0);
-}
+export {travelFuelCost};
 function departureInventory(world:World,player: Player, road: Road): Inventory | null {
   const fuel = travelFuelCost(road,world,player);
   if (survivalFailure(player) || (player.tank ?? 0) < fuel) return null;
